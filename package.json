@@ -1,0 +1,22 @@
+{
+  "name": "alphalens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AlphaLens上市公司事件研究与证据分析工作台",
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @alphalens/web dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "check:web": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "check:python": "uv run ruff check . && uv run pyright && uv run pytest",
+    "check": "pnpm check:web && pnpm check:python",
+    "generate:api-client": "pnpm --filter @alphalens/api-client generate"
+  }
+}

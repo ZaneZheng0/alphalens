@@ -1,0 +1,16 @@
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12.0"]
+build-backend = "uv_build"
+
+[project]
+name = "alphalens-eval"
+version = "0.1.0"
+description = "Evaluation harness package for AlphaLens"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "alphalens-core",
+  "pydantic>=2.11.0",
+]
+
+[tool.uv.sources]
+alphalens-core = { workspace = true }

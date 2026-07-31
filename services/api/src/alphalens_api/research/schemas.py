@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
+from alphalens_api.errors import ApiErrorDetail, ApiErrorResponse
+
 
 class ResearchApiModel(BaseModel):
     """Base model for camel-cased, immutable research API contracts."""
@@ -98,6 +100,9 @@ class SourceDocument(ResearchApiModel):
     published_date: date
     source_name: str
     source_url: AnyHttpUrl
+    source_hash: str
+    content_url: str
+    content_available: bool
 
 
 class ResearchExecution(ResearchApiModel):
@@ -142,15 +147,18 @@ class CitationDetail(ResearchApiModel):
     document: SourceDocument
 
 
-class ApiErrorDetail(ResearchApiModel):
-    """Actionable domain error returned by M1 fixture routes."""
-
-    code: str
-    message: str
-    supported_query: str | None = None
-
-
-class ApiErrorResponse(ResearchApiModel):
-    """FastAPI HTTP error envelope."""
-
-    detail: ApiErrorDetail
+__all__ = [
+    "ApiErrorDetail",
+    "ApiErrorResponse",
+    "Citation",
+    "CitationDetail",
+    "Claim",
+    "ResearchAnswer",
+    "ResearchExecution",
+    "ResearchFilters",
+    "ResearchTaskCreateRequest",
+    "ResearchTaskCreatedResponse",
+    "ResearchTaskSnapshot",
+    "SourceDocument",
+    "TraceStep",
+]

@@ -1,6 +1,7 @@
 """Worker settings."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +20,27 @@ class WorkerSettings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
     worker_poll_interval_seconds: float = 30.0
+    manifest_directory: Path = Path("data/manifests")
+    object_store_backend: Literal["local", "minio"] = "local"
+    local_object_store_root: Path = Path("data/raw")
+    document_staging_directory: Path = Path("data/raw/.staging")
+    document_source_allowed_hosts: str = "s2.q4cdn.com"
+    document_source_max_bytes: int = 64 * 1024 * 1024
+    document_source_timeout_seconds: float = 45.0
+    document_source_max_attempts: int = 2
+    minio_endpoint: str = "127.0.0.1:9000"
+    minio_access_key: str = "alphalens"
+    minio_secret_key: str = "change-me-now"
+    minio_document_bucket: str = "alphalens-documents"
+    minio_secure: bool = False
+
+    @property
+    def source_allowed_host_set(self) -> frozenset[str]:
+        return frozenset(
+            host.strip().lower()
+            for host in self.document_source_allowed_hosts.split(",")
+            if host.strip()
+        )
 
 
 @lru_cache

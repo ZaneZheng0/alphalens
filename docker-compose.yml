@@ -20,10 +20,21 @@ services:
     image: alphalens-python:local
     command: ["uv", "run", "--no-sync", "python", "-m", "alphalens_api"]
     environment:
-      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENV:-development}"
+      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
+      ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
+      ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
+      ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
+      ALPHALENS_MINIO_ENDPOINT: "minio:9000"
+      ALPHALENS_MINIO_ACCESS_KEY: "${MINIO_ROOT_USER:-alphalens}"
+      ALPHALENS_MINIO_SECRET_KEY: "${MINIO_ROOT_PASSWORD:-change-me-now}"
+      ALPHALENS_MINIO_DOCUMENT_BUCKET: "alphalens-documents"
+      ALPHALENS_MINIO_SECURE: "false"
     ports:
       - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./data/manifests:/app/data/manifests:ro
+      - ./data/raw:/app/data/raw:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -52,9 +63,25 @@ services:
     image: alphalens-python:local
     command: ["uv", "run", "--no-sync", "python", "-m", "alphalens_worker"]
     environment:
-      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENV:-development}"
+      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
       ALPHALENS_WORKER_POLL_INTERVAL_SECONDS: "30"
+      ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
+      ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
+      ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
+      ALPHALENS_DOCUMENT_STAGING_DIRECTORY: "/app/data/raw/.staging"
+      ALPHALENS_DOCUMENT_SOURCE_ALLOWED_HOSTS: "${ALPHALENS_DOCUMENT_SOURCE_ALLOWED_HOSTS:-s2.q4cdn.com}"
+      ALPHALENS_DOCUMENT_SOURCE_MAX_BYTES: "${ALPHALENS_DOCUMENT_SOURCE_MAX_BYTES:-67108864}"
+      ALPHALENS_DOCUMENT_SOURCE_TIMEOUT_SECONDS: "${ALPHALENS_DOCUMENT_SOURCE_TIMEOUT_SECONDS:-45}"
+      ALPHALENS_DOCUMENT_SOURCE_MAX_ATTEMPTS: "${ALPHALENS_DOCUMENT_SOURCE_MAX_ATTEMPTS:-2}"
+      ALPHALENS_MINIO_ENDPOINT: "minio:9000"
+      ALPHALENS_MINIO_ACCESS_KEY: "${MINIO_ROOT_USER:-alphalens}"
+      ALPHALENS_MINIO_SECRET_KEY: "${MINIO_ROOT_PASSWORD:-change-me-now}"
+      ALPHALENS_MINIO_DOCUMENT_BUCKET: "alphalens-documents"
+      ALPHALENS_MINIO_SECURE: "false"
+    volumes:
+      - ./data/manifests:/app/data/manifests:ro
+      - ./data/raw:/app/data/raw
     depends_on:
       postgres:
         condition: service_healthy

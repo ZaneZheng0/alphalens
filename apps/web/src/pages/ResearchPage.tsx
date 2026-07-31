@@ -26,7 +26,7 @@ export function ResearchPage() {
       <footer className="page-footer">
         <span>Public filing fixture</span>
         <span>No investment advice</span>
-        <span>M1 · contract slice</span>
+        <span>M2 · document foundation</span>
       </footer>
     </main>
   )

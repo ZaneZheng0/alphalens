@@ -202,19 +202,57 @@ function EvidencePanel() {
             <code>{citationQuery.data.citation.blockId}</code>
           </div>
 
-          <a
-            className="source-link"
-            href={citationQuery.data.document.sourceUrl}
-            rel="noreferrer"
-            target="_blank"
+          <div
+            className="snapshot-record"
+            data-available={
+              citationQuery.data.document.contentAvailable ? 'true' : 'false'
+            }
           >
-            打开官方原文
-            <span aria-hidden="true">↗</span>
-          </a>
+            <div>
+              <span>Immutable source</span>
+              <strong>
+                {citationQuery.data.document.contentAvailable
+                  ? 'VALIDATED'
+                  : 'NOT INGESTED'}
+              </strong>
+            </div>
+            <code title={citationQuery.data.document.sourceHash}>
+              {citationQuery.data.document.sourceHash.slice(0, 18)}…
+              {citationQuery.data.document.sourceHash.slice(-8)}
+            </code>
+          </div>
+
+          <div className="source-actions">
+            {citationQuery.data.document.contentAvailable ? (
+              <a
+                className="source-link"
+                href={citationQuery.data.document.contentUrl}
+                rel="noreferrer"
+                target="_blank"
+              >
+                打开 AlphaLens 快照
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <div className="snapshot-pending">
+                快照尚未摄入，当前只能访问官方来源。
+              </div>
+            )}
+
+            <a
+              className="source-link source-link--secondary"
+              href={citationQuery.data.document.sourceUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              打开官方原文
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
 
           <p className="folio-disclaimer">
-            当前仅验证 Citation 元数据链路，尚未启用 PDF.js 和 Bounding Box
-            高亮。
+            M2 已验证 Manifest、SHA-256 和 PDF Content API；PDF.js、解析与
+            Bounding Box 高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -225,12 +263,12 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M1</span>
+      <span className="empty-index">M2</span>
       <div>
-        <h2>先证明证据链，再增加检索复杂度。</h2>
+        <h2>先固定文档身份，再增加检索复杂度。</h2>
         <p>
-          运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim
-          和服务端 Citation。不会调用模型或向量数据库。
+          运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
+          服务端 Citation 和内容寻址的来源快照。不会调用模型或向量数据库。
         </p>
       </div>
     </section>
@@ -279,14 +317,14 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M1 / deterministic evidence slice</p>
+          <p className="eyebrow">M2 / reproducible document foundation</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
           </h1>
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
-            Fixture，用来冻结前后端回答与引用契约。
+            Fixture，并用 Manifest 与 SHA-256 固定来源身份。
           </p>
         </div>
 
@@ -305,6 +343,7 @@ export function ResearchWorkbench() {
           <div className="query-actions">
             <div className="fixture-tags" aria-label="执行边界">
               <span>1 document</span>
+              <span>SHA-256 verified</span>
               <span>No retrieval</span>
               <span>No model</span>
             </div>

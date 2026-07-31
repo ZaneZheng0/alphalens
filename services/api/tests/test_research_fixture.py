@@ -70,6 +70,13 @@ def test_citation_resolution_returns_trusted_source_metadata() -> None:
     assert "$110 billion" in detail["citation"]["quote"]
     assert detail["document"]["sourceName"] == "Apple Investor Relations"
     assert detail["document"]["sourceUrl"].startswith("https://")
+    assert detail["document"]["sourceHash"] == (
+        "sha256:319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4"
+    )
+    assert detail["document"]["contentUrl"] == (
+        "/api/v1/documents/document_apple_2024_10k/content"
+    )
+    assert isinstance(detail["document"]["contentAvailable"], bool)
 
 
 def test_unsupported_query_reports_fixture_boundary() -> None:
@@ -86,7 +93,7 @@ def test_unsupported_query_reports_fixture_boundary() -> None:
     assert response.json() == {
         "detail": {
             "code": "fixture_query_not_supported",
-            "message": "M1 只支持界面中提供的固定研究问题。",
+            "message": "当前 Fixture 只支持界面中提供的固定研究问题。",
             "supportedQuery": SUPPORTED_QUERY,
         }
     }

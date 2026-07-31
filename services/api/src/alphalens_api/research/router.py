@@ -16,63 +16,71 @@ from alphalens_api.research.schemas import (
     ResearchTaskSnapshot,
 )
 
-router = APIRouter(tags=["research"])
-fixture_service = FixtureResearchService()
 
+def create_research_router(fixture_service: FixtureResearchService) -> APIRouter:
+    """Bind research fixture routes to the shared document foundation."""
 
-@router.post(
-    "/research/tasks",
-    response_model=ResearchTaskCreatedResponse,
-    status_code=201,
-    responses={422: {"model": ApiErrorResponse}},
-)
-def create_research_task(
-    request: ResearchTaskCreateRequest,
-) -> ResearchTaskCreatedResponse:
-    """Execute the only supported M1 public-document fixture."""
+    router = APIRouter(tags=["research"])
 
-    try:
-        return fixture_service.create_task(request)
-    except FixtureRequestError as error:
-        raise HTTPException(
-            status_code=422,
-            detail={
-                "code": error.code,
-                "message": error.message,
-                "supportedQuery": SUPPORTED_QUERY,
-            },
-        ) from error
+    def create_research_task(
+        request: ResearchTaskCreateRequest,
+    ) -> ResearchTaskCreatedResponse:
+        """Execute the only supported M1 public-document fixture."""
 
+        try:
+            return fixture_service.create_task(request)
+        except FixtureRequestError as error:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": error.code,
+                    "message": error.message,
+                    "supportedQuery": SUPPORTED_QUERY,
+                },
+            ) from error
 
-@router.get(
-    "/research/tasks/{task_id}",
-    response_model=ResearchTaskSnapshot,
-    responses={404: {"model": ApiErrorResponse}},
-)
-def get_research_task(task_id: str) -> ResearchTaskSnapshot:
-    """Return the completed fixture task snapshot."""
+    def get_research_task(task_id: str) -> ResearchTaskSnapshot:
+        """Return the completed fixture task snapshot."""
 
-    try:
-        return fixture_service.get_task(task_id)
-    except FixtureNotFoundError as error:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": error.code, "message": error.message},
-        ) from error
+        try:
+            return fixture_service.get_task(task_id)
+        except FixtureNotFoundError as error:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": error.code, "message": error.message},
+            ) from error
 
+    def get_citation(citation_id: str) -> CitationDetail:
+        """Resolve a server-owned fixture citation."""
 
-@router.get(
-    "/citations/{citation_id}",
-    response_model=CitationDetail,
-    responses={404: {"model": ApiErrorResponse}},
-)
-def get_citation(citation_id: str) -> CitationDetail:
-    """Resolve a server-owned fixture citation."""
+        try:
+            return fixture_service.get_citation(citation_id)
+        except FixtureNotFoundError as error:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": error.code, "message": error.message},
+            ) from error
 
-    try:
-        return fixture_service.get_citation(citation_id)
-    except FixtureNotFoundError as error:
-        raise HTTPException(
-            status_code=404,
-            detail={"code": error.code, "message": error.message},
-        ) from error
+    router.add_api_route(
+        "/research/tasks",
+        create_research_task,
+        methods=["POST"],
+        response_model=ResearchTaskCreatedResponse,
+        status_code=201,
+        responses={422: {"model": ApiErrorResponse}},
+    )
+    router.add_api_route(
+        "/research/tasks/{task_id}",
+        get_research_task,
+        methods=["GET"],
+        response_model=ResearchTaskSnapshot,
+        responses={404: {"model": ApiErrorResponse}},
+    )
+    router.add_api_route(
+        "/citations/{citation_id}",
+        get_citation,
+        methods=["GET"],
+        response_model=CitationDetail,
+        responses={404: {"model": ApiErrorResponse}},
+    )
+    return router

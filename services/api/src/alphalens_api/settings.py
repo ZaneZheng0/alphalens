@@ -1,6 +1,7 @@
 """Application settings."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,6 +21,14 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
     api_prefix: str = "/api/v1"
+    manifest_directory: Path = Path("data/manifests")
+    object_store_backend: Literal["local", "minio"] = "local"
+    local_object_store_root: Path = Path("data/raw")
+    minio_endpoint: str = "127.0.0.1:9000"
+    minio_access_key: str = "alphalens"
+    minio_secret_key: str = "change-me-now"
+    minio_document_bucket: str = "alphalens-documents"
+    minio_secure: bool = False
 
 
 @lru_cache

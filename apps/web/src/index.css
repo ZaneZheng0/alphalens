@@ -858,8 +858,60 @@ h1 span {
   overflow-wrap: anywhere;
 }
 
+.snapshot-record {
+  margin-top: 24px;
+  padding: 12px 13px;
+  display: grid;
+  gap: 9px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(13, 127, 140, 0.3);
+}
+
+.snapshot-record > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.snapshot-record span,
+.snapshot-record strong,
+.snapshot-record code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.07em;
+}
+
+.snapshot-record span {
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.snapshot-record strong {
+  color: var(--online);
+}
+
+.snapshot-record code {
+  overflow-wrap: anywhere;
+  color: var(--evidence);
+}
+
+.snapshot-record[data-available="false"] {
+  border-color: rgba(179, 107, 24, 0.3);
+}
+
+.snapshot-record[data-available="false"] strong,
+.snapshot-record[data-available="false"] code {
+  color: var(--amber);
+}
+
+.source-actions {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+
 .source-link {
-  margin-top: 28px;
   min-height: 42px;
   padding: 0 14px;
   display: inline-flex;
@@ -875,6 +927,25 @@ h1 span {
 
 .source-link:hover {
   background: var(--blue);
+}
+
+.source-link--secondary {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+}
+
+.source-link--secondary:hover {
+  color: white;
+}
+
+.snapshot-pending {
+  padding: 11px 13px;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid rgba(179, 107, 24, 0.25);
+  font-size: 10px;
+  line-height: 1.5;
 }
 
 .folio-disclaimer {

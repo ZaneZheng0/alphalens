@@ -30,6 +30,10 @@ const document = {
   publishedDate: '2024-11-01',
   sourceName: 'Apple Investor Relations',
   sourceUrl: 'https://example.com/apple-2024-10k.pdf',
+  sourceHash:
+    'sha256:319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4',
+  contentUrl: '/api/v1/documents/document_apple_2024_10k/content',
+  contentAvailable: true,
 }
 
 const snapshot: ResearchTaskSnapshot = {
@@ -57,7 +61,7 @@ const snapshot: ResearchTaskSnapshot = {
     ],
     conflicts: [],
     limitations: [
-      'M1 仅使用固定公开文档 Fixture，没有执行实时检索、版本判断或模型生成。',
+      '当前研究回答仍使用固定公开文档 Fixture，没有执行实时检索、版本判断或模型生成。',
     ],
   },
   citations: [citation],
@@ -101,7 +105,7 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M1 research workbench', () => {
+describe('AlphaLens M2 research workbench', () => {
   let rejectResearchRequest = false
 
   beforeEach(() => {
@@ -129,7 +133,7 @@ describe('AlphaLens M1 research workbench', () => {
                   {
                     detail: {
                       code: 'fixture_query_not_supported',
-                      message: 'M1 只支持界面中提供的固定研究问题。',
+                      message: '当前 Fixture 只支持界面中提供的固定研究问题。',
                       supportedQuery: SUPPORTED_RESEARCH_QUERY,
                     },
                   },
@@ -200,10 +204,14 @@ describe('AlphaLens M1 research workbench', () => {
     expect(
       await screen.findByText(/authorized by the Board to purchase/),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /打开 AlphaLens 快照/ }),
+    ).toHaveAttribute('href', document.contentUrl)
     expect(screen.getByRole('link', { name: /打开官方原文/ })).toHaveAttribute(
       'href',
       document.sourceUrl,
     )
+    expect(screen.getByText('VALIDATED')).toBeInTheDocument()
   })
 
   it('explains the fixture boundary and restores the supported question', async () => {
@@ -219,7 +227,7 @@ describe('AlphaLens M1 research workbench', () => {
     fireEvent.submit(queryForm)
 
     expect(
-      await screen.findByText('M1 只支持界面中提供的固定研究问题。'),
+      await screen.findByText('当前 Fixture 只支持界面中提供的固定研究问题。'),
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: '恢复支持的问题' }))

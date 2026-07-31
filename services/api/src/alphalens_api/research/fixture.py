@@ -1,10 +1,7 @@
 # ruff: noqa: RUF001
 """Immutable public-document fixture used by the M1 vertical slice."""
 
-from datetime import date
-
-from pydantic import AnyHttpUrl
-
+from alphalens_api.documents.service import DocumentService
 from alphalens_api.research.schemas import (
     Citation,
     CitationDetail,
@@ -23,7 +20,6 @@ TASK_ID = "task_fixture_apple_2024_buyback"
 TRACE_ID = "trace_fixture_apple_2024_buyback"
 CITATION_ID = "citation_apple_2024_10k_p21"
 DOCUMENT_ID = "document_apple_2024_10k"
-DOCUMENT_PUBLISHED_DATE = date(2024, 11, 1)
 
 
 class FixtureRequestError(ValueError):
@@ -43,34 +39,6 @@ class FixtureNotFoundError(LookupError):
         self.code = code
         self.message = message
 
-
-SOURCE_DOCUMENT = SourceDocument(
-    document_id=DOCUMENT_ID,
-    company_code="AAPL",
-    company_name="Apple Inc.",
-    title="Apple Inc. 2024 Form 10-K",
-    document_type="10-K",
-    published_date=DOCUMENT_PUBLISHED_DATE,
-    source_name="Apple Investor Relations",
-    source_url=AnyHttpUrl(
-        "https://s2.q4cdn.com/470004039/files/doc_earnings/2024/q4/filing/"
-        "10-Q4-2024-As-Filed.pdf",
-    ),
-)
-
-CITATION = Citation(
-    citation_id=CITATION_ID,
-    claim_id="claim_buyback_authorization",
-    evidence_id="E1",
-    document_id=DOCUMENT_ID,
-    block_id="block_capital_return_program_p21",
-    page_number=21,
-    page_label="19",
-    quote=(
-        "the Company was authorized by the Board to purchase up to $110 billion "
-        "of the Company’s common stock"
-    ),
-)
 
 ANSWER = ResearchAnswer(
     status="ANSWERABLE",
@@ -92,7 +60,7 @@ ANSWER = ResearchAnswer(
     ],
     conflicts=[],
     limitations=[
-        "M1 仅使用固定公开文档 Fixture，没有执行实时检索、版本判断或模型生成。"
+        "当前研究回答仍使用固定公开文档 Fixture，没有执行实时检索、版本判断或模型生成。"
     ],
 )
 
@@ -113,39 +81,26 @@ TRACE = [
     ),
     TraceStep(
         sequence=3,
+        code="document.identity.resolved",
+        label="不可变文档身份已解析",
+        detail="从版本化 Manifest 解析来源地址、字节长度和 SHA-256。",
+        status="COMPLETED",
+    ),
+    TraceStep(
+        sequence=4,
         code="answer.assembled",
         label="结构化回答已组装",
         detail="使用服务端维护的 ResearchAnswer 对象返回摘要、Claim 和限制。",
         status="COMPLETED",
     ),
     TraceStep(
-        sequence=4,
+        sequence=5,
         code="citation.resolved",
         label="Claim-Level Citation 已解析",
         detail="Citation 的文档、页码和原文摘录全部由服务端 Fixture 映射。",
         status="COMPLETED",
     ),
 ]
-
-SNAPSHOT = ResearchTaskSnapshot(
-    task_id=TASK_ID,
-    trace_id=TRACE_ID,
-    schema_version="1.0",
-    query=SUPPORTED_QUERY,
-    route="fixture",
-    status="COMPLETED",
-    answer=ANSWER,
-    citations=[CITATION],
-    documents=[SOURCE_DOCUMENT],
-    execution=ResearchExecution(
-        mode="deterministic_fixture",
-        retrieval_performed=False,
-        model_called=False,
-        citation_resolution="server_fixture",
-    ),
-    trace=TRACE,
-)
-
 
 def _validate_fixture_integrity(snapshot: ResearchTaskSnapshot) -> None:
     claims = {claim.claim_id: claim for claim in snapshot.answer.claims}
@@ -166,12 +121,11 @@ def _validate_fixture_integrity(snapshot: ResearchTaskSnapshot) -> None:
                 f"Fixture citation {citation.citation_id} references an unknown document."
             )
 
-
-_validate_fixture_integrity(SNAPSHOT)
-
-
 class FixtureResearchService:
     """Resolve the single deterministic M1 task without persistence or models."""
+
+    def __init__(self, document_service: DocumentService) -> None:
+        self._document_service = document_service
 
     def create_task(
         self,
@@ -192,9 +146,9 @@ class FixtureResearchService:
         if task_id != TASK_ID:
             raise FixtureNotFoundError(
                 code="fixture_task_not_found",
-                message="当前 M1 Fixture 中不存在该研究任务。",
+                message="当前 Fixture 中不存在该研究任务。",
             )
-        return SNAPSHOT
+        return self._build_snapshot()
 
     def get_citation(self, citation_id: str) -> CitationDetail:
         """Return a citation resolved entirely from trusted fixture metadata."""
@@ -202,28 +156,93 @@ class FixtureResearchService:
         if citation_id != CITATION_ID:
             raise FixtureNotFoundError(
                 code="fixture_citation_not_found",
-                message="当前 M1 Fixture 中不存在该引用。",
+                message="当前 Fixture 中不存在该引用。",
             )
-        return CitationDetail(citation=CITATION, document=SOURCE_DOCUMENT)
+        return CitationDetail(
+            citation=self._build_citation(),
+            document=self._build_source_document(),
+        )
 
-    @staticmethod
-    def _validate_request(request: ResearchTaskCreateRequest) -> None:
+    def _build_snapshot(self) -> ResearchTaskSnapshot:
+        citation = self._build_citation()
+        snapshot = ResearchTaskSnapshot(
+            task_id=TASK_ID,
+            trace_id=TRACE_ID,
+            schema_version="1.0",
+            query=SUPPORTED_QUERY,
+            route="fixture",
+            status="COMPLETED",
+            answer=ANSWER,
+            citations=[citation],
+            documents=[self._build_source_document()],
+            execution=ResearchExecution(
+                mode="deterministic_fixture",
+                retrieval_performed=False,
+                model_called=False,
+                citation_resolution="server_fixture",
+            ),
+            trace=TRACE,
+        )
+        _validate_fixture_integrity(snapshot)
+        return snapshot
+
+    def _build_citation(self) -> Citation:
+        manifest = self._document_service.get_manifest(DOCUMENT_ID)
+        locator = manifest.citation_locator
+        if locator is None or locator.citation_id != CITATION_ID:
+            raise RuntimeError(
+                "The fixture manifest does not define the expected Citation locator."
+            )
+        return Citation(
+            citation_id=locator.citation_id,
+            claim_id="claim_buyback_authorization",
+            evidence_id="E1",
+            document_id=DOCUMENT_ID,
+            block_id="block_capital_return_program_p21",
+            page_number=locator.pdf_page_number,
+            page_label=locator.printed_page_label,
+            quote=(
+                "the Company was authorized by the Board to purchase up to $110 billion "
+                "of the Company’s common stock"
+            ),
+        )
+
+    def _build_source_document(self) -> SourceDocument:
+        document = self._document_service.get_document(DOCUMENT_ID)
+        return SourceDocument(
+            document_id=document.document_id,
+            company_code=document.company_code,
+            company_name=document.company_name,
+            title=document.title,
+            document_type=document.document_type,
+            published_date=document.published_date,
+            source_name=document.source_name,
+            source_url=document.source_url,
+            source_hash=document.source_hash,
+            content_url=document.content_url,
+            content_available=document.content_available,
+        )
+
+    def _validate_request(self, request: ResearchTaskCreateRequest) -> None:
         if request.query.strip() != SUPPORTED_QUERY:
             raise FixtureRequestError(
                 code="fixture_query_not_supported",
-                message="M1 只支持界面中提供的固定研究问题。",
+                message="当前 Fixture 只支持界面中提供的固定研究问题。",
             )
 
         company_codes = {code.strip().upper() for code in request.filters.company_codes}
         if company_codes and company_codes != {"AAPL"}:
             raise FixtureRequestError(
                 code="fixture_company_not_supported",
-                message="M1 公开文档 Fixture 只包含 Apple Inc.（AAPL）。",
+                message="当前公开文档 Fixture 只包含 Apple Inc.（AAPL）。",
             )
 
+        document_published_date = self._document_service.get_manifest(
+            DOCUMENT_ID
+        ).document.published_date
         if (
             request.filters.date_from is not None
-            and request.filters.date_from > DOCUMENT_PUBLISHED_DATE
+            and request.filters.date_from > document_published_date
         ):
             raise FixtureRequestError(
                 code="fixture_date_range_excludes_document",
@@ -232,7 +251,7 @@ class FixtureResearchService:
 
         if (
             request.filters.date_to is not None
-            and request.filters.date_to < DOCUMENT_PUBLISHED_DATE
+            and request.filters.date_to < document_published_date
         ):
             raise FixtureRequestError(
                 code="fixture_date_range_excludes_document",
@@ -241,7 +260,7 @@ class FixtureResearchService:
 
         if (
             request.filters.as_of is not None
-            and request.filters.as_of < DOCUMENT_PUBLISHED_DATE
+            and request.filters.as_of < document_published_date
         ):
             raise FixtureRequestError(
                 code="fixture_as_of_precedes_document",

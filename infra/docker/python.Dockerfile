@@ -15,6 +15,7 @@ COPY pyproject.toml uv.lock .python-version ./
 COPY packages/python ./packages/python
 COPY services/api ./services/api
 COPY services/worker ./services/worker
+COPY configs ./configs
 COPY data/manifests ./data/manifests
 
 RUN uv sync --all-packages --frozen --no-dev

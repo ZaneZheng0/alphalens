@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document Parse */
+        get: operations["get_document_parse_api_v1_documents__document_id__parse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/tasks": {
         parameters: {
             query?: never;
@@ -265,6 +282,53 @@ export interface components {
             /** Filename */
             fileName: string;
         };
+        /**
+         * DocumentParseDetail
+         * @description Compact parse state without exposing the full internal DocumentIR.
+         */
+        DocumentParseDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Sourcehash */
+            sourceHash: string;
+            /** Sourceavailable */
+            sourceAvailable: boolean;
+            /** Artifactavailable */
+            artifactAvailable: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "NOT_STARTED" | "PARSED" | "PARTIALLY_PARSED";
+            parser: components["schemas"]["ParserIdentityDetail"];
+            /**
+             * Coordinatesystem
+             * @constant
+             */
+            coordinateSystem: "normalized_top_left";
+            /** Documentirhash */
+            documentIrHash?: string | null;
+            /** Pagecount */
+            pageCount?: number | null;
+            /** Textblockcount */
+            textBlockCount?: number | null;
+            /** Imageblockcount */
+            imageBlockCount?: number | null;
+            /** Lowtextpagecount */
+            lowTextPageCount?: number | null;
+            /** Failedpagecount */
+            failedPageCount?: number | null;
+            /** Invalidbboxcount */
+            invalidBboxCount?: number | null;
+            /** Parsequality */
+            parseQuality?: number | null;
+            /**
+             * Semanticaccuracyevaluated
+             * @default false
+             * @constant
+             */
+            semanticAccuracyEvaluated: false;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -287,6 +351,20 @@ export interface components {
             service: "api";
             /** Environment */
             environment: string;
+        };
+        /**
+         * ParserIdentityDetail
+         * @description Expected exact parser identity for one derived artifact.
+         */
+        ParserIdentityDetail: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Configversion */
+            configVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
         };
         /**
          * ResearchAnswer
@@ -627,6 +705,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_parse_api_v1_documents__document_id__parse_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentParseDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };

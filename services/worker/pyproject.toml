@@ -10,6 +10,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
   "alphalens-core",
   "pydantic-settings>=2.10.0",
+  "pymupdf==1.28.0",
 ]
 
 [tool.uv.sources]

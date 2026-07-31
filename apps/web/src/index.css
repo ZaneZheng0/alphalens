@@ -905,6 +905,116 @@ h1 span {
   color: var(--amber);
 }
 
+.parse-record {
+  margin-top: 10px;
+  padding: 13px;
+  background: #18233a;
+  border: 1px solid rgba(143, 165, 255, 0.36);
+  box-shadow: inset 3px 0 0 #8fa5ff;
+}
+
+.parse-record__heading,
+.parse-record__heading > div,
+.parse-contract {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.parse-record__heading > div {
+  justify-content: flex-start;
+}
+
+.parse-record__heading span,
+.parse-record__heading strong,
+.parse-record__heading code,
+.parse-metrics dt,
+.parse-metrics dd,
+.parse-contract,
+.parse-record__disclosure {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.parse-record__heading span,
+.parse-metrics dt {
+  color: #94a3c1;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.parse-record__heading strong {
+  color: #8fe0c3;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.parse-record__heading code {
+  color: #dbe3ff;
+  font-size: 9px;
+}
+
+.parse-record[data-status="NOT_STARTED"] {
+  border-color: rgba(224, 166, 87, 0.42);
+  box-shadow: inset 3px 0 0 #e0a657;
+}
+
+.parse-record[data-status="NOT_STARTED"] .parse-record__heading strong,
+.parse-record[data-status="UNAVAILABLE"] .parse-record__heading strong {
+  color: #f0bd77;
+}
+
+.parse-record__message {
+  margin: 12px 0 0;
+  color: #bdc7dc;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.parse-metrics {
+  margin: 13px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.parse-metrics div {
+  padding: 10px 8px 9px 0;
+}
+
+.parse-metrics div + div {
+  padding-left: 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.parse-metrics dd {
+  margin: 5px 0 0;
+  color: white;
+  font-size: 13px;
+}
+
+.parse-contract {
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  color: #9fb0d2;
+  font-size: 8px;
+}
+
+.parse-contract span {
+  padding: 4px 6px;
+  border: 1px solid rgba(159, 176, 210, 0.27);
+}
+
+.parse-record__disclosure {
+  margin: 10px 0 0;
+  color: #8290ac;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
 .source-actions {
   margin-top: 18px;
   display: grid;

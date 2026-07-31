@@ -18,7 +18,7 @@ from alphalens_api.research.schemas import (
 SUPPORTED_QUERY = "苹果在 2024 财年年报中披露的 2024 年 5 月新增股票回购授权额度是多少？"
 TASK_ID = "task_fixture_apple_2024_buyback"
 TRACE_ID = "trace_fixture_apple_2024_buyback"
-CITATION_ID = "citation_apple_2024_10k_p21"
+CITATION_ID = "citation_apple_2024_10k_p22"
 DOCUMENT_ID = "document_apple_2024_10k"
 
 
@@ -198,7 +198,7 @@ class FixtureResearchService:
             claim_id="claim_buyback_authorization",
             evidence_id="E1",
             document_id=DOCUMENT_ID,
-            block_id="block_capital_return_program_p21",
+            block_id="block_document_apple_2024_10k_p0022_b0027",
             page_number=locator.pdf_page_number,
             page_label=locator.printed_page_label,
             quote=(

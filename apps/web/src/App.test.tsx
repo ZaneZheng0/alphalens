@@ -10,16 +10,43 @@ import {
 import { useResearchWorkspaceStore } from './features/research/researchStore'
 
 const citation = {
-  citationId: 'citation_apple_2024_10k_p21',
+  citationId: 'citation_apple_2024_10k_p22',
   claimId: 'claim_buyback_authorization',
   evidenceId: 'E1',
   documentId: 'document_apple_2024_10k',
-  blockId: 'block_capital_return_program_p21',
-  pageNumber: 21,
+  blockId: 'block_document_apple_2024_10k_p0022_b0027',
+  pageNumber: 22,
   pageLabel: '19',
   quote:
     'the Company was authorized by the Board to purchase up to $110 billion of the Company’s common stock',
 }
+
+const documentParse = {
+  documentId: 'document_apple_2024_10k',
+  sourceHash:
+    'sha256:319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4',
+  sourceAvailable: true,
+  artifactAvailable: true,
+  status: 'PARSED',
+  parser: {
+    name: 'PyMuPDF',
+    version: '1.28.0',
+    configVersion: 'pymupdf-v1',
+    fingerprint:
+      'e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5',
+  },
+  coordinateSystem: 'normalized_top_left',
+  documentIrHash:
+    'sha256:27e3d34d154b73ab5e96bc19c35fb43fafceb1e6d3a518453d32469cc4e77d0d',
+  pageCount: 121,
+  textBlockCount: 2139,
+  imageBlockCount: 0,
+  lowTextPageCount: 0,
+  failedPageCount: 0,
+  invalidBboxCount: 0,
+  parseQuality: 1,
+  semanticAccuracyEvaluated: false,
+} as const
 
 const document = {
   documentId: 'document_apple_2024_10k',
@@ -105,7 +132,7 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M2 research workbench', () => {
+describe('AlphaLens M3 research workbench', () => {
   let rejectResearchRequest = false
 
   beforeEach(() => {
@@ -169,6 +196,13 @@ describe('AlphaLens M2 research workbench', () => {
             return Promise.resolve(jsonResponse({ citation, document }))
           }
 
+          if (
+            request.pathname ===
+            `/api/v1/documents/${document.documentId}/parse`
+          ) {
+            return Promise.resolve(jsonResponse(documentParse))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -212,6 +246,10 @@ describe('AlphaLens M2 research workbench', () => {
       document.sourceUrl,
     )
     expect(screen.getByText('VALIDATED')).toBeInTheDocument()
+    expect(await screen.findByText('PARSED')).toBeInTheDocument()
+    expect(screen.getByText('PyMuPDF 1.28.0')).toBeInTheDocument()
+    expect(screen.getByText('2,139')).toBeInTheDocument()
+    expect(screen.getByText('normalized_top_left')).toBeInTheDocument()
   })
 
   it('explains the fixture boundary and restores the supported question', async () => {

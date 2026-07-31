@@ -1,9 +1,9 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M2 Reproducible Document Foundation**：在 M1 结构化回答与
-Claim-Level Citation 链路之下，增加版本化 Manifest、受控 PDF 摄入、
-SHA-256 校验、不可变对象存储和支持单 Range 的 Document Content API。
+**M3 Deterministic PDF Preflight and DocumentIR**：在 M2 不可变来源快照之上，
+增加精确版本锁定的 PyMuPDF 快速路径、页级预检、Block 提取、旋转标准化、
+归一化 BBox、结构质量状态和内容寻址的 DocumentIR。
 
 当前仍是固定研究问题，**不宣称已经实现检索、模型生成或完整 RAG**。
 
@@ -28,7 +28,11 @@ React Research Workbench
 → controlled worker acquisition
 → SHA-256 verified immutable PDF
 → GET document metadata / full or ranged content
-→ selected evidence folio with snapshot availability
+→ exact PyMuPDF runtime and committed parser config
+→ deterministic page/block DocumentIR
+→ immutable local or MinIO derived artifact
+→ GET compact parse state
+→ selected evidence folio with source and parse audit cards
 ```
 
 已经实现：
@@ -41,10 +45,18 @@ React Research Workbench
 - 本地文件系统与 MinIO `DocumentObjectStore` Adapter；
 - 文档元数据和 PDF Content API；
 - 完整响应、单 Byte Range、不可变 Cache Header 和 ETag；
+- PyMuPDF `1.28.0` 与 `pymupdf-v1` 配置双重锁定；
+- `Document → Page → Block → Artifact` 的 Parser-independent DocumentIR；
+- PDF 页索引、用户页码、PDF Page Label、源旋转和页面尺寸分离；
+- 按渲染方向标准化的 `[0, 1]` 左上角坐标；
+- Canonical UTF-8 JSON、DocumentIR Hash 和幂等派生对象键；
+- 本地文件系统与 MinIO `DocumentIRStore` Adapter；
+- `PARSED` / `PARTIALLY_PARSED` 结构质量状态及明确失败码；
+- 文档解析状态 API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
 - 三栏 Research Workbench；
-- Claim 与 Evidence Panel 联动、来源 Hash 与快照状态；
+- Claim 与 Evidence Panel 联动、来源 Hash、快照状态和 Parser 审计卡；
 - 加载、错误、空状态和 Fixture 边界提示；
 - 桌面端与移动端响应式布局；
 - API、Worker、存储、前端交互和 Contract Drift 测试。
@@ -67,20 +79,34 @@ React Research Workbench
 319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4
 ```
 
-源 PDF 不提交到仓库。只有显式执行摄入命令时，Worker 才会下载并验证它；
-本地文件写入 Git 已忽略的 `data/raw/`，Compose 默认写入 MinIO。
+源 PDF 和派生 DocumentIR 都不提交到仓库。只有显式执行 Worker 命令时才会
+下载或解析；本地文件写入 Git 已忽略的 `data/raw/`，Compose 默认写入 MinIO。
 
-## Explicit M2 boundary
+当前真实 Fixture 在 PyMuPDF `1.28.0` / `pymupdf-v1` 下已验证：
+
+```text
+PDF pages:       121
+Text blocks:     2,139
+Parse status:    PARSED
+Parse quality:   1.0 structural score
+Citation:        PDF page 22 / pageIndex 21 / printed page 19
+```
+
+`parse_quality` 只表示当前配置下的结构提取完整性，不表示语义准确率。
+
+## Explicit M3 boundary
 
 当前没有实现：
 
-- PDF 解析、OCR、DocumentIR、页图或 BBox；
+- MinerU、OCR、Docling、VLM、Parser Router 或表格重建；
+- 页图、表格/图片 Artifact 物化；
 - Chunking、Embedding 或 Elasticsearch 检索；
 - BM25、Dense、RRF 或 Reranker；
 - PostgreSQL 文档/摄入任务持久化；
 - Worker Job、队列或 SSE；
 - LLM 或其他模型调用；
 - PDF.js、页码跳转或 Bounding Box 高亮；
+- 解析失败历史或 Worker Job 的 PostgreSQL 持久化；
 - 时序版本 RAG、Agent 或多模态分析。
 
 API 返回以下机器可读声明，防止界面误报能力：
@@ -99,8 +125,8 @@ API 返回以下机器可读声明，防止界面误报能力：
 ```text
 apps/web                              React/Vite workbench
 services/api                          FastAPI and M1 fixture service
-services/worker                       Worker shell and controlled ingestion CLI
-packages/python/alphalens-core        Manifest and object-store primitives
+services/worker                       Controlled ingestion and parsing CLIs
+packages/python/alphalens-core        Manifest, DocumentIR, and storage primitives
 packages/python/alphalens-eval        Evaluation package
 packages/typescript/api-client        Generated OpenAPI client
 data/manifests                        Public-source provenance
@@ -147,7 +173,30 @@ status = ALREADY_PRESENT
 
 Normal tests never call the live public source.
 
-## Run the M2 slice
+## Parse the acquired source
+
+The parsing command accepts the same safe Manifest filename and never accepts a
+caller-provided path:
+
+```powershell
+uv run python -m alphalens_worker.parsing `
+  --manifest apple-2024-10k.fixture.json
+```
+
+First success:
+
+```text
+artifact_status = STORED
+parse_status = PARSED
+```
+
+Repeated execution resolves the same source/config cache key:
+
+```text
+artifact_status = ALREADY_PRESENT
+```
+
+## Run the M3 slice
 
 API:
 
@@ -169,9 +218,9 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-Run the prefilled question, select the `E1 / PDF 21` citation, and inspect the
-server-resolved evidence folio. When local acquisition has completed, the folio also
-offers the AlphaLens snapshot URL.
+Run the prefilled question, select the `E1 / PDF 22` citation, and inspect the
+server-resolved evidence folio. When local acquisition and parsing have completed, the
+folio shows both the immutable source record and the exact DocumentIR parser contract.
 
 ## Docker Compose and MinIO
 
@@ -181,6 +230,9 @@ Compose uses MinIO for document objects by default:
 docker compose up -d --build --wait
 docker compose run --rm --no-deps worker `
   uv run --no-sync python -m alphalens_worker.ingestion `
+  --manifest apple-2024-10k.fixture.json
+docker compose run --rm --no-deps worker `
+  uv run --no-sync python -m alphalens_worker.parsing `
   --manifest apple-2024-10k.fixture.json
 ```
 
@@ -193,6 +245,7 @@ GET  /api/v1/health/live
 GET  /api/v1/health/ready
 GET  /api/v1/documents/{document_id}
 GET  /api/v1/documents/{document_id}/content
+GET  /api/v1/documents/{document_id}/parse
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -238,17 +291,17 @@ Or:
 
 ## Next milestone
 
-The next slice should preserve the immutable source identity while adding deterministic
-PDF preflight and DocumentIR:
+The next slice should consume only DocumentIR and add versioned, deterministic
+parent-child context units:
 
 ```text
-validated source PDF
-→ page count and page-label preflight
-→ parser version
-→ page/block DocumentIR
-→ parse quality and failure state
-→ Citation locator regression checks
+DocumentIR Hash
+→ structure-aware parent boundaries
+→ smaller child retrieval units
+→ stable parent/child IDs
+→ chunk configuration version
+→ chunk regression and coverage checks
 ```
 
-Do not add embeddings or retrieval until page identity and parser output are
-reproducible.
+Embedding and Elasticsearch indexing should remain a later, separately measurable
+slice rather than being mixed into the first Chunk contract.

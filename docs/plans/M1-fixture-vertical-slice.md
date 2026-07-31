@@ -30,7 +30,7 @@ Use one immutable public filing fixture:
 - Source: Apple Investor Relations filing PDF
 - Research question: the size of the additional share repurchase authorization
   announced in May 2024
-- Locator: PDF page 21, printed page 19
+- Locator: PDF page 22, printed page 19
 
 Only a short server-owned quote and provenance metadata are committed. The source PDF
 is not downloaded or redistributed in M1.

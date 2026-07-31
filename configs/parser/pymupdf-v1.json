@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "config_version": "pymupdf-v1",
+  "parser_name": "PyMuPDF",
+  "parser_version": "1.28.0",
+  "extraction_mode": "blocks",
+  "sort_reading_order": true,
+  "coordinate_system": "normalized_top_left",
+  "coordinate_precision": 6,
+  "quality_thresholds": {
+    "minimum_text_characters_per_page": 20,
+    "maximum_low_text_page_ratio": 0.35,
+    "maximum_invalid_bbox_ratio": 0.01
+  },
+  "quality_weights": {
+    "page_success": 0.5,
+    "text_coverage": 0.3,
+    "bbox_validity": 0.2
+  }
+}

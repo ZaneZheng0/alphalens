@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M3 Deterministic PDF Preflight and DocumentIR — complete
+> Current milestone: M4 Deterministic Parent-Child Context Units — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -79,15 +79,39 @@
 | Parser failure persistence | ⬜ | PostgreSQL job/failure history remains a later milestone |
 | GitHub Actions | ✅ | Draft PR run `30628816733` passed all four jobs |
 
+## M4 Deterministic Parent-Child Context Units
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Versioned ChunkConfig | ✅ | `parent-child-v1`; full canonical config fingerprint |
+| Boundary budget | ✅ | Dependency-free `unicode-budget` `1.0`; exact model tokens explicitly false |
+| Boilerplate filtering | ✅ | Top/bottom coordinate bands plus three-page normalized repetition threshold |
+| Structure fallback | ✅ | Parser Section Path first; deterministic PART/Item/generic heading fallback |
+| Parent contexts | ✅ | Section-aware, multi-page capable, maximum 2,500 budget units |
+| Child contexts | ✅ | Page-local, Parent-local, maximum 700 budget units |
+| Recursive fallback | ✅ | Deterministic paragraph/line/sentence/clause/whitespace boundary hierarchy |
+| Overlap boundary | ✅ | Only forced long Source Span splits may overlap; synthetic regression verifies it |
+| Source traceability | ✅ | Ordered Block IDs, character offsets, page identity, and normalized BBoxes |
+| Contextual Prefix | ✅ | Manifest-owned deterministic metadata, independent `v1`, included in content Hash |
+| Canonical ChunkSet | ✅ | Stable UTF-8 JSON, deterministic IDs, no wall-clock timestamp |
+| Derived cache identity | ✅ | DocumentIR SHA-256 + full ChunkConfig fingerprint |
+| Idempotent storage | ✅ | Local and MinIO `STORED`, then `ALREADY_PRESENT` |
+| Chunk metadata API | ✅ | `GET /api/v1/documents/{document_id}/chunks` |
+| Evidence Folio chunk UI | 🧪 | Parent/Child counts, Child max, tokenizer, prefix version, and disclosure card |
+| Real Apple regression | ✅ | 238 Parents, 394 Children, 57 boilerplate Blocks excluded, included coverage 1.0 |
+| Citation regression | ✅ | Buyback quote appears in exactly one Child on PDF 22 / pageIndex 21 / Block 27 |
+| GitHub Actions | ✅ | Draft PR run `30636255199` passed all four jobs |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally not completed after M3:
+The following PRD capabilities are intentionally not completed after M4:
 
 | Capability | Status |
 |---|---|
 | Public-data ingestion | 🧪 Single allowlisted document and explicit CLI only |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
-| Chunking and embedding | ⬜ |
+| Deterministic Parent-Child Chunking | ✅ Text-only annual-report profile |
+| Embedding and vector indexing | ⬜ |
 | Elasticsearch retrieval | ⬜ |
 | Temporal/version RAG | ⬜ |
 | Agent state machine and tools | ⬜ |
@@ -241,19 +265,73 @@ Known non-blocking observation:
 - Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
   compatibility path.
 
+## M4 verification snapshot
+
+Verified locally on 2026-07-31:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 2 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 56 tests passed |
+| OpenAPI and TypeScript regeneration stability | Passed; generated file hashes unchanged |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed; images include ChunkConfig and M4 code |
+| `docker compose up -d --wait --wait-timeout 360` | Passed; all six services healthy/running |
+| Local ChunkSet | `STORED`, then `ALREADY_PRESENT` |
+| MinIO ChunkSet | `STORED`, then `ALREADY_PRESENT` |
+| Chunk API state transition | `NOT_STARTED` before Worker; `CHUNKED` after verified write |
+| ChunkConfig fingerprint | `31e07fd44cc95818b6d90100b3a3a89e20cfbe42f0824de647aa649758a7d7e8` |
+| Real Apple ChunkSet SHA-256 | `bfc5b1219385a701b87dea23fe32328e3e2d4988d869eeba91d1f7268f73511c` |
+| Real Apple ChunkSet | 2,423,112 bytes; 238 Parents; 394 Children |
+| Child budgets | Maximum content 698; maximum contextualized 751 budget units |
+| Boilerplate and coverage | 57 Blocks excluded; 344,095 / 344,095 included non-whitespace characters represented |
+| Citation regression | Exactly one Child; PDF 22; pageIndex 21; Block `...p0022_b0027` |
+| Desktop browser interaction | Passed; Context Units card displayed verified MinIO API values |
+| Desktop horizontal overflow | None; document width equaled viewport width |
+| 390px responsive overflow check | Passed; document width equaled 390px viewport |
+| Browser console warnings/errors | None |
+| GitHub Actions run `30636255199` | Passed Frontend, Python, Contract drift, and Docker Compose |
+
+Known M4 boundaries:
+
+- `unicode-budget-v1` is a deterministic boundary budget, not a model tokenizer.
+- The real Apple DocumentIR contains no single text Block above the Child maximum, so
+  forced-overlap behavior is verified by deterministic synthetic regressions rather
+  than claimed from the Apple output.
+- Heading fallback is heuristic because M3 does not preserve font/style hierarchy.
+- Parent/Child IDs intentionally change when DocumentIR or ChunkConfig changes.
+- Table and chart special handling remains unavailable because M3 emits no ArtifactIR
+  table/chart objects.
+- ChunkSet is generated by an explicit CLI; PostgreSQL job history, queues, and retries
+  remain later work.
+- No embedding, Elasticsearch indexing, retrieval, reranking, or model call occurs.
+
+Known non-blocking observations:
+
+- Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
+  compatibility path.
+- The in-app browser captured the desktop result normally; its screenshot command timed
+  out after applying a 390px viewport override. DOM geometry still verified no horizontal
+  overflow, all M4 content was present, and the browser console remained clean.
+
 ## Next milestone
 
-M4 should consume only the parser-independent DocumentIR and add deterministic,
-versioned parent-child context units:
+M5 should consume only canonical Child contexts and add a separately versioned
+Embedding and Elasticsearch indexing contract:
 
 ```text
-DocumentIR Hash
-→ structure-aware parent boundaries
-→ smaller child retrieval units
-→ stable parent/child IDs
-→ chunk configuration version
-→ chunk regression and coverage checks
+ChunkSet Hash
+→ measured embedding-model selection
+→ model-specific tokenizer/config identity
+→ deterministic embedding cache
+→ Elasticsearch mapping and alias version
+→ index integrity and rebuild checks
 ```
 
-Embedding and Elasticsearch indexing should remain a later, separately measurable
-slice rather than being mixed into the first Chunk contract.
+Hybrid retrieval, RRF, reranking, and retrieval-quality claims should remain a later
+Gold Dataset-backed milestone rather than being mixed into index construction.

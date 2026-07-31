@@ -12,6 +12,8 @@ export type CitationDetail =
   AlphaLensApiComponents['schemas']['CitationDetail']
 export type DocumentParseDetail =
   AlphaLensApiComponents['schemas']['DocumentParseDetail']
+export type DocumentChunkDetail =
+  AlphaLensApiComponents['schemas']['DocumentChunkDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -99,6 +101,28 @@ export async function fetchDocumentParse(
 
   if (!result.data) {
     throw new ResearchApiError('文档解析状态无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchDocumentChunks(
+  documentId: string,
+): Promise<DocumentChunkDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/documents/{document_id}/chunks',
+    {
+      params: {
+        path: {
+          document_id: documentId,
+        },
+      },
+    },
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('文档 Context Units 状态无法验证。')
   }
 
   return result.data

@@ -1,5 +1,11 @@
 """FastAPI application factory."""
 
+from alphalens_core.chunks import (
+    ChunkSetStore,
+    LocalChunkSetStore,
+    MinioChunkSetStore,
+    load_chunk_config,
+)
 from alphalens_core.documents import (
     DocumentIRStore,
     DocumentManifestCatalog,
@@ -12,6 +18,7 @@ from alphalens_core.documents import (
 )
 from fastapi import APIRouter, FastAPI
 
+from alphalens_api.documents.chunking import DocumentChunkService
 from alphalens_api.documents.parsing import (
     DocumentParseService,
 )
@@ -66,6 +73,31 @@ def build_document_parse_service(
     )
 
 
+def build_chunk_set_store(settings: Settings) -> ChunkSetStore:
+    if settings.object_store_backend == "local":
+        return LocalChunkSetStore(settings.local_object_store_root)
+    return MinioChunkSetStore(
+        endpoint=settings.minio_endpoint,
+        access_key=settings.minio_access_key,
+        secret_key=settings.minio_secret_key,
+        bucket_name=settings.minio_document_bucket,
+        secure=settings.minio_secure,
+    )
+
+
+def build_document_chunk_service(
+    settings: Settings,
+    document_service: DocumentService,
+) -> DocumentChunkService:
+    return DocumentChunkService(
+        document_service=document_service,
+        document_ir_store=build_document_ir_store(settings),
+        chunk_set_store=build_chunk_set_store(settings),
+        parser_config=load_pdf_parser_config(settings.parser_config_path),
+        chunk_config=load_chunk_config(settings.chunk_config_path),
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -105,19 +137,19 @@ def create_app(
     settings: Settings | None = None,
     document_service: DocumentService | None = None,
     document_parse_service: DocumentParseService | None = None,
+    document_chunk_service: DocumentChunkService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
     resolved_settings = settings or get_settings()
-    resolved_document_service = document_service or build_document_service(
-        resolved_settings
+    resolved_document_service = document_service or build_document_service(resolved_settings)
+    resolved_document_parse_service = document_parse_service or build_document_parse_service(
+        resolved_settings,
+        resolved_document_service,
     )
-    resolved_document_parse_service = (
-        document_parse_service
-        or build_document_parse_service(
-            resolved_settings,
-            resolved_document_service,
-        )
+    resolved_document_chunk_service = document_chunk_service or build_document_chunk_service(
+        resolved_settings,
+        resolved_document_service,
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -133,6 +165,7 @@ def create_app(
         create_document_router(
             resolved_document_service,
             resolved_document_parse_service,
+            resolved_document_chunk_service,
         ),
         prefix=resolved_settings.api_prefix,
     )

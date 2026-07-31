@@ -1,5 +1,10 @@
 """Worker storage adapter construction from one trusted settings object."""
 
+from alphalens_core.chunks import (
+    ChunkSetStore,
+    LocalChunkSetStore,
+    MinioChunkSetStore,
+)
 from alphalens_core.documents import (
     DocumentIRStore,
     DocumentObjectStore,
@@ -32,6 +37,20 @@ def build_document_ir_store(settings: WorkerSettings) -> DocumentIRStore:
     if settings.object_store_backend == "local":
         return LocalDocumentIRStore(settings.local_object_store_root)
     return MinioDocumentIRStore(
+        endpoint=settings.minio_endpoint,
+        access_key=settings.minio_access_key,
+        secret_key=settings.minio_secret_key,
+        bucket_name=settings.minio_document_bucket,
+        secure=settings.minio_secure,
+    )
+
+
+def build_chunk_set_store(settings: WorkerSettings) -> ChunkSetStore:
+    """Build the canonical derived-ChunkSet store."""
+
+    if settings.object_store_backend == "local":
+        return LocalChunkSetStore(settings.local_object_store_root)
+    return MinioChunkSetStore(
         endpoint=settings.minio_endpoint,
         access_key=settings.minio_access_key,
         secret_key=settings.minio_secret_key,

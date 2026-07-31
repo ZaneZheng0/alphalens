@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 
 import {
   fetchCitationDetail,
+  fetchDocumentChunks,
   fetchDocumentParse,
   ResearchApiError,
   runFixtureResearch,
@@ -152,6 +153,16 @@ function EvidencePanel() {
         throw new ResearchApiError('尚未解析文档身份。')
       }
       return fetchDocumentParse(parsedDocumentId)
+    },
+    enabled: parsedDocumentId !== null,
+  })
+  const chunkQuery = useQuery({
+    queryKey: ['document-chunks', parsedDocumentId],
+    queryFn: () => {
+      if (!parsedDocumentId) {
+        throw new ResearchApiError('尚未解析文档身份。')
+      }
+      return fetchDocumentChunks(parsedDocumentId)
     },
     enabled: parsedDocumentId !== null,
   })
@@ -312,6 +323,86 @@ function EvidencePanel() {
             ) : null}
           </div>
 
+          <div
+            className="chunk-record"
+            data-status={
+              chunkQuery.isError
+                ? 'UNAVAILABLE'
+                : (chunkQuery.data?.status ?? 'PENDING')
+            }
+          >
+            <div className="chunk-record__heading">
+              <div>
+                <span>Context units</span>
+                <strong>
+                  {chunkQuery.isPending
+                    ? 'VERIFYING'
+                    : chunkQuery.isError
+                      ? 'UNAVAILABLE'
+                      : chunkQuery.data?.status}
+                </strong>
+              </div>
+              {chunkQuery.data ? (
+                <code>{chunkQuery.data.chunking.configVersion}</code>
+              ) : null}
+            </div>
+
+            {chunkQuery.isError ? (
+              <p className="chunk-record__message">
+                ChunkSet 状态无法验证；DocumentIR 与来源快照仍可独立检查。
+              </p>
+            ) : null}
+
+            {chunkQuery.data?.status === 'NOT_STARTED' ? (
+              <p className="chunk-record__message">
+                {chunkQuery.data.parseAvailable
+                  ? 'DocumentIR 已就绪，但尚未生成与当前 ChunkConfig 匹配的 ChunkSet。'
+                  : '需要先生成当前 Parser 版本对应的 DocumentIR。'}
+              </p>
+            ) : null}
+
+            {chunkQuery.data?.artifactAvailable ? (
+              <>
+                <dl className="chunk-metrics">
+                  <div>
+                    <dt>Parents</dt>
+                    <dd>
+                      {chunkQuery.data.parentCount?.toLocaleString('en-US')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Children</dt>
+                    <dd>
+                      {chunkQuery.data.childCount?.toLocaleString('en-US')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Child max</dt>
+                    <dd>
+                      {chunkQuery.data.maximumChildUnits?.toLocaleString(
+                        'en-US',
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="chunk-contract">
+                  <span>Parent → Child</span>
+                  <span>
+                    {chunkQuery.data.chunking.tokenizerName}{' '}
+                    {chunkQuery.data.chunking.tokenizerVersion}
+                  </span>
+                  <span>
+                    prefix {chunkQuery.data.chunking.contextPrefixVersion}
+                  </span>
+                </div>
+                <p className="chunk-record__disclosure">
+                  Budget units, not model tokens · deterministic prefix · no
+                  retrieval
+                </p>
+              </>
+            ) : null}
+          </div>
+
           <div className="source-actions">
             {citationQuery.data.document.contentAvailable ? (
               <a
@@ -341,8 +432,8 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M3 已生成版本锁定的 DocumentIR 与归一化 BBox；PDF.js 页面渲染和
-            交互高亮仍未启用。
+            M4 已生成版本锁定的 DocumentIR 与 Parent-Child Context
+            Units；Embedding、检索、PDF.js 页面渲染和交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -353,13 +444,13 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M3</span>
+      <span className="empty-index">M4</span>
       <div>
-        <h2>先让页码与坐标可复现，再增加检索复杂度。</h2>
+        <h2>先让上下文边界可复现，再增加检索复杂度。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
-          服务端 Citation、来源快照和确定性 DocumentIR 状态。不会调用模型或
-          向量数据库。
+          服务端 Citation、来源快照、DocumentIR 与 Parent-Child
+          ChunkSet 状态。不会调用模型或向量数据库。
         </p>
       </div>
     </section>
@@ -408,14 +499,15 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M3 / deterministic document IR</p>
+          <p className="eyebrow">M4 / deterministic context units</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
           </h1>
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
-            Fixture，并用 Manifest、SHA-256 与精确 Parser 版本固定证据位置。
+            Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
+            版本固定证据位置和上下文边界。
           </p>
         </div>
 
@@ -436,6 +528,7 @@ export function ResearchWorkbench() {
               <span>1 document</span>
               <span>SHA-256 verified</span>
               <span>DocumentIR parsed</span>
+              <span>Parent-Child chunked</span>
               <span>No retrieval</span>
               <span>No model</span>
             </div>

@@ -48,6 +48,39 @@ const documentParse = {
   semanticAccuracyEvaluated: false,
 } as const
 
+const documentChunks = {
+  documentId: 'document_apple_2024_10k',
+  sourceHash:
+    'sha256:319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4',
+  sourceAvailable: true,
+  parseAvailable: true,
+  artifactAvailable: true,
+  status: 'CHUNKED',
+  chunking: {
+    configVersion: 'parent-child-v1',
+    fingerprint:
+      '31e07fd44cc95818b6d90100b3a3a89e20cfbe42f0824de647aa649758a7d7e8',
+    strategy: 'structure_aware_parent_child',
+    tokenizerName: 'unicode-budget',
+    tokenizerVersion: '1.0',
+    exactModelTokens: false,
+    contextPrefixVersion: 'v1',
+  },
+  documentIrHash:
+    'sha256:27e3d34d154b73ab5e96bc19c35fb43fafceb1e6d3a518453d32469cc4e77d0d',
+  chunkSetHash:
+    'sha256:bfc5b1219385a701b87dea23fe32328e3e2d4988d869eeba91d1f7268f73511c',
+  sourceTextBlockCount: 2139,
+  includedTextBlockCount: 2082,
+  excludedBoilerplateBlockCount: 57,
+  parentCount: 238,
+  childCount: 394,
+  maximumChildUnits: 698,
+  maximumContextualizedChildUnits: 751,
+  forcedOverlapChildCount: 0,
+  representedSourceCharacterRatio: 1,
+} as const
+
 const document = {
   documentId: 'document_apple_2024_10k',
   companyCode: 'AAPL',
@@ -132,7 +165,7 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M3 research workbench', () => {
+describe('AlphaLens M4 research workbench', () => {
   let rejectResearchRequest = false
 
   beforeEach(() => {
@@ -203,6 +236,13 @@ describe('AlphaLens M3 research workbench', () => {
             return Promise.resolve(jsonResponse(documentParse))
           }
 
+          if (
+            request.pathname ===
+            `/api/v1/documents/${document.documentId}/chunks`
+          ) {
+            return Promise.resolve(jsonResponse(documentChunks))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -250,6 +290,13 @@ describe('AlphaLens M3 research workbench', () => {
     expect(screen.getByText('PyMuPDF 1.28.0')).toBeInTheDocument()
     expect(screen.getByText('2,139')).toBeInTheDocument()
     expect(screen.getByText('normalized_top_left')).toBeInTheDocument()
+    expect(await screen.findByText('CHUNKED')).toBeInTheDocument()
+    expect(screen.getByText('238')).toBeInTheDocument()
+    expect(screen.getByText('394')).toBeInTheDocument()
+    expect(screen.getByText('parent-child-v1')).toBeInTheDocument()
+    expect(
+      screen.getByText(/Budget units, not model tokens/),
+    ).toBeInTheDocument()
   })
 
   it('explains the fixture boundary and restores the supported question', async () => {

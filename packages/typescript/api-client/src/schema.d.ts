@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/chunks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document Chunks */
+        get: operations["get_document_chunks_api_v1_documents__document_id__chunks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/tasks": {
         parameters: {
             query?: never;
@@ -173,6 +190,39 @@ export interface components {
             detail: components["schemas"]["ApiErrorDetail"];
         };
         /**
+         * ChunkingIdentityDetail
+         * @description Expected versioned strategy and non-model boundary budget.
+         */
+        ChunkingIdentityDetail: {
+            /** Configversion */
+            configVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Strategy
+             * @constant
+             */
+            strategy: "structure_aware_parent_child";
+            /**
+             * Tokenizername
+             * @constant
+             */
+            tokenizerName: "unicode-budget";
+            /**
+             * Tokenizerversion
+             * @constant
+             */
+            tokenizerVersion: "1.0";
+            /**
+             * Exactmodeltokens
+             * @default false
+             * @constant
+             */
+            exactModelTokens: false;
+            /** Contextprefixversion */
+            contextPrefixVersion: string;
+        };
+        /**
          * Citation
          * @description Server-resolved source location for one claim.
          */
@@ -218,6 +268,50 @@ export interface components {
              * @enum {string}
              */
             supportStatus: "SUPPORTED" | "PARTIALLY_SUPPORTED" | "CONFLICTED";
+        };
+        /**
+         * DocumentChunkDetail
+         * @description Compact ChunkSet state without exposing internal object keys or content.
+         */
+        DocumentChunkDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Sourcehash */
+            sourceHash: string;
+            /** Sourceavailable */
+            sourceAvailable: boolean;
+            /** Parseavailable */
+            parseAvailable: boolean;
+            /** Artifactavailable */
+            artifactAvailable: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "NOT_STARTED" | "CHUNKED";
+            chunking: components["schemas"]["ChunkingIdentityDetail"];
+            /** Documentirhash */
+            documentIrHash?: string | null;
+            /** Chunksethash */
+            chunkSetHash?: string | null;
+            /** Sourcetextblockcount */
+            sourceTextBlockCount?: number | null;
+            /** Includedtextblockcount */
+            includedTextBlockCount?: number | null;
+            /** Excludedboilerplateblockcount */
+            excludedBoilerplateBlockCount?: number | null;
+            /** Parentcount */
+            parentCount?: number | null;
+            /** Childcount */
+            childCount?: number | null;
+            /** Maximumchildunits */
+            maximumChildUnits?: number | null;
+            /** Maximumcontextualizedchildunits */
+            maximumContextualizedChildUnits?: number | null;
+            /** Forcedoverlapchildcount */
+            forcedOverlapChildCount?: number | null;
+            /** Representedsourcecharacterratio */
+            representedSourceCharacterRatio?: number | null;
         };
         /**
          * DocumentDetail
@@ -727,6 +821,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentParseDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_document_chunks_api_v1_documents__document_id__chunks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentChunkDetail"];
                 };
             };
             /** @description Not Found */

@@ -1,6 +1,6 @@
 # M3 Plan: Deterministic PDF Preflight and DocumentIR
 
-- Status: Local verification complete; CI pending
+- Status: Complete
 - Date: 2026-07-31
 - Branch: `codex/m3-document-ir`
 - Base branch: `codex/m2-document-foundation`

@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M3 Deterministic PDF Preflight and DocumentIR — locally verified; CI pending
+> Current milestone: M3 Deterministic PDF Preflight and DocumentIR — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -77,7 +77,7 @@
 | Citation locator correction | ✅ | Real PDF verifies page 22, pageIndex 21, printed page 19, Block 27, and two quote Rects |
 | Evidence Folio parse UI | 🧪 | Parser/config, page/Block counts, quality disclosure, and coordinate contract |
 | Parser failure persistence | ⬜ | PostgreSQL job/failure history remains a later milestone |
-| GitHub Actions | 🚧 | Draft PR CI pending |
+| GitHub Actions | ✅ | Draft PR run `30628816733` passed all four jobs |
 
 ## Product capabilities
 
@@ -220,6 +220,7 @@ Verified locally on 2026-07-31:
 | Desktop browser interaction | Passed |
 | Desktop horizontal overflow | None; document width stayed within viewport |
 | Browser console errors | None |
+| GitHub Actions run `30628816733` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M3 boundaries:
 

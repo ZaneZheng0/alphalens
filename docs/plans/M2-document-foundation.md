@@ -1,6 +1,6 @@
 # M2 Plan: Reproducible Document Foundation
 
-- Status: Locally complete; GitHub Actions pending
+- Status: Complete
 - Date: 2026-07-31
 - Branch: `codex/m2-document-foundation`
 - Base branch: `codex/m1-fixture-vertical-slice`

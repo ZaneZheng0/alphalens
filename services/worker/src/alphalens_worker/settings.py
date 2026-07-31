@@ -24,6 +24,8 @@ class WorkerSettings(BaseSettings):
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")
     document_staging_directory: Path = Path("data/raw/.staging")
+    document_parse_staging_directory: Path = Path("data/raw/.parse-staging")
+    parser_config_path: Path = Path("configs/parser/pymupdf-v1.json")
     document_source_allowed_hosts: str = "s2.q4cdn.com"
     document_source_max_bytes: int = 64 * 1024 * 1024
     document_source_timeout_seconds: float = 45.0

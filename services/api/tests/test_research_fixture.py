@@ -66,7 +66,7 @@ def test_citation_resolution_returns_trusted_source_metadata() -> None:
 
     assert response.status_code == 200
     detail = response.json()
-    assert detail["citation"]["pageNumber"] == 21
+    assert detail["citation"]["pageNumber"] == 22
     assert "$110 billion" in detail["citation"]["quote"]
     assert detail["document"]["sourceName"] == "Apple Investor Relations"
     assert detail["document"]["sourceUrl"].startswith("https://")

@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 
 import {
   fetchCitationDetail,
+  fetchDocumentParse,
   ResearchApiError,
   runFixtureResearch,
   SUPPORTED_RESEARCH_QUERY,
@@ -143,6 +144,17 @@ function EvidencePanel() {
     },
     enabled: selectedCitationId !== null,
   })
+  const parsedDocumentId = citationQuery.data?.document.documentId ?? null
+  const parseQuery = useQuery({
+    queryKey: ['document-parse', parsedDocumentId],
+    queryFn: () => {
+      if (!parsedDocumentId) {
+        throw new ResearchApiError('尚未解析文档身份。')
+      }
+      return fetchDocumentParse(parsedDocumentId)
+    },
+    enabled: parsedDocumentId !== null,
+  })
 
   return (
     <aside className="evidence-panel" aria-labelledby="evidence-heading">
@@ -222,6 +234,84 @@ function EvidencePanel() {
             </code>
           </div>
 
+          <div
+            className="parse-record"
+            data-status={
+              parseQuery.isError
+                ? 'UNAVAILABLE'
+                : (parseQuery.data?.status ?? 'PENDING')
+            }
+          >
+            <div className="parse-record__heading">
+              <div>
+                <span>DocumentIR</span>
+                <strong>
+                  {parseQuery.isPending
+                    ? 'VERIFYING'
+                    : parseQuery.isError
+                      ? 'UNAVAILABLE'
+                      : parseQuery.data?.status}
+                </strong>
+              </div>
+              {parseQuery.data ? (
+                <code>
+                  {parseQuery.data.parser.name}{' '}
+                  {parseQuery.data.parser.version}
+                </code>
+              ) : null}
+            </div>
+
+            {parseQuery.isError ? (
+              <p className="parse-record__message">
+                解析制品状态无法验证；来源快照仍可独立检查。
+              </p>
+            ) : null}
+
+            {parseQuery.data?.status === 'NOT_STARTED' ? (
+              <p className="parse-record__message">
+                来源已固定，但尚未生成与当前 Parser 版本匹配的 DocumentIR。
+              </p>
+            ) : null}
+
+            {parseQuery.data?.artifactAvailable ? (
+              <>
+                <dl className="parse-metrics">
+                  <div>
+                    <dt>Pages</dt>
+                    <dd>
+                      {parseQuery.data.pageCount?.toLocaleString('en-US')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Text blocks</dt>
+                    <dd>
+                      {parseQuery.data.textBlockCount?.toLocaleString(
+                        'en-US',
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Structural</dt>
+                    <dd>
+                      {parseQuery.data.parseQuality === null
+                        ? '—'
+                        : `${(parseQuery.data.parseQuality * 100).toFixed(1)}%`}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="parse-contract">
+                  <span>{parseQuery.data.coordinateSystem}</span>
+                  <span>
+                    config {parseQuery.data.parser.configVersion}
+                  </span>
+                </div>
+                <p className="parse-record__disclosure">
+                  结构质量只衡量提取完整性；未评估语义准确率。
+                </p>
+              </>
+            ) : null}
+          </div>
+
           <div className="source-actions">
             {citationQuery.data.document.contentAvailable ? (
               <a
@@ -251,8 +341,8 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M2 已验证 Manifest、SHA-256 和 PDF Content API；PDF.js、解析与
-            Bounding Box 高亮仍未启用。
+            M3 已生成版本锁定的 DocumentIR 与归一化 BBox；PDF.js 页面渲染和
+            交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -263,12 +353,13 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M2</span>
+      <span className="empty-index">M3</span>
       <div>
-        <h2>先固定文档身份，再增加检索复杂度。</h2>
+        <h2>先让页码与坐标可复现，再增加检索复杂度。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
-          服务端 Citation 和内容寻址的来源快照。不会调用模型或向量数据库。
+          服务端 Citation、来源快照和确定性 DocumentIR 状态。不会调用模型或
+          向量数据库。
         </p>
       </div>
     </section>
@@ -317,14 +408,14 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M2 / reproducible document foundation</p>
+          <p className="eyebrow">M3 / deterministic document IR</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
           </h1>
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
-            Fixture，并用 Manifest 与 SHA-256 固定来源身份。
+            Fixture，并用 Manifest、SHA-256 与精确 Parser 版本固定证据位置。
           </p>
         </div>
 
@@ -344,6 +435,7 @@ export function ResearchWorkbench() {
             <div className="fixture-tags" aria-label="执行边界">
               <span>1 document</span>
               <span>SHA-256 verified</span>
+              <span>DocumentIR parsed</span>
               <span>No retrieval</span>
               <span>No model</span>
             </div>

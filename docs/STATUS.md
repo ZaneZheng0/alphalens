@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M2 Reproducible Document Foundation — complete
+> Current milestone: M3 Deterministic PDF Preflight and DocumentIR — locally verified; CI pending
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -60,16 +60,33 @@
 | Evidence Folio provenance UI | 🧪 | Snapshot status, compact SHA-256, local snapshot, and official-source actions |
 | MinIO integration | ✅ | Real source stored, inspected, and range-streamed through MinIO |
 | Full Compose startup | ✅ | Web, API, Worker, PostgreSQL, Elasticsearch, and MinIO reached healthy/running state |
-| GitHub Actions | ✅ | Draft PR run `30622731054` passed all four jobs |
+| GitHub Actions | ✅ | Draft PR run `30622799251` passed all four jobs |
+
+## M3 Deterministic PDF Preflight and DocumentIR
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Exact parser identity | ✅ | PyMuPDF `1.28.0`, committed `pymupdf-v1`, runtime mismatch fails closed |
+| Parser-independent DocumentIR | ✅ | Frozen Document/Page/Block/Artifact contracts in `alphalens-core` |
+| Deterministic coordinates | ✅ | Rendered-orientation normalized top-left BBox with committed 6-decimal precision |
+| Canonical derived artifact | ✅ | Stable UTF-8 JSON, sorted keys, no wall-clock timestamp, byte-level SHA-256 |
+| Derived cache identity | ✅ | Source SHA-256 + parser fingerprint object key |
+| Idempotent derived storage | ✅ | Local and MinIO `STORED`, then `ALREADY_PRESENT` with identical IR Hash |
+| Structural quality state | ✅ | `PARSED` / `PARTIALLY_PARSED`; explicit `FAILED` / `QUARANTINED` CLI failures |
+| Parse metadata API | ✅ | `GET /api/v1/documents/{document_id}/parse` |
+| Citation locator correction | ✅ | Real PDF verifies page 22, pageIndex 21, printed page 19, Block 27, and two quote Rects |
+| Evidence Folio parse UI | 🧪 | Parser/config, page/Block counts, quality disclosure, and coordinate contract |
+| Parser failure persistence | ⬜ | PostgreSQL job/failure history remains a later milestone |
+| GitHub Actions | 🚧 | Draft PR CI pending |
 
 ## Product capabilities
 
-The following PRD capabilities are intentionally not completed after M2:
+The following PRD capabilities are intentionally not completed after M3:
 
 | Capability | Status |
 |---|---|
 | Public-data ingestion | 🧪 Single allowlisted document and explicit CLI only |
-| DocumentIR and PDF parsing | ⬜ |
+| DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Chunking and embedding | ⬜ |
 | Elasticsearch retrieval | ⬜ |
 | Temporal/version RAG | ⬜ |
@@ -125,7 +142,6 @@ Verified locally on 2026-07-31:
 | Desktop browser interaction | Passed |
 | 390px responsive overflow check | Passed |
 | Browser console errors | None |
-| GitHub Actions run `30622731054` | Passed Frontend, Python, Contract drift, and Docker Compose |
 | GitHub Actions run `30617665673` | Passed (4 jobs) |
 
 Known M1 boundaries:
@@ -161,6 +177,7 @@ Verified locally on 2026-07-31:
 | Desktop browser interaction | Passed |
 | 390px responsive overflow check | Passed; no horizontal overflow |
 | Browser console errors | None |
+| GitHub Actions run `30622799251` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M2 boundaries:
 
@@ -176,18 +193,66 @@ Known non-blocking observation:
 - Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
   compatibility path.
 
+## M3 verification snapshot
+
+Verified locally on 2026-07-31:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 2 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 43 tests passed |
+| OpenAPI and TypeScript regeneration stability | Passed; generated file hashes unchanged |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed; image contains PyMuPDF `1.28.0` and parser config |
+| `docker compose up -d --wait --wait-timeout 360` | Passed; all six services healthy/running |
+| Local parse | `STORED`, then `ALREADY_PRESENT` |
+| MinIO parse | `STORED`, then `ALREADY_PRESENT` |
+| Real Apple DocumentIR | 121 pages, 2,139 text Blocks, 910,348 bytes |
+| Real Apple DocumentIR SHA-256 | `27e3d34d154b73ab5e96bc19c35fb43fafceb1e6d3a518453d32469cc4e77d0d` |
+| Citation locator regression | PDF 22, pageIndex 21, printed 19, Block `...p0022_b0027`, two normalized Rects |
+| Parse API through MinIO | `200 PARSED`, exact parser/config identity and IR Hash |
+| PDF Range API through MinIO | `206`, correct `Content-Range`, `%PDF-` prefix |
+| Desktop browser interaction | Passed |
+| Desktop horizontal overflow | None; document width stayed within viewport |
+| Browser console errors | None |
+
+Known M3 boundaries:
+
+- PyMuPDF is the only implemented parser; MinerU, OCR, Docling, table reconstruction,
+  page images, and VLM fallback are intentionally absent.
+- `parse_quality` is a deterministic structural health score, not semantic accuracy.
+- PDF Page Labels are preserved only when the PDF defines a label map. The Apple file
+  has no PDF label rules; printed page `19` is verified separately from the footer.
+- Parser failures are machine-readable CLI outcomes but are not yet persisted as
+  PostgreSQL jobs or failure history.
+- The API exposes compact parse metadata, not the full 910 KB DocumentIR payload.
+- PDF.js rendering and interactive BBox highlighting remain unimplemented.
+- The ResearchAnswer remains deterministic Fixture data and performs no retrieval or
+  model call.
+
+Known non-blocking observation:
+
+- Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
+  compatibility path.
+
 ## Next milestone
 
-M3 should add deterministic PDF preflight and DocumentIR behind the immutable source:
+M4 should consume only the parser-independent DocumentIR and add deterministic,
+versioned parent-child context units:
 
 ```text
-validated source PDF
-→ page count and page-label map
-→ parser configuration version
-→ page/block DocumentIR
-→ parse quality and failure state
-→ Citation locator regression checks
+DocumentIR Hash
+→ structure-aware parent boundaries
+→ smaller child retrieval units
+→ stable parent/child IDs
+→ chunk configuration version
+→ chunk regression and coverage checks
 ```
 
-M3 should still avoid embeddings and retrieval until parser output and page identity
-are deterministic.
+Embedding and Elasticsearch indexing should remain a later, separately measurable
+slice rather than being mixed into the first Chunk contract.

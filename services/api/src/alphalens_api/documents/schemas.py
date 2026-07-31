@@ -41,3 +41,33 @@ class DocumentDetail(DocumentApiModel):
     ingested_at: datetime | None = None
     content_url: str
     file_name: str
+
+
+class ParserIdentityDetail(DocumentApiModel):
+    """Expected exact parser identity for one derived artifact."""
+
+    name: str
+    version: str
+    config_version: str
+    fingerprint: str
+
+
+class DocumentParseDetail(DocumentApiModel):
+    """Compact parse state without exposing the full internal DocumentIR."""
+
+    document_id: str
+    source_hash: str
+    source_available: bool
+    artifact_available: bool
+    status: Literal["NOT_STARTED", "PARSED", "PARTIALLY_PARSED"]
+    parser: ParserIdentityDetail
+    coordinate_system: Literal["normalized_top_left"]
+    document_ir_hash: str | None = None
+    page_count: int | None = Field(default=None, ge=1)
+    text_block_count: int | None = Field(default=None, ge=0)
+    image_block_count: int | None = Field(default=None, ge=0)
+    low_text_page_count: int | None = Field(default=None, ge=0)
+    failed_page_count: int | None = Field(default=None, ge=0)
+    invalid_bbox_count: int | None = Field(default=None, ge=0)
+    parse_quality: float | None = Field(default=None, ge=0, le=1)
+    semantic_accuracy_evaluated: Literal[False] = False

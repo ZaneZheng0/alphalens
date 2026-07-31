@@ -7,11 +7,8 @@ from collections.abc import Sequence
 
 from alphalens_core.documents import (
     DocumentManifestCatalog,
-    DocumentObjectStore,
-    LocalDocumentObjectStore,
     ManifestCatalogError,
     ManifestNotFoundError,
-    MinioDocumentObjectStore,
 )
 from alphalens_core.documents.storage import DocumentObjectStoreError
 
@@ -22,6 +19,7 @@ from alphalens_worker.ingestion.source import (
     SourcePolicy,
 )
 from alphalens_worker.settings import WorkerSettings, get_worker_settings
+from alphalens_worker.storage import build_document_object_store
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -36,18 +34,6 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def build_object_store(settings: WorkerSettings) -> DocumentObjectStore:
-    if settings.object_store_backend == "local":
-        return LocalDocumentObjectStore(settings.local_object_store_root)
-    return MinioDocumentObjectStore(
-        endpoint=settings.minio_endpoint,
-        access_key=settings.minio_access_key,
-        secret_key=settings.minio_secret_key,
-        bucket_name=settings.minio_document_bucket,
-        secure=settings.minio_secure,
-    )
-
-
 def run_cli(
     arguments: Sequence[str] | None = None,
     *,
@@ -58,7 +44,7 @@ def run_cli(
     resolved_settings = settings or get_worker_settings()
     service = DocumentIngestionService(
         catalog=DocumentManifestCatalog(resolved_settings.manifest_directory),
-        object_store=build_object_store(resolved_settings),
+        object_store=build_document_object_store(resolved_settings),
         downloader=ControlledDocumentDownloader(
             SourcePolicy(
                 allowed_hosts=resolved_settings.source_allowed_host_set,

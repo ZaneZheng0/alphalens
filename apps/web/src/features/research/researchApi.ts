@@ -10,6 +10,8 @@ export type ResearchTaskSnapshot =
   AlphaLensApiComponents['schemas']['ResearchTaskSnapshot']
 export type CitationDetail =
   AlphaLensApiComponents['schemas']['CitationDetail']
+export type DocumentParseDetail =
+  AlphaLensApiComponents['schemas']['DocumentParseDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -75,6 +77,28 @@ export async function fetchCitationDetail(
 
   if (!result.data) {
     throw new ResearchApiError('引用元数据无法解析。')
+  }
+
+  return result.data
+}
+
+export async function fetchDocumentParse(
+  documentId: string,
+): Promise<DocumentParseDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/documents/{document_id}/parse',
+    {
+      params: {
+        path: {
+          document_id: documentId,
+        },
+      },
+    },
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('文档解析状态无法验证。')
   }
 
   return result.data

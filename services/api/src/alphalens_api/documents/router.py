@@ -3,7 +3,11 @@
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import StreamingResponse
 
-from alphalens_api.documents.schemas import DocumentDetail
+from alphalens_api.documents.parsing import (
+    DocumentParseIntegrityError,
+    DocumentParseService,
+)
+from alphalens_api.documents.schemas import DocumentDetail, DocumentParseDetail
 from alphalens_api.documents.service import (
     DocumentContentUnavailableError,
     DocumentNotFoundError,
@@ -13,7 +17,10 @@ from alphalens_api.documents.service import (
 from alphalens_api.errors import ApiErrorResponse
 
 
-def create_document_router(service: DocumentService) -> APIRouter:
+def create_document_router(
+    service: DocumentService,
+    parse_service: DocumentParseService,
+) -> APIRouter:
     """Bind document routes to one configured service instance."""
 
     router = APIRouter(tags=["documents"])
@@ -82,6 +89,26 @@ def create_document_router(service: DocumentService) -> APIRouter:
             headers=headers,
         )
 
+    def get_document_parse(document_id: str) -> DocumentParseDetail:
+        try:
+            return parse_service.get_document_parse(document_id)
+        except DocumentNotFoundError as error:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "document_not_found",
+                    "message": "该文档不存在于受信任 Manifest 目录中。",
+                },
+            ) from error
+        except DocumentParseIntegrityError as error:
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "code": "document_parse_integrity_error",
+                    "message": "解析制品与不可变来源或解析器身份冲突。",
+                },
+            ) from error
+
     router.add_api_route(
         "/documents/{document_id}",
         get_document,
@@ -98,6 +125,16 @@ def create_document_router(service: DocumentService) -> APIRouter:
             404: {"model": ApiErrorResponse},
             409: {"model": ApiErrorResponse},
             416: {"model": ApiErrorResponse},
+        },
+    )
+    router.add_api_route(
+        "/documents/{document_id}/parse",
+        get_document_parse,
+        methods=["GET"],
+        response_model=DocumentParseDetail,
+        responses={
+            404: {"model": ApiErrorResponse},
+            500: {"model": ApiErrorResponse},
         },
     )
     return router

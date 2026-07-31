@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     api_prefix: str = "/api/v1"
     manifest_directory: Path = Path("data/manifests")
+    parser_config_path: Path = Path("configs/parser/pymupdf-v1.json")
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")
     minio_endpoint: str = "127.0.0.1:9000"

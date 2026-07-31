@@ -180,6 +180,68 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/parse": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document Parse",
+        "operationId": "get_document_parse_api_v1_documents__document_id__parse_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentParseDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/research/tasks": {
       "post": {
         "tags": [
@@ -637,6 +699,157 @@
         "title": "DocumentDetail",
         "description": "Manifest provenance plus actual immutable-object availability."
       },
+      "DocumentParseDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "sourceAvailable": {
+            "type": "boolean",
+            "title": "Sourceavailable"
+          },
+          "artifactAvailable": {
+            "type": "boolean",
+            "title": "Artifactavailable"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "PARSED",
+              "PARTIALLY_PARSED"
+            ],
+            "title": "Status"
+          },
+          "parser": {
+            "$ref": "#/components/schemas/ParserIdentityDetail"
+          },
+          "coordinateSystem": {
+            "type": "string",
+            "const": "normalized_top_left",
+            "title": "Coordinatesystem"
+          },
+          "documentIrHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentirhash"
+          },
+          "pageCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagecount"
+          },
+          "textBlockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Textblockcount"
+          },
+          "imageBlockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imageblockcount"
+          },
+          "lowTextPageCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowtextpagecount"
+          },
+          "failedPageCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failedpagecount"
+          },
+          "invalidBboxCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalidbboxcount"
+          },
+          "parseQuality": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parsequality"
+          },
+          "semanticAccuracyEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Semanticaccuracyevaluated",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "sourceHash",
+          "sourceAvailable",
+          "artifactAvailable",
+          "status",
+          "parser",
+          "coordinateSystem"
+        ],
+        "title": "DocumentParseDetail",
+        "description": "Compact parse state without exposing the full internal DocumentIR."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -675,6 +888,35 @@
         ],
         "title": "HealthResponse",
         "description": "Health response shared by liveness and readiness endpoints."
+      },
+      "ParserIdentityDetail": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "configVersion",
+          "fingerprint"
+        ],
+        "title": "ParserIdentityDetail",
+        "description": "Expected exact parser identity for one derived artifact."
       },
       "ResearchAnswer": {
         "properties": {

@@ -1,13 +1,20 @@
 """FastAPI application factory."""
 
 from alphalens_core.documents import (
+    DocumentIRStore,
     DocumentManifestCatalog,
     DocumentObjectStore,
+    LocalDocumentIRStore,
     LocalDocumentObjectStore,
+    MinioDocumentIRStore,
     MinioDocumentObjectStore,
+    load_pdf_parser_config,
 )
 from fastapi import APIRouter, FastAPI
 
+from alphalens_api.documents.parsing import (
+    DocumentParseService,
+)
 from alphalens_api.documents.router import create_document_router
 from alphalens_api.documents.service import DocumentService
 from alphalens_api.research.fixture import FixtureResearchService
@@ -33,6 +40,29 @@ def build_document_service(settings: Settings) -> DocumentService:
         catalog=DocumentManifestCatalog(settings.manifest_directory),
         object_store=build_document_object_store(settings),
         api_prefix=settings.api_prefix,
+    )
+
+
+def build_document_ir_store(settings: Settings) -> DocumentIRStore:
+    if settings.object_store_backend == "local":
+        return LocalDocumentIRStore(settings.local_object_store_root)
+    return MinioDocumentIRStore(
+        endpoint=settings.minio_endpoint,
+        access_key=settings.minio_access_key,
+        secret_key=settings.minio_secret_key,
+        bucket_name=settings.minio_document_bucket,
+        secure=settings.minio_secure,
+    )
+
+
+def build_document_parse_service(
+    settings: Settings,
+    document_service: DocumentService,
+) -> DocumentParseService:
+    return DocumentParseService(
+        document_service=document_service,
+        document_ir_store=build_document_ir_store(settings),
+        parser_config=load_pdf_parser_config(settings.parser_config_path),
     )
 
 
@@ -74,12 +104,20 @@ def create_app(
     *,
     settings: Settings | None = None,
     document_service: DocumentService | None = None,
+    document_parse_service: DocumentParseService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
     resolved_settings = settings or get_settings()
     resolved_document_service = document_service or build_document_service(
         resolved_settings
+    )
+    resolved_document_parse_service = (
+        document_parse_service
+        or build_document_parse_service(
+            resolved_settings,
+            resolved_document_service,
+        )
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -92,7 +130,10 @@ def create_app(
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_document_router(resolved_document_service),
+        create_document_router(
+            resolved_document_service,
+            resolved_document_parse_service,
+        ),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(

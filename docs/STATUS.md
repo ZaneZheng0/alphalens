@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M1 Deterministic Fixture Vertical Slice — local complete
+> Current milestone: M1 Deterministic Fixture Vertical Slice — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -42,7 +42,7 @@
 | Citation interaction | 🧪 | Zustand selection plus Citation detail request |
 | Capability disclosure | ✅ | Response states no retrieval and no model call |
 | Failure paths | ✅ | Unsupported query/filter and unknown identifier handling |
-| GitHub Actions | 🧪 | Branch workflow requires first push |
+| GitHub Actions | ✅ | Pull Request run `30617665673` passed all four jobs |
 
 ## Product capabilities
 
@@ -107,6 +107,7 @@ Verified locally on 2026-07-31:
 | Desktop browser interaction | Passed |
 | 390px responsive overflow check | Passed |
 | Browser console errors | None |
+| GitHub Actions run `30617665673` | Passed (4 jobs) |
 
 Known M1 boundaries:
 

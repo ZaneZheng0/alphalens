@@ -1,6 +1,6 @@
 # M1 Plan: Deterministic Research Fixture Vertical Slice
 
-- Status: Implementation complete; remote CI pending
+- Status: Complete
 - Date: 2026-07-31
 - Branch: `feature/m1-fixture-vertical-slice`
 - Related PRD sections: 11.8, 14.6–14.9, 36, 37, 39, 46.1

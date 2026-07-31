@@ -242,6 +242,68 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/chunks": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document Chunks",
+        "operationId": "get_document_chunks_api_v1_documents__document_id__chunks_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentChunkDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/research/tasks": {
       "post": {
         "tags": [
@@ -436,6 +498,54 @@
         "title": "ApiErrorResponse",
         "description": "FastAPI HTTP error envelope."
       },
+      "ChunkingIdentityDetail": {
+        "properties": {
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "strategy": {
+            "type": "string",
+            "const": "structure_aware_parent_child",
+            "title": "Strategy"
+          },
+          "tokenizerName": {
+            "type": "string",
+            "const": "unicode-budget",
+            "title": "Tokenizername"
+          },
+          "tokenizerVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Tokenizerversion"
+          },
+          "exactModelTokens": {
+            "type": "boolean",
+            "const": false,
+            "title": "Exactmodeltokens",
+            "default": false
+          },
+          "contextPrefixVersion": {
+            "type": "string",
+            "title": "Contextprefixversion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configVersion",
+          "fingerprint",
+          "strategy",
+          "tokenizerName",
+          "tokenizerVersion",
+          "contextPrefixVersion"
+        ],
+        "title": "ChunkingIdentityDetail",
+        "description": "Expected versioned strategy and non-model boundary budget."
+      },
       "Citation": {
         "properties": {
           "citationId": {
@@ -539,6 +649,184 @@
         ],
         "title": "Claim",
         "description": "A structured answer claim backed by server-issued evidence IDs."
+      },
+      "DocumentChunkDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "sourceAvailable": {
+            "type": "boolean",
+            "title": "Sourceavailable"
+          },
+          "parseAvailable": {
+            "type": "boolean",
+            "title": "Parseavailable"
+          },
+          "artifactAvailable": {
+            "type": "boolean",
+            "title": "Artifactavailable"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "CHUNKED"
+            ],
+            "title": "Status"
+          },
+          "chunking": {
+            "$ref": "#/components/schemas/ChunkingIdentityDetail"
+          },
+          "documentIrHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentirhash"
+          },
+          "chunkSetHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunksethash"
+          },
+          "sourceTextBlockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcetextblockcount"
+          },
+          "includedTextBlockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Includedtextblockcount"
+          },
+          "excludedBoilerplateBlockCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excludedboilerplateblockcount"
+          },
+          "parentCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentcount"
+          },
+          "childCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Childcount"
+          },
+          "maximumChildUnits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximumchildunits"
+          },
+          "maximumContextualizedChildUnits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximumcontextualizedchildunits"
+          },
+          "forcedOverlapChildCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forcedoverlapchildcount"
+          },
+          "representedSourceCharacterRatio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representedsourcecharacterratio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "sourceHash",
+          "sourceAvailable",
+          "parseAvailable",
+          "artifactAvailable",
+          "status",
+          "chunking"
+        ],
+        "title": "DocumentChunkDetail",
+        "description": "Compact ChunkSet state without exposing internal object keys or content."
       },
       "DocumentDetail": {
         "properties": {

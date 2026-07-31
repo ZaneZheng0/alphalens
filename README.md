@@ -1,9 +1,9 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M3 Deterministic PDF Preflight and DocumentIR**：在 M2 不可变来源快照之上，
-增加精确版本锁定的 PyMuPDF 快速路径、页级预检、Block 提取、旋转标准化、
-归一化 BBox、结构质量状态和内容寻址的 DocumentIR。
+**M4 Deterministic Parent-Child Context Units**：在 M3 规范 DocumentIR 之上，
+增加保守页眉页脚过滤、结构感知 Parent、页内 Child、长 Source Span 递归兜底、
+强制拆分专用 Overlap、确定性 Contextual Prefix 和内容寻址 ChunkSet。
 
 当前仍是固定研究问题，**不宣称已经实现检索、模型生成或完整 RAG**。
 
@@ -32,7 +32,10 @@ React Research Workbench
 → deterministic page/block DocumentIR
 → immutable local or MinIO derived artifact
 → GET compact parse state
-→ selected evidence folio with source and parse audit cards
+→ versioned structure-aware Parent-Child builder
+→ canonical local or MinIO ChunkSet
+→ GET compact context-unit state
+→ selected evidence folio with source, parse, and chunk audit cards
 ```
 
 已经实现：
@@ -53,10 +56,18 @@ React Research Workbench
 - 本地文件系统与 MinIO `DocumentIRStore` Adapter；
 - `PARSED` / `PARTIALLY_PARSED` 结构质量状态及明确失败码；
 - 文档解析状态 API；
+- `parent-child-v1` 完整配置 Hash 和 `unicode-budget-v1` 确定性边界预算；
+- 重复坐标带页眉页脚过滤、Parser Section Path 优先和确定性 Heading Fallback；
+- Section-aware Parent、Page-local Child 和只用于长 Source Span 的少量 Overlap；
+- Block ID、字符区间、页码和归一化 BBox 的完整回溯；
+- Manifest 元数据生成且参与 Hash 的版本化 Contextual Prefix；
+- Canonical UTF-8 ChunkSet、稳定 Parent/Child ID 和幂等派生对象键；
+- 本地文件系统与 MinIO `ChunkSetStore` Adapter；
+- 文档 Context Units 状态 API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
 - 三栏 Research Workbench；
-- Claim 与 Evidence Panel 联动、来源 Hash、快照状态和 Parser 审计卡；
+- Claim 与 Evidence Panel 联动、来源 Hash、Parser 与 Context Units 审计卡；
 - 加载、错误、空状态和 Fixture 边界提示；
 - 桌面端与移动端响应式布局；
 - API、Worker、存储、前端交互和 Contract Drift 测试。
@@ -79,8 +90,9 @@ React Research Workbench
 319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4
 ```
 
-源 PDF 和派生 DocumentIR 都不提交到仓库。只有显式执行 Worker 命令时才会
-下载或解析；本地文件写入 Git 已忽略的 `data/raw/`，Compose 默认写入 MinIO。
+源 PDF、派生 DocumentIR 和 ChunkSet 都不提交到仓库。只有显式执行 Worker
+命令时才会下载、解析或切分；本地文件写入 Git 已忽略的 `data/raw/`，
+Compose 默认写入 MinIO。
 
 当前真实 Fixture 在 PyMuPDF `1.28.0` / `pymupdf-v1` 下已验证：
 
@@ -94,13 +106,29 @@ Citation:        PDF page 22 / pageIndex 21 / printed page 19
 
 `parse_quality` 只表示当前配置下的结构提取完整性，不表示语义准确率。
 
-## Explicit M3 boundary
+当前真实 Fixture 在 `parent-child-v1` 下已验证：
+
+```text
+Chunk config SHA-256: 31e07fd44cc95818b6d90100b3a3a89e20cfbe42f0824de647aa649758a7d7e8
+ChunkSet SHA-256:     bfc5b1219385a701b87dea23fe32328e3e2d4988d869eeba91d1f7268f73511c
+Parents:              238
+Children:             394
+Maximum Child units:  698
+Excluded boilerplate: 57 Blocks
+Source coverage:      1.0
+```
+
+这些数值是 `unicode-budget-v1` 的确定性边界单位，**不是 Embedding 模型的精确
+Token 数，也不是检索质量指标**。
+
+## Explicit M4 boundary
 
 当前没有实现：
 
 - MinerU、OCR、Docling、VLM、Parser Router 或表格重建；
 - 页图、表格/图片 Artifact 物化；
-- Chunking、Embedding 或 Elasticsearch 检索；
+- 精确模型 Tokenizer、Embedding 或 Elasticsearch 索引；
+- Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
 - BM25、Dense、RRF 或 Reranker；
 - PostgreSQL 文档/摄入任务持久化；
 - Worker Job、队列或 SSE；
@@ -125,8 +153,8 @@ API 返回以下机器可读声明，防止界面误报能力：
 ```text
 apps/web                              React/Vite workbench
 services/api                          FastAPI and M1 fixture service
-services/worker                       Controlled ingestion and parsing CLIs
-packages/python/alphalens-core        Manifest, DocumentIR, and storage primitives
+services/worker                       Controlled ingestion, parsing, and chunking CLIs
+packages/python/alphalens-core        Manifest, DocumentIR, ChunkSet, and storage primitives
 packages/python/alphalens-eval        Evaluation package
 packages/typescript/api-client        Generated OpenAPI client
 data/manifests                        Public-source provenance
@@ -196,7 +224,30 @@ Repeated execution resolves the same source/config cache key:
 artifact_status = ALREADY_PRESENT
 ```
 
-## Run the M3 slice
+## Build deterministic context units
+
+The chunking command accepts the same safe Manifest filename and consumes only the
+canonical DocumentIR:
+
+```powershell
+uv run python -m alphalens_worker.chunking `
+  --manifest apple-2024-10k.fixture.json
+```
+
+First success:
+
+```text
+artifact_status = STORED
+chunk_status = CHUNKED
+```
+
+Repeated execution resolves the exact DocumentIR Hash and full ChunkConfig fingerprint:
+
+```text
+artifact_status = ALREADY_PRESENT
+```
+
+## Run the M4 slice
 
 API:
 
@@ -219,8 +270,9 @@ http://127.0.0.1:5173/research
 ```
 
 Run the prefilled question, select the `E1 / PDF 22` citation, and inspect the
-server-resolved evidence folio. When local acquisition and parsing have completed, the
-folio shows both the immutable source record and the exact DocumentIR parser contract.
+server-resolved evidence folio. When local acquisition, parsing, and chunking have
+completed, the folio shows the immutable source record, exact DocumentIR parser contract,
+and the Parent-Child Context Units contract.
 
 ## Docker Compose and MinIO
 
@@ -234,6 +286,9 @@ docker compose run --rm --no-deps worker `
 docker compose run --rm --no-deps worker `
   uv run --no-sync python -m alphalens_worker.parsing `
   --manifest apple-2024-10k.fixture.json
+docker compose run --rm --no-deps worker `
+  uv run --no-sync python -m alphalens_worker.chunking `
+  --manifest apple-2024-10k.fixture.json
 ```
 
 Downloaded objects remain runtime data and are not baked into the image.
@@ -246,6 +301,7 @@ GET  /api/v1/health/ready
 GET  /api/v1/documents/{document_id}
 GET  /api/v1/documents/{document_id}/content
 GET  /api/v1/documents/{document_id}/parse
+GET  /api/v1/documents/{document_id}/chunks
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -291,17 +347,17 @@ Or:
 
 ## Next milestone
 
-The next slice should consume only DocumentIR and add versioned, deterministic
-parent-child context units:
+The next slice should consume only canonical Children and add an explicitly versioned
+Embedding and Elasticsearch indexing contract:
 
 ```text
-DocumentIR Hash
-→ structure-aware parent boundaries
-→ smaller child retrieval units
-→ stable parent/child IDs
-→ chunk configuration version
-→ chunk regression and coverage checks
+ChunkSet Hash
+→ measured embedding-model selection
+→ model-specific tokenizer/config version
+→ deterministic embedding cache identity
+→ versioned Elasticsearch mapping and alias
+→ index integrity and rebuild checks
 ```
 
-Embedding and Elasticsearch indexing should remain a later, separately measurable
-slice rather than being mixed into the first Chunk contract.
+Hybrid retrieval, RRF, reranking, and retrieval-quality claims should remain a later
+Gold Dataset-backed slice rather than being mixed into index construction.

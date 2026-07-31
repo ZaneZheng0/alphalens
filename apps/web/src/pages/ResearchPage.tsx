@@ -26,7 +26,7 @@ export function ResearchPage() {
       <footer className="page-footer">
         <span>Public filing fixture</span>
         <span>No investment advice</span>
-        <span>M3 · deterministic DocumentIR</span>
+        <span>M4 · deterministic context units</span>
       </footer>
     </main>
   )

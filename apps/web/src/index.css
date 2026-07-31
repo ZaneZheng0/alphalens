@@ -1015,6 +1015,117 @@ h1 span {
   line-height: 1.55;
 }
 
+.chunk-record {
+  margin-top: 10px;
+  padding: 13px;
+  background: #f7fbff;
+  border: 1px solid rgba(49, 87, 213, 0.28);
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+
+.chunk-record__heading,
+.chunk-record__heading > div,
+.chunk-contract {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chunk-record__heading > div {
+  justify-content: flex-start;
+}
+
+.chunk-record__heading span,
+.chunk-record__heading strong,
+.chunk-record__heading code,
+.chunk-metrics dt,
+.chunk-metrics dd,
+.chunk-contract,
+.chunk-record__disclosure {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.chunk-record__heading span,
+.chunk-metrics dt {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chunk-record__heading strong {
+  color: var(--online);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.chunk-record__heading code {
+  color: var(--blue);
+  font-size: 9px;
+}
+
+.chunk-record[data-status="NOT_STARTED"] {
+  border-color: rgba(179, 107, 24, 0.28);
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+
+.chunk-record[data-status="NOT_STARTED"] .chunk-record__heading strong,
+.chunk-record[data-status="UNAVAILABLE"] .chunk-record__heading strong {
+  color: var(--amber);
+}
+
+.chunk-record__message {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.chunk-metrics {
+  margin: 13px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(49, 87, 213, 0.18);
+  border-bottom: 1px solid rgba(49, 87, 213, 0.18);
+}
+
+.chunk-metrics div {
+  padding: 10px 8px 9px 0;
+}
+
+.chunk-metrics div + div {
+  padding-left: 9px;
+  border-left: 1px solid rgba(49, 87, 213, 0.14);
+}
+
+.chunk-metrics dd {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.chunk-contract {
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  color: var(--blue);
+  font-size: 8px;
+}
+
+.chunk-contract span {
+  padding: 4px 6px;
+  background: var(--blue-soft);
+  border: 1px solid rgba(49, 87, 213, 0.2);
+}
+
+.chunk-record__disclosure {
+  margin: 10px 0 0;
+  color: var(--faint);
+  font-size: 8px;
+  line-height: 1.55;
+}
+
 .source-actions {
   margin-top: 18px;
   display: grid;

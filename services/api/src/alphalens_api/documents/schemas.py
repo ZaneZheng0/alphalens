@@ -71,3 +71,45 @@ class DocumentParseDetail(DocumentApiModel):
     invalid_bbox_count: int | None = Field(default=None, ge=0)
     parse_quality: float | None = Field(default=None, ge=0, le=1)
     semantic_accuracy_evaluated: Literal[False] = False
+
+
+class ChunkingIdentityDetail(DocumentApiModel):
+    """Expected versioned strategy and non-model boundary budget."""
+
+    config_version: str
+    fingerprint: str
+    strategy: Literal["structure_aware_parent_child"]
+    tokenizer_name: Literal["unicode-budget"]
+    tokenizer_version: Literal["1.0"]
+    exact_model_tokens: Literal[False] = False
+    context_prefix_version: str
+
+
+class DocumentChunkDetail(DocumentApiModel):
+    """Compact ChunkSet state without exposing internal object keys or content."""
+
+    document_id: str
+    source_hash: str
+    source_available: bool
+    parse_available: bool
+    artifact_available: bool
+    status: Literal["NOT_STARTED", "CHUNKED"]
+    chunking: ChunkingIdentityDetail
+    document_ir_hash: str | None = None
+    chunk_set_hash: str | None = None
+    source_text_block_count: int | None = Field(default=None, ge=0)
+    included_text_block_count: int | None = Field(default=None, ge=0)
+    excluded_boilerplate_block_count: int | None = Field(default=None, ge=0)
+    parent_count: int | None = Field(default=None, ge=1)
+    child_count: int | None = Field(default=None, ge=1)
+    maximum_child_units: int | None = Field(default=None, ge=1)
+    maximum_contextualized_child_units: int | None = Field(
+        default=None,
+        ge=1,
+    )
+    forced_overlap_child_count: int | None = Field(default=None, ge=0)
+    represented_source_character_ratio: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+    )

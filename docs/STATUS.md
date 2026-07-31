@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M2 Reproducible Document Foundation — locally complete, CI pending
+> Current milestone: M2 Reproducible Document Foundation — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -60,7 +60,7 @@
 | Evidence Folio provenance UI | 🧪 | Snapshot status, compact SHA-256, local snapshot, and official-source actions |
 | MinIO integration | ✅ | Real source stored, inspected, and range-streamed through MinIO |
 | Full Compose startup | ✅ | Web, API, Worker, PostgreSQL, Elasticsearch, and MinIO reached healthy/running state |
-| GitHub Actions | ⬜ | Pending M2 Draft PR |
+| GitHub Actions | ✅ | Draft PR run `30622731054` passed all four jobs |
 
 ## Product capabilities
 
@@ -125,6 +125,7 @@ Verified locally on 2026-07-31:
 | Desktop browser interaction | Passed |
 | 390px responsive overflow check | Passed |
 | Browser console errors | None |
+| GitHub Actions run `30622731054` | Passed Frontend, Python, Contract drift, and Docker Compose |
 | GitHub Actions run `30617665673` | Passed (4 jobs) |
 
 Known M1 boundaries:

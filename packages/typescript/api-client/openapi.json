@@ -47,6 +47,139 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document",
+        "operationId": "get_document_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/content": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document Content",
+        "operationId": "get_document_content_api_v1_documents__document_id__content_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "416": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Range Not Satisfiable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/research/tasks": {
       "post": {
         "tags": [
@@ -226,7 +359,7 @@
           "message"
         ],
         "title": "ApiErrorDetail",
-        "description": "Actionable domain error returned by M1 fixture routes."
+        "description": "Actionable domain error returned inside FastAPI's detail envelope."
       },
       "ApiErrorResponse": {
         "properties": {
@@ -344,6 +477,165 @@
         ],
         "title": "Claim",
         "description": "A structured answer claim backed by server-issued evidence IDs."
+      },
+      "DocumentDetail": {
+        "properties": {
+          "manifestId": {
+            "type": "string",
+            "title": "Manifestid"
+          },
+          "manifestVerifiedAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Manifestverifiedat"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "companyName": {
+            "type": "string",
+            "title": "Companyname"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "eventType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventtype"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "reportPeriod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportperiod"
+          },
+          "eventDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventdate"
+          },
+          "sourceName": {
+            "type": "string",
+            "title": "Sourcename"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Sourceurl"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "ingestionStatus": {
+            "type": "string",
+            "enum": [
+              "DISCOVERED",
+              "VALIDATED"
+            ],
+            "title": "Ingestionstatus"
+          },
+          "contentAvailable": {
+            "type": "boolean",
+            "title": "Contentavailable"
+          },
+          "contentType": {
+            "type": "string",
+            "const": "application/pdf",
+            "title": "Contenttype"
+          },
+          "contentLength": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contentlength"
+          },
+          "ingestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingestedat"
+          },
+          "contentUrl": {
+            "type": "string",
+            "title": "Contenturl"
+          },
+          "fileName": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "manifestId",
+          "manifestVerifiedAt",
+          "documentId",
+          "companyCode",
+          "companyName",
+          "title",
+          "documentType",
+          "eventType",
+          "publishedDate",
+          "reportPeriod",
+          "eventDate",
+          "sourceName",
+          "sourceUrl",
+          "sourceHash",
+          "ingestionStatus",
+          "contentAvailable",
+          "contentType",
+          "contentUrl",
+          "fileName"
+        ],
+        "title": "DocumentDetail",
+        "description": "Manifest provenance plus actual immutable-object availability."
       },
       "HTTPValidationError": {
         "properties": {
@@ -697,6 +989,18 @@
             "minLength": 1,
             "format": "uri",
             "title": "Sourceurl"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "contentUrl": {
+            "type": "string",
+            "title": "Contenturl"
+          },
+          "contentAvailable": {
+            "type": "boolean",
+            "title": "Contentavailable"
           }
         },
         "type": "object",
@@ -708,7 +1012,10 @@
           "documentType",
           "publishedDate",
           "sourceName",
-          "sourceUrl"
+          "sourceUrl",
+          "sourceHash",
+          "contentUrl",
+          "contentAvailable"
         ],
         "title": "SourceDocument",
         "description": "Public filing metadata attached to the fixture answer."

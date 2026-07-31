@@ -1,0 +1,103 @@
+"""REST routes for manifest-backed document metadata and content."""
+
+from fastapi import APIRouter, Header, HTTPException
+from fastapi.responses import StreamingResponse
+
+from alphalens_api.documents.schemas import DocumentDetail
+from alphalens_api.documents.service import (
+    DocumentContentUnavailableError,
+    DocumentNotFoundError,
+    DocumentRangeError,
+    DocumentService,
+)
+from alphalens_api.errors import ApiErrorResponse
+
+
+def create_document_router(service: DocumentService) -> APIRouter:
+    """Bind document routes to one configured service instance."""
+
+    router = APIRouter(tags=["documents"])
+
+    def get_document(document_id: str) -> DocumentDetail:
+        try:
+            return service.get_document(document_id)
+        except DocumentNotFoundError as error:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "document_not_found",
+                    "message": "该文档不存在于受信任 Manifest 目录中。",
+                },
+            ) from error
+
+    def get_document_content(
+        document_id: str,
+        range_header: str | None = Header(default=None, alias="Range"),
+    ) -> StreamingResponse:
+        try:
+            content = service.open_content(document_id, range_header)
+        except DocumentNotFoundError as error:
+            raise HTTPException(
+                status_code=404,
+                detail={
+                    "code": "document_not_found",
+                    "message": "该文档不存在于受信任 Manifest 目录中。",
+                },
+            ) from error
+        except DocumentContentUnavailableError as error:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "document_content_unavailable",
+                    "message": "文档元数据存在。不可变 PDF 尚未完成受控摄入。",
+                },
+            ) from error
+        except DocumentRangeError as error:
+            raise HTTPException(
+                status_code=416,
+                detail={"code": error.code, "message": error.message},
+                headers={
+                    "Accept-Ranges": "bytes",
+                    "Content-Range": f"bytes */{error.total_size}",
+                },
+            ) from error
+
+        headers = {
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "Content-Disposition": f'inline; filename="{content.file_name}"',
+            "Content-Length": str(content.content_length),
+            "ETag": f'"sha256-{content.source_hash}"',
+            "X-Content-Type-Options": "nosniff",
+        }
+        if content.status_code == 206:
+            headers["Content-Range"] = (
+                f"bytes {content.range_start}-{content.range_end}/{content.total_size}"
+            )
+
+        return StreamingResponse(
+            content.body,
+            status_code=content.status_code,
+            media_type="application/pdf",
+            headers=headers,
+        )
+
+    router.add_api_route(
+        "/documents/{document_id}",
+        get_document,
+        methods=["GET"],
+        response_model=DocumentDetail,
+        responses={404: {"model": ApiErrorResponse}},
+    )
+    router.add_api_route(
+        "/documents/{document_id}/content",
+        get_document_content,
+        methods=["GET"],
+        response_class=StreamingResponse,
+        responses={
+            404: {"model": ApiErrorResponse},
+            409: {"model": ApiErrorResponse},
+            416: {"model": ApiErrorResponse},
+        },
+    )
+    return router

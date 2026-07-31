@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document */
+        get: operations["get_document_api_v1_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document Content */
+        get: operations["get_document_content_api_v1_documents__document_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/tasks": {
         parameters: {
             query?: never;
@@ -104,7 +138,7 @@ export interface components {
     schemas: {
         /**
          * ApiErrorDetail
-         * @description Actionable domain error returned by M1 fixture routes.
+         * @description Actionable domain error returned inside FastAPI's detail envelope.
          */
         ApiErrorDetail: {
             /** Code */
@@ -167,6 +201,69 @@ export interface components {
              * @enum {string}
              */
             supportStatus: "SUPPORTED" | "PARTIALLY_SUPPORTED" | "CONFLICTED";
+        };
+        /**
+         * DocumentDetail
+         * @description Manifest provenance plus actual immutable-object availability.
+         */
+        DocumentDetail: {
+            /** Manifestid */
+            manifestId: string;
+            /**
+             * Manifestverifiedat
+             * Format: date
+             */
+            manifestVerifiedAt: string;
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Companyname */
+            companyName: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /** Eventtype */
+            eventType: string | null;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Reportperiod */
+            reportPeriod: string | null;
+            /** Eventdate */
+            eventDate: string | null;
+            /** Sourcename */
+            sourceName: string;
+            /**
+             * Sourceurl
+             * Format: uri
+             */
+            sourceUrl: string;
+            /** Sourcehash */
+            sourceHash: string;
+            /**
+             * Ingestionstatus
+             * @enum {string}
+             */
+            ingestionStatus: "DISCOVERED" | "VALIDATED";
+            /** Contentavailable */
+            contentAvailable: boolean;
+            /**
+             * Contenttype
+             * @constant
+             */
+            contentType: "application/pdf";
+            /** Contentlength */
+            contentLength?: number | null;
+            /** Ingestedat */
+            ingestedAt?: string | null;
+            /** Contenturl */
+            contentUrl: string;
+            /** Filename */
+            fileName: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -348,6 +445,12 @@ export interface components {
              * Format: uri
              */
             sourceUrl: string;
+            /** Sourcehash */
+            sourceHash: string;
+            /** Contenturl */
+            contentUrl: string;
+            /** Contentavailable */
+            contentAvailable: boolean;
         };
         /**
          * TraceStep
@@ -426,6 +529,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_document_api_v1_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_content_api_v1_documents__document_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                Range?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Range Not Satisfiable */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

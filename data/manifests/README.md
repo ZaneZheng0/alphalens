@@ -5,4 +5,5 @@ This directory will contain versioned metadata manifests for public filings and 
 Current fixtures:
 
 - `apple-2024-10k.fixture.json`: provenance and page locator for the deterministic
-  M1 research slice. The source PDF is linked but not downloaded or committed.
+  research slice. Its byte size and SHA-256 were verified on 2026-07-31. The source
+  PDF is never committed; runtime availability is derived from object storage.

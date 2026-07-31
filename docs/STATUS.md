@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M1 Deterministic Fixture Vertical Slice — complete
+> Current milestone: M2 Reproducible Document Foundation — locally complete, CI pending
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -44,13 +44,31 @@
 | Failure paths | ✅ | Unsupported query/filter and unknown identifier handling |
 | GitHub Actions | ✅ | Pull Request run `30617665673` passed all four jobs |
 
+## M2 Reproducible Document Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Versioned document identity | ✅ | Strict Manifest includes source URL, host, byte size, SHA-256, MIME, and filename |
+| Controlled public-source acquisition | 🧪 | Worker CLI accepts a safe Manifest filename and one allowlisted Apple filing |
+| Source security boundary | ✅ | HTTPS, exact host, public IP, no redirects, timeout, size, MIME, PDF magic, and Hash checks |
+| Idempotent immutable snapshot | ✅ | First local/MinIO run `STORED`; repeat run `ALREADY_PRESENT` without another download |
+| Object-store abstraction | ✅ | Local filesystem and MinIO adapters behind `DocumentObjectStore` |
+| Document metadata API | ✅ | `GET /api/v1/documents/{document_id}` |
+| Document content API | ✅ | Full PDF and one RFC-style byte range with immutable headers |
+| Explicit content failure state | ✅ | Known metadata without an object returns `document_content_unavailable` |
+| Manifest-backed Citation projection | ✅ | M1 document metadata, page locator, Hash, and content URL come from the catalog |
+| Evidence Folio provenance UI | 🧪 | Snapshot status, compact SHA-256, local snapshot, and official-source actions |
+| MinIO integration | ✅ | Real source stored, inspected, and range-streamed through MinIO |
+| Full Compose startup | ✅ | Web, API, Worker, PostgreSQL, Elasticsearch, and MinIO reached healthy/running state |
+| GitHub Actions | ⬜ | Pending M2 Draft PR |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally not implemented after M1:
+The following PRD capabilities are intentionally not completed after M2:
 
 | Capability | Status |
 |---|---|
-| Public-data ingestion | ⬜ |
+| Public-data ingestion | 🧪 Single allowlisted document and explicit CLI only |
 | DocumentIR and PDF parsing | ⬜ |
 | Chunking and embedding | ⬜ |
 | Elasticsearch retrieval | ⬜ |
@@ -111,22 +129,64 @@ Verified locally on 2026-07-31:
 
 Known M1 boundaries:
 
-- The research service is synchronous, immutable, and supports one documented query.
-- The official filing opens externally; AlphaLens does not yet download or render it.
-- The returned answer is deterministic fixture data, not retrieval or model output.
+- At the M1 commit, the research service was synchronous, immutable, and supported one
+  documented query.
+- At the M1 commit, the official filing opened externally and AlphaLens did not retain
+  its bytes.
+- The answer remains deterministic fixture data, not retrieval or model output.
+
+## M2 verification snapshot
+
+Verified locally on 2026-07-31:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 2 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 26 tests passed |
+| OpenAPI and TypeScript regeneration stability | Passed |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 360` | Passed; all six services healthy/running |
+| Real Apple source verification | 963,934 bytes; SHA-256 `319e…a0d4` |
+| Local ingestion | `STORED`, then `ALREADY_PRESENT` |
+| MinIO ingestion | `STORED`, then `ALREADY_PRESENT` |
+| Container Worker ingestion | `ALREADY_PRESENT` |
+| Local and MinIO Range API | `206`, correct `Content-Range`, `%PDF-` prefix |
+| Desktop browser interaction | Passed |
+| 390px responsive overflow check | Passed; no horizontal overflow |
+| Browser console errors | None |
+
+Known M2 boundaries:
+
+- Acquisition is an explicit CLI action, not a queued ingestion job.
+- The Manifest catalog is intentionally limited to the vertical-slice dataset.
+- PostgreSQL does not yet persist document, relation, job, or failure state.
+- MinIO P0 assumes one controlled ingestion writer per source document.
+- The API streams PDF content; PDF.js rendering and page highlighting are not present.
+- The ResearchAnswer remains deterministic and performs no retrieval or model call.
+
+Known non-blocking observation:
+
+- Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
+  compatibility path.
 
 ## Next milestone
 
-M2 should create a reproducible document foundation behind the frozen M1 contract:
+M3 should add deterministic PDF preflight and DocumentIR behind the immutable source:
 
 ```text
-Versioned manifest
-→ controlled source acquisition
-→ SHA-256 and immutable snapshot
-→ document metadata
-→ object storage adapter
-→ existing ResearchAnswer/Citation contract
+validated source PDF
+→ page count and page-label map
+→ parser configuration version
+→ page/block DocumentIR
+→ parse quality and failure state
+→ Citation locator regression checks
 ```
 
-M2 should not add embeddings or retrieval until document identity, provenance, and
-content access are deterministic.
+M3 should still avoid embeddings and retrieval until parser output and page identity
+are deterministic.

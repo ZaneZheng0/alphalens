@@ -6,3 +6,5 @@ Use this directory for multi-step implementation plans that outlive one developm
 
 - `M1-fixture-vertical-slice.md`: deterministic Web → API → ResearchAnswer →
   Citation contract using one public filing fixture.
+- `M2-document-foundation.md`: versioned manifest, controlled acquisition,
+  immutable object storage, and document content API.

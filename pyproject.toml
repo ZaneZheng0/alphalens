@@ -1,0 +1,74 @@
+[project]
+name = "alphalens-workspace"
+version = "0.1.0"
+description = "AlphaLens Python workspace"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28.1",
+  "pyright>=1.1.408",
+  "pytest>=8.4.0",
+  "pytest-cov>=6.2.0",
+  "ruff>=0.12.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+  "services/api",
+  "services/worker",
+  "packages/python/alphalens-core",
+  "packages/python/alphalens-eval",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+testpaths = [
+  "services/api/tests",
+  "services/worker/tests",
+  "packages/python/alphalens-core/tests",
+  "packages/python/alphalens-eval/tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [
+  "apps/web",
+  "node_modules",
+]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+  "RUF",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pyright]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+include = [
+  "services/api/src",
+  "services/worker/src",
+  "packages/python/alphalens-core/src",
+  "packages/python/alphalens-eval/src",
+]
+exclude = [
+  "**/__pycache__",
+  ".venv",
+]
+venvPath = "."
+venv = ".venv"

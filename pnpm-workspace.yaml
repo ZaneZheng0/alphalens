@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/typescript/*
+
+onlyBuiltDependencies:
+  - esbuild

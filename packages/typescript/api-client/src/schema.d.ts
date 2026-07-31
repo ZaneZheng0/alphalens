@@ -38,10 +38,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Research Task
+         * @description Execute the only supported M1 public-document fixture.
+         */
+        post: operations["create_research_task_api_v1_research_tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Research Task
+         * @description Return the completed fixture task snapshot.
+         */
+        get: operations["get_research_task_api_v1_research_tasks__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/citations/{citation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Citation
+         * @description Resolve a server-owned fixture citation.
+         */
+        get: operations["get_citation_api_v1_citations__citation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ApiErrorDetail
+         * @description Actionable domain error returned by M1 fixture routes.
+         */
+        ApiErrorDetail: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Supportedquery */
+            supportedQuery?: string | null;
+        };
+        /**
+         * ApiErrorResponse
+         * @description FastAPI HTTP error envelope.
+         */
+        ApiErrorResponse: {
+            detail: components["schemas"]["ApiErrorDetail"];
+        };
+        /**
+         * Citation
+         * @description Server-resolved source location for one claim.
+         */
+        Citation: {
+            /** Citationid */
+            citationId: string;
+            /** Claimid */
+            claimId: string;
+            /** Evidenceid */
+            evidenceId: string;
+            /** Documentid */
+            documentId: string;
+            /** Blockid */
+            blockId: string;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Pagelabel */
+            pageLabel: string;
+            /** Quote */
+            quote: string;
+        };
+        /**
+         * CitationDetail
+         * @description Resolved citation plus the public source document.
+         */
+        CitationDetail: {
+            citation: components["schemas"]["Citation"];
+            document: components["schemas"]["SourceDocument"];
+        };
+        /**
+         * Claim
+         * @description A structured answer claim backed by server-issued evidence IDs.
+         */
+        Claim: {
+            /** Claimid */
+            claimId: string;
+            /** Text */
+            text: string;
+            /** Evidenceids */
+            evidenceIds: string[];
+            /**
+             * Supportstatus
+             * @enum {string}
+             */
+            supportStatus: "SUPPORTED" | "PARTIALLY_SUPPORTED" | "CONFLICTED";
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * HealthResponse
          * @description Health response shared by liveness and readiness endpoints.
@@ -59,6 +190,196 @@ export interface components {
             service: "api";
             /** Environment */
             environment: string;
+        };
+        /**
+         * ResearchAnswer
+         * @description Validated answer object rendered by the workbench.
+         */
+        ResearchAnswer: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ANSWERABLE" | "PARTIAL" | "CONFLICTED" | "UNANSWERABLE" | "CLARIFICATION_REQUIRED";
+            /** Summary */
+            summary: string;
+            /** Claims */
+            claims: components["schemas"]["Claim"][];
+            /** Calculations */
+            calculations: string[];
+            /** Assumptions */
+            assumptions: string[];
+            /** Conflicts */
+            conflicts: string[];
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * ResearchExecution
+         * @description Machine-readable disclosure of which M1 capabilities actually ran.
+         */
+        ResearchExecution: {
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "deterministic_fixture";
+            /**
+             * Retrievalperformed
+             * @constant
+             */
+            retrievalPerformed: false;
+            /**
+             * Modelcalled
+             * @constant
+             */
+            modelCalled: false;
+            /**
+             * Citationresolution
+             * @constant
+             */
+            citationResolution: "server_fixture";
+        };
+        /**
+         * ResearchFilters
+         * @description Filters accepted by the deterministic fixture endpoint.
+         */
+        ResearchFilters: {
+            /** Companycodes */
+            companyCodes?: string[];
+            /** Datefrom */
+            dateFrom?: string | null;
+            /** Dateto */
+            dateTo?: string | null;
+            /** Asof */
+            asOf?: string | null;
+        };
+        /**
+         * ResearchTaskCreateRequest
+         * @description Request used to execute the single M1 fixture.
+         */
+        ResearchTaskCreateRequest: {
+            /** Query */
+            query: string;
+            filters?: components["schemas"]["ResearchFilters"];
+            /**
+             * Mode
+             * @default fixture
+             * @constant
+             */
+            mode: "fixture";
+        };
+        /**
+         * ResearchTaskCreatedResponse
+         * @description Stable handle returned after the synchronous fixture completes.
+         */
+        ResearchTaskCreatedResponse: {
+            /** Taskid */
+            taskId: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "COMPLETED";
+            /** Snapshoturl */
+            snapshotUrl: string;
+            /** Eventsurl */
+            eventsUrl?: null;
+        };
+        /**
+         * ResearchTaskSnapshot
+         * @description Completed task snapshot returned by the fixture service.
+         */
+        ResearchTaskSnapshot: {
+            /** Taskid */
+            taskId: string;
+            /** Traceid */
+            traceId: string;
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /** Query */
+            query: string;
+            /**
+             * Route
+             * @constant
+             */
+            route: "fixture";
+            /**
+             * Status
+             * @constant
+             */
+            status: "COMPLETED";
+            answer: components["schemas"]["ResearchAnswer"];
+            /** Citations */
+            citations: components["schemas"]["Citation"][];
+            /** Documents */
+            documents: components["schemas"]["SourceDocument"][];
+            execution: components["schemas"]["ResearchExecution"];
+            /** Trace */
+            trace: components["schemas"]["TraceStep"][];
+        };
+        /**
+         * SourceDocument
+         * @description Public filing metadata attached to the fixture answer.
+         */
+        SourceDocument: {
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Companyname */
+            companyName: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Sourcename */
+            sourceName: string;
+            /**
+             * Sourceurl
+             * Format: uri
+             */
+            sourceUrl: string;
+        };
+        /**
+         * TraceStep
+         * @description Deterministic trace entry shown in the M1 workbench.
+         */
+        TraceStep: {
+            /** Sequence */
+            sequence: number;
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "COMPLETED";
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -105,6 +426,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    create_research_task_api_v1_research_tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResearchTaskCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchTaskCreatedResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_research_task_api_v1_research_tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchTaskSnapshot"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_citation_api_v1_citations__citation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                citation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitationDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -14,4 +14,4 @@ uv run pytest
 Write-Host "== Docker Compose validation ==" -ForegroundColor Cyan
 docker compose config --quiet
 
-Write-Host "All executable M0 checks passed." -ForegroundColor Green
+Write-Host "All executable repository checks passed." -ForegroundColor Green

@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, FastAPI
 
+from alphalens_api.research.router import router as research_router
 from alphalens_api.schemas import HealthResponse
 from alphalens_api.settings import get_settings
 
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
         openapi_url=f"{settings.api_prefix}/openapi.json",
     )
     application.include_router(health_router, prefix=settings.api_prefix)
+    application.include_router(research_router, prefix=settings.api_prefix)
     return application
 
 

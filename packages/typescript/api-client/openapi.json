@@ -46,10 +46,318 @@
           }
         }
       }
+    },
+    "/api/v1/research/tasks": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Create Research Task",
+        "description": "Execute the only supported M1 public-document fixture.",
+        "operationId": "create_research_task_api_v1_research_tasks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchTaskCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchTaskCreatedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/tasks/{task_id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Research Task",
+        "description": "Return the completed fixture task snapshot.",
+        "operationId": "get_research_task_api_v1_research_tasks__task_id__get",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchTaskSnapshot"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/citations/{citation_id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Citation",
+        "description": "Resolve a server-owned fixture citation.",
+        "operationId": "get_citation_api_v1_citations__citation_id__get",
+        "parameters": [
+          {
+            "name": "citation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Citation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitationDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ApiErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "supportedQuery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supportedquery"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiErrorDetail",
+        "description": "Actionable domain error returned by M1 fixture routes."
+      },
+      "ApiErrorResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/ApiErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ApiErrorResponse",
+        "description": "FastAPI HTTP error envelope."
+      },
+      "Citation": {
+        "properties": {
+          "citationId": {
+            "type": "string",
+            "title": "Citationid"
+          },
+          "claimId": {
+            "type": "string",
+            "title": "Claimid"
+          },
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "blockId": {
+            "type": "string",
+            "title": "Blockid"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "pageLabel": {
+            "type": "string",
+            "title": "Pagelabel"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citationId",
+          "claimId",
+          "evidenceId",
+          "documentId",
+          "blockId",
+          "pageNumber",
+          "pageLabel",
+          "quote"
+        ],
+        "title": "Citation",
+        "description": "Server-resolved source location for one claim."
+      },
+      "CitationDetail": {
+        "properties": {
+          "citation": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "document": {
+            "$ref": "#/components/schemas/SourceDocument"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citation",
+          "document"
+        ],
+        "title": "CitationDetail",
+        "description": "Resolved citation plus the public source document."
+      },
+      "Claim": {
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "title": "Claimid"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceids"
+          },
+          "supportStatus": {
+            "type": "string",
+            "enum": [
+              "SUPPORTED",
+              "PARTIALLY_SUPPORTED",
+              "CONFLICTED"
+            ],
+            "title": "Supportstatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claimId",
+          "text",
+          "evidenceIds",
+          "supportStatus"
+        ],
+        "title": "Claim",
+        "description": "A structured answer claim backed by server-issued evidence IDs."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -75,6 +383,411 @@
         ],
         "title": "HealthResponse",
         "description": "Health response shared by liveness and readiness endpoints."
+      },
+      "ResearchAnswer": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANSWERABLE",
+              "PARTIAL",
+              "CONFLICTED",
+              "UNANSWERABLE",
+              "CLARIFICATION_REQUIRED"
+            ],
+            "title": "Status"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "calculations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Calculations"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "summary",
+          "claims",
+          "calculations",
+          "assumptions",
+          "conflicts",
+          "limitations"
+        ],
+        "title": "ResearchAnswer",
+        "description": "Validated answer object rendered by the workbench."
+      },
+      "ResearchExecution": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "deterministic_fixture",
+            "title": "Mode"
+          },
+          "retrievalPerformed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalperformed"
+          },
+          "modelCalled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Modelcalled"
+          },
+          "citationResolution": {
+            "type": "string",
+            "const": "server_fixture",
+            "title": "Citationresolution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "retrievalPerformed",
+          "modelCalled",
+          "citationResolution"
+        ],
+        "title": "ResearchExecution",
+        "description": "Machine-readable disclosure of which M1 capabilities actually ran."
+      },
+      "ResearchFilters": {
+        "properties": {
+          "companyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Companycodes"
+          },
+          "dateFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datefrom"
+          },
+          "dateTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateto"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          }
+        },
+        "type": "object",
+        "title": "ResearchFilters",
+        "description": "Filters accepted by the deterministic fixture endpoint."
+      },
+      "ResearchTaskCreateRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ResearchFilters"
+          },
+          "mode": {
+            "type": "string",
+            "const": "fixture",
+            "title": "Mode",
+            "default": "fixture"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "ResearchTaskCreateRequest",
+        "description": "Request used to execute the single M1 fixture."
+      },
+      "ResearchTaskCreatedResponse": {
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "status": {
+            "type": "string",
+            "const": "COMPLETED",
+            "title": "Status"
+          },
+          "snapshotUrl": {
+            "type": "string",
+            "title": "Snapshoturl"
+          },
+          "eventsUrl": {
+            "type": "null",
+            "title": "Eventsurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "taskId",
+          "status",
+          "snapshotUrl"
+        ],
+        "title": "ResearchTaskCreatedResponse",
+        "description": "Stable handle returned after the synchronous fixture completes."
+      },
+      "ResearchTaskSnapshot": {
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "route": {
+            "type": "string",
+            "const": "fixture",
+            "title": "Route"
+          },
+          "status": {
+            "type": "string",
+            "const": "COMPLETED",
+            "title": "Status"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/ResearchAnswer"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/SourceDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/ResearchExecution"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceStep"
+            },
+            "type": "array",
+            "title": "Trace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "taskId",
+          "traceId",
+          "schemaVersion",
+          "query",
+          "route",
+          "status",
+          "answer",
+          "citations",
+          "documents",
+          "execution",
+          "trace"
+        ],
+        "title": "ResearchTaskSnapshot",
+        "description": "Completed task snapshot returned by the fixture service."
+      },
+      "SourceDocument": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "companyName": {
+            "type": "string",
+            "title": "Companyname"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "sourceName": {
+            "type": "string",
+            "title": "Sourcename"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Sourceurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "companyCode",
+          "companyName",
+          "title",
+          "documentType",
+          "publishedDate",
+          "sourceName",
+          "sourceUrl"
+        ],
+        "title": "SourceDocument",
+        "description": "Public filing metadata attached to the fixture answer."
+      },
+      "TraceStep": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "status": {
+            "type": "string",
+            "const": "COMPLETED",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "code",
+          "label",
+          "detail",
+          "status"
+        ],
+        "title": "TraceStep",
+        "description": "Deterministic trace entry shown in the M1 workbench."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

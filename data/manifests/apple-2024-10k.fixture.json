@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "fixture_id": "apple-2024-buyback",
+  "verified_at": "2026-07-31",
+  "downloaded": false,
+  "document": {
+    "document_id": "document_apple_2024_10k",
+    "company_code": "AAPL",
+    "company_name": "Apple Inc.",
+    "title": "Apple Inc. 2024 Form 10-K",
+    "document_type": "10-K",
+    "published_date": "2024-11-01",
+    "source_name": "Apple Investor Relations",
+    "source_url": "https://s2.q4cdn.com/470004039/files/doc_earnings/2024/q4/filing/10-Q4-2024-As-Filed.pdf"
+  },
+  "citation_locator": {
+    "citation_id": "citation_apple_2024_10k_p21",
+    "section": "Capital Return Program",
+    "pdf_page_number": 21,
+    "printed_page_label": "19"
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "pdf_committed": false
+  }
+}

@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-07-31
-> Current milestone: M0 Bootstrap — complete
+> Current milestone: M1 Deterministic Fixture Vertical Slice — local complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -29,9 +29,24 @@
 | GitHub Actions | ✅ | Run `30607159790` passed Frontend, Python, Contract drift, and Docker Compose jobs |
 | ADR process | ✅ | Template and ADR-0001 |
 
+## M1 Deterministic Fixture Vertical Slice
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Public filing fixture | ✅ | Apple Inc. 2024 Form 10-K provenance manifest |
+| Research Task API | ✅ | Create task and fetch completed snapshot |
+| Structured ResearchAnswer | 🧪 | Deterministic server-owned summary and Claim |
+| Claim-Level Citation metadata | 🧪 | Server-owned evidence, document, page, and quote mapping |
+| Generated frontend contract | ✅ | Pydantic → OpenAPI → TypeScript |
+| Research Workbench | 🧪 | Query, Trace, Answer, Claim, and Evidence panels |
+| Citation interaction | 🧪 | Zustand selection plus Citation detail request |
+| Capability disclosure | ✅ | Response states no retrieval and no model call |
+| Failure paths | ✅ | Unsupported query/filter and unknown identifier handling |
+| GitHub Actions | 🧪 | Branch workflow requires first push |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally not implemented in M0:
+The following PRD capabilities are intentionally not implemented after M1:
 
 | Capability | Status |
 |---|---|
@@ -42,7 +57,8 @@ The following PRD capabilities are intentionally not implemented in M0:
 | Temporal/version RAG | ⬜ |
 | Agent state machine and tools | ⬜ |
 | Context Compiler | ⬜ |
-| ResearchAnswer validation | ⬜ |
+| ResearchAnswer production generation and validation | ⬜ |
+| PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
 | Gold Dataset and RAG Eval | ⬜ |
 
@@ -71,16 +87,45 @@ Known non-blocking toolchain observations:
 - The successful GitHub Actions run emitted Node.js 20 deprecation notices for third-party actions and a non-fatal duplicate `setup-uv` cache reservation notice.
 - A full `docker compose up -d --wait --wait-timeout 360` smoke run was attempted, but an external registry download ended with `EOF`. Compose validation and the Web/API/Worker image builds passed; full infrastructure startup smoke remains pending.
 
+## M1 verification snapshot
+
+Verified locally on 2026-07-31:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 2 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 10 tests passed |
+| Fixture manifest parse | Passed |
+| OpenAPI and TypeScript regeneration stability | Passed |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| Desktop browser interaction | Passed |
+| 390px responsive overflow check | Passed |
+| Browser console errors | None |
+
+Known M1 boundaries:
+
+- The research service is synchronous, immutable, and supports one documented query.
+- The official filing opens externally; AlphaLens does not yet download or render it.
+- The returned answer is deterministic fixture data, not retrieval or model output.
+
 ## Next milestone
 
-M1 should create a minimal vertical slice with a very small public-document fixture:
+M2 should create a reproducible document foundation behind the frozen M1 contract:
 
 ```text
-Web
-→ FastAPI
-→ deterministic fixture lookup
-→ structured answer placeholder
-→ citation metadata
+Versioned manifest
+→ controlled source acquisition
+→ SHA-256 and immutable snapshot
+→ document metadata
+→ object storage adapter
+→ existing ResearchAnswer/Citation contract
 ```
 
-M1 must not optimize retrieval before the end-to-end contract is proven.
+M2 should not add embeddings or retrieval until document identity, provenance, and
+content access are deterministic.

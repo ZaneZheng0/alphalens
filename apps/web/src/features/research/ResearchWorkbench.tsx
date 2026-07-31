@@ -1,0 +1,374 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { type FormEvent, useState } from 'react'
+
+import {
+  fetchCitationDetail,
+  ResearchApiError,
+  runFixtureResearch,
+  SUPPORTED_RESEARCH_QUERY,
+  type ResearchTaskSnapshot,
+} from './researchApi'
+import { useResearchWorkspaceStore } from './researchStore'
+
+function TraceLedger({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
+  return (
+    <aside className="trace-ledger" aria-label="执行轨迹">
+      <div className="panel-heading">
+        <span>Trace ledger</span>
+        <strong>{snapshot.trace.length} steps</strong>
+      </div>
+
+      <ol className="trace-list">
+        {snapshot.trace.map((step) => (
+          <li key={step.code}>
+            <span className="trace-sequence">
+              {String(step.sequence).padStart(2, '0')}
+            </span>
+            <div>
+              <strong>{step.label}</strong>
+              <p>{step.detail}</p>
+              <code>{step.code}</code>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <dl className="trace-meta">
+        <div>
+          <dt>Task</dt>
+          <dd>{snapshot.taskId}</dd>
+        </div>
+        <div>
+          <dt>Trace</dt>
+          <dd>{snapshot.traceId}</dd>
+        </div>
+        <div>
+          <dt>Schema</dt>
+          <dd>{snapshot.schemaVersion}</dd>
+        </div>
+      </dl>
+    </aside>
+  )
+}
+
+function AnswerPanel({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
+  const selectedCitationId = useResearchWorkspaceStore(
+    (state) => state.selectedCitationId,
+  )
+  const selectCitation = useResearchWorkspaceStore(
+    (state) => state.selectCitation,
+  )
+
+  return (
+    <section className="answer-panel" aria-labelledby="answer-heading">
+      <div className="panel-heading">
+        <span>Structured answer</span>
+        <strong data-status={snapshot.answer.status}>
+          {snapshot.answer.status}
+        </strong>
+      </div>
+
+      <div className="answer-copy">
+        <p className="answer-kicker">事件摘要</p>
+        <h2 id="answer-heading">{snapshot.answer.summary}</h2>
+      </div>
+
+      <div className="claim-stack" aria-label="核心结论">
+        {snapshot.answer.claims.map((claim) => {
+          const claimCitations = snapshot.citations.filter(
+            (citation) => citation.claimId === claim.claimId,
+          )
+
+          return (
+            <article className="claim-card" key={claim.claimId}>
+              <div className="claim-header">
+                <span>Core claim</span>
+                <strong>{claim.supportStatus}</strong>
+              </div>
+              <p>{claim.text}</p>
+              <div className="citation-row" aria-label="Claim 引用">
+                {claimCitations.map((citation) => (
+                  <button
+                    className="citation-chip"
+                    data-selected={
+                      selectedCitationId === citation.citationId
+                        ? 'true'
+                        : 'false'
+                    }
+                    key={citation.citationId}
+                    onClick={() => {
+                      selectCitation(citation.citationId)
+                    }}
+                    type="button"
+                  >
+                    <span>{citation.evidenceId}</span>
+                    PDF {citation.pageNumber}
+                  </button>
+                ))}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+
+      <div className="answer-notes">
+        <section>
+          <h3>口径说明</h3>
+          {snapshot.answer.assumptions.map((assumption) => (
+            <p key={assumption}>{assumption}</p>
+          ))}
+        </section>
+        <section>
+          <h3>当前限制</h3>
+          {snapshot.answer.limitations.map((limitation) => (
+            <p key={limitation}>{limitation}</p>
+          ))}
+        </section>
+      </div>
+    </section>
+  )
+}
+
+function EvidencePanel() {
+  const selectedCitationId = useResearchWorkspaceStore(
+    (state) => state.selectedCitationId,
+  )
+  const citationQuery = useQuery({
+    queryKey: ['citation', selectedCitationId],
+    queryFn: () => {
+      if (!selectedCitationId) {
+        throw new ResearchApiError('尚未选择引用。')
+      }
+      return fetchCitationDetail(selectedCitationId)
+    },
+    enabled: selectedCitationId !== null,
+  })
+
+  return (
+    <aside className="evidence-panel" aria-labelledby="evidence-heading">
+      <div className="panel-heading">
+        <span id="evidence-heading">Evidence folio</span>
+        <strong>Server resolved</strong>
+      </div>
+
+      {!selectedCitationId ? (
+        <div className="evidence-empty">
+          <span aria-hidden="true">↗</span>
+          <p>选择 Claim 旁的引用，查看服务端解析的原文位置。</p>
+        </div>
+      ) : null}
+
+      {citationQuery.isPending && selectedCitationId ? (
+        <div className="evidence-loading" aria-live="polite">
+          正在解析引用元数据…
+        </div>
+      ) : null}
+
+      {citationQuery.isError ? (
+        <div className="evidence-error" role="alert">
+          引用解析失败，请重新选择。
+        </div>
+      ) : null}
+
+      {citationQuery.data ? (
+        <div className="evidence-folio">
+          <div className="document-stamp">
+            <span>{citationQuery.data.document.companyCode}</span>
+            <strong>{citationQuery.data.document.documentType}</strong>
+          </div>
+
+          <p className="folio-label">Public filing</p>
+          <h2>{citationQuery.data.document.title}</h2>
+
+          <dl className="document-meta">
+            <div>
+              <dt>发布</dt>
+              <dd>{citationQuery.data.document.publishedDate}</dd>
+            </div>
+            <div>
+              <dt>PDF 页</dt>
+              <dd>{citationQuery.data.citation.pageNumber}</dd>
+            </div>
+            <div>
+              <dt>印刷页码</dt>
+              <dd>{citationQuery.data.citation.pageLabel}</dd>
+            </div>
+          </dl>
+
+          <blockquote>{citationQuery.data.citation.quote}</blockquote>
+
+          <div className="evidence-provenance">
+            <span>{citationQuery.data.citation.evidenceId}</span>
+            <code>{citationQuery.data.citation.blockId}</code>
+          </div>
+
+          <a
+            className="source-link"
+            href={citationQuery.data.document.sourceUrl}
+            rel="noreferrer"
+            target="_blank"
+          >
+            打开官方原文
+            <span aria-hidden="true">↗</span>
+          </a>
+
+          <p className="folio-disclaimer">
+            当前仅验证 Citation 元数据链路，尚未启用 PDF.js 和 Bounding Box
+            高亮。
+          </p>
+        </div>
+      ) : null}
+    </aside>
+  )
+}
+
+function EmptyWorkbench() {
+  return (
+    <section className="workbench-empty" aria-label="尚未运行研究问题">
+      <span className="empty-index">M1</span>
+      <div>
+        <h2>先证明证据链，再增加检索复杂度。</h2>
+        <p>
+          运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim
+          和服务端 Citation。不会调用模型或向量数据库。
+        </p>
+      </div>
+    </section>
+  )
+}
+
+export function ResearchWorkbench() {
+  const [query, setQuery] = useState(SUPPORTED_RESEARCH_QUERY)
+  const selectCitation = useResearchWorkspaceStore(
+    (state) => state.selectCitation,
+  )
+  const resetSelection = useResearchWorkspaceStore(
+    (state) => state.resetSelection,
+  )
+  const researchMutation = useMutation({
+    mutationFn: runFixtureResearch,
+    onMutate: () => {
+      resetSelection()
+    },
+    onSuccess: (snapshot) => {
+      const firstCitation = snapshot.citations.at(0)
+      if (firstCitation) {
+        selectCitation(firstCitation.citationId)
+      }
+    },
+  })
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    researchMutation.mutate(query)
+  }
+
+  const requestError = researchMutation.error
+  const requestErrorMessage =
+    requestError instanceof ResearchApiError
+      ? requestError.message
+      : requestError
+        ? '研究请求失败，请确认 API 已启动后重试。'
+        : null
+  const supportedQuery =
+    requestError instanceof ResearchApiError
+      ? requestError.supportedQuery
+      : undefined
+
+  return (
+    <>
+      <section className="query-console" aria-labelledby="research-title">
+        <div className="query-intro">
+          <p className="eyebrow">M1 / deterministic evidence slice</p>
+          <h1 id="research-title">
+            一条结论，
+            <span>一条可检查的证据链。</span>
+          </h1>
+          <p>
+            当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
+            Fixture，用来冻结前后端回答与引用契约。
+          </p>
+        </div>
+
+        <form className="query-form" onSubmit={handleSubmit}>
+          <label htmlFor="research-query">研究问题</label>
+          <textarea
+            id="research-query"
+            name="research-query"
+            onChange={(event) => {
+              setQuery(event.target.value)
+            }}
+            rows={4}
+            value={query}
+          />
+
+          <div className="query-actions">
+            <div className="fixture-tags" aria-label="执行边界">
+              <span>1 document</span>
+              <span>No retrieval</span>
+              <span>No model</span>
+            </div>
+            <button
+              className="run-button"
+              disabled={researchMutation.isPending || query.trim().length === 0}
+              type="submit"
+            >
+              {researchMutation.isPending ? '正在组装证据…' : '运行固定研究切片'}
+            </button>
+          </div>
+
+          {requestErrorMessage ? (
+            <div className="query-error" role="alert">
+              <div>
+                <strong>研究切片未完成</strong>
+                <p>{requestErrorMessage}</p>
+              </div>
+              {supportedQuery ? (
+                <button
+                  onClick={() => {
+                    setQuery(supportedQuery)
+                  }}
+                  type="button"
+                >
+                  恢复支持的问题
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </form>
+      </section>
+
+      {researchMutation.data ? (
+        <section className="research-result" aria-label="研究结果">
+          <div className="result-strip">
+            <span className="result-status">
+              <i aria-hidden="true" />
+              Task completed
+            </span>
+            <span>
+              Retrieval:{' '}
+              {researchMutation.data.execution.retrievalPerformed
+                ? 'performed'
+                : 'not performed'}
+            </span>
+            <span>
+              Model:{' '}
+              {researchMutation.data.execution.modelCalled
+                ? 'called'
+                : 'not called'}
+            </span>
+            <code>{researchMutation.data.route}</code>
+          </div>
+
+          <div className="workbench-grid">
+            <TraceLedger snapshot={researchMutation.data} />
+            <AnswerPanel snapshot={researchMutation.data} />
+            <EvidencePanel />
+          </div>
+        </section>
+      ) : (
+        <EmptyWorkbench />
+      )}
+    </>
+  )
+}

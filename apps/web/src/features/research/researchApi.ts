@@ -1,0 +1,81 @@
+import {
+  createAlphaLensApiClient,
+  type AlphaLensApiComponents,
+} from '@alphalens/api-client'
+
+export const SUPPORTED_RESEARCH_QUERY =
+  '苹果在 2024 财年年报中披露的 2024 年 5 月新增股票回购授权额度是多少？'
+
+export type ResearchTaskSnapshot =
+  AlphaLensApiComponents['schemas']['ResearchTaskSnapshot']
+export type CitationDetail =
+  AlphaLensApiComponents['schemas']['CitationDetail']
+
+export class ResearchApiError extends Error {
+  supportedQuery: string | undefined
+
+  constructor(message: string, supportedQuery?: string) {
+    super(message)
+    this.name = 'ResearchApiError'
+    this.supportedQuery = supportedQuery
+  }
+}
+
+export async function runFixtureResearch(
+  query: string,
+): Promise<ResearchTaskSnapshot> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const taskResult = await apiClient.POST('/api/v1/research/tasks', {
+    body: {
+      query,
+      filters: {
+        companyCodes: ['AAPL'],
+      },
+      mode: 'fixture',
+    },
+  })
+
+  if (!taskResult.data) {
+    const detail = taskResult.error?.detail
+    throw new ResearchApiError(
+      detail?.message ?? '研究任务创建失败，请确认 API 已启动。',
+      detail?.supportedQuery ?? undefined,
+    )
+  }
+
+  const snapshotResult = await apiClient.GET(
+    '/api/v1/research/tasks/{task_id}',
+    {
+      params: {
+        path: {
+          task_id: taskResult.data.taskId,
+        },
+      },
+    },
+  )
+
+  if (!snapshotResult.data) {
+    throw new ResearchApiError('研究任务已创建，但无法读取结构化结果。')
+  }
+
+  return snapshotResult.data
+}
+
+export async function fetchCitationDetail(
+  citationId: string,
+): Promise<CitationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET('/api/v1/citations/{citation_id}', {
+    params: {
+      path: {
+        citation_id: citationId,
+      },
+    },
+  })
+
+  if (!result.data) {
+    throw new ResearchApiError('引用元数据无法解析。')
+  }
+
+  return result.data
+}

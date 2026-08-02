@@ -48,7 +48,13 @@ class EmbeddingCandidateRegistry(EmbeddingModel):
     registry_version: str = Field(pattern=EMBEDDING_CONFIG_ID_PATTERN)
     selection_status: Literal["PENDING_HARD_NEGATIVE_EVAL"]
     selected_candidate_id: None = None
-    gold_dataset_available: Literal[False]
+    gold_dataset_available: Literal[True]
+    gold_dataset_status: Literal["FOUNDATION_DEVELOPMENT_ONLY"]
+    gold_dataset_id: str = Field(pattern=EMBEDDING_CONFIG_ID_PATTERN)
+    gold_dataset_version: str = Field(pattern=EMBEDDING_CONFIG_ID_PATTERN)
+    gold_dataset_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    selection_eligible: Literal[False]
+    production_candidate_evaluation_completed: Literal[False]
     candidates: tuple[EmbeddingCandidate, ...] = Field(min_length=2)
 
     @model_validator(mode="after")

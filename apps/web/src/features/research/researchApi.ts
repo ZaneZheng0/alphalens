@@ -16,6 +16,8 @@ export type DocumentChunkDetail =
   AlphaLensApiComponents['schemas']['DocumentChunkDetail']
 export type DocumentIndexDetail =
   AlphaLensApiComponents['schemas']['DocumentIndexDetail']
+export type RetrievalEvalFoundationDetail =
+  AlphaLensApiComponents['schemas']['RetrievalEvalFoundationDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -147,6 +149,19 @@ export async function fetchDocumentIndex(
 
   if (!result.data) {
     throw new ResearchApiError('Embedding 与索引状态无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchRetrievalEvalFoundation(): Promise<RetrievalEvalFoundationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/evaluations/retrieval/foundation',
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('检索评测集与实验报告状态无法验证。')
   }
 
   return result.data

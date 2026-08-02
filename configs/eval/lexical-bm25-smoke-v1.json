@@ -1,0 +1,19 @@
+{
+  "adapter": "lexical_bm25",
+  "b": 0.75,
+  "config_version": "lexical-bm25-smoke-v1",
+  "k1": 1.2,
+  "minimum_score": 0.0,
+  "production_candidate_models_evaluated": false,
+  "production_retriever": false,
+  "purpose": "PIPELINE_SMOKE",
+  "query_term_frequency": "binary",
+  "retrieval_quality_claimable": false,
+  "schema_version": "1.0",
+  "score_precision_decimals": 12,
+  "semantic_model_used": false,
+  "stop_word_profile": "english-minimal-v1",
+  "text_field": "contextualized_content",
+  "tokenizer_version": "unicode-word-cjk-bigram-enlight-v1",
+  "top_k": 10
+}

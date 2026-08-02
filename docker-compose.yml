@@ -28,6 +28,8 @@ services:
       ALPHALENS_EMBEDDING_CANDIDATE_REGISTRY_PATH: "/app/configs/embedding/candidates-v1.json"
       ALPHALENS_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/deterministic-fixture-v1.json"
       ALPHALENS_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-v1.json"
+      ALPHALENS_RETRIEVAL_EVAL_DATASET_PATH: "/app/data/eval/gold/finance-hard-negative-foundation-v1.json"
+      ALPHALENS_RETRIEVAL_EVAL_REPORT_PATH: "/app/data/eval/runs/lexical-bm25-smoke-v1.json"
       ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
       ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
@@ -40,6 +42,7 @@ services:
       - "${API_PORT:-8000}:8000"
     volumes:
       - ./data/manifests:/app/data/manifests:ro
+      - ./data/eval:/app/data/eval:ro
       - ./data/raw:/app/data/raw:ro
     depends_on:
       postgres:

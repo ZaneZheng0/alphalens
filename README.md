@@ -1,13 +1,14 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M5 Gated Embedding and Elasticsearch Index Foundation**：在 M4 规范 Child
-Contexts 之上，增加候选模型门禁、明确非生产的确定性 Fixture Embedding、
-不可变 EmbeddingSet、SmartCN + Dense Vector/HNSW 严格 Mapping、完整性检查和
-Alias 原子发布。
+**M6 Finance Gold Dataset and Retrieval Eval Foundation**：在 M5 可审计索引
+基础上，增加稳定 Block/Evidence 标签、金融 Hard Negative、泄漏约束、
+Recall/MRR/NDCG、失败切片、非生产 Lexical BM25 Smoke Baseline，以及前后端
+Eval 审计视图。
 
-当前仍是固定研究问题，**不宣称 Fixture Vector 具有语义质量，也不宣称已经实现
-产品检索、模型生成或完整 RAG**。
+当前仍是固定研究问题，**不宣称 Fixture Vector 具有语义质量，不把 Lexical
+Smoke 指标包装成生产 RAG 指标，也不宣称已经实现产品检索、模型生成或完整
+RAG**。
 
 ## Source of truth
 
@@ -44,7 +45,13 @@ React Research Workbench
 → strict SmartCN text + cosine HNSW dense-vector index
 → count / mapping / complete Child ID / alias verification
 → GET compact index audit state
-→ selected evidence folio with source, parse, chunk, and index audit cards
+→ stable Block-span Gold labels and annotated Hard Negatives
+→ leakage-aware 20-case development Dataset
+→ deterministic Recall@5/10, MRR, and NDCG@10
+→ non-production lexical BM25 smoke Adapter
+→ canonical Eval report and failure slices
+→ GET compact retrieval Eval foundation state
+→ selected evidence folio with source, parse, chunk, index, and Eval audit cards
 ```
 
 已经实现：
@@ -75,6 +82,8 @@ React Research Workbench
 - 文档 Context Units 状态 API；
 - BGE-M3 与 Qwen3-Embedding-0.6B 候选 Registry，最终选择状态明确为
   `PENDING_HARD_NEGATIVE_EVAL`；
+- Candidate Registry 已绑定 M6 Dataset ID、版本和指纹，但状态明确为
+  `FOUNDATION_DEVELOPMENT_ONLY`、`selection_eligible = false`；
 - `deterministic-fixture-v1` 非语义 1,024 维 L2 归一化向量 Adapter；
 - Canonical UTF-8 EmbeddingSet、完整配置指纹和幂等派生对象键；
 - 本地文件系统与 MinIO `EmbeddingSetStore` Adapter；
@@ -84,11 +93,22 @@ React Research Workbench
 - 不可变物理 Index、完整 Mapping `_meta`、Count、Child ID 集合和精确 ID Smoke；
 - `alphalens_documents_current` Alias 原子切换和重跑完整性检查；
 - 文档 Embedding / Index 状态 API；
+- 20 条人工审计的金融检索问题、20 条 Required Evidence 和 20 条 Hard
+  Negative；
+- Gold 标签绑定稳定 `document_id`、Block ID、页码和精确字符区间，不绑定
+  Chunk ID；
+- Leakage Group 与 Near-Duplicate Group 跨 Split 拒绝；
+- 当前单文档数据集明确只使用 `development` Split；
+- Evidence Recall@5/10、MRR、NDCG@10、Hard Negative 与失败切片；
+- Unicode NFKC、英文轻量词干和 CJK unigram/bigram 的确定性 Lexical BM25
+  Smoke Adapter；
+- Canonical Eval Report、Dataset/Corpus/Config 指纹和确定性 Run ID；
+- Retrieval Eval Foundation API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
 - 三栏 Research Workbench；
-- Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units 与 Index
-  Publication 审计卡；
+- Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units、Index
+  Publication 与 Eval Foundation 审计卡；
 - 加载、错误、空状态和 Fixture 边界提示；
 - 桌面端与移动端响应式布局；
 - API、Worker、存储、前端交互和 Contract Drift 测试。
@@ -164,7 +184,35 @@ Elasticsearch / plugin:    8.19.0 / analysis-smartcn
 Hash-to-vector 碰撞。以上是基础设施完整性结果，**不是语义 Embedding 或
 Retrieval Eval 结果**。
 
-## Explicit M5 boundary
+当前真实 Fixture 的 M6 Eval Foundation 已验证：
+
+```text
+Dataset fingerprint:  66bf9b2dbb1a69ca3790501ecfe38dc72c12e4db3471d693e52ab654c8d335e0
+Cases:                20 development cases
+Evidence / negatives: 20 / 20
+Languages:            16 English / 4 Chinese
+Retriever fingerprint: 3b61aba17ebb8fa53faaf9f3e8ced9a8341ac8e8cb1b5f08a323a0a669e3e225
+Run ID:               99d346b5dfd852398ffd9123dbba7224aae1a905e6196ae94aae9a8b4d937b00
+Recall@5 / @10:       0.75 / 0.80
+MRR / NDCG@10:       0.561667 / 0.619589
+English Recall@10:    1.0
+Chinese Recall@10:    0.0
+```
+
+这些是**确定性 Lexical BM25 评测管线 Smoke 结果**。中文 4 条 Zero-Hit
+Bad Case 被故意保留，用于暴露英文原文、无翻译、无语义模型的边界。报告明确
+设置。全部 20 个 Hard Negative 还经过当前 ChunkSet 校验，确保不会与其
+对应正例落入同一个 Child，从而可以被检索器独立排序：
+
+```text
+production_retriever = false
+semantic_model_used = false
+production_candidate_models_evaluated = false
+retrieval_quality_claimable = false
+selection_eligible_dataset = false
+```
+
+## Explicit M6 boundary
 
 当前没有实现：
 
@@ -172,10 +220,13 @@ Retrieval Eval 结果**。
 - 页图、表格/图片 Artifact 物化；
 - 经过金融 Hard Negative Eval 选定并锁定 Revision 的生产 Embedding；
 - BGE-M3、Qwen3-Embedding、Torch、Transformers 或 GPU 推理运行时；
+- BGE-M3 或 Qwen3-Embedding 的 Revision/Tokenizer 锁定与实测对比；
+- 多公司、多文档、事件链级 Held-out Test 和 Adversarial Dataset；
 - 精确生产模型 Tokenizer；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
 - 面向用户的 BM25、Dense、Hybrid Retrieval、RRF 或 Reranker；
-- Recall、MRR、NDCG、答案质量或检索延迟结论；
+- 可用于生产模型选择或简历的 Recall、MRR、NDCG 质量结论；
+- 答案质量、Citation 质量或检索延迟结论；
 - PostgreSQL 文档/摄入任务持久化；
 - Worker Job、队列或 SSE；
 - LLM 或其他模型调用；
@@ -198,12 +249,13 @@ API 返回以下机器可读声明，防止界面误报能力：
 
 ```text
 apps/web                              React/Vite workbench
-services/api                          FastAPI fixture and artifact-audit APIs
+services/api                          FastAPI fixture, artifact, and Eval audit APIs
 services/worker                       Ingestion, parsing, chunking, embedding, and indexing CLIs
 packages/python/alphalens-core        Artifact, embedding, index, and provider Adapter contracts
-packages/python/alphalens-eval        Evaluation package
+packages/python/alphalens-eval        Gold Dataset, retrieval metrics, baseline, and report contracts
 packages/typescript/api-client        Generated OpenAPI client
 data/manifests                        Public-source provenance
+data/eval                             Versioned public-data Dataset and smoke report
 docs/adr                              Architecture decisions
 docs/plans                            Milestone execution plans
 ```
@@ -320,7 +372,45 @@ uv run python -m alphalens_worker.indexing `
 Publication occurs only after plugin, Mapping `_meta`, document count, complete Child
 ID set, and exact-ID smoke checks pass. The stable Alias is switched atomically.
 
-## Run the M5 slice
+## Run the M6 Eval foundation
+
+After the canonical Apple DocumentIR and ChunkSet exist locally, re-author and verify
+the stable labels:
+
+```powershell
+$documentIr = (
+  Get-ChildItem -Recurse -File `
+    data/raw/documents/document_apple_2024_10k/derived/document-ir |
+  Where-Object { $_.Name -notlike '*.metadata.json' }
+).FullName
+
+$chunkSet = (
+  Get-ChildItem -Recurse -File `
+    data/raw/documents/document_apple_2024_10k/derived/chunk-set |
+  Where-Object { $_.Name -notlike '*.metadata.json' }
+).FullName
+
+uv run python scripts/author_m6_gold_dataset.py `
+  --document-ir $documentIr `
+  --chunk-set $chunkSet `
+  --output data/eval/gold/finance-hard-negative-foundation-v1.json
+```
+
+Run the committed non-production lexical baseline:
+
+```powershell
+uv run python -m alphalens_eval `
+  --dataset data/eval/gold/finance-hard-negative-foundation-v1.json `
+  --config configs/eval/lexical-bm25-smoke-v1.json `
+  --document-ir "document_apple_2024_10k=$documentIr" `
+  --chunk-set "document_apple_2024_10k=$chunkSet" `
+  --executed-on 2026-08-02 `
+  --output data/eval/runs/lexical-bm25-smoke-v1.json
+```
+
+See `data/eval/README.md` and `docs/eval/M6-lexical-bm25-smoke.md`.
+
+## Run the M6 workbench
 
 API:
 
@@ -346,7 +436,8 @@ Run the prefilled question, select the `E1 / PDF 22` citation, and inspect the
 server-resolved evidence folio. When local acquisition, parsing, and chunking have
 completed and M5 artifacts are available, the folio shows the immutable source record,
 exact DocumentIR parser contract, Parent-Child Context Units, gated Fixture Embedding,
-SmartCN/HNSW Mapping, indexed Child count, and Alias state.
+SmartCN/HNSW Mapping, indexed Child count, Alias state, stable Gold Dataset, lexical
+smoke metrics, language calibration, and candidate-selection boundary.
 
 ## Docker Compose and MinIO
 
@@ -383,6 +474,7 @@ GET  /api/v1/documents/{document_id}/content
 GET  /api/v1/documents/{document_id}/parse
 GET  /api/v1/documents/{document_id}/chunks
 GET  /api/v1/documents/{document_id}/index
+GET  /api/v1/evaluations/retrieval/foundation
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -428,12 +520,13 @@ Or:
 
 ## Next milestone
 
-The next slice should create a versioned finance-domain Hard Negative dataset and
-measure the two approved production candidates:
+The next slice should make production-candidate comparison honest before enabling
+product Hybrid Retrieval:
 
 ```text
-stable Block / Evidence labels
-→ finance queries and Hard Negatives
+add companies, documents, and at least one event chain
+→ freeze leakage-safe held-out and adversarial splits
+→ explicitly approve the large model runtime dependency boundary
 → pin BGE-M3 and Qwen3 model/tokenizer revisions
 → compare Recall / MRR / NDCG and failure slices
 → approve one production EmbeddingConfig

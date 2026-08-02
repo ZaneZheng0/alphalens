@@ -36,6 +36,8 @@ from alphalens_api.documents.parsing import (
 )
 from alphalens_api.documents.router import create_document_router
 from alphalens_api.documents.service import DocumentService
+from alphalens_api.evaluations.router import create_evaluation_router
+from alphalens_api.evaluations.service import RetrievalEvalFoundationService
 from alphalens_api.research.fixture import FixtureResearchService
 from alphalens_api.research.router import create_research_router
 from alphalens_api.schemas import HealthResponse
@@ -146,6 +148,18 @@ def build_document_index_service(
     )
 
 
+def build_retrieval_eval_service(
+    settings: Settings,
+) -> RetrievalEvalFoundationService:
+    return RetrievalEvalFoundationService(
+        dataset_path=settings.retrieval_eval_dataset_path,
+        report_path=settings.retrieval_eval_report_path,
+        candidate_registry=load_embedding_candidate_registry(
+            settings.embedding_candidate_registry_path
+        ),
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -187,6 +201,7 @@ def create_app(
     document_parse_service: DocumentParseService | None = None,
     document_chunk_service: DocumentChunkService | None = None,
     document_index_service: DocumentIndexService | None = None,
+    retrieval_eval_service: RetrievalEvalFoundationService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -204,6 +219,10 @@ def create_app(
         resolved_settings,
         resolved_document_service,
         resolved_document_chunk_service,
+    )
+    resolved_retrieval_eval_service = (
+        retrieval_eval_service
+        or build_retrieval_eval_service(resolved_settings)
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -226,6 +245,10 @@ def create_app(
     )
     application.include_router(
         create_research_router(FixtureResearchService(resolved_document_service)),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_evaluation_router(resolved_retrieval_eval_service),
         prefix=resolved_settings.api_prefix,
     )
     return application

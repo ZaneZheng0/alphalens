@@ -95,10 +95,17 @@ const documentIndex = {
   candidateGate: {
     registryVersion: 'embedding-candidates-v1',
     fingerprint:
-      '5983e3c6c8016717a99ea2ccdcfdd7515149f982e0e2792f4b6b787efbcdab00',
+      '751b9b855746b4e3fe69b61365906875c0e98be088fddf562a5be5ea8db4ee10',
     selectionStatus: 'PENDING_HARD_NEGATIVE_EVAL',
     selectedCandidateId: null,
-    goldDatasetAvailable: false,
+    goldDatasetAvailable: true,
+    goldDatasetStatus: 'FOUNDATION_DEVELOPMENT_ONLY',
+    goldDatasetId: 'finance-hard-negative-foundation',
+    goldDatasetVersion: 'finance-hard-negative-foundation-v1',
+    goldDatasetFingerprint:
+      '66bf9b2dbb1a69ca3790501ecfe38dc72c12e4db3471d693e52ab654c8d335e0',
+    selectionEligible: false,
+    productionCandidateEvaluationCompleted: false,
     candidateModelIds: ['BAAI/bge-m3', 'Qwen/Qwen3-Embedding-0.6B'],
   },
   embedding: {
@@ -152,6 +159,101 @@ const documentIndex = {
   semanticQualityEvaluated: false,
   retrievalPerformed: false,
   retrievalQualityEvaluated: false,
+} as const
+
+const retrievalEvalFoundation = {
+  status: 'FOUNDATION_READY',
+  dataset: {
+    datasetId: 'finance-hard-negative-foundation',
+    datasetVersion: 'finance-hard-negative-foundation-v1',
+    fingerprint:
+      '66bf9b2dbb1a69ca3790501ecfe38dc72c12e4db3471d693e52ab654c8d335e0',
+    lifecycle: 'FOUNDATION',
+    scope: 'single_public_filing',
+    splitPolicy: 'development_only_single_document_fixture',
+    caseCount: 20,
+    smokeCaseCount: 20,
+    hardNegativeCount: 20,
+    languageCounts: [
+      { label: 'en', count: 16 },
+      { label: 'zh-CN', count: 4 },
+    ],
+    splitCounts: [{ label: 'development', count: 20 }],
+    stableEvidenceLabels: true,
+    productionCandidateSelectionEligible: false,
+  },
+  baseline: {
+    runId:
+      '99d346b5dfd852398ffd9123dbba7224aae1a905e6196ae94aae9a8b4d937b00',
+    executedOn: '2026-08-02',
+    purpose: 'PIPELINE_SMOKE',
+    adapter: 'lexical_bm25',
+    configVersion: 'lexical-bm25-smoke-v1',
+    configFingerprint:
+      '3b61aba17ebb8fa53faaf9f3e8ced9a8341ac8e8cb1b5f08a323a0a669e3e225',
+    topK: 10,
+    metrics: {
+      caseCount: 20,
+      recallAt5: 0.75,
+      recallAt10: 0.8,
+      mrr: 0.561667,
+      ndcgAt10: 0.619589,
+      hardNegativeCaseCount: 20,
+      hardNegativeOutrankRate: 0,
+      zeroHitCaseCount: 4,
+      failureCaseCount: 5,
+    },
+    productionRetriever: false,
+    semanticModelUsed: false,
+    productionCandidateModelsEvaluated: false,
+    retrievalQualityClaimable: false,
+  },
+  languageSlices: [
+    {
+      language: 'en',
+      metrics: {
+        caseCount: 16,
+        recallAt5: 0.9375,
+        recallAt10: 1,
+        mrr: 0.702083,
+        ndcgAt10: 0.774486,
+        hardNegativeCaseCount: 16,
+        hardNegativeOutrankRate: 0,
+        zeroHitCaseCount: 0,
+        failureCaseCount: 1,
+      },
+    },
+    {
+      language: 'zh-CN',
+      metrics: {
+        caseCount: 4,
+        recallAt5: 0,
+        recallAt10: 0,
+        mrr: 0,
+        ndcgAt10: 0,
+        hardNegativeCaseCount: 4,
+        hardNegativeOutrankRate: 0,
+        zeroHitCaseCount: 4,
+        failureCaseCount: 4,
+      },
+    },
+  ],
+  candidateGate: {
+    registryVersion: 'embedding-candidates-v1',
+    registryFingerprint:
+      '751b9b855746b4e3fe69b61365906875c0e98be088fddf562a5be5ea8db4ee10',
+    selectionStatus: 'PENDING_HARD_NEGATIVE_EVAL',
+    selectedCandidateId: null,
+    goldDatasetAvailable: true,
+    goldDatasetStatus: 'FOUNDATION_DEVELOPMENT_ONLY',
+    selectionEligible: false,
+    productionCandidateEvaluationCompleted: false,
+    candidateModelIds: ['BAAI/bge-m3', 'Qwen/Qwen3-Embedding-0.6B'],
+  },
+  limitations: [
+    'Only one public company and one annual report are represented.',
+    'Lexical BM25 smoke Adapter only; no embedding candidate or reranker was run.',
+  ],
 } as const
 
 const document = {
@@ -238,11 +340,13 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M5 research workbench', () => {
+describe('AlphaLens M6 research workbench', () => {
   let rejectResearchRequest = false
+  let rejectRetrievalEvalRequest = false
 
   beforeEach(() => {
     rejectResearchRequest = false
+    rejectRetrievalEvalRequest = false
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -323,6 +427,27 @@ describe('AlphaLens M5 research workbench', () => {
             return Promise.resolve(jsonResponse(documentIndex))
           }
 
+          if (
+            request.pathname ===
+            '/api/v1/evaluations/retrieval/foundation'
+          ) {
+            if (rejectRetrievalEvalRequest) {
+              return Promise.resolve(
+                jsonResponse(
+                  {
+                    detail: {
+                      code: 'retrieval_eval_foundation_integrity_error',
+                      message:
+                        '评测集、实验报告或候选模型门禁的身份无法验证。',
+                    },
+                  },
+                  500,
+                ),
+              )
+            }
+            return Promise.resolve(jsonResponse(retrievalEvalFoundation))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -380,9 +505,20 @@ describe('AlphaLens M5 research workbench', () => {
     expect(await screen.findByText('INDEXED')).toBeInTheDocument()
     expect(screen.getByText('1,024')).toBeInTheDocument()
     expect(screen.getByText('smartcn')).toBeInTheDocument()
-    expect(screen.getByText('PENDING_HARD_NEGATIVE_EVAL')).toBeInTheDocument()
     expect(
-      screen.getByText(/Deterministic infrastructure vectors/),
+      screen.getAllByText('PENDING_HARD_NEGATIVE_EVAL'),
+    ).toHaveLength(2)
+    expect(
+      screen.getByText('FOUNDATION_DEVELOPMENT_ONLY'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Gold foundation available/),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('FOUNDATION_READY')).toBeInTheDocument()
+    expect(screen.getByText('20 hard negatives')).toBeInTheDocument()
+    expect(screen.getByText('zh-CN')).toBeInTheDocument()
+    expect(
+      screen.getByText(/Lexical BM25 pipeline smoke/),
     ).toBeInTheDocument()
   })
 
@@ -405,5 +541,28 @@ describe('AlphaLens M5 research workbench', () => {
     fireEvent.click(screen.getByRole('button', { name: '恢复支持的问题' }))
 
     expect(queryInput).toHaveValue(SUPPORTED_RESEARCH_QUERY)
+  })
+
+  it('fails closed when the Eval audit artifacts cannot be verified', async () => {
+    rejectRetrievalEvalRequest = true
+    render(<App />)
+
+    const queryForm = screen.getByLabelText('研究问题').closest('form')
+    expect(queryForm).not.toBeNull()
+    fireEvent.submit(queryForm)
+
+    expect(await screen.findByText('UNAVAILABLE')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Gold Dataset、Baseline Report 或候选模型门禁的身份无法验证。',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('FOUNDATION_DEVELOPMENT_ONLY'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Gold foundation available/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('FOUNDATION_READY')).not.toBeInTheDocument()
   })
 })

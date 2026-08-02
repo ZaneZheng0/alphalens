@@ -183,6 +183,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/evaluations/retrieval/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Retrieval Foundation */
+        get: operations["get_retrieval_foundation_api_v1_evaluations_retrieval_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -536,10 +553,30 @@ export interface components {
             selectedCandidateId?: null;
             /**
              * Golddatasetavailable
-             * @default false
              * @constant
              */
-            goldDatasetAvailable: false;
+            goldDatasetAvailable: true;
+            /**
+             * Golddatasetstatus
+             * @constant
+             */
+            goldDatasetStatus: "FOUNDATION_DEVELOPMENT_ONLY";
+            /** Golddatasetid */
+            goldDatasetId: string;
+            /** Golddatasetversion */
+            goldDatasetVersion: string;
+            /** Golddatasetfingerprint */
+            goldDatasetFingerprint: string;
+            /**
+             * Selectioneligible
+             * @constant
+             */
+            selectionEligible: false;
+            /**
+             * Productioncandidateevaluationcompleted
+             * @constant
+             */
+            productionCandidateEvaluationCompleted: false;
             /** Candidatemodelids */
             candidateModelIds: string[];
         };
@@ -597,6 +634,16 @@ export interface components {
              * @constant
              */
             semanticQualityEvaluated: false;
+        };
+        /**
+         * EvaluationCountDetail
+         * @description One deterministic category count.
+         */
+        EvaluationCountDetail: {
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -815,6 +862,196 @@ export interface components {
             execution: components["schemas"]["ResearchExecution"];
             /** Trace */
             trace: components["schemas"]["TraceStep"][];
+        };
+        /**
+         * RetrievalEvalBaselineDetail
+         * @description One explicitly non-production committed baseline run.
+         */
+        RetrievalEvalBaselineDetail: {
+            /** Runid */
+            runId: string;
+            /**
+             * Executedon
+             * Format: date
+             */
+            executedOn: string;
+            /**
+             * Purpose
+             * @constant
+             */
+            purpose: "PIPELINE_SMOKE";
+            /**
+             * Adapter
+             * @constant
+             */
+            adapter: "lexical_bm25";
+            /** Configversion */
+            configVersion: string;
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Topk */
+            topK: number;
+            metrics: components["schemas"]["RetrievalMetricDetail"];
+            /**
+             * Productionretriever
+             * @constant
+             */
+            productionRetriever: false;
+            /**
+             * Semanticmodelused
+             * @constant
+             */
+            semanticModelUsed: false;
+            /**
+             * Productioncandidatemodelsevaluated
+             * @constant
+             */
+            productionCandidateModelsEvaluated: false;
+            /**
+             * Retrievalqualityclaimable
+             * @constant
+             */
+            retrievalQualityClaimable: false;
+        };
+        /**
+         * RetrievalEvalCandidateGateDetail
+         * @description Embedding candidate gate after Dataset foundation creation.
+         */
+        RetrievalEvalCandidateGateDetail: {
+            /** Registryversion */
+            registryVersion: string;
+            /** Registryfingerprint */
+            registryFingerprint: string;
+            /**
+             * Selectionstatus
+             * @constant
+             */
+            selectionStatus: "PENDING_HARD_NEGATIVE_EVAL";
+            /** Selectedcandidateid */
+            selectedCandidateId?: null;
+            /**
+             * Golddatasetavailable
+             * @constant
+             */
+            goldDatasetAvailable: true;
+            /**
+             * Golddatasetstatus
+             * @constant
+             */
+            goldDatasetStatus: "FOUNDATION_DEVELOPMENT_ONLY";
+            /**
+             * Selectioneligible
+             * @constant
+             */
+            selectionEligible: false;
+            /**
+             * Productioncandidateevaluationcompleted
+             * @constant
+             */
+            productionCandidateEvaluationCompleted: false;
+            /** Candidatemodelids */
+            candidateModelIds: string[];
+        };
+        /**
+         * RetrievalEvalDatasetDetail
+         * @description Dataset identity, scope, and split limitations.
+         */
+        RetrievalEvalDatasetDetail: {
+            /** Datasetid */
+            datasetId: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Lifecycle
+             * @constant
+             */
+            lifecycle: "FOUNDATION";
+            /**
+             * Scope
+             * @constant
+             */
+            scope: "single_public_filing";
+            /**
+             * Splitpolicy
+             * @constant
+             */
+            splitPolicy: "development_only_single_document_fixture";
+            /** Casecount */
+            caseCount: number;
+            /** Smokecasecount */
+            smokeCaseCount: number;
+            /** Hardnegativecount */
+            hardNegativeCount: number;
+            /** Languagecounts */
+            languageCounts: components["schemas"]["EvaluationCountDetail"][];
+            /** Splitcounts */
+            splitCounts: components["schemas"]["EvaluationCountDetail"][];
+            /**
+             * Stableevidencelabels
+             * @constant
+             */
+            stableEvidenceLabels: true;
+            /**
+             * Productioncandidateselectioneligible
+             * @constant
+             */
+            productionCandidateSelectionEligible: false;
+        };
+        /**
+         * RetrievalEvalFoundationDetail
+         * @description Compact M6 Dataset, baseline, and model-gate audit projection.
+         */
+        RetrievalEvalFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "FOUNDATION_READY";
+            dataset: components["schemas"]["RetrievalEvalDatasetDetail"];
+            baseline: components["schemas"]["RetrievalEvalBaselineDetail"];
+            /** Languageslices */
+            languageSlices: components["schemas"]["RetrievalEvalLanguageSliceDetail"][];
+            candidateGate: components["schemas"]["RetrievalEvalCandidateGateDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * RetrievalEvalLanguageSliceDetail
+         * @description Language-specific failure slice.
+         */
+        RetrievalEvalLanguageSliceDetail: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "zh-CN";
+            metrics: components["schemas"]["RetrievalMetricDetail"];
+        };
+        /**
+         * RetrievalMetricDetail
+         * @description Compact macro-average retrieval metrics.
+         */
+        RetrievalMetricDetail: {
+            /** Casecount */
+            caseCount: number;
+            /** Recallat5 */
+            recallAt5: number;
+            /** Recallat10 */
+            recallAt10: number;
+            /** Mrr */
+            mrr: number;
+            /** Ndcgat10 */
+            ndcgAt10: number;
+            /** Hardnegativecasecount */
+            hardNegativeCaseCount: number;
+            /** Hardnegativeoutrankrate */
+            hardNegativeOutrankRate?: number | null;
+            /** Zerohitcasecount */
+            zeroHitCaseCount: number;
+            /** Failurecasecount */
+            failureCaseCount: number;
         };
         /**
          * SourceDocument
@@ -1285,6 +1522,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_retrieval_foundation_api_v1_evaluations_retrieval_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalEvalFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };

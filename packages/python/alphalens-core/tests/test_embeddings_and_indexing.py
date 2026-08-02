@@ -54,7 +54,14 @@ def test_embedding_candidate_and_fixture_configs_are_gated_and_fingerprinted() -
 
     assert registry.selection_status == "PENDING_HARD_NEGATIVE_EVAL"
     assert registry.selected_candidate_id is None
-    assert registry.gold_dataset_available is False
+    assert registry.gold_dataset_available is True
+    assert registry.gold_dataset_status == "FOUNDATION_DEVELOPMENT_ONLY"
+    assert registry.selection_eligible is False
+    assert registry.production_candidate_evaluation_completed is False
+    assert (
+        registry.gold_dataset_fingerprint
+        == "66bf9b2dbb1a69ca3790501ecfe38dc72c12e4db3471d693e52ab654c8d335e0"
+    )
     assert [candidate.model_id for candidate in registry.candidates] == [
         "BAAI/bge-m3",
         "Qwen/Qwen3-Embedding-0.6B",
@@ -62,7 +69,7 @@ def test_embedding_candidate_and_fixture_configs_are_gated_and_fingerprinted() -
     assert all(candidate.production_approved is False for candidate in registry.candidates)
     assert (
         registry.fingerprint
-        == "5983e3c6c8016717a99ea2ccdcfdd7515149f982e0e2792f4b6b787efbcdab00"
+        == "751b9b855746b4e3fe69b61365906875c0e98be088fddf562a5be5ea8db4ee10"
     )
     assert config.provider == "deterministic_fixture"
     assert config.dimensions == 1024

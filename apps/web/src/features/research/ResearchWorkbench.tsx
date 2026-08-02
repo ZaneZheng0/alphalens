@@ -6,6 +6,7 @@ import {
   fetchDocumentChunks,
   fetchDocumentIndex,
   fetchDocumentParse,
+  fetchRetrievalEvalFoundation,
   ResearchApiError,
   runFixtureResearch,
   SUPPORTED_RESEARCH_QUERY,
@@ -175,6 +176,11 @@ function EvidencePanel() {
       }
       return fetchDocumentIndex(parsedDocumentId)
     },
+    enabled: parsedDocumentId !== null,
+  })
+  const retrievalEvalQuery = useQuery({
+    queryKey: ['retrieval-eval-foundation'],
+    queryFn: fetchRetrievalEvalFoundation,
     enabled: parsedDocumentId !== null,
   })
 
@@ -472,10 +478,16 @@ function EvidencePanel() {
             {indexQuery.data?.embeddingAvailable ? (
               <>
                 <div className="index-gate">
-                  <span>Production candidate gate</span>
-                  <strong>
-                    {indexQuery.data.candidateGate.selectionStatus}
-                  </strong>
+                  <div>
+                    <span>Production candidate gate</span>
+                    <small>
+                      {
+                        indexQuery.data.candidateGate
+                          .goldDatasetStatus
+                      }
+                    </small>
+                  </div>
+                  <strong>{indexQuery.data.candidateGate.selectionStatus}</strong>
                 </div>
 
                 <dl className="index-metrics">
@@ -537,8 +549,138 @@ function EvidencePanel() {
                   </span>
                 </div>
                 <p className="index-record__disclosure">
-                  Deterministic infrastructure vectors · production model not
-                  selected · no semantic or retrieval quality eval
+                  Gold foundation available · candidate models not run ·
+                  Fixture vectors remain non-semantic
+                </p>
+              </>
+            ) : null}
+          </div>
+
+          <div
+            className="eval-record"
+            data-status={
+              retrievalEvalQuery.isError
+                ? 'UNAVAILABLE'
+                : (retrievalEvalQuery.data?.status ?? 'PENDING')
+            }
+          >
+            <div className="eval-record__heading">
+              <div>
+                <span>Eval foundation</span>
+                <strong>
+                  {retrievalEvalQuery.isPending
+                    ? 'VERIFYING'
+                    : retrievalEvalQuery.isError
+                      ? 'UNAVAILABLE'
+                      : retrievalEvalQuery.data?.status}
+                </strong>
+              </div>
+              {retrievalEvalQuery.data ? (
+                <code>
+                  {retrievalEvalQuery.data.dataset.datasetVersion.replace(
+                    'finance-hard-negative-',
+                    '',
+                  )}
+                </code>
+              ) : null}
+            </div>
+
+            {retrievalEvalQuery.isError ? (
+              <p className="eval-record__message">
+                Gold Dataset、Baseline Report 或候选模型门禁的身份无法验证。
+              </p>
+            ) : null}
+
+            {retrievalEvalQuery.data ? (
+              <>
+                <div className="eval-ledger">
+                  <span>
+                    {retrievalEvalQuery.data.dataset.caseCount} cases
+                  </span>
+                  <span>
+                    {retrievalEvalQuery.data.dataset.hardNegativeCount} hard
+                    negatives
+                  </span>
+                  <strong>
+                    {
+                      retrievalEvalQuery.data.candidateGate
+                        .selectionStatus
+                    }
+                  </strong>
+                </div>
+
+                <dl className="eval-metrics">
+                  <div>
+                    <dt>Recall@5</dt>
+                    <dd>
+                      {(
+                        retrievalEvalQuery.data.baseline.metrics.recallAt5 *
+                        100
+                      ).toFixed(0)}
+                      %
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Recall@10</dt>
+                    <dd>
+                      {(
+                        retrievalEvalQuery.data.baseline.metrics
+                          .recallAt10 * 100
+                      ).toFixed(0)}
+                      %
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>MRR</dt>
+                    <dd>
+                      {retrievalEvalQuery.data.baseline.metrics.mrr.toFixed(
+                        3,
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div
+                  className="eval-calibration"
+                  aria-label="词法基线语言切片"
+                >
+                  {retrievalEvalQuery.data.languageSlices.map(
+                    (languageSlice) => {
+                      const percentage =
+                        languageSlice.metrics.recallAt10 * 100
+                      return (
+                        <div
+                          className="eval-calibration__row"
+                          key={languageSlice.language}
+                        >
+                          <span>{languageSlice.language}</span>
+                          <div aria-hidden="true">
+                            <i
+                              style={{
+                                width: `${Math.max(percentage, 2)}%`,
+                              }}
+                            />
+                          </div>
+                          <strong>{percentage.toFixed(0)}%</strong>
+                        </div>
+                      )
+                    },
+                  )}
+                </div>
+
+                <div className="eval-contract">
+                  <span>stable Block spans</span>
+                  <span>development only</span>
+                  <span>
+                    NDCG@10{' '}
+                    {retrievalEvalQuery.data.baseline.metrics.ndcgAt10.toFixed(
+                      3,
+                    )}
+                  </span>
+                </div>
+                <p className="eval-record__disclosure">
+                  Lexical BM25 pipeline smoke · English source · Chinese
+                  failures retained · no candidate model quality claim
                 </p>
               </>
             ) : null}
@@ -573,8 +715,8 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M5 已验证 Fixture Embedding 缓存与版本化 Elasticsearch
-            索引发布；生产 Embedding、Hybrid Retrieval、Reranker、PDF.js
+            M6 已固定稳定 Evidence 标签、Hard Negative、检索指标与实验报告；
+            BGE-M3、Qwen3-Embedding、Hybrid Retrieval、Reranker、PDF.js
             页面渲染和交互高亮仍未启用。
           </p>
         </div>
@@ -586,14 +728,14 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M5</span>
+      <span className="empty-index">M6</span>
       <div>
-        <h2>先证明索引可以安全发布，再讨论检索效果。</h2>
+        <h2>先固定评测边界，再讨论模型胜负。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
-          ChunkSet，以及 Fixture Embedding 与 Elasticsearch Alias
-          状态。不会执行产品检索或模型调用。
+          ChunkSet、Fixture Index，以及稳定 Evidence、Hard Negative 和
+          Lexical Baseline 审计状态。不会执行产品检索或模型调用。
         </p>
       </div>
     </section>
@@ -642,7 +784,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M5 / index publication foundation</p>
+          <p className="eyebrow">M6 / retrieval eval foundation</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -650,7 +792,8 @@ export function ResearchWorkbench() {
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
             Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
-            固定证据链，再用非语义 Fixture Vector 验证版本化索引发布。
+            固定证据链；20 条稳定 Evidence/Hard Negative 用于验证评测
+            管线，但候选 Embedding 尚未运行。
           </p>
         </div>
 
@@ -674,6 +817,8 @@ export function ResearchWorkbench() {
               <span>Parent-Child chunked</span>
               <span>Fixture vectors</span>
               <span>Versioned ES index</span>
+              <span>20-case Eval</span>
+              <span>Lexical smoke</span>
               <span>No retrieval</span>
               <span>No model</span>
             </div>

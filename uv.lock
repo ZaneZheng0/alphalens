@@ -32,6 +32,7 @@ source = { editable = "services/api" }
 dependencies = [
     { name = "alembic" },
     { name = "alphalens-core" },
+    { name = "alphalens-eval" },
     { name = "fastapi" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
@@ -42,6 +43,7 @@ dependencies = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.16.0" },
     { name = "alphalens-core", editable = "packages/python/alphalens-core" },
+    { name = "alphalens-eval", editable = "packages/python/alphalens-eval" },
     { name = "fastapi", specifier = ">=0.116.0" },
     { name = "pydantic-settings", specifier = ">=2.10.0" },
     { name = "sqlalchemy", specifier = ">=2.0.41" },

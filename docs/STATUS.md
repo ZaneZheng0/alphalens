@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-02
-> Current milestone: M5 Gated Embedding and Elasticsearch Index Foundation — local verification complete; CI pending
+> Current milestone: M5 Gated Embedding and Elasticsearch Index Foundation — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -121,7 +121,7 @@
 | Compact index API | ✅ | `GET /api/v1/documents/{document_id}/index` |
 | Index publication UI | 🧪 | Candidate gate, vector shape, SmartCN/HNSW, indexed count, and Alias chain |
 | Product retrieval | ⬜ | No BM25/Dense/Hybrid query path, RRF, reranking, or retrieval quality claim |
-| GitHub Actions | ⬜ | Pending first M5 branch push |
+| GitHub Actions | ✅ | Draft PR run `30750171779` passed all four jobs |
 
 ## Product capabilities
 
@@ -373,6 +373,7 @@ Verified locally on 2026-08-02:
 | Real Elasticsearch publish | `CREATED` / `SWITCHED`, then `ALREADY_PRESENT` / `ALREADY_CURRENT` |
 | Indexed Child count | 394 / 394 |
 | Mapping | `dynamic: strict`; SmartCN; 1,024-d cosine HNSW |
+| SmartCN analyze smoke | `苹果 / 公司 / 股票 / 回 / 购 / 计划` tokens returned |
 | Alias | `alphalens_documents_current` points only to the verified physical index |
 | Index API | `INDEXED`; all structural verification flags true |
 | Desktop browser interaction | Passed; M5 Index foundation card showed live API values |
@@ -380,6 +381,7 @@ Verified locally on 2026-08-02:
 | 390px responsive overflow check | Passed; document width 375 within 390 viewport |
 | Mobile Index card | 1,024 dimensions, 394 indexed, SmartCN, HNSW, and Current Alias visible |
 | Browser console warnings/errors | None |
+| GitHub Actions run `30750171779` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M5 boundaries:
 

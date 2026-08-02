@@ -1,6 +1,6 @@
 # M5 Plan: Gated Embedding and Elasticsearch Index Foundation
 
-- Status: In progress
+- Status: Complete
 - Date: 2026-08-02
 - Branch: `feature/m5-embedding-index-foundation`
 - Base branch: `feature/m4-parent-child-chunking`
@@ -307,3 +307,50 @@ Tests must cover:
 - API and UI expose the audit chain without claiming semantic or retrieval quality.
 - All repository quality gates, Compose checks, real-service checks, browser checks,
   and CI pass.
+
+## Verified outcome
+
+The Apple 2024 Form 10-K produced:
+
+```text
+Candidate selection:
+PENDING_HARD_NEGATIVE_EVAL
+
+EmbeddingConfig fingerprint:
+902266753f4d3e354fe16631125ba01849ff0a9cd566cbe05ef4806c6d4ef2c1
+
+EmbeddingSet SHA-256:
+ab0d1ba6b24edb87d9f4cf258e3462c2a2aa0931dca4e7a34161cfac036b69db
+
+EmbeddingSet bytes: 4,720,443
+Vectors:              394
+Dimensions:           1,024
+Zero vectors:         0
+Duplicate excess:    10 exact duplicate contextualized texts
+
+IndexConfig fingerprint:
+ece4d864403f95eb3a5561c0a70c9546d49b1a714be8f067a662bd6dc14ad5ae
+
+Index identity:
+0b2a170efbaa2bff7d79932e538018ae3f17728ad6b1fa0f07b39ef53527114b
+
+Physical index:
+alphalens_documents_v001_0b2a170efbaa
+
+Alias:
+alphalens_documents_current
+
+Indexed Children: 394 / 394
+Elasticsearch:    8.19.0
+Plugin:           analysis-smartcn
+Mapping:          strict + smartcn + cosine HNSW
+```
+
+Local and MinIO EmbeddingSet writes both returned `STORED`, then
+`ALREADY_PRESENT`. Real Elasticsearch publication returned `CREATED` / `SWITCHED`,
+then `ALREADY_PRESENT` / `ALREADY_CURRENT`. The API reported `INDEXED` with all
+structural verification flags true.
+
+Desktop and 390px browser checks passed with no horizontal document overflow and no
+console warnings/errors. GitHub Actions run `30750171779` passed Frontend, Python,
+Contract drift, and Docker Compose.

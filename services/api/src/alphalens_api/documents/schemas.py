@@ -122,7 +122,13 @@ class EmbeddingCandidateGateDetail(DocumentApiModel):
     fingerprint: str
     selection_status: Literal["PENDING_HARD_NEGATIVE_EVAL"]
     selected_candidate_id: None = None
-    gold_dataset_available: Literal[False] = False
+    gold_dataset_available: Literal[True]
+    gold_dataset_status: Literal["FOUNDATION_DEVELOPMENT_ONLY"]
+    gold_dataset_id: str
+    gold_dataset_version: str
+    gold_dataset_fingerprint: str
+    selection_eligible: Literal[False]
+    production_candidate_evaluation_completed: Literal[False]
     candidate_model_ids: tuple[str, ...] = Field(min_length=2)
 
 

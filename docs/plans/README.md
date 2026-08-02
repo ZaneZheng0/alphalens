@@ -14,3 +14,5 @@ Use this directory for multi-step implementation plans that outlive one developm
   units and source traceability.
 - `M5-embedding-index-foundation.md`: gated embedding candidates, deterministic
   fixture vectors, and versioned Elasticsearch index publication.
+- `M6-gold-retrieval-eval.md`: stable-evidence finance Dataset, Hard Negatives,
+  deterministic retrieval metrics, lexical smoke baseline, and Eval audit UI.

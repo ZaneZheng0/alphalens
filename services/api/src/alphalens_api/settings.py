@@ -31,6 +31,12 @@ class Settings(BaseSettings):
         "configs/embedding/deterministic-fixture-v1.json"
     )
     index_config_path: Path = Path("configs/indexing/elasticsearch-v1.json")
+    retrieval_eval_dataset_path: Path = Path(
+        "data/eval/gold/finance-hard-negative-foundation-v1.json"
+    )
+    retrieval_eval_report_path: Path = Path(
+        "data/eval/runs/lexical-bm25-smoke-v1.json"
+    )
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

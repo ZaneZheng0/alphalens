@@ -10,6 +10,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
   "alembic>=1.16.0",
   "alphalens-core",
+  "alphalens-eval",
   "fastapi>=0.116.0",
   "pydantic-settings>=2.10.0",
   "sqlalchemy>=2.0.41",
@@ -18,3 +19,4 @@ dependencies = [
 
 [tool.uv.sources]
 alphalens-core = { workspace = true }
+alphalens-eval = { workspace = true }

@@ -513,6 +513,37 @@
           }
         }
       }
+    },
+    "/api/v1/evaluations/retrieval/foundation": {
+      "get": {
+        "tags": [
+          "evaluations"
+        ],
+        "summary": "Get Retrieval Foundation",
+        "operationId": "get_retrieval_foundation_api_v1_evaluations_retrieval_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalEvalFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1473,9 +1504,35 @@
           },
           "goldDatasetAvailable": {
             "type": "boolean",
+            "const": true,
+            "title": "Golddatasetavailable"
+          },
+          "goldDatasetStatus": {
+            "type": "string",
+            "const": "FOUNDATION_DEVELOPMENT_ONLY",
+            "title": "Golddatasetstatus"
+          },
+          "goldDatasetId": {
+            "type": "string",
+            "title": "Golddatasetid"
+          },
+          "goldDatasetVersion": {
+            "type": "string",
+            "title": "Golddatasetversion"
+          },
+          "goldDatasetFingerprint": {
+            "type": "string",
+            "title": "Golddatasetfingerprint"
+          },
+          "selectionEligible": {
+            "type": "boolean",
             "const": false,
-            "title": "Golddatasetavailable",
-            "default": false
+            "title": "Selectioneligible"
+          },
+          "productionCandidateEvaluationCompleted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productioncandidateevaluationcompleted"
           },
           "candidateModelIds": {
             "items": {
@@ -1491,6 +1548,13 @@
           "registryVersion",
           "fingerprint",
           "selectionStatus",
+          "goldDatasetAvailable",
+          "goldDatasetStatus",
+          "goldDatasetId",
+          "goldDatasetVersion",
+          "goldDatasetFingerprint",
+          "selectionEligible",
+          "productionCandidateEvaluationCompleted",
           "candidateModelIds"
         ],
         "title": "EmbeddingCandidateGateDetail",
@@ -1568,6 +1632,26 @@
         ],
         "title": "EmbeddingIdentityDetail",
         "description": "Expected non-production fixture embedding identity."
+      },
+      "EvaluationCountDetail": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "count"
+        ],
+        "title": "EvaluationCountDetail",
+        "description": "One deterministic category count."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1993,6 +2077,375 @@
         ],
         "title": "ResearchTaskSnapshot",
         "description": "Completed task snapshot returned by the fixture service."
+      },
+      "RetrievalEvalBaselineDetail": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "executedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Executedon"
+          },
+          "purpose": {
+            "type": "string",
+            "const": "PIPELINE_SMOKE",
+            "title": "Purpose"
+          },
+          "adapter": {
+            "type": "string",
+            "const": "lexical_bm25",
+            "title": "Adapter"
+          },
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "topK": {
+            "type": "integer",
+            "minimum": 10.0,
+            "title": "Topk"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "productionRetriever": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionretriever"
+          },
+          "semanticModelUsed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Semanticmodelused"
+          },
+          "productionCandidateModelsEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productioncandidatemodelsevaluated"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runId",
+          "executedOn",
+          "purpose",
+          "adapter",
+          "configVersion",
+          "configFingerprint",
+          "topK",
+          "metrics",
+          "productionRetriever",
+          "semanticModelUsed",
+          "productionCandidateModelsEvaluated",
+          "retrievalQualityClaimable"
+        ],
+        "title": "RetrievalEvalBaselineDetail",
+        "description": "One explicitly non-production committed baseline run."
+      },
+      "RetrievalEvalCandidateGateDetail": {
+        "properties": {
+          "registryVersion": {
+            "type": "string",
+            "title": "Registryversion"
+          },
+          "registryFingerprint": {
+            "type": "string",
+            "title": "Registryfingerprint"
+          },
+          "selectionStatus": {
+            "type": "string",
+            "const": "PENDING_HARD_NEGATIVE_EVAL",
+            "title": "Selectionstatus"
+          },
+          "selectedCandidateId": {
+            "type": "null",
+            "title": "Selectedcandidateid"
+          },
+          "goldDatasetAvailable": {
+            "type": "boolean",
+            "const": true,
+            "title": "Golddatasetavailable"
+          },
+          "goldDatasetStatus": {
+            "type": "string",
+            "const": "FOUNDATION_DEVELOPMENT_ONLY",
+            "title": "Golddatasetstatus"
+          },
+          "selectionEligible": {
+            "type": "boolean",
+            "const": false,
+            "title": "Selectioneligible"
+          },
+          "productionCandidateEvaluationCompleted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productioncandidateevaluationcompleted"
+          },
+          "candidateModelIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Candidatemodelids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "registryVersion",
+          "registryFingerprint",
+          "selectionStatus",
+          "goldDatasetAvailable",
+          "goldDatasetStatus",
+          "selectionEligible",
+          "productionCandidateEvaluationCompleted",
+          "candidateModelIds"
+        ],
+        "title": "RetrievalEvalCandidateGateDetail",
+        "description": "Embedding candidate gate after Dataset foundation creation."
+      },
+      "RetrievalEvalDatasetDetail": {
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "title": "Datasetid"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "lifecycle": {
+            "type": "string",
+            "const": "FOUNDATION",
+            "title": "Lifecycle"
+          },
+          "scope": {
+            "type": "string",
+            "const": "single_public_filing",
+            "title": "Scope"
+          },
+          "splitPolicy": {
+            "type": "string",
+            "const": "development_only_single_document_fixture",
+            "title": "Splitpolicy"
+          },
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "smokeCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Smokecasecount"
+          },
+          "hardNegativeCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hardnegativecount"
+          },
+          "languageCounts": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCountDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Languagecounts"
+          },
+          "splitCounts": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationCountDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Splitcounts"
+          },
+          "stableEvidenceLabels": {
+            "type": "boolean",
+            "const": true,
+            "title": "Stableevidencelabels"
+          },
+          "productionCandidateSelectionEligible": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productioncandidateselectioneligible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasetId",
+          "datasetVersion",
+          "fingerprint",
+          "lifecycle",
+          "scope",
+          "splitPolicy",
+          "caseCount",
+          "smokeCaseCount",
+          "hardNegativeCount",
+          "languageCounts",
+          "splitCounts",
+          "stableEvidenceLabels",
+          "productionCandidateSelectionEligible"
+        ],
+        "title": "RetrievalEvalDatasetDetail",
+        "description": "Dataset identity, scope, and split limitations."
+      },
+      "RetrievalEvalFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "FOUNDATION_READY",
+            "title": "Status"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/RetrievalEvalDatasetDetail"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/RetrievalEvalBaselineDetail"
+          },
+          "languageSlices": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievalEvalLanguageSliceDetail"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Languageslices"
+          },
+          "candidateGate": {
+            "$ref": "#/components/schemas/RetrievalEvalCandidateGateDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "dataset",
+          "baseline",
+          "languageSlices",
+          "candidateGate",
+          "limitations"
+        ],
+        "title": "RetrievalEvalFoundationDetail",
+        "description": "Compact M6 Dataset, baseline, and model-gate audit projection."
+      },
+      "RetrievalEvalLanguageSliceDetail": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-CN"
+            ],
+            "title": "Language"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "language",
+          "metrics"
+        ],
+        "title": "RetrievalEvalLanguageSliceDetail",
+        "description": "Language-specific failure slice."
+      },
+      "RetrievalMetricDetail": {
+        "properties": {
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "recallAt5": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Recallat5"
+          },
+          "recallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Recallat10"
+          },
+          "mrr": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Mrr"
+          },
+          "ndcgAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ndcgat10"
+          },
+          "hardNegativeCaseCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hardnegativecasecount"
+          },
+          "hardNegativeOutrankRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hardnegativeoutrankrate"
+          },
+          "zeroHitCaseCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Zerohitcasecount"
+          },
+          "failureCaseCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Failurecasecount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caseCount",
+          "recallAt5",
+          "recallAt10",
+          "mrr",
+          "ndcgAt10",
+          "hardNegativeCaseCount",
+          "zeroHitCaseCount",
+          "failureCaseCount"
+        ],
+        "title": "RetrievalMetricDetail",
+        "description": "Compact macro-average retrieval metrics."
       },
       "SourceDocument": {
         "properties": {

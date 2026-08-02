@@ -1,0 +1,1195 @@
+{
+  "annotation_policy_version": "stable-evidence-v1",
+  "case_count": 20,
+  "cases": [
+    {
+      "annotation_rationale": "Tests whether retrieval separates an approved ceiling from realized repurchase activity on the same topic.",
+      "case_id": "repurchase_authorization_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0047_b0003",
+          "confusable_with_evidence_ids": [
+            "evidence_repurchase_authorization_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 94,
+          "negative_id": "negative_repurchase_authorization_en",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 46,
+          "page_number": 47,
+          "rationale": "The $95.0 billion value is actual 2024 repurchase spend, not the new authorization ceiling.",
+          "span": "During 2024, the Company repurchased 499 million shares of its common stock for $95.0 billion.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "repurchase_program_2024",
+      "near_duplicate_group": "repurchase_authorization_bilingual",
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What was Apple's new share repurchase authorization announced in May 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence distinguishes the $110 billion Board authorization from amounts already utilized.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0027",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 231,
+          "evidence_id": "evidence_repurchase_authorization_en",
+          "page_index": 21,
+          "page_number": 22,
+          "relevance_grade": 3,
+          "span": "As of September 28, 2024, the Company was authorized by the Board to purchase up to $110 billion of the Company’s\ncommon stock under a share repurchase program announced on May 2, 2024, of which $20.9 billion had been utilized.",
+          "start_char": 4
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "capital_return",
+        "hard_negative",
+        "authorization_vs_actual"
+      ]
+    },
+    {
+      "annotation_rationale": "Reverses the authorization case to detect retrieval that collapses two financial meanings sharing the same entity and event.",
+      "case_id": "repurchase_actual_spend_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0027",
+          "confusable_with_evidence_ids": [
+            "evidence_repurchase_actual_spend_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 231,
+          "negative_id": "negative_repurchase_actual_spend_en",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 21,
+          "page_number": 22,
+          "rationale": "The $110 billion amount is authorization capacity rather than actual 2024 repurchase spend.",
+          "span": "As of September 28, 2024, the Company was authorized by the Board to purchase up to $110 billion of the Company’s\ncommon stock under a share repurchase program announced on May 2, 2024, of which $20.9 billion had been utilized.",
+          "start_char": 4
+        }
+      ],
+      "language": "en",
+      "leakage_group": "repurchase_program_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How much common stock did Apple repurchase during 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence states actual full-year shares and cash value repurchased.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0047_b0003",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 94,
+          "evidence_id": "evidence_repurchase_actual_spend_en",
+          "page_index": 46,
+          "page_number": 47,
+          "relevance_grade": 3,
+          "span": "During 2024, the Company repurchased 499 million shares of its common stock for $95.0 billion.",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "capital_return",
+        "hard_negative",
+        "authorization_vs_actual"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests periodicity because both values are valid dividend figures in the same annual report.",
+      "case_id": "quarterly_dividend_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0035_b0029",
+          "confusable_with_evidence_ids": [
+            "evidence_quarterly_dividend_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 81,
+          "negative_id": "negative_quarterly_dividend_en",
+          "negative_type": "annual_vs_quarterly",
+          "page_index": 34,
+          "page_number": 35,
+          "rationale": "The $0.98 row is the annual declared amount per share or RSU, not the quarterly cash dividend.",
+          "span": "Dividends and dividend equivalents declared per share or RSU\n$\n0.98\n$\n0.94\n$\n0.90",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "dividend_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What was Apple's quarterly cash dividend per share as of September 28, 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence states the quarter-level dividend amount and as-of date.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0029_b0003",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 271,
+          "evidence_id": "evidence_quarterly_dividend_en",
+          "page_index": 28,
+          "page_number": 29,
+          "relevance_grade": 3,
+          "span": "As of September 28, 2024, the Company’s quarterly cash\ndividend was $0.25 per share.",
+          "start_char": 187
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "capital_return",
+        "hard_negative",
+        "annual_vs_quarterly"
+      ]
+    },
+    {
+      "annotation_rationale": "Separates declaration accounting from cash-payment wording despite nearly equal reported values.",
+      "case_id": "dividend_payments_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0035_b0019",
+          "confusable_with_evidence_ids": [
+            "evidence_dividend_payments_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 71,
+          "negative_id": "negative_dividend_payments_en",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 34,
+          "page_number": 35,
+          "rationale": "The table row records declared dividends, while the query asks how much was paid.",
+          "span": "Dividends and dividend equivalents declared\n\n(15,218)\n(14,996)\n(14,793)",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "dividend_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How much did Apple pay in dividends and dividend equivalents during 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence explicitly reports the rounded cash amount paid during 2024.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0029_b0004",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 307,
+          "evidence_id": "evidence_dividend_payments_en",
+          "page_index": 28,
+          "page_number": 29,
+          "relevance_grade": 3,
+          "span": "During 2024, the Company repurchased $95.0 billion of its common stock\nand paid dividends and dividend equivalents of $15.2 billion.",
+          "start_char": 175
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "capital_return",
+        "hard_negative",
+        "declared_vs_paid"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests entity-role scope and exact as-of wording for a simple factual query.",
+      "case_id": "employee_count_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0004",
+          "confusable_with_evidence_ids": [
+            "evidence_employee_count_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 65,
+          "negative_id": "negative_employee_count_en",
+          "negative_type": "scope_confusion",
+          "page_index": 21,
+          "page_number": 22,
+          "rationale": "This is another people-related company count, but it measures registered shareholders instead of employees.",
+          "span": "As of October 18, 2024, there were 23,301 shareholders of record.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "human_capital_2024",
+      "near_duplicate_group": "employee_count_bilingual",
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How many full-time equivalent employees did Apple have as of September 28, 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence contains the exact workforce scope, date, and approximate count.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0007_b0003",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 391,
+          "evidence_id": "evidence_employee_count_en",
+          "page_index": 6,
+          "page_number": 7,
+          "relevance_grade": 3,
+          "span": "As of September  28, 2024, the Company had approximately 164,000 full-time\nequivalent employees.",
+          "start_char": 295
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "human_capital",
+        "hard_negative",
+        "scope_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Checks that total-company revenue is preferred over other prominent total financial statement values.",
+      "case_id": "total_net_sales_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0034_b0019",
+          "confusable_with_evidence_ids": [
+            "evidence_total_net_sales_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 32,
+          "negative_id": "negative_total_net_sales_en",
+          "negative_type": "same_period_wrong_metric",
+          "page_index": 33,
+          "page_number": 34,
+          "rationale": "Total assets is a similarly formatted company-wide 2024 amount but not revenue.",
+          "span": "Total assets\n$\n364,980\n$\n352,583",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "net_sales_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What were Apple's total net sales in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The segment table row reports 2024 total net sales in millions first.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0025_b0008",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 57,
+          "evidence_id": "evidence_total_net_sales_en",
+          "page_index": 24,
+          "page_number": 25,
+          "relevance_grade": 3,
+          "span": "Total net sales\n$\n391,035\n 2 % $\n383,285\n (3) % $\n394,328",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "income_statement",
+        "hard_negative",
+        "metric_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests retrieval among adjacent regional rows with identical temporal structure.",
+      "case_id": "greater_china_sales_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0032_b0010",
+          "confusable_with_evidence_ids": [
+            "evidence_greater_china_sales_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 42,
+          "negative_id": "negative_greater_china_sales_en",
+          "negative_type": "scope_confusion",
+          "page_index": 31,
+          "page_number": 32,
+          "rationale": "The company-wide total uses the same metric and periods but does not answer the Greater China regional scope.",
+          "span": "Total net sales\n\n391,035\n\n383,285\n\n394,328",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "segment_sales_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What were Apple's Greater China net sales in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The first amount in the labeled regional row is fiscal 2024 net sales.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0025_b0005",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 49,
+          "evidence_id": "evidence_greater_china_sales_en",
+          "page_index": 24,
+          "page_number": 25,
+          "relevance_grade": 3,
+          "span": "Greater China\n\n66,952\n (8) %\n72,559\n (2) %\n74,200",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "segment",
+        "hard_negative",
+        "geography_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Checks category discrimination in a dense table whose rows share years and units.",
+      "case_id": "services_sales_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0027_b0005",
+          "confusable_with_evidence_ids": [
+            "evidence_services_sales_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 32,
+          "negative_id": "negative_services_sales_en",
+          "negative_type": "same_period_wrong_metric",
+          "page_index": 26,
+          "page_number": 27,
+          "rationale": "The Services cost-of-sales row has the same years and category label but is not Services net sales.",
+          "span": "Services\n\n71,050\n\n60,345\n\n56,054",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "category_sales_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What were Apple's Services net sales in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The category row reports Services net sales with 2024 first, in millions.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0026_b0007",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 45,
+          "evidence_id": "evidence_services_sales_en",
+          "page_index": 25,
+          "page_number": 26,
+          "relevance_grade": 3,
+          "span": "Services (1)\n\n96,169\n 13 %\n85,200\n 9 %\n78,129",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "product_mix",
+        "hard_negative",
+        "category_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests causal-direction wording between sales growth and gross-margin growth.",
+      "case_id": "services_growth_reason_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0027_b0014",
+          "confusable_with_evidence_ids": [
+            "evidence_services_growth_reason_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 104,
+          "negative_id": "negative_services_growth_reason_en",
+          "negative_type": "amount_vs_explanation",
+          "page_index": 26,
+          "page_number": 27,
+          "rationale": "This explains Services gross-margin growth, not the underlying reasons Services net sales increased.",
+          "span": "Services gross margin increased during 2024 compared to 2023 due primarily to higher Services net sales.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "services_performance_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "explanation",
+      "question": "Why did Apple's Services net sales increase in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence directly names the three primary drivers of Services sales growth.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0026_b0019",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 144,
+          "evidence_id": "evidence_services_growth_reason_en",
+          "page_index": 25,
+          "page_number": 26,
+          "relevance_grade": 3,
+          "span": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store®\nand cloud services.",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "product_mix",
+        "hard_negative",
+        "causal_explanation"
+      ]
+    },
+    {
+      "annotation_rationale": "Requires both regional scope and explanatory intent rather than a nearby product decline paragraph.",
+      "case_id": "greater_china_decline_reason_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0026_b0015",
+          "confusable_with_evidence_ids": [
+            "evidence_greater_china_decline_reason_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 181,
+          "negative_id": "negative_greater_china_decline_reason_en",
+          "negative_type": "geography_confusion",
+          "page_index": 25,
+          "page_number": 26,
+          "rationale": "The negative explains one product category globally rather than the Greater China segment decline.",
+          "span": "iPad net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPad Pro and the entry-level iPad\nmodels, partially offset by higher net sales of iPad Air.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "segment_sales_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "explanation",
+      "question": "Why did Apple's Greater China net sales decrease in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The two sentences identify product and currency drivers for the region.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0025_b0014",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 253,
+          "evidence_id": "evidence_greater_china_decline_reason_en",
+          "page_index": 24,
+          "page_number": 25,
+          "relevance_grade": 3,
+          "span": "Greater China net sales decreased during 2024 compared to 2023 due primarily to lower net sales of iPhone and iPad. The\nweakness in the renminbi relative to the U.S. dollar had an unfavorable year-over-year impact on Greater China net sales during\n2024.",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "segment",
+        "hard_negative",
+        "causal_explanation"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests discrimination between the two primary operating-expense categories.",
+      "case_id": "r_and_d_expense_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0044_b0004",
+          "confusable_with_evidence_ids": [
+            "evidence_r_and_d_expense_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 53,
+          "negative_id": "negative_r_and_d_expense_en",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 43,
+          "page_number": 44,
+          "rationale": "Capitalized R&D is a deferred-tax basis measure, not the 2024 research and development operating expense.",
+          "span": "Capitalized research and development\n$\n10,739\n$\n6,294",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "operating_expenses_2024",
+      "near_duplicate_group": "r_and_d_expense_bilingual",
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How much was Apple's research and development expense in 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The operating-expense row reports the 2024 R&D amount first, in millions.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0027_b0020",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 62,
+          "evidence_id": "evidence_r_and_d_expense_en",
+          "page_index": 26,
+          "page_number": 27,
+          "relevance_grade": 3,
+          "span": "Research and development\n$\n31,370\n 5 % $\n29,915\n 14 % $\n26,251",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "operating_expense",
+        "hard_negative",
+        "metric_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests a classic effective-versus-statutory rate confusion.",
+      "case_id": "effective_tax_rate_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0044_b0024",
+          "confusable_with_evidence_ids": [
+            "evidence_effective_tax_rate_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 183,
+          "negative_id": "negative_effective_tax_rate_en",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 43,
+          "page_number": 44,
+          "rationale": "This discusses tax benefits that could affect the rate, but does not state the fiscal 2024 effective tax rate.",
+          "span": "As of September  28, 2024, the total amount of gross unrecognized tax benefits was $22.0 billion, of which $10.8 billion, if\nrecognized, would impact the Company’s effective tax rate.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "income_tax_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What was Apple's effective tax rate in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The rate row is ordered 2024, 2023, and 2022, making 24.1% the target.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0028_b0004",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 39,
+          "evidence_id": "evidence_effective_tax_rate_en",
+          "page_index": 27,
+          "page_number": 28,
+          "relevance_grade": 3,
+          "span": "Effective tax rate\n 24.1%\n 14.7%\n 16.2%",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "income_tax",
+        "hard_negative",
+        "metric_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests whether retrieval preserves the comparison baseline inside nearly duplicate explanatory paragraphs.",
+      "case_id": "tax_rate_increase_reason_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0019_b0010",
+          "confusable_with_evidence_ids": [
+            "evidence_tax_rate_increase_reason_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 823,
+          "negative_id": "negative_tax_rate_increase_reason_en",
+          "negative_type": "scope_confusion",
+          "page_index": 18,
+          "page_number": 19,
+          "rationale": "This is a general list of tax-rate drivers, not the specific reasons Apple's 2024 rate was higher than its 2023 rate.",
+          "span": "The Company’s effective tax rates are affected by changes in the mix of earnings\nin countries with differing statutory tax rates, changes in the valuation of deferred tax assets and liabilities, the introduction of\nnew taxes, and changes in tax laws or their interpretation.",
+          "start_char": 549
+        }
+      ],
+      "language": "en",
+      "leakage_group": "income_tax_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "explanation",
+      "question": "Why was Apple's effective tax rate higher in 2024 than in 2023?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence directly answers the year-over-year comparison benchmark.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0028_b0007",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 275,
+          "evidence_id": "evidence_tax_rate_increase_reason_en",
+          "page_index": 27,
+          "page_number": 28,
+          "relevance_grade": 3,
+          "span": "The Company’s effective tax rate for 2024 was higher compared to 2023 due primarily to a one-time income tax charge of\n$10.2 billion, net, related to the State Aid Decision, a higher effective tax rate on foreign earnings and lower tax benefits from\nshare-based compensation.",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "income_tax",
+        "hard_negative",
+        "comparison_benchmark"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests aggregation scope where a smaller component value is easier to retrieve.",
+      "case_id": "liquid_resources_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0034_b0007",
+          "confusable_with_evidence_ids": [
+            "evidence_liquid_resources_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 43,
+          "negative_id": "negative_liquid_resources_en",
+          "negative_type": "scope_confusion",
+          "page_index": 33,
+          "page_number": 34,
+          "rationale": "This balance-sheet row includes only cash and cash equivalents, excluding marketable securities and the stated unrestricted combined scope.",
+          "span": "Cash and cash equivalents\n$\n29,943\n$\n29,965",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "liquidity_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How much unrestricted cash, cash equivalents and marketable securities did Apple have as of September 28, 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The paragraph states the combined unrestricted liquidity scope and amount.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0028_b0009",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 355,
+          "evidence_id": "evidence_liquid_resources_en",
+          "page_index": 27,
+          "page_number": 28,
+          "relevance_grade": 3,
+          "span": "The Company believes its balances of unrestricted cash, cash equivalents and marketable securities, which totaled $140.8 billion\nas of September 28, 2024, along with cash generated by ongoing operations and continued access to debt markets, will be\nsufficient to satisfy its cash requirements and capital return program over the next 12 months and beyond.",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "liquidity",
+        "hard_negative",
+        "scope_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests adjacent obligation categories with parallel sentence templates.",
+      "case_id": "manufacturing_obligations_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0028_b0019",
+          "confusable_with_evidence_ids": [
+            "evidence_manufacturing_obligations_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 429,
+          "negative_id": "negative_manufacturing_obligations_en",
+          "negative_type": "same_period_wrong_metric",
+          "page_index": 27,
+          "page_number": 28,
+          "rationale": "Other purchase obligations share the date and obligation wording but are a different contractual category.",
+          "span": "As of September 28, 2024, the Company had other purchase obligations of $12.0\nbillion, with $4.1 billion payable within 12 months.",
+          "start_char": 299
+        }
+      ],
+      "language": "en",
+      "leakage_group": "contractual_obligations_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How much in manufacturing purchase obligations did Apple have as of September 28, 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The sentence reports total and near-term manufacturing purchase obligations.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0028_b0017",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 418,
+          "evidence_id": "evidence_manufacturing_obligations_en",
+          "page_index": 27,
+          "page_number": 28,
+          "relevance_grade": 3,
+          "span": "As of September 28, 2024, the Company had manufacturing purchase obligations of $53.0 billion,\nwith $52.9 billion payable within 12 months.",
+          "start_char": 279
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "liquidity",
+        "hard_negative",
+        "obligation_category"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests accrual earnings versus operating cash flow in one statement.",
+      "case_id": "operating_cash_flow_en",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0032_b0024",
+          "confusable_with_evidence_ids": [
+            "evidence_operating_cash_flow_en"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 37,
+          "negative_id": "negative_operating_cash_flow_en",
+          "negative_type": "same_period_wrong_metric",
+          "page_index": 31,
+          "page_number": 32,
+          "rationale": "Net income is the starting line in the same operating section but not cash generated by operations.",
+          "span": "Net income\n$\n93,736\n$\n96,995\n$\n99,803",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "cash_flow_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "How much cash did Apple generate from operating activities in fiscal 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The cash-flow row reports 2024 operating cash generation first, in millions.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0036_b0023",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 65,
+          "evidence_id": "evidence_operating_cash_flow_en",
+          "page_index": 35,
+          "page_number": 36,
+          "relevance_grade": 3,
+          "span": "Cash generated by operating activities\n\n118,254\n\n110,543\n\n122,151",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "cash_flow",
+        "hard_negative",
+        "metric_confusion"
+      ]
+    },
+    {
+      "annotation_rationale": "该双语近重复问题必须留在同一 split，并用于暴露纯词法基线的跨语言边界。",
+      "case_id": "repurchase_authorization_zh",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0047_b0003",
+          "confusable_with_evidence_ids": [
+            "evidence_repurchase_authorization_zh"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 94,
+          "negative_id": "negative_repurchase_authorization_zh",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 46,
+          "page_number": 47,
+          "rationale": "950亿美元是实际回购支出，不是董事会授权上限。",
+          "span": "During 2024, the Company repurchased 499 million shares of its common stock for $95.0 billion.",
+          "start_char": 0
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "repurchase_program_2024",
+      "near_duplicate_group": "repurchase_authorization_bilingual",
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "苹果在2024年5月宣布的新股票回购授权上限是多少？",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "与英文问题共享同一稳定证据，用于观察中文问题检索英文原文的表现。",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0027",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 231,
+          "evidence_id": "evidence_repurchase_authorization_zh",
+          "page_index": 21,
+          "page_number": 22,
+          "relevance_grade": 3,
+          "span": "As of September 28, 2024, the Company was authorized by the Board to purchase up to $110 billion of the Company’s\ncommon stock under a share repurchase program announced on May 2, 2024, of which $20.9 billion had been utilized.",
+          "start_char": 4
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "capital_return",
+        "hard_negative",
+        "cross_language"
+      ]
+    },
+    {
+      "annotation_rationale": "中文查询与英文原文的词汇不重合，可作为多语语义检索需求的失败切片。",
+      "case_id": "r_and_d_expense_zh",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0044_b0004",
+          "confusable_with_evidence_ids": [
+            "evidence_r_and_d_expense_zh"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 53,
+          "negative_id": "negative_r_and_d_expense_zh",
+          "negative_type": "same_topic_wrong_measure",
+          "page_index": 43,
+          "page_number": 44,
+          "rationale": "资本化研发是递延所得税口径，不是2024财年的研发运营费用。",
+          "span": "Capitalized research and development\n$\n10,739\n$\n6,294",
+          "start_char": 0
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "operating_expenses_2024",
+      "near_duplicate_group": "r_and_d_expense_bilingual",
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "苹果2024财年的研发费用是多少？",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "与英文研发费用问题共享同一表格行，用于跨语言切片。",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0027_b0020",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 62,
+          "evidence_id": "evidence_r_and_d_expense_zh",
+          "page_index": 26,
+          "page_number": 27,
+          "relevance_grade": 3,
+          "span": "Research and development\n$\n31,370\n 5 % $\n29,915\n 14 % $\n26,251",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "operating_expense",
+        "hard_negative",
+        "cross_language"
+      ]
+    },
+    {
+      "annotation_rationale": "验证中文财务指标问题在英文报表中的跨语言召回边界。",
+      "case_id": "total_assets_zh",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0035_b0028",
+          "confusable_with_evidence_ids": [
+            "evidence_total_assets_zh"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 70,
+          "negative_id": "negative_total_assets_zh",
+          "negative_type": "same_period_wrong_metric",
+          "page_index": 34,
+          "page_number": 35,
+          "rationale": "期末股东权益是另一项公司总量，并非资产负债表中的总资产。",
+          "span": "Total shareholders’ equity, ending balances\n$\n56,950\n$\n62,146\n$\n50,672",
+          "start_char": 0
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "balance_sheet_2024",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "截至2024年9月28日，苹果的总资产是多少？",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "资产负债表总资产行按2024、2023顺序展示，单位为百万美元。",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0034_b0019",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 32,
+          "evidence_id": "evidence_total_assets_zh",
+          "page_index": 33,
+          "page_number": 34,
+          "relevance_grade": 3,
+          "span": "Total assets\n$\n364,980\n$\n352,583",
+          "start_char": 0
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "balance_sheet",
+        "hard_negative",
+        "cross_language"
+      ]
+    },
+    {
+      "annotation_rationale": "与英文近重复必须保持同一 split，同时验证中文查询对英文人力资本原文的召回。",
+      "case_id": "employee_count_zh",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0004",
+          "confusable_with_evidence_ids": [
+            "evidence_employee_count_zh"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 65,
+          "negative_id": "negative_employee_count_zh",
+          "negative_type": "scope_confusion",
+          "page_index": 21,
+          "page_number": 22,
+          "rationale": "股东人数是另一类人员数量，并非员工数量。",
+          "span": "As of October 18, 2024, there were 23,301 shareholders of record.",
+          "start_char": 0
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "human_capital_2024",
+      "near_duplicate_group": "employee_count_bilingual",
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "截至2024年9月28日，苹果约有多少全职等效员工？",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "与英文员工数量问题共享同一稳定句子，用于双语近重复与跨语言切片。",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0007_b0003",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 391,
+          "evidence_id": "evidence_employee_count_zh",
+          "page_index": 6,
+          "page_number": 7,
+          "relevance_grade": 3,
+          "span": "As of September  28, 2024, the Company had approximately 164,000 full-time\nequivalent employees.",
+          "start_char": 295
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "human_capital",
+        "hard_negative",
+        "cross_language"
+      ]
+    }
+  ],
+  "created_on": "2026-08-02",
+  "dataset_id": "finance-hard-negative-foundation",
+  "dataset_version": "finance-hard-negative-foundation-v1",
+  "hard_negative_count": 20,
+  "lifecycle": "FOUNDATION",
+  "limitations": [
+    "Only one public company and one annual report are represented.",
+    "All cases are development cases; no held-out production-selection claim is valid.",
+    "The Dataset is a 20-case foundation, not the PRD's eventual 200-case Gold Dataset."
+  ],
+  "production_candidate_selection_eligible": false,
+  "schema_version": "1.0",
+  "scope": "single_public_filing",
+  "smoke_case_ids": [
+    "repurchase_authorization_en",
+    "repurchase_actual_spend_en",
+    "quarterly_dividend_en",
+    "dividend_payments_en",
+    "employee_count_en",
+    "total_net_sales_en",
+    "greater_china_sales_en",
+    "services_sales_en",
+    "services_growth_reason_en",
+    "greater_china_decline_reason_en",
+    "r_and_d_expense_en",
+    "effective_tax_rate_en",
+    "tax_rate_increase_reason_en",
+    "liquid_resources_en",
+    "manufacturing_obligations_en",
+    "operating_cash_flow_en",
+    "repurchase_authorization_zh",
+    "r_and_d_expense_zh",
+    "total_assets_zh",
+    "employee_count_zh"
+  ],
+  "source_documents": [
+    {
+      "chunk_config_fingerprint": "31e07fd44cc95818b6d90100b3a3a89e20cfbe42f0824de647aa649758a7d7e8",
+      "chunk_set_hash": "bfc5b1219385a701b87dea23fe32328e3e2d4988d869eeba91d1f7268f73511c",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2024_10k",
+      "document_ir_hash": "27e3d34d154b73ab5e96bc19c35fb43fafceb1e6d3a518453d32469cc4e77d0d",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4",
+      "title": "Apple Inc. 2024 Form 10-K"
+    }
+  ],
+  "split_policy": "development_only_single_document_fixture",
+  "stable_evidence_labels": true
+}

@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-02
-> Current milestone: M5 Gated Embedding and Elasticsearch Index Foundation — complete
+> Current milestone: M6 Finance Gold Dataset and Retrieval Eval Foundation — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -123,6 +123,27 @@
 | Product retrieval | ⬜ | No BM25/Dense/Hybrid query path, RRF, reranking, or retrieval quality claim |
 | GitHub Actions | ✅ | Draft PR run `30750171779` passed all four jobs |
 
+## M6 Finance Gold Dataset and Retrieval Eval Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Stable Gold labels | ✅ | `document_id` + Block ID + page + exact character range; never Chunk ID |
+| Finance foundation Dataset | ✅ | 20 manually audited Apple 2024 Form 10-K development cases |
+| Hard Negative annotations | ✅ | 20 confusable spans with typed reason and human rationale |
+| Language slices | ✅ | 16 English and 4 Chinese questions |
+| Leakage controls | ✅ | Leakage and near-duplicate groups cannot cross splits |
+| Honest split boundary | ✅ | `development_only_single_document_fixture`; selection eligibility false |
+| Exact artifact validation | ✅ | Every label verified against canonical DocumentIR/current Child coverage; Hard Negatives are Child-separated from referenced Evidence |
+| Retrieval metrics | ✅ | Deterministic Evidence Recall@5/10, MRR, NDCG@10 |
+| Failure analysis | ✅ | Per-case failure codes plus language, query-type, and tag slices |
+| Lexical smoke Adapter | ✅ | Dependency-free deterministic BM25 over canonical contextualized Children |
+| Canonical Eval report | ✅ | Dataset, corpus, config, ranked outputs, metrics, slices, and run identity |
+| Candidate Dataset gate | ✅ | Dataset available but `FOUNDATION_DEVELOPMENT_ONLY`; models not evaluated |
+| Eval audit API | ✅ | `GET /api/v1/evaluations/retrieval/foundation` |
+| Eval audit frontend | 🧪 | Dataset, metrics, bilingual calibration, and capability disclosure card |
+| Production candidate Eval | ⬜ | BGE-M3 and Qwen3-Embedding remain unrun and unselected |
+| GitHub Actions | ⬜ | Draft PR CI pending |
+
 ## Product capabilities
 
 The following PRD capabilities are intentionally not completed after M5:
@@ -140,7 +161,7 @@ The following PRD capabilities are intentionally not completed after M5:
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | ⬜ |
+| Gold Dataset and RAG Eval | 🧪 20-case development foundation and lexical smoke only |
 
 ## M0 verification snapshot
 
@@ -405,15 +426,74 @@ Known non-blocking observation:
 - Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
   compatibility path.
 
+## M6 verification snapshot
+
+Verified locally on 2026-08-02:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 3 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 93 tests passed |
+| OpenAPI and TypeScript generation | Passed |
+| `docker compose config --quiet` | Passed |
+| `docker compose up -d --build --wait --wait-timeout 420` | Passed; all six services healthy/running |
+| Gold Dataset fingerprint | `66bf9b2dbb1a69ca3790501ecfe38dc72c12e4db3471d693e52ab654c8d335e0` |
+| Gold Dataset | 20 cases; 20 required evidence spans; 20 Hard Negatives |
+| Dataset slices | 16 English; 4 Chinese; all development |
+| Artifact validation | Exact DocumentIR text and current Child coverage verified for all 40 labels; every Hard Negative is Child-separated from referenced Evidence |
+| Lexical config fingerprint | `3b61aba17ebb8fa53faaf9f3e8ced9a8341ac8e8cb1b5f08a323a0a669e3e225` |
+| Eval run ID | `99d346b5dfd852398ffd9123dbba7224aae1a905e6196ae94aae9a8b4d937b00` |
+| Lexical aggregate | Recall@5 `0.75`; Recall@10 `0.80`; MRR `0.561667`; NDCG@10 `0.619589` |
+| English slice | Recall@10 `1.0`; MRR `0.702083`; 0 zero-hit cases |
+| Chinese slice | Recall@10 `0.0`; 4 zero-hit cases retained as failures |
+| Candidate Registry fingerprint | `751b9b855746b4e3fe69b61365906875c0e98be088fddf562a5be5ea8db4ee10` |
+| Candidate gate | `PENDING_HARD_NEGATIVE_EVAL`; Dataset foundation available; selection ineligible |
+| Eval API | `200 FOUNDATION_READY`; Dataset/report/registry identities cross-verified |
+| Desktop browser interaction | Passed; Eval card rendered live API values |
+| 390px responsive overflow check | Passed; document width `375` within viewport `390` |
+| Mobile Eval card | 293.6px wide; bilingual bars, metrics, and disclosures visible |
+| Browser console warnings/errors | None |
+
+Known M6 boundaries:
+
+- The Dataset contains one company and one annual report, so no honest held-out
+  production-selection result is possible.
+- All 20 cases are development cases. Leakage validators are implemented, but
+  held-out and adversarial corpora still require additional companies, documents,
+  and event chains.
+- The lexical baseline is an Eval-pipeline smoke Adapter, not the product retriever.
+- Its aggregate metrics are measured and reproducible but are explicitly marked
+  `retrieval_quality_claimable = false`.
+- The four Chinese zero-hit cases are retained to expose the English-source,
+  no-translation lexical boundary.
+- BGE-M3 and Qwen3-Embedding-0.6B were not downloaded, revision-pinned, run, or
+  selected. No Torch, Transformers, Sentence Transformers, CUDA, or GPU dependency
+  was added.
+- M5 deterministic Fixture vectors remain non-semantic and are not used for M6
+  relevance scoring.
+- Product BM25, Dense, Hybrid Retrieval, RRF, reranking, and generated answers remain
+  unimplemented.
+
+Known non-blocking observation:
+
+- Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
+  compatibility path.
+
 ## Next milestone
 
-M6 should create a versioned finance Hard Negative dataset and measure the two
-production candidates:
+M7 should make the model-selection experiment honest before adding product Hybrid
+Retrieval:
 
 ```text
-stable Block / Evidence labels
-→ finance queries and Hard Negatives
-→ pinned BGE-M3 and Qwen3 model/tokenizer revisions
+add companies, documents, and at least one event chain
+→ freeze leakage-safe held-out and adversarial splits
+→ explicitly approve the large model runtime dependency boundary
+→ pin BGE-M3 and Qwen3 model/tokenizer revisions
 → Recall / MRR / NDCG plus failure slices
 → approved production EmbeddingConfig
 → production EmbeddingSet and index rebuild

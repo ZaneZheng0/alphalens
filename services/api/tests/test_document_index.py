@@ -177,6 +177,16 @@ def test_index_api_reports_chunk_ready_before_embedding_exists(
     assert detail["chunkAvailable"] is True
     assert detail["embeddingAvailable"] is False
     assert detail["candidateGate"]["selectionStatus"] == "PENDING_HARD_NEGATIVE_EVAL"
+    assert detail["candidateGate"]["goldDatasetAvailable"] is True
+    assert (
+        detail["candidateGate"]["goldDatasetStatus"]
+        == "FOUNDATION_DEVELOPMENT_ONLY"
+    )
+    assert detail["candidateGate"]["selectionEligible"] is False
+    assert (
+        detail["candidateGate"]["productionCandidateEvaluationCompleted"]
+        is False
+    )
     assert detail["embedding"]["productionModel"] is False
     assert detail["retrievalPerformed"] is False
 

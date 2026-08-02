@@ -344,7 +344,15 @@ class DocumentIndexService:
                 fingerprint=registry.fingerprint,
                 selection_status=registry.selection_status,
                 selected_candidate_id=None,
-                gold_dataset_available=False,
+                gold_dataset_available=registry.gold_dataset_available,
+                gold_dataset_status=registry.gold_dataset_status,
+                gold_dataset_id=registry.gold_dataset_id,
+                gold_dataset_version=registry.gold_dataset_version,
+                gold_dataset_fingerprint=registry.gold_dataset_fingerprint,
+                selection_eligible=registry.selection_eligible,
+                production_candidate_evaluation_completed=(
+                    registry.production_candidate_evaluation_completed
+                ),
                 candidate_model_ids=tuple(
                     candidate.model_id for candidate in registry.candidates
                 ),

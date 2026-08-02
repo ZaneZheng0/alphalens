@@ -12,5 +12,8 @@ dependencies = [
   "pydantic>=2.11.0",
 ]
 
+[project.scripts]
+alphalens-eval = "alphalens_eval.cli:main"
+
 [tool.uv.sources]
 alphalens-core = { workspace = true }

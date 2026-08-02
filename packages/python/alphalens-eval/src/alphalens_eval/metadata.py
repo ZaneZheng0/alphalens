@@ -1,10 +1,10 @@
-"""Typed metadata for the evaluation package bootstrap."""
+"""Typed metadata for the evaluation package."""
 
 from pydantic import BaseModel, ConfigDict
 
 
 class EvaluationPackageInfo(BaseModel):
-    """Describes the evaluation package without defining RAG metrics yet."""
+    """Describes the evaluation package and its live-model safety boundary."""
 
     model_config = ConfigDict(frozen=True)
 

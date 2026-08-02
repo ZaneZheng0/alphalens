@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document Index */
+        get: operations["get_document_index_api_v1_documents__document_id__index_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/tasks": {
         parameters: {
             query?: never;
@@ -377,6 +394,84 @@ export interface components {
             fileName: string;
         };
         /**
+         * DocumentIndexDetail
+         * @description Compact M5 embedding and physical-index audit state.
+         */
+        DocumentIndexDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Sourcehash */
+            sourceHash: string;
+            /** Sourceavailable */
+            sourceAvailable: boolean;
+            /** Parseavailable */
+            parseAvailable: boolean;
+            /** Chunkavailable */
+            chunkAvailable: boolean;
+            /** Embeddingavailable */
+            embeddingAvailable: boolean;
+            /** Engineavailable */
+            engineAvailable: boolean;
+            /** Indexavailable */
+            indexAvailable: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "NOT_STARTED" | "EMBEDDED" | "INDEXED_UNPUBLISHED" | "INDEXED";
+            candidateGate: components["schemas"]["EmbeddingCandidateGateDetail"];
+            embedding: components["schemas"]["EmbeddingIdentityDetail"];
+            indexing: components["schemas"]["IndexingIdentityDetail"];
+            /** Documentirhash */
+            documentIrHash?: string | null;
+            /** Chunksethash */
+            chunkSetHash?: string | null;
+            /** Embeddingsethash */
+            embeddingSetHash?: string | null;
+            /** Indexidentity */
+            indexIdentity?: string | null;
+            /** Indexname */
+            indexName?: string | null;
+            /** Engineversion */
+            engineVersion?: string | null;
+            /** Expectedchildcount */
+            expectedChildCount?: number | null;
+            /** Indexeddocumentcount */
+            indexedDocumentCount?: number | null;
+            /** Pluginverified */
+            pluginVerified?: boolean | null;
+            /** Mappingmetaverified */
+            mappingMetaVerified?: boolean | null;
+            /** Documentcountverified */
+            documentCountVerified?: boolean | null;
+            /** Completechunkidsetverified */
+            completeChunkIdSetVerified?: boolean | null;
+            /** Exactidsmokeverified */
+            exactIdSmokeVerified?: boolean | null;
+            /** Aliastargetverified */
+            aliasTargetVerified?: boolean | null;
+            /**
+             * Productionmodel
+             * @constant
+             */
+            productionModel: false;
+            /**
+             * Semanticqualityevaluated
+             * @constant
+             */
+            semanticQualityEvaluated: false;
+            /**
+             * Retrievalperformed
+             * @constant
+             */
+            retrievalPerformed: false;
+            /**
+             * Retrievalqualityevaluated
+             * @constant
+             */
+            retrievalQualityEvaluated: false;
+        };
+        /**
          * DocumentParseDetail
          * @description Compact parse state without exposing the full internal DocumentIR.
          */
@@ -423,6 +518,86 @@ export interface components {
              */
             semanticAccuracyEvaluated: false;
         };
+        /**
+         * EmbeddingCandidateGateDetail
+         * @description Measured-selection gate for production embedding candidates.
+         */
+        EmbeddingCandidateGateDetail: {
+            /** Registryversion */
+            registryVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Selectionstatus
+             * @constant
+             */
+            selectionStatus: "PENDING_HARD_NEGATIVE_EVAL";
+            /** Selectedcandidateid */
+            selectedCandidateId?: null;
+            /**
+             * Golddatasetavailable
+             * @default false
+             * @constant
+             */
+            goldDatasetAvailable: false;
+            /** Candidatemodelids */
+            candidateModelIds: string[];
+        };
+        /**
+         * EmbeddingIdentityDetail
+         * @description Expected non-production fixture embedding identity.
+         */
+        EmbeddingIdentityDetail: {
+            /** Configversion */
+            configVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Provider
+             * @constant
+             */
+            provider: "deterministic_fixture";
+            /**
+             * Modelid
+             * @constant
+             */
+            modelId: "alphalens/deterministic-fixture-embedding";
+            /**
+             * Modelrevision
+             * @constant
+             */
+            modelRevision: "sha256-counter-v1";
+            /**
+             * Dimensions
+             * @constant
+             */
+            dimensions: 1024;
+            /**
+             * Distancemetric
+             * @constant
+             */
+            distanceMetric: "cosine";
+            /**
+             * Normalized
+             * @constant
+             */
+            normalized: true;
+            /**
+             * Inputfield
+             * @constant
+             */
+            inputField: "contextualized_content";
+            /**
+             * Productionmodel
+             * @constant
+             */
+            productionModel: false;
+            /**
+             * Semanticqualityevaluated
+             * @constant
+             */
+            semanticQualityEvaluated: false;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -445,6 +620,57 @@ export interface components {
             service: "api";
             /** Environment */
             environment: string;
+        };
+        /**
+         * IndexingIdentityDetail
+         * @description Expected SmartCN and dense-vector Elasticsearch identity.
+         */
+        IndexingIdentityDetail: {
+            /** Configversion */
+            configVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Engine
+             * @constant
+             */
+            engine: "elasticsearch";
+            /**
+             * Supportedservermajor
+             * @constant
+             */
+            supportedServerMajor: 8;
+            /** Requiredplugins */
+            requiredPlugins: string[];
+            /** Indexschemaversion */
+            indexSchemaVersion: string;
+            /** Aliasname */
+            aliasName: string;
+            /**
+             * Textanalyzer
+             * @constant
+             */
+            textAnalyzer: "smartcn";
+            /**
+             * Densevectordimensions
+             * @constant
+             */
+            denseVectorDimensions: 1024;
+            /**
+             * Densevectorsimilarity
+             * @constant
+             */
+            denseVectorSimilarity: "cosine";
+            /**
+             * Hnsw
+             * @constant
+             */
+            hnsw: true;
+            /**
+             * Retrievalqualityevaluated
+             * @constant
+             */
+            retrievalQualityEvaluated: false;
         };
         /**
          * ParserIdentityDetail
@@ -870,6 +1096,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentChunkDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_document_index_api_v1_documents__document_id__index_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentIndexDetail"];
                 };
             };
             /** @description Not Found */

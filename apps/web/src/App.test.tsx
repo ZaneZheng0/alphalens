@@ -81,6 +81,79 @@ const documentChunks = {
   representedSourceCharacterRatio: 1,
 } as const
 
+const documentIndex = {
+  documentId: 'document_apple_2024_10k',
+  sourceHash:
+    'sha256:319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4',
+  sourceAvailable: true,
+  parseAvailable: true,
+  chunkAvailable: true,
+  embeddingAvailable: true,
+  engineAvailable: true,
+  indexAvailable: true,
+  status: 'INDEXED',
+  candidateGate: {
+    registryVersion: 'embedding-candidates-v1',
+    fingerprint:
+      '5983e3c6c8016717a99ea2ccdcfdd7515149f982e0e2792f4b6b787efbcdab00',
+    selectionStatus: 'PENDING_HARD_NEGATIVE_EVAL',
+    selectedCandidateId: null,
+    goldDatasetAvailable: false,
+    candidateModelIds: ['BAAI/bge-m3', 'Qwen/Qwen3-Embedding-0.6B'],
+  },
+  embedding: {
+    configVersion: 'deterministic-fixture-v1',
+    fingerprint:
+      '902266753f4d3e354fe16631125ba01849ff0a9cd566cbe05ef4806c6d4ef2c1',
+    provider: 'deterministic_fixture',
+    modelId: 'alphalens/deterministic-fixture-embedding',
+    modelRevision: 'sha256-counter-v1',
+    dimensions: 1024,
+    distanceMetric: 'cosine',
+    normalized: true,
+    inputField: 'contextualized_content',
+    productionModel: false,
+    semanticQualityEvaluated: false,
+  },
+  indexing: {
+    configVersion: 'elasticsearch-v1',
+    fingerprint:
+      'ece4d864403f95eb3a5561c0a70c9546d49b1a714be8f067a662bd6dc14ad5ae',
+    engine: 'elasticsearch',
+    supportedServerMajor: 8,
+    requiredPlugins: ['analysis-smartcn'],
+    indexSchemaVersion: 'v001',
+    aliasName: 'alphalens_documents_current',
+    textAnalyzer: 'smartcn',
+    denseVectorDimensions: 1024,
+    denseVectorSimilarity: 'cosine',
+    hnsw: true,
+    retrievalQualityEvaluated: false,
+  },
+  documentIrHash:
+    'sha256:27e3d34d154b73ab5e96bc19c35fb43fafceb1e6d3a518453d32469cc4e77d0d',
+  chunkSetHash:
+    'sha256:bfc5b1219385a701b87dea23fe32328e3e2d4988d869eeba91d1f7268f73511c',
+  embeddingSetHash:
+    'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+  indexIdentity:
+    '2222222222222222222222222222222222222222222222222222222222222222',
+  indexName: 'alphalens_documents_v001_222222222222',
+  engineVersion: '8.19.0',
+  expectedChildCount: 394,
+  indexedDocumentCount: 394,
+  pluginVerified: true,
+  mappingMetaVerified: true,
+  documentCountVerified: true,
+  completeChunkIdSetVerified: true,
+  exactIdSmokeVerified: true,
+  aliasTargetVerified: true,
+  productionModel: false,
+  semanticQualityEvaluated: false,
+  retrievalPerformed: false,
+  retrievalQualityEvaluated: false,
+} as const
+
 const document = {
   documentId: 'document_apple_2024_10k',
   companyCode: 'AAPL',
@@ -165,7 +238,7 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M4 research workbench', () => {
+describe('AlphaLens M5 research workbench', () => {
   let rejectResearchRequest = false
 
   beforeEach(() => {
@@ -243,6 +316,13 @@ describe('AlphaLens M4 research workbench', () => {
             return Promise.resolve(jsonResponse(documentChunks))
           }
 
+          if (
+            request.pathname ===
+            `/api/v1/documents/${document.documentId}/index`
+          ) {
+            return Promise.resolve(jsonResponse(documentIndex))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -292,10 +372,17 @@ describe('AlphaLens M4 research workbench', () => {
     expect(screen.getByText('normalized_top_left')).toBeInTheDocument()
     expect(await screen.findByText('CHUNKED')).toBeInTheDocument()
     expect(screen.getByText('238')).toBeInTheDocument()
-    expect(screen.getByText('394')).toBeInTheDocument()
+    expect(screen.getAllByText('394')).toHaveLength(2)
     expect(screen.getByText('parent-child-v1')).toBeInTheDocument()
     expect(
       screen.getByText(/Budget units, not model tokens/),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('INDEXED')).toBeInTheDocument()
+    expect(screen.getByText('1,024')).toBeInTheDocument()
+    expect(screen.getByText('smartcn')).toBeInTheDocument()
+    expect(screen.getByText('PENDING_HARD_NEGATIVE_EVAL')).toBeInTheDocument()
+    expect(
+      screen.getByText(/Deterministic infrastructure vectors/),
     ).toBeInTheDocument()
   })
 

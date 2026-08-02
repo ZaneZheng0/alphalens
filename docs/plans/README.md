@@ -8,3 +8,9 @@ Use this directory for multi-step implementation plans that outlive one Codex ta
   Citation contract using one public filing fixture.
 - `M2-document-foundation.md`: versioned manifest, controlled acquisition,
   immutable object storage, and document content API.
+- `M3-document-ir.md`: deterministic PDF preflight, canonical DocumentIR, and
+  parser-derived artifact storage.
+- `M4-parent-child-chunking.md`: deterministic structure-aware Parent-Child context
+  units and source traceability.
+- `M5-embedding-index-foundation.md`: gated embedding candidates, deterministic
+  fixture vectors, and versioned Elasticsearch index publication.

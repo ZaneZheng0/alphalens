@@ -1,11 +1,13 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M4 Deterministic Parent-Child Context Units**：在 M3 规范 DocumentIR 之上，
-增加保守页眉页脚过滤、结构感知 Parent、页内 Child、长 Source Span 递归兜底、
-强制拆分专用 Overlap、确定性 Contextual Prefix 和内容寻址 ChunkSet。
+**M5 Gated Embedding and Elasticsearch Index Foundation**：在 M4 规范 Child
+Contexts 之上，增加候选模型门禁、明确非生产的确定性 Fixture Embedding、
+不可变 EmbeddingSet、SmartCN + Dense Vector/HNSW 严格 Mapping、完整性检查和
+Alias 原子发布。
 
-当前仍是固定研究问题，**不宣称已经实现检索、模型生成或完整 RAG**。
+当前仍是固定研究问题，**不宣称 Fixture Vector 具有语义质量，也不宣称已经实现
+产品检索、模型生成或完整 RAG**。
 
 ## Source of truth
 
@@ -35,7 +37,14 @@ React Research Workbench
 → versioned structure-aware Parent-Child builder
 → canonical local or MinIO ChunkSet
 → GET compact context-unit state
-→ selected evidence folio with source, parse, and chunk audit cards
+→ gated BGE-M3 / Qwen3-Embedding candidate registry
+→ deterministic non-semantic 1,024-d fixture EmbeddingSet
+→ immutable local or MinIO embedding cache
+→ Elasticsearch 8.19.0 + analysis-smartcn
+→ strict SmartCN text + cosine HNSW dense-vector index
+→ count / mapping / complete Child ID / alias verification
+→ GET compact index audit state
+→ selected evidence folio with source, parse, chunk, and index audit cards
 ```
 
 已经实现：
@@ -64,10 +73,22 @@ React Research Workbench
 - Canonical UTF-8 ChunkSet、稳定 Parent/Child ID 和幂等派生对象键；
 - 本地文件系统与 MinIO `ChunkSetStore` Adapter；
 - 文档 Context Units 状态 API；
+- BGE-M3 与 Qwen3-Embedding-0.6B 候选 Registry，最终选择状态明确为
+  `PENDING_HARD_NEGATIVE_EVAL`；
+- `deterministic-fixture-v1` 非语义 1,024 维 L2 归一化向量 Adapter；
+- Canonical UTF-8 EmbeddingSet、完整配置指纹和幂等派生对象键；
+- 本地文件系统与 MinIO `EmbeddingSetStore` Adapter；
+- Elasticsearch `8.19.0` 官方 Python Client 和 `analysis-smartcn` 插件镜像；
+- `dynamic: strict`、SmartCN、Cosine Dense Vector 和 HNSW Mapping；
+- ChunkSet / EmbeddingSet / IndexConfig 联合 Index Identity；
+- 不可变物理 Index、完整 Mapping `_meta`、Count、Child ID 集合和精确 ID Smoke；
+- `alphalens_documents_current` Alias 原子切换和重跑完整性检查；
+- 文档 Embedding / Index 状态 API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
 - 三栏 Research Workbench；
-- Claim 与 Evidence Panel 联动、来源 Hash、Parser 与 Context Units 审计卡；
+- Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units 与 Index
+  Publication 审计卡；
 - 加载、错误、空状态和 Fixture 边界提示；
 - 桌面端与移动端响应式布局；
 - API、Worker、存储、前端交互和 Contract Drift 测试。
@@ -90,9 +111,9 @@ React Research Workbench
 319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4
 ```
 
-源 PDF、派生 DocumentIR 和 ChunkSet 都不提交到仓库。只有显式执行 Worker
-命令时才会下载、解析或切分；本地文件写入 Git 已忽略的 `data/raw/`，
-Compose 默认写入 MinIO。
+源 PDF、派生 DocumentIR、ChunkSet 和 EmbeddingSet 都不提交到仓库。只有显式
+执行 Worker 命令时才会下载、解析、切分、生成 Fixture Vector 或构建索引；本地
+文件写入 Git 已忽略的 `data/raw/`，Compose 默认写入 MinIO。
 
 当前真实 Fixture 在 PyMuPDF `1.28.0` / `pymupdf-v1` 下已验证：
 
@@ -121,15 +142,40 @@ Source coverage:      1.0
 这些数值是 `unicode-budget-v1` 的确定性边界单位，**不是 Embedding 模型的精确
 Token 数，也不是检索质量指标**。
 
-## Explicit M4 boundary
+当前真实 Fixture 在 `deterministic-fixture-v1` 与 `elasticsearch-v1` 下已验证：
+
+```text
+Candidate selection:       PENDING_HARD_NEGATIVE_EVAL
+Embedding config SHA-256:  902266753f4d3e354fe16631125ba01849ff0a9cd566cbe05ef4806c6d4ef2c1
+EmbeddingSet SHA-256:      ab0d1ba6b24edb87d9f4cf258e3462c2a2aa0931dca4e7a34161cfac036b69db
+EmbeddingSet bytes:        4,720,443
+Vectors / dimensions:      394 / 1,024
+Zero vectors:              0
+Duplicate vectors:         10 exact duplicate contextualized texts
+Index config SHA-256:      ece4d864403f95eb3a5561c0a70c9546d49b1a714be8f067a662bd6dc14ad5ae
+Index identity:            0b2a170efbaa2bff7d79932e538018ae3f17728ad6b1fa0f07b39ef53527114b
+Physical index:            alphalens_documents_v001_0b2a170efbaa
+Alias:                     alphalens_documents_current
+Indexed documents:         394
+Elasticsearch / plugin:    8.19.0 / analysis-smartcn
+```
+
+重复向量全部对应相同 `contextualized_content_hash`，不是已观察到的
+Hash-to-vector 碰撞。以上是基础设施完整性结果，**不是语义 Embedding 或
+Retrieval Eval 结果**。
+
+## Explicit M5 boundary
 
 当前没有实现：
 
 - MinerU、OCR、Docling、VLM、Parser Router 或表格重建；
 - 页图、表格/图片 Artifact 物化；
-- 精确模型 Tokenizer、Embedding 或 Elasticsearch 索引；
+- 经过金融 Hard Negative Eval 选定并锁定 Revision 的生产 Embedding；
+- BGE-M3、Qwen3-Embedding、Torch、Transformers 或 GPU 推理运行时；
+- 精确生产模型 Tokenizer；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
-- BM25、Dense、RRF 或 Reranker；
+- 面向用户的 BM25、Dense、Hybrid Retrieval、RRF 或 Reranker；
+- Recall、MRR、NDCG、答案质量或检索延迟结论；
 - PostgreSQL 文档/摄入任务持久化；
 - Worker Job、队列或 SSE；
 - LLM 或其他模型调用；
@@ -152,9 +198,9 @@ API 返回以下机器可读声明，防止界面误报能力：
 
 ```text
 apps/web                              React/Vite workbench
-services/api                          FastAPI and M1 fixture service
-services/worker                       Controlled ingestion, parsing, and chunking CLIs
-packages/python/alphalens-core        Manifest, DocumentIR, ChunkSet, and storage primitives
+services/api                          FastAPI fixture and artifact-audit APIs
+services/worker                       Ingestion, parsing, chunking, embedding, and indexing CLIs
+packages/python/alphalens-core        Artifact, embedding, index, and provider Adapter contracts
 packages/python/alphalens-eval        Evaluation package
 packages/typescript/api-client        Generated OpenAPI client
 data/manifests                        Public-source provenance
@@ -247,7 +293,34 @@ Repeated execution resolves the exact DocumentIR Hash and full ChunkConfig finge
 artifact_status = ALREADY_PRESENT
 ```
 
-## Run the M4 slice
+## Build deterministic fixture embeddings
+
+This command consumes only the exact canonical ChunkSet. It does not download or call
+a production model:
+
+```powershell
+uv run python -m alphalens_worker.embedding `
+  --manifest apple-2024-10k.fixture.json
+```
+
+First success returns `artifact_status = STORED`; repeated execution returns
+`ALREADY_PRESENT` with the same EmbeddingSet SHA-256.
+
+## Publish the versioned Elasticsearch index
+
+Start Elasticsearch with the committed SmartCN image, then build and verify the
+identity-derived physical index:
+
+```powershell
+docker compose up -d --build --wait
+uv run python -m alphalens_worker.indexing `
+  --manifest apple-2024-10k.fixture.json
+```
+
+Publication occurs only after plugin, Mapping `_meta`, document count, complete Child
+ID set, and exact-ID smoke checks pass. The stable Alias is switched atomically.
+
+## Run the M5 slice
 
 API:
 
@@ -271,8 +344,9 @@ http://127.0.0.1:5173/research
 
 Run the prefilled question, select the `E1 / PDF 22` citation, and inspect the
 server-resolved evidence folio. When local acquisition, parsing, and chunking have
-completed, the folio shows the immutable source record, exact DocumentIR parser contract,
-and the Parent-Child Context Units contract.
+completed and M5 artifacts are available, the folio shows the immutable source record,
+exact DocumentIR parser contract, Parent-Child Context Units, gated Fixture Embedding,
+SmartCN/HNSW Mapping, indexed Child count, and Alias state.
 
 ## Docker Compose and MinIO
 
@@ -289,6 +363,12 @@ docker compose run --rm --no-deps worker `
 docker compose run --rm --no-deps worker `
   uv run --no-sync python -m alphalens_worker.chunking `
   --manifest apple-2024-10k.fixture.json
+docker compose exec -T worker `
+  uv run --no-sync python -m alphalens_worker.embedding `
+  --manifest apple-2024-10k.fixture.json
+docker compose exec -T worker `
+  uv run --no-sync python -m alphalens_worker.indexing `
+  --manifest apple-2024-10k.fixture.json
 ```
 
 Downloaded objects remain runtime data and are not baked into the image.
@@ -302,6 +382,7 @@ GET  /api/v1/documents/{document_id}
 GET  /api/v1/documents/{document_id}/content
 GET  /api/v1/documents/{document_id}/parse
 GET  /api/v1/documents/{document_id}/chunks
+GET  /api/v1/documents/{document_id}/index
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -336,7 +417,7 @@ uv run pyright
 uv run pytest
 
 docker compose config --quiet
-docker compose build web api worker
+docker compose build web api worker elasticsearch
 ```
 
 Or:
@@ -347,17 +428,17 @@ Or:
 
 ## Next milestone
 
-The next slice should consume only canonical Children and add an explicitly versioned
-Embedding and Elasticsearch indexing contract:
+The next slice should create a versioned finance-domain Hard Negative dataset and
+measure the two approved production candidates:
 
 ```text
-ChunkSet Hash
-→ measured embedding-model selection
-→ model-specific tokenizer/config version
-→ deterministic embedding cache identity
-→ versioned Elasticsearch mapping and alias
-→ index integrity and rebuild checks
+stable Block / Evidence labels
+→ finance queries and Hard Negatives
+→ pin BGE-M3 and Qwen3 model/tokenizer revisions
+→ compare Recall / MRR / NDCG and failure slices
+→ approve one production EmbeddingConfig
+→ rebuild a production EmbeddingSet and physical index
 ```
 
-Hybrid retrieval, RRF, reranking, and retrieval-quality claims should remain a later
-Gold Dataset-backed slice rather than being mixed into index construction.
+Hybrid retrieval, RRF, and reranking should remain after this measured model-selection
+gate rather than being inferred from Fixture vectors.

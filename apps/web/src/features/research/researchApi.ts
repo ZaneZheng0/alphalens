@@ -14,6 +14,8 @@ export type DocumentParseDetail =
   AlphaLensApiComponents['schemas']['DocumentParseDetail']
 export type DocumentChunkDetail =
   AlphaLensApiComponents['schemas']['DocumentChunkDetail']
+export type DocumentIndexDetail =
+  AlphaLensApiComponents['schemas']['DocumentIndexDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -123,6 +125,28 @@ export async function fetchDocumentChunks(
 
   if (!result.data) {
     throw new ResearchApiError('文档 Context Units 状态无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchDocumentIndex(
+  documentId: string,
+): Promise<DocumentIndexDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/documents/{document_id}/index',
+    {
+      params: {
+        path: {
+          document_id: documentId,
+        },
+      },
+    },
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('Embedding 与索引状态无法验证。')
   }
 
   return result.data

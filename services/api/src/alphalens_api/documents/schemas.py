@@ -113,3 +113,87 @@ class DocumentChunkDetail(DocumentApiModel):
         ge=0,
         le=1,
     )
+
+
+class EmbeddingCandidateGateDetail(DocumentApiModel):
+    """Measured-selection gate for production embedding candidates."""
+
+    registry_version: str
+    fingerprint: str
+    selection_status: Literal["PENDING_HARD_NEGATIVE_EVAL"]
+    selected_candidate_id: None = None
+    gold_dataset_available: Literal[False] = False
+    candidate_model_ids: tuple[str, ...] = Field(min_length=2)
+
+
+class EmbeddingIdentityDetail(DocumentApiModel):
+    """Expected non-production fixture embedding identity."""
+
+    config_version: str
+    fingerprint: str
+    provider: Literal["deterministic_fixture"]
+    model_id: Literal["alphalens/deterministic-fixture-embedding"]
+    model_revision: Literal["sha256-counter-v1"]
+    dimensions: Literal[1024]
+    distance_metric: Literal["cosine"]
+    normalized: Literal[True]
+    input_field: Literal["contextualized_content"]
+    production_model: Literal[False]
+    semantic_quality_evaluated: Literal[False]
+
+
+class IndexingIdentityDetail(DocumentApiModel):
+    """Expected SmartCN and dense-vector Elasticsearch identity."""
+
+    config_version: str
+    fingerprint: str
+    engine: Literal["elasticsearch"]
+    supported_server_major: Literal[8]
+    required_plugins: tuple[str, ...] = Field(min_length=1)
+    index_schema_version: str
+    alias_name: str
+    text_analyzer: Literal["smartcn"]
+    dense_vector_dimensions: Literal[1024]
+    dense_vector_similarity: Literal["cosine"]
+    hnsw: Literal[True]
+    retrieval_quality_evaluated: Literal[False]
+
+
+class DocumentIndexDetail(DocumentApiModel):
+    """Compact M5 embedding and physical-index audit state."""
+
+    document_id: str
+    source_hash: str
+    source_available: bool
+    parse_available: bool
+    chunk_available: bool
+    embedding_available: bool
+    engine_available: bool
+    index_available: bool
+    status: Literal[
+        "NOT_STARTED",
+        "EMBEDDED",
+        "INDEXED_UNPUBLISHED",
+        "INDEXED",
+    ]
+    candidate_gate: EmbeddingCandidateGateDetail
+    embedding: EmbeddingIdentityDetail
+    indexing: IndexingIdentityDetail
+    document_ir_hash: str | None = None
+    chunk_set_hash: str | None = None
+    embedding_set_hash: str | None = None
+    index_identity: str | None = None
+    index_name: str | None = None
+    engine_version: str | None = None
+    expected_child_count: int | None = Field(default=None, ge=1)
+    indexed_document_count: int | None = Field(default=None, ge=0)
+    plugin_verified: bool | None = None
+    mapping_meta_verified: bool | None = None
+    document_count_verified: bool | None = None
+    complete_chunk_id_set_verified: bool | None = None
+    exact_id_smoke_verified: bool | None = None
+    alias_target_verified: bool | None = None
+    production_model: Literal[False]
+    semantic_quality_evaluated: Literal[False]
+    retrieval_performed: Literal[False]
+    retrieval_quality_evaluated: Literal[False]

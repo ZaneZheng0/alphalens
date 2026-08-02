@@ -27,6 +27,14 @@ class WorkerSettings(BaseSettings):
     document_parse_staging_directory: Path = Path("data/raw/.parse-staging")
     parser_config_path: Path = Path("configs/parser/pymupdf-v1.json")
     chunk_config_path: Path = Path("configs/chunking/parent-child-v1.json")
+    embedding_candidate_registry_path: Path = Path(
+        "configs/embedding/candidates-v1.json"
+    )
+    embedding_config_path: Path = Path(
+        "configs/embedding/deterministic-fixture-v1.json"
+    )
+    index_config_path: Path = Path("configs/indexing/elasticsearch-v1.json")
+    elasticsearch_url: str = "http://127.0.0.1:9200"
     document_source_allowed_hosts: str = "s2.q4cdn.com"
     document_source_max_bytes: int = 64 * 1024 * 1024
     document_source_timeout_seconds: float = 45.0

@@ -25,6 +25,10 @@ services:
       ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
       ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
       ALPHALENS_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-v1.json"
+      ALPHALENS_EMBEDDING_CANDIDATE_REGISTRY_PATH: "/app/configs/embedding/candidates-v1.json"
+      ALPHALENS_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/deterministic-fixture-v1.json"
+      ALPHALENS_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-v1.json"
+      ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
       ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
       ALPHALENS_MINIO_ENDPOINT: "minio:9000"
@@ -71,6 +75,10 @@ services:
       ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
       ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
       ALPHALENS_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-v1.json"
+      ALPHALENS_EMBEDDING_CANDIDATE_REGISTRY_PATH: "/app/configs/embedding/candidates-v1.json"
+      ALPHALENS_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/deterministic-fixture-v1.json"
+      ALPHALENS_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-v1.json"
+      ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
       ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
       ALPHALENS_DOCUMENT_STAGING_DIRECTORY: "/app/data/raw/.staging"
@@ -118,7 +126,10 @@ services:
     restart: unless-stopped
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+    build:
+      context: .
+      dockerfile: infra/docker/elasticsearch.Dockerfile
+    image: alphalens-elasticsearch:8.19.0-smartcn
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
@@ -131,7 +142,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null || exit 1",
+          "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null && curl -fsS http://127.0.0.1:9200/_nodes/plugins | grep -q 'analysis-smartcn' || exit 1",
         ]
       interval: 10s
       timeout: 5s

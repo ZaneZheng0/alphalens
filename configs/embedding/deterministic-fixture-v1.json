@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "config_version": "deterministic-fixture-v1",
+  "provider": "deterministic_fixture",
+  "model_id": "alphalens/deterministic-fixture-embedding",
+  "model_revision": "sha256-counter-v1",
+  "dimensions": 1024,
+  "distance_metric": "cosine",
+  "normalized": true,
+  "input_field": "contextualized_content",
+  "algorithm": {
+    "name": "sha256-counter",
+    "version": "1.0",
+    "seed_domain": "alphalens.embedding.fixture.v1",
+    "component_bits": 16,
+    "output_precision_decimals": 8
+  },
+  "production_model": false,
+  "semantic_quality_evaluated": false
+}

@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Shared domain and infrastructure primitives for AlphaLens"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  "elasticsearch==8.19.0",
   "minio>=7.2.20,<8.0.0",
   "pydantic>=2.11.0",
 ]

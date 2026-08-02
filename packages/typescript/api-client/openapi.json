@@ -304,6 +304,68 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/index": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document Index",
+        "operationId": "get_document_index_api_v1_documents__document_id__index_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentIndexDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/research/tasks": {
       "post": {
         "tags": [
@@ -987,6 +1049,258 @@
         "title": "DocumentDetail",
         "description": "Manifest provenance plus actual immutable-object availability."
       },
+      "DocumentIndexDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "sourceAvailable": {
+            "type": "boolean",
+            "title": "Sourceavailable"
+          },
+          "parseAvailable": {
+            "type": "boolean",
+            "title": "Parseavailable"
+          },
+          "chunkAvailable": {
+            "type": "boolean",
+            "title": "Chunkavailable"
+          },
+          "embeddingAvailable": {
+            "type": "boolean",
+            "title": "Embeddingavailable"
+          },
+          "engineAvailable": {
+            "type": "boolean",
+            "title": "Engineavailable"
+          },
+          "indexAvailable": {
+            "type": "boolean",
+            "title": "Indexavailable"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "EMBEDDED",
+              "INDEXED_UNPUBLISHED",
+              "INDEXED"
+            ],
+            "title": "Status"
+          },
+          "candidateGate": {
+            "$ref": "#/components/schemas/EmbeddingCandidateGateDetail"
+          },
+          "embedding": {
+            "$ref": "#/components/schemas/EmbeddingIdentityDetail"
+          },
+          "indexing": {
+            "$ref": "#/components/schemas/IndexingIdentityDetail"
+          },
+          "documentIrHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentirhash"
+          },
+          "chunkSetHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunksethash"
+          },
+          "embeddingSetHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embeddingsethash"
+          },
+          "indexIdentity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexidentity"
+          },
+          "indexName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexname"
+          },
+          "engineVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engineversion"
+          },
+          "expectedChildCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedchildcount"
+          },
+          "indexedDocumentCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexeddocumentcount"
+          },
+          "pluginVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pluginverified"
+          },
+          "mappingMetaVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mappingmetaverified"
+          },
+          "documentCountVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentcountverified"
+          },
+          "completeChunkIdSetVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completechunkidsetverified"
+          },
+          "exactIdSmokeVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exactidsmokeverified"
+          },
+          "aliasTargetVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliastargetverified"
+          },
+          "productionModel": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionmodel"
+          },
+          "semanticQualityEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Semanticqualityevaluated"
+          },
+          "retrievalPerformed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalperformed"
+          },
+          "retrievalQualityEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityevaluated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "sourceHash",
+          "sourceAvailable",
+          "parseAvailable",
+          "chunkAvailable",
+          "embeddingAvailable",
+          "engineAvailable",
+          "indexAvailable",
+          "status",
+          "candidateGate",
+          "embedding",
+          "indexing",
+          "productionModel",
+          "semanticQualityEvaluated",
+          "retrievalPerformed",
+          "retrievalQualityEvaluated"
+        ],
+        "title": "DocumentIndexDetail",
+        "description": "Compact M5 embedding and physical-index audit state."
+      },
       "DocumentParseDetail": {
         "properties": {
           "documentId": {
@@ -1138,6 +1452,123 @@
         "title": "DocumentParseDetail",
         "description": "Compact parse state without exposing the full internal DocumentIR."
       },
+      "EmbeddingCandidateGateDetail": {
+        "properties": {
+          "registryVersion": {
+            "type": "string",
+            "title": "Registryversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "selectionStatus": {
+            "type": "string",
+            "const": "PENDING_HARD_NEGATIVE_EVAL",
+            "title": "Selectionstatus"
+          },
+          "selectedCandidateId": {
+            "type": "null",
+            "title": "Selectedcandidateid"
+          },
+          "goldDatasetAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Golddatasetavailable",
+            "default": false
+          },
+          "candidateModelIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Candidatemodelids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "registryVersion",
+          "fingerprint",
+          "selectionStatus",
+          "candidateModelIds"
+        ],
+        "title": "EmbeddingCandidateGateDetail",
+        "description": "Measured-selection gate for production embedding candidates."
+      },
+      "EmbeddingIdentityDetail": {
+        "properties": {
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "provider": {
+            "type": "string",
+            "const": "deterministic_fixture",
+            "title": "Provider"
+          },
+          "modelId": {
+            "type": "string",
+            "const": "alphalens/deterministic-fixture-embedding",
+            "title": "Modelid"
+          },
+          "modelRevision": {
+            "type": "string",
+            "const": "sha256-counter-v1",
+            "title": "Modelrevision"
+          },
+          "dimensions": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Dimensions"
+          },
+          "distanceMetric": {
+            "type": "string",
+            "const": "cosine",
+            "title": "Distancemetric"
+          },
+          "normalized": {
+            "type": "boolean",
+            "const": true,
+            "title": "Normalized"
+          },
+          "inputField": {
+            "type": "string",
+            "const": "contextualized_content",
+            "title": "Inputfield"
+          },
+          "productionModel": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionmodel"
+          },
+          "semanticQualityEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Semanticqualityevaluated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configVersion",
+          "fingerprint",
+          "provider",
+          "modelId",
+          "modelRevision",
+          "dimensions",
+          "distanceMetric",
+          "normalized",
+          "inputField",
+          "productionModel",
+          "semanticQualityEvaluated"
+        ],
+        "title": "EmbeddingIdentityDetail",
+        "description": "Expected non-production fixture embedding identity."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1176,6 +1607,86 @@
         ],
         "title": "HealthResponse",
         "description": "Health response shared by liveness and readiness endpoints."
+      },
+      "IndexingIdentityDetail": {
+        "properties": {
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "engine": {
+            "type": "string",
+            "const": "elasticsearch",
+            "title": "Engine"
+          },
+          "supportedServerMajor": {
+            "type": "integer",
+            "const": 8,
+            "title": "Supportedservermajor"
+          },
+          "requiredPlugins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Requiredplugins"
+          },
+          "indexSchemaVersion": {
+            "type": "string",
+            "title": "Indexschemaversion"
+          },
+          "aliasName": {
+            "type": "string",
+            "title": "Aliasname"
+          },
+          "textAnalyzer": {
+            "type": "string",
+            "const": "smartcn",
+            "title": "Textanalyzer"
+          },
+          "denseVectorDimensions": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Densevectordimensions"
+          },
+          "denseVectorSimilarity": {
+            "type": "string",
+            "const": "cosine",
+            "title": "Densevectorsimilarity"
+          },
+          "hnsw": {
+            "type": "boolean",
+            "const": true,
+            "title": "Hnsw"
+          },
+          "retrievalQualityEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityevaluated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configVersion",
+          "fingerprint",
+          "engine",
+          "supportedServerMajor",
+          "requiredPlugins",
+          "indexSchemaVersion",
+          "aliasName",
+          "textAnalyzer",
+          "denseVectorDimensions",
+          "denseVectorSimilarity",
+          "hnsw",
+          "retrievalQualityEvaluated"
+        ],
+        "title": "IndexingIdentityDetail",
+        "description": "Expected SmartCN and dense-vector Elasticsearch identity."
       },
       "ParserIdentityDetail": {
         "properties": {

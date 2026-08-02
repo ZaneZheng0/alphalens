@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-07-31
-> Current milestone: M4 Deterministic Parent-Child Context Units — complete
+> Last updated: 2026-08-02
+> Current milestone: M5 Gated Embedding and Elasticsearch Index Foundation — local verification complete; CI pending
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -102,16 +102,37 @@
 | Citation regression | ✅ | Buyback quote appears in exactly one Child on PDF 22 / pageIndex 21 / Block 27 |
 | GitHub Actions | ✅ | Draft PR run `30636255199` passed all four jobs |
 
+## M5 Gated Embedding and Elasticsearch Index Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Production candidate gate | ✅ | BGE-M3 and Qwen3-Embedding-0.6B remain `PENDING_HARD_NEGATIVE_EVAL` |
+| Deterministic Fixture Embedder | ✅ | Versioned SHA-256 counter stream; 1,024 dimensions; L2 normalized |
+| Honest model disclosure | ✅ | `production_model=false`; semantic/retrieval quality flags remain false |
+| Canonical EmbeddingSet | ✅ | Stable UTF-8 JSON and full EmbeddingConfig fingerprint |
+| Embedding cache identity | ✅ | ChunkSet SHA-256 + EmbeddingConfig fingerprint |
+| Local and MinIO EmbeddingSet | ✅ | `STORED`, then `ALREADY_PRESENT` with the same Hash |
+| Elasticsearch client | ✅ | Official Python client `8.19.0` behind an Adapter |
+| SmartCN runtime | ✅ | Custom Elasticsearch `8.19.0` image with `analysis-smartcn` |
+| Strict retrieval mapping | ✅ | SmartCN text fields plus 1,024-d cosine HNSW `dense_vector` |
+| Immutable physical index | ✅ | Identity-derived `alphalens_documents_v001_0b2a170efbaa` |
+| Publication integrity | ✅ | Mapping `_meta`, count, full Child IDs, exact-ID smoke, and plugin checks |
+| Atomic alias | ✅ | `alphalens_documents_current` points only to the verified physical index |
+| Compact index API | ✅ | `GET /api/v1/documents/{document_id}/index` |
+| Index publication UI | 🧪 | Candidate gate, vector shape, SmartCN/HNSW, indexed count, and Alias chain |
+| Product retrieval | ⬜ | No BM25/Dense/Hybrid query path, RRF, reranking, or retrieval quality claim |
+| GitHub Actions | ⬜ | Pending first M5 branch push |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally not completed after M4:
+The following PRD capabilities are intentionally not completed after M5:
 
 | Capability | Status |
 |---|---|
 | Public-data ingestion | 🧪 Single allowlisted document and explicit CLI only |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only annual-report profile |
-| Embedding and vector indexing | ⬜ |
+| Embedding and vector indexing | 🧪 Deterministic non-semantic Fixture vectors and verified ES index only |
 | Elasticsearch retrieval | ⬜ |
 | Temporal/version RAG | ⬜ |
 | Agent state machine and tools | ⬜ |
@@ -319,19 +340,82 @@ Known non-blocking observations:
   out after applying a 390px viewport override. DOM geometry still verified no horizontal
   overflow, all M4 content was present, and the browser console remained clean.
 
+## M5 verification snapshot
+
+Verified locally on 2026-08-02:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 2 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 69 tests passed |
+| OpenAPI and TypeScript generation | Passed |
+| `docker compose config --quiet` | Passed |
+| `docker compose up -d --build --wait --wait-timeout 420` | Passed; all six services healthy/running |
+| Elasticsearch runtime | `8.19.0`; `analysis-smartcn` installed and health-gated |
+| Candidate Registry fingerprint | `5983e3c6c8016717a99ea2ccdcfdd7515149f982e0e2792f4b6b787efbcdab00` |
+| EmbeddingConfig fingerprint | `902266753f4d3e354fe16631125ba01849ff0a9cd566cbe05ef4806c6d4ef2c1` |
+| Local EmbeddingSet | `STORED`, then `ALREADY_PRESENT` |
+| MinIO EmbeddingSet | `STORED`, then `ALREADY_PRESENT` |
+| Container Worker EmbeddingSet | `ALREADY_PRESENT` |
+| Real Apple EmbeddingSet | 4,720,443 bytes; 394 × 1,024 vectors |
+| Real Apple EmbeddingSet SHA-256 | `ab0d1ba6b24edb87d9f4cf258e3462c2a2aa0931dca4e7a34161cfac036b69db` |
+| Vector shape | 0 zero vectors; L2 norm `0.9999999929`～`1.0000000082` |
+| Duplicate vectors | 10 duplicate excess values, exactly matching 10 duplicate contextualized-content Hashes |
+| IndexConfig fingerprint | `ece4d864403f95eb3a5561c0a70c9546d49b1a714be8f067a662bd6dc14ad5ae` |
+| Index identity | `0b2a170efbaa2bff7d79932e538018ae3f17728ad6b1fa0f07b39ef53527114b` |
+| Physical index | `alphalens_documents_v001_0b2a170efbaa` |
+| Index manifest SHA-256 | `d6c1faeaeee16b3831894ad38da3e3cbd6ee9f3350119bf68236e42bfce35419` |
+| Real Elasticsearch publish | `CREATED` / `SWITCHED`, then `ALREADY_PRESENT` / `ALREADY_CURRENT` |
+| Indexed Child count | 394 / 394 |
+| Mapping | `dynamic: strict`; SmartCN; 1,024-d cosine HNSW |
+| Alias | `alphalens_documents_current` points only to the verified physical index |
+| Index API | `INDEXED`; all structural verification flags true |
+| Desktop browser interaction | Passed; M5 Index foundation card showed live API values |
+| Desktop horizontal overflow | None; document width 1,265 within 1,280 viewport |
+| 390px responsive overflow check | Passed; document width 375 within 390 viewport |
+| Mobile Index card | 1,024 dimensions, 394 indexed, SmartCN, HNSW, and Current Alias visible |
+| Browser console warnings/errors | None |
+
+Known M5 boundaries:
+
+- BGE-M3 and Qwen3-Embedding-0.6B are registry candidates only; neither model,
+  tokenizer, or revision has been downloaded, selected, or evaluated.
+- `deterministic_fixture` vectors validate cache, serialization, bulk indexing,
+  Mapping, and Alias behavior only. They have no claimed semantic quality.
+- The 10 duplicate vectors correspond exactly to 10 duplicate
+  `contextualized_content_hash` occurrences; no distinct-text vector collision was
+  observed.
+- The exact-ID smoke check is an infrastructure check, not a retrieval relevance Eval.
+- No user-facing BM25, Dense, Hybrid Retrieval, RRF, reranking, or answer generation
+  uses the Elasticsearch index.
+- Index manifests are deterministic CLI outputs and Mapping `_meta`; PostgreSQL job
+  and publication history remain unimplemented.
+- Interrupted orphan indexes require manual inspection and cleanup; the Worker never
+  silently deletes or mutates an existing physical index.
+
+Known non-blocking observation:
+
+- Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
+  compatibility path.
+
 ## Next milestone
 
-M5 should consume only canonical Child contexts and add a separately versioned
-Embedding and Elasticsearch indexing contract:
+M6 should create a versioned finance Hard Negative dataset and measure the two
+production candidates:
 
 ```text
-ChunkSet Hash
-→ measured embedding-model selection
-→ model-specific tokenizer/config identity
-→ deterministic embedding cache
-→ Elasticsearch mapping and alias version
-→ index integrity and rebuild checks
+stable Block / Evidence labels
+→ finance queries and Hard Negatives
+→ pinned BGE-M3 and Qwen3 model/tokenizer revisions
+→ Recall / MRR / NDCG plus failure slices
+→ approved production EmbeddingConfig
+→ production EmbeddingSet and index rebuild
 ```
 
-Hybrid retrieval, RRF, reranking, and retrieval-quality claims should remain a later
-Gold Dataset-backed milestone rather than being mixed into index construction.
+Hybrid retrieval, RRF, reranking, and retrieval-quality claims should follow this
+measured model-selection gate rather than using Fixture vectors.

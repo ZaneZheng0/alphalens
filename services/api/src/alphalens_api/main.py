@@ -16,9 +16,21 @@ from alphalens_core.documents import (
     MinioDocumentObjectStore,
     load_pdf_parser_config,
 )
+from alphalens_core.embeddings import (
+    EmbeddingSetStore,
+    LocalEmbeddingSetStore,
+    MinioEmbeddingSetStore,
+    load_embedding_candidate_registry,
+    load_embedding_config,
+)
+from alphalens_core.indexing import (
+    ElasticsearchSearchIndexBackend,
+    load_index_config,
+)
 from fastapi import APIRouter, FastAPI
 
 from alphalens_api.documents.chunking import DocumentChunkService
+from alphalens_api.documents.indexing import DocumentIndexService
 from alphalens_api.documents.parsing import (
     DocumentParseService,
 )
@@ -98,6 +110,42 @@ def build_document_chunk_service(
     )
 
 
+def build_embedding_set_store(settings: Settings) -> EmbeddingSetStore:
+    if settings.object_store_backend == "local":
+        return LocalEmbeddingSetStore(settings.local_object_store_root)
+    return MinioEmbeddingSetStore(
+        endpoint=settings.minio_endpoint,
+        access_key=settings.minio_access_key,
+        secret_key=settings.minio_secret_key,
+        bucket_name=settings.minio_document_bucket,
+        secure=settings.minio_secure,
+    )
+
+
+def build_document_index_service(
+    settings: Settings,
+    document_service: DocumentService,
+    document_chunk_service: DocumentChunkService,
+) -> DocumentIndexService:
+    index_config = load_index_config(settings.index_config_path)
+    return DocumentIndexService(
+        document_service=document_service,
+        document_chunk_service=document_chunk_service,
+        chunk_set_store=build_chunk_set_store(settings),
+        embedding_set_store=build_embedding_set_store(settings),
+        chunk_config=load_chunk_config(settings.chunk_config_path),
+        embedding_candidate_registry=load_embedding_candidate_registry(
+            settings.embedding_candidate_registry_path
+        ),
+        embedding_config=load_embedding_config(settings.embedding_config_path),
+        index_config=index_config,
+        search_backend=ElasticsearchSearchIndexBackend(
+            url=settings.elasticsearch_url,
+            request_timeout_seconds=index_config.request_timeout_seconds,
+        ),
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -138,6 +186,7 @@ def create_app(
     document_service: DocumentService | None = None,
     document_parse_service: DocumentParseService | None = None,
     document_chunk_service: DocumentChunkService | None = None,
+    document_index_service: DocumentIndexService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -150,6 +199,11 @@ def create_app(
     resolved_document_chunk_service = document_chunk_service or build_document_chunk_service(
         resolved_settings,
         resolved_document_service,
+    )
+    resolved_document_index_service = document_index_service or build_document_index_service(
+        resolved_settings,
+        resolved_document_service,
+        resolved_document_chunk_service,
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -166,6 +220,7 @@ def create_app(
             resolved_document_service,
             resolved_document_parse_service,
             resolved_document_chunk_service,
+            resolved_document_index_service,
         ),
         prefix=resolved_settings.api_prefix,
     )

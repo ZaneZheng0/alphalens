@@ -24,6 +24,14 @@ class Settings(BaseSettings):
     manifest_directory: Path = Path("data/manifests")
     parser_config_path: Path = Path("configs/parser/pymupdf-v1.json")
     chunk_config_path: Path = Path("configs/chunking/parent-child-v1.json")
+    embedding_candidate_registry_path: Path = Path(
+        "configs/embedding/candidates-v1.json"
+    )
+    embedding_config_path: Path = Path(
+        "configs/embedding/deterministic-fixture-v1.json"
+    )
+    index_config_path: Path = Path("configs/indexing/elasticsearch-v1.json")
+    elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")
     minio_endpoint: str = "127.0.0.1:9000"

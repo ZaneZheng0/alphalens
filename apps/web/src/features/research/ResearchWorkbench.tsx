@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react'
 import {
   fetchCitationDetail,
   fetchDocumentChunks,
+  fetchDocumentIndex,
   fetchDocumentParse,
   ResearchApiError,
   runFixtureResearch,
@@ -163,6 +164,16 @@ function EvidencePanel() {
         throw new ResearchApiError('尚未解析文档身份。')
       }
       return fetchDocumentChunks(parsedDocumentId)
+    },
+    enabled: parsedDocumentId !== null,
+  })
+  const indexQuery = useQuery({
+    queryKey: ['document-index', parsedDocumentId],
+    queryFn: () => {
+      if (!parsedDocumentId) {
+        throw new ResearchApiError('尚未解析文档身份。')
+      }
+      return fetchDocumentIndex(parsedDocumentId)
     },
     enabled: parsedDocumentId !== null,
   })
@@ -403,6 +414,136 @@ function EvidencePanel() {
             ) : null}
           </div>
 
+          <div
+            className="index-record"
+            data-status={
+              indexQuery.isError
+                ? 'UNAVAILABLE'
+                : (indexQuery.data?.status ?? 'PENDING')
+            }
+          >
+            <div className="index-record__heading">
+              <div>
+                <span>Index foundation</span>
+                <strong>
+                  {indexQuery.isPending
+                    ? 'VERIFYING'
+                    : indexQuery.isError
+                      ? 'UNAVAILABLE'
+                      : indexQuery.data?.status}
+                </strong>
+              </div>
+              {indexQuery.data ? (
+                <code>{indexQuery.data.indexing.configVersion}</code>
+              ) : null}
+            </div>
+
+            {indexQuery.isError ? (
+              <p className="index-record__message">
+                Embedding 或索引身份无法验证；上游来源与 ChunkSet
+                仍可独立检查。
+              </p>
+            ) : null}
+
+            {indexQuery.data?.status === 'NOT_STARTED' ? (
+              <p className="index-record__message">
+                {indexQuery.data.chunkAvailable
+                  ? 'Child 已就绪；尚未生成当前 Fixture EmbeddingConfig 对应的 EmbeddingSet。'
+                  : '需要先生成当前 ChunkConfig 对应的 Child Context Units。'}
+              </p>
+            ) : null}
+
+            {indexQuery.data?.status === 'EMBEDDED' ? (
+              <p className="index-record__message">
+                {indexQuery.data.engineAvailable
+                  ? indexQuery.data.pluginVerified === false
+                    ? 'EmbeddingSet 已固定，但 Elasticsearch 缺少匹配的版本或 SmartCN 插件。'
+                    : 'EmbeddingSet 已固定；当前物理索引尚未通过完整发布检查。'
+                  : 'EmbeddingSet 已固定；Elasticsearch 当前不可用或尚未启动。'}
+              </p>
+            ) : null}
+
+            {indexQuery.data?.status === 'INDEXED_UNPUBLISHED' ? (
+              <p className="index-record__message">
+                物理索引已通过结构检查，但稳定 Alias 尚未指向该版本。
+              </p>
+            ) : null}
+
+            {indexQuery.data?.embeddingAvailable ? (
+              <>
+                <div className="index-gate">
+                  <span>Production candidate gate</span>
+                  <strong>
+                    {indexQuery.data.candidateGate.selectionStatus}
+                  </strong>
+                </div>
+
+                <dl className="index-metrics">
+                  <div>
+                    <dt>Dimensions</dt>
+                    <dd>
+                      {indexQuery.data.embedding.dimensions.toLocaleString(
+                        'en-US',
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Indexed</dt>
+                    <dd>
+                      {indexQuery.data.indexedDocumentCount?.toLocaleString(
+                        'en-US',
+                      ) ?? '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Analyzer</dt>
+                    <dd>{indexQuery.data.indexing.textAnalyzer}</dd>
+                  </div>
+                </dl>
+
+                <div
+                  className="index-pipeline"
+                  aria-label="索引发布链"
+                >
+                  <span data-verified={indexQuery.data.chunkAvailable}>
+                    Child {indexQuery.data.expectedChildCount ?? '—'}
+                  </span>
+                  <i aria-hidden="true">→</i>
+                  <span data-verified={indexQuery.data.embeddingAvailable}>
+                    Fixture vector
+                  </span>
+                  <i aria-hidden="true">→</i>
+                  <span data-verified={indexQuery.data.indexAvailable}>
+                    HNSW
+                  </span>
+                  <i aria-hidden="true">→</i>
+                  <span
+                    data-verified={
+                      indexQuery.data.aliasTargetVerified === true
+                    }
+                  >
+                    Current alias
+                  </span>
+                </div>
+
+                <div className="index-contract">
+                  <span>{indexQuery.data.embedding.provider}</span>
+                  <span>
+                    {indexQuery.data.indexing.engine}{' '}
+                    {indexQuery.data.engineVersion ?? '8.x'}
+                  </span>
+                  <span>
+                    {indexQuery.data.indexing.denseVectorSimilarity} · HNSW
+                  </span>
+                </div>
+                <p className="index-record__disclosure">
+                  Deterministic infrastructure vectors · production model not
+                  selected · no semantic or retrieval quality eval
+                </p>
+              </>
+            ) : null}
+          </div>
+
           <div className="source-actions">
             {citationQuery.data.document.contentAvailable ? (
               <a
@@ -432,8 +573,9 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M4 已生成版本锁定的 DocumentIR 与 Parent-Child Context
-            Units；Embedding、检索、PDF.js 页面渲染和交互高亮仍未启用。
+            M5 已验证 Fixture Embedding 缓存与版本化 Elasticsearch
+            索引发布；生产 Embedding、Hybrid Retrieval、Reranker、PDF.js
+            页面渲染和交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -444,13 +586,14 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M4</span>
+      <span className="empty-index">M5</span>
       <div>
-        <h2>先让上下文边界可复现，再增加检索复杂度。</h2>
+        <h2>先证明索引可以安全发布，再讨论检索效果。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
-          ChunkSet 状态。不会调用模型或向量数据库。
+          ChunkSet，以及 Fixture Embedding 与 Elasticsearch Alias
+          状态。不会执行产品检索或模型调用。
         </p>
       </div>
     </section>
@@ -499,7 +642,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M4 / deterministic context units</p>
+          <p className="eyebrow">M5 / index publication foundation</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -507,7 +650,7 @@ export function ResearchWorkbench() {
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
             Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
-            版本固定证据位置和上下文边界。
+            固定证据链，再用非语义 Fixture Vector 验证版本化索引发布。
           </p>
         </div>
 
@@ -529,6 +672,8 @@ export function ResearchWorkbench() {
               <span>SHA-256 verified</span>
               <span>DocumentIR parsed</span>
               <span>Parent-Child chunked</span>
+              <span>Fixture vectors</span>
+              <span>Versioned ES index</span>
               <span>No retrieval</span>
               <span>No model</span>
             </div>

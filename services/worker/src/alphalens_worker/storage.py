@@ -13,6 +13,11 @@ from alphalens_core.documents import (
     MinioDocumentIRStore,
     MinioDocumentObjectStore,
 )
+from alphalens_core.embeddings import (
+    EmbeddingSetStore,
+    LocalEmbeddingSetStore,
+    MinioEmbeddingSetStore,
+)
 
 from alphalens_worker.settings import WorkerSettings
 
@@ -51,6 +56,20 @@ def build_chunk_set_store(settings: WorkerSettings) -> ChunkSetStore:
     if settings.object_store_backend == "local":
         return LocalChunkSetStore(settings.local_object_store_root)
     return MinioChunkSetStore(
+        endpoint=settings.minio_endpoint,
+        access_key=settings.minio_access_key,
+        secret_key=settings.minio_secret_key,
+        bucket_name=settings.minio_document_bucket,
+        secure=settings.minio_secure,
+    )
+
+
+def build_embedding_set_store(settings: WorkerSettings) -> EmbeddingSetStore:
+    """Build the canonical derived-EmbeddingSet store."""
+
+    if settings.object_store_backend == "local":
+        return LocalEmbeddingSetStore(settings.local_object_store_root)
+    return MinioEmbeddingSetStore(
         endpoint=settings.minio_endpoint,
         access_key=settings.minio_access_key,
         secret_key=settings.minio_secret_key,

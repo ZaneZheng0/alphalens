@@ -1,6 +1,8 @@
 """Versioned deterministic Parent-Child context units."""
 
 from alphalens_core.chunks.models import (
+    CHILD_CHUNK_ID_PATTERN,
+    PARENT_CHUNK_ID_PATTERN,
     BoilerplateChunkConfig,
     BudgetTokenizerConfig,
     ChildChunk,
@@ -39,6 +41,8 @@ from alphalens_core.chunks.storage import (
 from alphalens_core.chunks.tokenizer import UnicodeBudgetTokenizer
 
 __all__ = [
+    "CHILD_CHUNK_ID_PATTERN",
+    "PARENT_CHUNK_ID_PATTERN",
     "BoilerplateChunkConfig",
     "BudgetTokenizerConfig",
     "ChildChunk",

@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M9 Selected Qwen Corpus Index Foundation — complete locally
+> Current milestone: M9 Selected Qwen Corpus Index Foundation — complete; Draft PR #9 open
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend

@@ -1,6 +1,6 @@
 # M9 Plan: Selected Qwen Corpus Index Foundation
 
-- Status: Complete locally; Draft PR pending
+- Status: Complete; Draft PR #9 open
 - Date: 2026-08-03
 - Branch: `codex/m9-qwen-index-foundation`
 - Base branch: `codex/m8-embedding-model-selection`

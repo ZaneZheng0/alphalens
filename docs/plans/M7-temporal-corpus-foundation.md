@@ -1,6 +1,6 @@
 # M7 Plan: Multi-Document Temporal Corpus Foundation
 
-- Status: Local verification complete; Draft PR CI pending
+- Status: Complete
 - Date: 2026-08-03
 - Branch: `codex/m7-temporal-corpus-foundation`
 - Base branch: `codex/m6-gold-retrieval-eval`
@@ -282,5 +282,5 @@ temporal_rag_available = false
 product_retrieval_available = false
 ```
 
-Draft PR CI remains the final milestone gate. No model runtime or weight boundary is
-approved by M7.
+Draft PR CI run `30792942009` passed Frontend, Python, Contract drift, and Docker
+Compose. No model runtime or weight boundary is approved by M7.

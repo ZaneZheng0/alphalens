@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M7 Multi-Document Temporal Corpus Foundation — local verification complete; Draft PR CI pending
+> Current milestone: M7 Multi-Document Temporal Corpus Foundation — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -165,7 +165,7 @@
 | Temporal timeline frontend | 🧪 | AAPL/NVDA switch, filing nodes, Evidence markers, and relation counts |
 | Capability disclosure | ✅ | `MODEL_SELECTION_NOT_RUN`; `ADVERSARIAL_SPLIT_DEFERRED`; no retrieval or Temporal RAG |
 | Production model selection | ⬜ | Large runtime remains unapproved; BGE-M3 and Qwen3-Embedding remain unrun |
-| GitHub Actions | 🚧 | Draft PR not yet created |
+| GitHub Actions | ✅ | Draft PR run `30792942009` passed Frontend, Python, Contract drift, and Docker Compose |
 
 ## Product capabilities
 
@@ -544,7 +544,7 @@ Verified locally on 2026-08-03:
 | 1280px responsive overflow check | Passed; no horizontal overflow |
 | 390px responsive overflow check | Passed; document width `375`, Temporal card width `293.6` |
 | Browser console warnings/errors | None |
-| GitHub Actions | Pending Draft PR |
+| GitHub Actions run `30792942009` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M7 boundaries:
 

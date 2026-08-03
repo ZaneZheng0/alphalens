@@ -296,7 +296,7 @@ Tests must cover:
 
 ## Verified outcome
 
-Verified locally on 2026-08-02:
+Verified locally on 2026-08-03:
 
 - the canonical Dataset contains 20 development cases, 20 required Evidence spans,
   and 20 typed Hard Negatives;
@@ -321,6 +321,8 @@ Verified locally on 2026-08-02:
 - Ruff, Pyright, and all 93 Python tests passed;
 - OpenAPI/TypeScript regeneration, Docker Compose validation, and a complete
   six-service rebuild passed.
+- Draft PR CI run `30758972025` passed Frontend, Python, Contract drift, and
+  Docker Compose.
 
 The result remains a development-only Eval foundation. It does not approve or report
 quality for BGE-M3, Qwen3-Embedding-0.6B, Hybrid Retrieval, or reranking.

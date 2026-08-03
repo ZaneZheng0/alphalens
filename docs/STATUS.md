@@ -1,6 +1,6 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-08-02
+> Last updated: 2026-08-03
 > Current milestone: M6 Finance Gold Dataset and Retrieval Eval Foundation — complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
@@ -142,7 +142,7 @@
 | Eval audit API | ✅ | `GET /api/v1/evaluations/retrieval/foundation` |
 | Eval audit frontend | 🧪 | Dataset, metrics, bilingual calibration, and capability disclosure card |
 | Production candidate Eval | ⬜ | BGE-M3 and Qwen3-Embedding remain unrun and unselected |
-| GitHub Actions | ⬜ | Draft PR CI pending |
+| GitHub Actions | ✅ | Draft PR run `30758972025` passed Frontend, Python, Contract drift, and Docker Compose |
 
 ## Product capabilities
 
@@ -363,7 +363,7 @@ Known non-blocking observations:
 
 ## M5 verification snapshot
 
-Verified locally on 2026-08-02:
+Verified locally on 2026-08-03:
 
 | Check | Result |
 |---|---|
@@ -402,6 +402,7 @@ Verified locally on 2026-08-02:
 | 390px responsive overflow check | Passed; document width 375 within 390 viewport |
 | Mobile Index card | 1,024 dimensions, 394 indexed, SmartCN, HNSW, and Current Alias visible |
 | Browser console warnings/errors | None |
+| GitHub Actions run `30758972025` | Passed Frontend, Python, Contract drift, and Docker Compose |
 | GitHub Actions run `30750171779` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M5 boundaries:

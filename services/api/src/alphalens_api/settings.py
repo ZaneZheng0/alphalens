@@ -73,6 +73,12 @@ class Settings(BaseSettings):
     hybrid_retrieval_report_path: Path = Path(
         "data/eval/runs/hybrid-retrieval-foundation-v1.json"
     )
+    reranker_selection_config_path: Path = Path(
+        "configs/eval/reranker-selection-onnx-int8-v1.json"
+    )
+    reranker_selection_report_path: Path = Path(
+        "data/eval/runs/reranker-selection-foundation-v1.json"
+    )
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

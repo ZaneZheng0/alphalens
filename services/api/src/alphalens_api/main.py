@@ -48,6 +48,12 @@ from alphalens_api.evaluations.service import (
 )
 from alphalens_api.indexes.router import create_index_foundation_router
 from alphalens_api.indexes.service import IndexFoundationAuditService
+from alphalens_api.rerankers.router import (
+    create_reranker_selection_router,
+)
+from alphalens_api.rerankers.service import (
+    RerankerSelectionAuditService,
+)
 from alphalens_api.research.fixture import FixtureResearchService
 from alphalens_api.research.router import create_research_router
 from alphalens_api.retrieval.router import create_hybrid_retrieval_router
@@ -250,6 +256,20 @@ def build_hybrid_retrieval_service(
     )
 
 
+def build_reranker_selection_service(
+    settings: Settings,
+    hybrid_verifier: HybridRetrievalAuditService,
+) -> RerankerSelectionAuditService:
+    return RerankerSelectionAuditService(
+        config_path=settings.reranker_selection_config_path,
+        report_path=settings.reranker_selection_report_path,
+        hybrid_config_path=settings.hybrid_retrieval_config_path,
+        hybrid_report_path=settings.hybrid_retrieval_report_path,
+        dataset_path=settings.temporal_eval_dataset_path,
+        hybrid_verifier=hybrid_verifier,
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -298,6 +318,9 @@ def create_app(
     temporal_corpus_service: TemporalCorpusFoundationService | None = None,
     index_foundation_service: IndexFoundationAuditService | None = None,
     hybrid_retrieval_service: HybridRetrievalAuditService | None = None,
+    reranker_selection_service: (
+        RerankerSelectionAuditService | None
+    ) = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -335,6 +358,13 @@ def create_app(
     resolved_hybrid_retrieval_service = (
         hybrid_retrieval_service
         or build_hybrid_retrieval_service(resolved_settings)
+    )
+    resolved_reranker_selection_service = (
+        reranker_selection_service
+        or build_reranker_selection_service(
+            resolved_settings,
+            resolved_hybrid_retrieval_service,
+        )
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -382,6 +412,12 @@ def create_app(
     application.include_router(
         create_hybrid_retrieval_router(
             resolved_hybrid_retrieval_service
+        ),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_reranker_selection_router(
+            resolved_reranker_selection_service
         ),
         prefix=resolved_settings.api_prefix,
     )

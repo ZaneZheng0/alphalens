@@ -1088,6 +1088,355 @@ const retrievalDebugCase = {
   },
 } as const
 
+const rerankerSelectionFoundation = {
+  status: 'RERANKER_SELECTION_RECORDED',
+  artifact: {
+    reportVersion: 'reranker_selection_foundation_v1',
+    reportFingerprint:
+      'b406f4a4357bb119a99be37cacfbf80b491372fddebf62704323dd8fc6b9a2de',
+    runId:
+      '8584b318b4412d320597a28092106d4c10d47f701c259b98c2c67460fbabf0cd',
+    executedOn: '2026-08-03',
+    experimentCommit: 'e883cd5da88e39fac9747bd5d3cee4dbed9411bb',
+    configVersion: 'reranker-selection-onnx-int8-v1',
+    configFingerprint:
+      '02aee291d90c6d3a40f8e46fed33219d4af70d4fc3f4970acb28b00e32b4bbd7',
+  },
+  source: {
+    datasetId: 'temporal_repurchase_heldout_foundation',
+    datasetVersion: 'temporal_repurchase_heldout_foundation_v1',
+    datasetFingerprint:
+      '3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d',
+    corpusId: 'temporal_repurchase_foundation',
+    corpusVersion: 'temporal_repurchase_foundation_v1',
+    corpusFingerprint:
+      '2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4',
+    caseCount: 16,
+    developmentCaseCount: 8,
+    heldOutCaseCount: 8,
+    candidatePoolStrategy: 'rrf',
+    candidatePoolSize: 30,
+    hybridReportFingerprint:
+      '19dfa4863fbd27e44429f3fe7c0c39df800cb684c0ea338befb1486339df759f',
+    hybridRunId:
+      '17865974c0a3f0176eef3ccdc9d190630a671efde4f06a10f776dc4e743382e2',
+    indexName: 'alphalens_filings_v002_ca866c030b4e',
+    aliasName: 'alphalens_filings_foundation_current',
+  },
+  runtimeProfile: {
+    backend: 'onnxruntime',
+    executionProvider: 'CPUExecutionProvider',
+    quantization: 'dynamic_qint8',
+    targetIsaProfile: 'avx2',
+    maximumInputTokens: 1024,
+    batchSize: 2,
+    rerankTopK: 30,
+    finalTopK: 10,
+  },
+  baselineRrf: hybridMetric,
+  candidates: [
+    {
+      candidateId: 'bge-reranker-v2-m3',
+      modelId: 'BAAI/bge-reranker-v2-m3',
+      modelRevision: '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e',
+      tokenizerRevision:
+        '953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e',
+      architecture: 'sequence_classification',
+      scoreMethod: 'single_logit_sigmoid',
+      runtimeFingerprint:
+        'c70d70854454c1b99bd1c96a84f5597e2e205dc25341c43d05f3bb4b84ec81f5',
+      runtimeIdentityVerified: true,
+      development: {
+        ...hybridMetric,
+        recallAt5: 1,
+        recallAt10: 1,
+        mrr: 0.729167,
+        ndcgAt10: 0.800334,
+        hardNegativeOutrankRate: 0,
+        zeroHitCaseCount: 0,
+        failureCaseCount: 0,
+      },
+      heldOut: {
+        ...hybridMetric,
+        recallAt5: 0.8125,
+        mrr: 0.645833,
+        ndcgAt10: 0.695292,
+        hardNegativeOutrankRate: 0.125,
+        failureCaseCount: 2,
+      },
+      heldOutChineseRecallAt10: 0.5,
+      gatePassed: false,
+      gateFailureReasons: [
+        'HELD_OUT_NDCG_AT_10_BELOW_RRF_BASELINE',
+      ],
+      ndcgAt10DeltaFromRrf: -0.000177,
+      selected: false,
+      observation: {
+        pairCount: 480,
+        maximumPairTokens: 659,
+        truncatedInputCount: 0,
+        scoringSeconds: 328.0795,
+        pairsPerSecond: 1.46306,
+      },
+    },
+    {
+      candidateId: 'qwen3-reranker-0.6b',
+      modelId: 'Qwen/Qwen3-Reranker-0.6B',
+      modelRevision: 'e61197ed45024b0ed8a2d74b80b4d909f1255473',
+      tokenizerRevision:
+        'e61197ed45024b0ed8a2d74b80b4d909f1255473',
+      architecture: 'causal_lm_yes_no',
+      scoreMethod: 'yes_no_logit_softmax',
+      runtimeFingerprint:
+        'e6e48dcfcb3d958f2bd5925deb0f67bdfccd7cce6b07315cc6d7234be09c6eed',
+      runtimeIdentityVerified: true,
+      development: {
+        ...hybridMetric,
+        recallAt5: 1,
+        recallAt10: 1,
+        mrr: 0.770833,
+        ndcgAt10: 0.789786,
+        hardNegativeOutrankRate: 0.25,
+        zeroHitCaseCount: 0,
+        failureCaseCount: 2,
+      },
+      heldOut: {
+        ...hybridMetric,
+        recallAt5: 0.75,
+        mrr: 0.38244,
+        ndcgAt10: 0.492358,
+        hardNegativeOutrankRate: 0.25,
+      },
+      heldOutChineseRecallAt10: 0.5,
+      gatePassed: false,
+      gateFailureReasons: [
+        'HELD_OUT_NDCG_AT_10_BELOW_RRF_BASELINE',
+      ],
+      ndcgAt10DeltaFromRrf: -0.203111,
+      selected: false,
+      observation: {
+        pairCount: 480,
+        maximumPairTokens: 988,
+        truncatedInputCount: 0,
+        scoringSeconds: 1092.9062,
+        pairsPerSecond: 0.439196,
+      },
+    },
+  ],
+  policy: {
+    primaryMetric: 'held_out_ndcg_at_10',
+    requireRecallAt10GteRrfBaseline: true,
+    requireNdcgAt10GteRrfBaseline: true,
+    maximumHeldOutZeroHitCaseCount: 1,
+    maximumHeldOutHardNegativeOutrankRate: 0.25,
+    minimumHeldOutZhRecallAt10: 0.5,
+    tieBreakers: [
+      'held_out_mrr',
+      'held_out_recall_at_5',
+      'held_out_hard_negative_outrank_rate_ascending',
+      'scoring_seconds_ascending',
+    ],
+  },
+  decision: {
+    status: 'NO_RERANKER_PASSED',
+    selectedCandidateId: null,
+    passingCandidateIds: [],
+    fallbackStrategy: 'rrf',
+    productionApproved: false,
+    retrievalQualityClaimable: false,
+    rationale:
+      'No reranker satisfied every pre-registered held-out non-regression and runtime gate.',
+  },
+  cases: [
+    {
+      caseId: 'aapl_2024_authorization_state',
+      question: 'What share repurchase authorization did Apple disclose?',
+      language: 'en',
+      queryType: 'amount',
+      split: 'development',
+      companyCode: 'AAPL',
+      rrfFirstRelevantRank: 3,
+      candidates: [
+        {
+          candidateId: 'bge-reranker-v2-m3',
+          firstRelevantRank: 1,
+          firstHardNegativeRank: 8,
+          failureCodes: [],
+        },
+        {
+          candidateId: 'qwen3-reranker-0.6b',
+          firstRelevantRank: 4,
+          firstHardNegativeRank: 2,
+          failureCodes: ['HARD_NEGATIVE_OUTRANKED_POSITIVE'],
+        },
+      ],
+    },
+    {
+      caseId: 'nvda_2025_q2_repurchase_state',
+      question:
+        'What share repurchase authorization remained available to NVIDIA?',
+      language: 'en',
+      queryType: 'amount',
+      split: 'held_out',
+      companyCode: 'NVDA',
+      rrfFirstRelevantRank: 1,
+      candidates: [
+        {
+          candidateId: 'bge-reranker-v2-m3',
+          firstRelevantRank: 1,
+          firstHardNegativeRank: 9,
+          failureCodes: [],
+        },
+        {
+          candidateId: 'qwen3-reranker-0.6b',
+          firstRelevantRank: 2,
+          firstHardNegativeRank: 6,
+          failureCodes: [],
+        },
+      ],
+    },
+  ],
+  capabilityBoundary: {
+    rerankerEvaluated: true,
+    rerankerSelected: false,
+    frozenDebugReplayAvailable: true,
+    rrfRemainsRecommended: true,
+    liveQueryApiAvailable: false,
+    modelLoadedInApi: false,
+    productRetrievalAvailable: false,
+    contextCompilerAvailable: false,
+    answerPathEnabled: false,
+    productionApproved: false,
+    retrievalQualityClaimable: false,
+  },
+  limitations: [
+    'One company-held-out foundation observation; no final test.',
+  ],
+} as const
+
+const rerankerSelectedFoundation = {
+  ...rerankerSelectionFoundation,
+  candidates: [
+    {
+      ...rerankerSelectionFoundation.candidates[0],
+      heldOut: {
+        ...rerankerSelectionFoundation.candidates[0].heldOut,
+        ndcgAt10: 0.705,
+      },
+      gatePassed: true,
+      gateFailureReasons: [],
+      ndcgAt10DeltaFromRrf: 0.009531,
+      selected: true,
+    },
+    rerankerSelectionFoundation.candidates[1],
+  ],
+  decision: {
+    ...rerankerSelectionFoundation.decision,
+    status: 'RERANKER_FOUNDATION_SELECTED',
+    selectedCandidateId: 'bge-reranker-v2-m3',
+    passingCandidateIds: ['bge-reranker-v2-m3'],
+  },
+  capabilityBoundary: {
+    ...rerankerSelectionFoundation.capabilityBoundary,
+    rerankerSelected: true,
+  },
+} as const
+
+const rerankerDebugCase = {
+  status: 'FROZEN_RERANKER_REPLAY',
+  reportRunId:
+    '8584b318b4412d320597a28092106d4c10d47f701c259b98c2c67460fbabf0cd',
+  reportFingerprint:
+    'b406f4a4357bb119a99be37cacfbf80b491372fddebf62704323dd8fc6b9a2de',
+  query: retrievalDebugCase.query,
+  split: 'held_out',
+  lanes: [
+    {
+      strategy: 'rrf',
+      metrics: { ...hybridMetric, caseCount: 1 },
+      gatePassed: null,
+      results: [
+        {
+          rank: 1,
+          score: 0.032258,
+          rrfRank: 1,
+          rrfScore: 0.032258,
+          rankMovement: 0,
+          chunkId: `chunk_${'1'.repeat(32)}`,
+          parentChunkId: `parent_${'2'.repeat(32)}`,
+          documentId: 'document_nvidia_fy2025_q2_10q',
+          companyCode: 'NVDA',
+          pageNumber: 30,
+          sectionPath: ['Share repurchase'],
+          contentExcerpt:
+            'NVIDIA disclosed the remaining authorization under its repurchase program.',
+          sourceSpans: retrievalDebugCase.lanes[0].results[0].sourceSpans,
+        },
+      ],
+    },
+    {
+      strategy: 'bge-reranker-v2-m3',
+      metrics: { ...hybridMetric, caseCount: 1 },
+      gatePassed: false,
+      results: [
+        {
+          rank: 1,
+          score: 0.981014,
+          rrfRank: 3,
+          rrfScore: 0.016393,
+          rankMovement: 2,
+          chunkId: `chunk_${'3'.repeat(32)}`,
+          parentChunkId: `parent_${'4'.repeat(32)}`,
+          documentId: 'document_nvidia_fy2025_q2_10q',
+          companyCode: 'NVDA',
+          pageNumber: 24,
+          sectionPath: ['Capital return'],
+          contentExcerpt:
+            'The filing reports repurchases and remaining authorization.',
+          sourceSpans: retrievalDebugCase.lanes[0].results[0].sourceSpans,
+        },
+      ],
+    },
+    {
+      strategy: 'qwen3-reranker-0.6b',
+      metrics: {
+        ...hybridMetric,
+        caseCount: 1,
+        mrr: 0.5,
+        ndcgAt10: 0.63093,
+      },
+      gatePassed: false,
+      results: [
+        {
+          rank: 1,
+          score: 0.999168,
+          rrfRank: 2,
+          rrfScore: 0.016129,
+          rankMovement: 1,
+          chunkId: `chunk_${'5'.repeat(32)}`,
+          parentChunkId: `parent_${'6'.repeat(32)}`,
+          documentId: 'document_nvidia_fy2025_q2_10q',
+          companyCode: 'NVDA',
+          pageNumber: 28,
+          sectionPath: ['Liquidity'],
+          contentExcerpt:
+            'The filing describes capital allocation and liquidity context.',
+          sourceSpans: retrievalDebugCase.lanes[0].results[0].sourceSpans,
+        },
+      ],
+    },
+  ],
+  capabilityBoundary: {
+    executionMode: 'frozen_reranker_selection_replay',
+    realRerankerEvaluationRun: true,
+    liveQueryExecuted: false,
+    modelLoadedInApi: false,
+    contextCompilerAvailable: false,
+    answerPathEnabled: false,
+    productionApproved: false,
+  },
+} as const
+
 const document = {
   documentId: 'document_apple_2024_10k',
   companyCode: 'AAPL',
@@ -1172,13 +1521,15 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M10 research workbench', () => {
+describe('AlphaLens M11 research workbench', () => {
   let rejectResearchRequest = false
   let rejectRetrievalEvalRequest = false
   let rejectTemporalCorpusRequest = false
   let rejectEmbeddingSelectionRequest = false
   let rejectIndexFoundationRequest = false
   let rejectHybridRetrievalRequest = false
+  let rejectRerankerSelectionRequest = false
+  let selectRerankerCandidate = false
 
   beforeEach(() => {
     rejectResearchRequest = false
@@ -1187,6 +1538,8 @@ describe('AlphaLens M10 research workbench', () => {
     rejectEmbeddingSelectionRequest = false
     rejectIndexFoundationRequest = false
     rejectHybridRetrievalRequest = false
+    rejectRerankerSelectionRequest = false
+    selectRerankerCandidate = false
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -1381,6 +1734,41 @@ describe('AlphaLens M10 research workbench', () => {
             return Promise.resolve(jsonResponse(retrievalDebugCase))
           }
 
+          if (
+            request.pathname ===
+            '/api/v1/evaluations/reranker-selection/foundation'
+          ) {
+            if (rejectRerankerSelectionRequest) {
+              return Promise.resolve(
+                jsonResponse(
+                  {
+                    detail: {
+                      code: 'reranker_selection_artifact_error',
+                      message:
+                        'M11 Config、Report、M10 或实时索引状态无法验证。',
+                    },
+                  },
+                  500,
+                ),
+              )
+            }
+            return Promise.resolve(
+              jsonResponse(
+                selectRerankerCandidate
+                  ? rerankerSelectedFoundation
+                  : rerankerSelectionFoundation,
+              ),
+            )
+          }
+
+          if (
+            request.pathname.startsWith(
+              '/api/v1/reranker/debug/cases/',
+            )
+          ) {
+            return Promise.resolve(jsonResponse(rerankerDebugCase))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -1526,6 +1914,48 @@ describe('AlphaLens M10 research workbench', () => {
     expect(
       within(observatory).getByLabelText('RRF contributions'),
     ).toBeInTheDocument()
+
+    const rerankerAudit = await screen.findByRole('region', {
+      name: 'Reranker selection audit',
+    })
+    expect(
+      within(rerankerAudit).getByText('NO RERANKER PASSED'),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByText('No reranker passed. Keep RRF.'),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByRole('article', {
+        name: 'Frozen RRF retained baseline',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByRole('article', {
+        name: 'BGE Reranker v2 M3 FAILED',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByRole('article', {
+        name: 'Qwen3 Reranker 0.6B FAILED',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getAllByText('-0.000177').length,
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      within(rerankerAudit).getByRole('combobox', {
+        name: 'Reranker Debug Case',
+      }),
+    ).toHaveValue('nvda_2025_q2_repurchase_state')
+    expect(
+      within(rerankerAudit).getByLabelText(
+        'BGE Reranker reranked results',
+      ),
+    ).toBeInTheDocument()
+    expect(within(rerankerAudit).getByText('↑ 2')).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByText('model loaded in API: false'),
+    ).toBeInTheDocument()
   })
 
   it('explains the fixture boundary and restores the supported question', async () => {
@@ -1653,5 +2083,56 @@ describe('AlphaLens M10 research workbench', () => {
       screen.queryByText('RRF GATE PASSED'),
     ).not.toBeInTheDocument()
     expect(await screen.findByText('QWEN INDEXED')).toBeInTheDocument()
+  })
+
+  it('renders a selected foundation reranker without enabling production', async () => {
+    selectRerankerCandidate = true
+    render(<App />)
+
+    const queryForm = screen.getByLabelText('研究问题').closest('form')
+    expect(queryForm).not.toBeNull()
+    fireEvent.submit(queryForm)
+
+    const rerankerAudit = await screen.findByRole('region', {
+      name: 'Reranker selection audit',
+    })
+    expect(
+      await within(rerankerAudit).findByText(
+        'BGE Reranker v2 M3 passed the foundation gate.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByRole('article', {
+        name: 'BGE Reranker v2 M3 PASSED',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByText('reranker selected: true'),
+    ).toBeInTheDocument()
+    expect(
+      within(rerankerAudit).getByText('production approved: false'),
+    ).toBeInTheDocument()
+  })
+
+  it('fails closed when the M11 Reranker audit cannot be verified', async () => {
+    rejectRerankerSelectionRequest = true
+    render(<App />)
+
+    const queryForm = screen.getByLabelText('研究问题').closest('form')
+    expect(queryForm).not.toBeNull()
+    fireEvent.submit(queryForm)
+
+    expect(
+      await screen.findByText('Reranker selection report unavailable'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/不会展示模型淘汰结论/),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('No reranker passed. Keep RRF.'),
+    ).not.toBeInTheDocument()
+    expect(
+      await screen.findByText('RRF GATE PASSED'),
+    ).toBeInTheDocument()
   })
 })

@@ -760,6 +760,119 @@
           }
         }
       }
+    },
+    "/api/v1/evaluations/reranker-selection/foundation": {
+      "get": {
+        "tags": [
+          "rerankers"
+        ],
+        "summary": "Get Foundation",
+        "operationId": "get_foundation_api_v1_evaluations_reranker_selection_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RerankerSelectionFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reranker/debug/cases/{case_id}": {
+      "get": {
+        "tags": [
+          "rerankers"
+        ],
+        "summary": "Get Debug Case",
+        "operationId": "get_debug_case_api_v1_reranker_debug_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RerankerDebugCaseDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3701,6 +3814,958 @@
         ],
         "title": "ParserIdentityDetail",
         "description": "Expected exact parser identity for one derived artifact."
+      },
+      "RerankerArtifactDetail": {
+        "properties": {
+          "reportVersion": {
+            "type": "string",
+            "const": "reranker_selection_foundation_v1",
+            "title": "Reportversion"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "executedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Executedon"
+          },
+          "experimentCommit": {
+            "type": "string",
+            "title": "Experimentcommit"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "reranker-selection-onnx-int8-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reportVersion",
+          "reportFingerprint",
+          "runId",
+          "executedOn",
+          "experimentCommit",
+          "configVersion",
+          "configFingerprint"
+        ],
+        "title": "RerankerArtifactDetail"
+      },
+      "RerankerCandidateDetail": {
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "enum": [
+              "bge-reranker-v2-m3",
+              "qwen3-reranker-0.6b"
+            ],
+            "title": "Candidateid"
+          },
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "modelRevision": {
+            "type": "string",
+            "title": "Modelrevision"
+          },
+          "tokenizerRevision": {
+            "type": "string",
+            "title": "Tokenizerrevision"
+          },
+          "architecture": {
+            "type": "string",
+            "enum": [
+              "sequence_classification",
+              "causal_lm_yes_no"
+            ],
+            "title": "Architecture"
+          },
+          "scoreMethod": {
+            "type": "string",
+            "enum": [
+              "single_logit_sigmoid",
+              "yes_no_logit_softmax"
+            ],
+            "title": "Scoremethod"
+          },
+          "runtimeFingerprint": {
+            "type": "string",
+            "title": "Runtimefingerprint"
+          },
+          "runtimeIdentityVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Runtimeidentityverified"
+          },
+          "development": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "heldOut": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "heldOutChineseRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Heldoutchineserecallat10"
+          },
+          "gatePassed": {
+            "type": "boolean",
+            "title": "Gatepassed"
+          },
+          "gateFailureReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gatefailurereasons"
+          },
+          "ndcgAt10DeltaFromRrf": {
+            "type": "number",
+            "title": "Ndcgat10Deltafromrrf"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/RerankerObservationDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidateId",
+          "modelId",
+          "modelRevision",
+          "tokenizerRevision",
+          "architecture",
+          "scoreMethod",
+          "runtimeFingerprint",
+          "runtimeIdentityVerified",
+          "development",
+          "heldOut",
+          "heldOutChineseRecallAt10",
+          "gatePassed",
+          "gateFailureReasons",
+          "ndcgAt10DeltaFromRrf",
+          "selected",
+          "observation"
+        ],
+        "title": "RerankerCandidateDetail"
+      },
+      "RerankerCapabilityBoundaryDetail": {
+        "properties": {
+          "rerankerEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Rerankerevaluated"
+          },
+          "rerankerSelected": {
+            "type": "boolean",
+            "title": "Rerankerselected"
+          },
+          "frozenDebugReplayAvailable": {
+            "type": "boolean",
+            "const": true,
+            "title": "Frozendebugreplayavailable"
+          },
+          "rrfRemainsRecommended": {
+            "type": "boolean",
+            "const": true,
+            "title": "Rrfremainsrecommended"
+          },
+          "liveQueryApiAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Livequeryapiavailable"
+          },
+          "modelLoadedInApi": {
+            "type": "boolean",
+            "const": false,
+            "title": "Modelloadedinapi"
+          },
+          "productRetrievalAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productretrievalavailable"
+          },
+          "contextCompilerAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Contextcompileravailable"
+          },
+          "answerPathEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answerpathenabled"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rerankerEvaluated",
+          "rerankerSelected",
+          "frozenDebugReplayAvailable",
+          "rrfRemainsRecommended",
+          "liveQueryApiAvailable",
+          "modelLoadedInApi",
+          "productRetrievalAvailable",
+          "contextCompilerAvailable",
+          "answerPathEnabled",
+          "productionApproved",
+          "retrievalQualityClaimable"
+        ],
+        "title": "RerankerCapabilityBoundaryDetail"
+      },
+      "RerankerCaseCandidateSummaryDetail": {
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "title": "Candidateid"
+          },
+          "firstRelevantRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstrelevantrank"
+          },
+          "firstHardNegativeRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firsthardnegativerank"
+          },
+          "failureCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failurecodes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidateId",
+          "failureCodes"
+        ],
+        "title": "RerankerCaseCandidateSummaryDetail"
+      },
+      "RerankerCaseSummaryDetail": {
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-CN"
+            ],
+            "title": "Language"
+          },
+          "queryType": {
+            "type": "string",
+            "enum": [
+              "amount",
+              "fact",
+              "explanation",
+              "location",
+              "comparison"
+            ],
+            "title": "Querytype"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "development",
+              "held_out"
+            ],
+            "title": "Split"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "rrfFirstRelevantRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrffirstrelevantrank"
+          },
+          "candidates": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/RerankerCaseCandidateSummaryDetail"
+              },
+              {
+                "$ref": "#/components/schemas/RerankerCaseCandidateSummaryDetail"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caseId",
+          "question",
+          "language",
+          "queryType",
+          "split",
+          "companyCode",
+          "candidates"
+        ],
+        "title": "RerankerCaseSummaryDetail"
+      },
+      "RerankerDebugCapabilityBoundaryDetail": {
+        "properties": {
+          "executionMode": {
+            "type": "string",
+            "const": "frozen_reranker_selection_replay",
+            "title": "Executionmode"
+          },
+          "realRerankerEvaluationRun": {
+            "type": "boolean",
+            "const": true,
+            "title": "Realrerankerevaluationrun"
+          },
+          "liveQueryExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Livequeryexecuted"
+          },
+          "modelLoadedInApi": {
+            "type": "boolean",
+            "const": false,
+            "title": "Modelloadedinapi"
+          },
+          "contextCompilerAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Contextcompileravailable"
+          },
+          "answerPathEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answerpathenabled"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "executionMode",
+          "realRerankerEvaluationRun",
+          "liveQueryExecuted",
+          "modelLoadedInApi",
+          "contextCompilerAvailable",
+          "answerPathEnabled",
+          "productionApproved"
+        ],
+        "title": "RerankerDebugCapabilityBoundaryDetail"
+      },
+      "RerankerDebugCaseDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "FROZEN_RERANKER_REPLAY",
+            "title": "Status"
+          },
+          "reportRunId": {
+            "type": "string",
+            "title": "Reportrunid"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "query": {
+            "$ref": "#/components/schemas/RetrievalDebugQueryDetail"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "development",
+              "held_out"
+            ],
+            "title": "Split"
+          },
+          "lanes": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/RerankerDebugLaneDetail"
+              },
+              {
+                "$ref": "#/components/schemas/RerankerDebugLaneDetail"
+              },
+              {
+                "$ref": "#/components/schemas/RerankerDebugLaneDetail"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Lanes"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/RerankerDebugCapabilityBoundaryDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reportRunId",
+          "reportFingerprint",
+          "query",
+          "split",
+          "lanes",
+          "capabilityBoundary"
+        ],
+        "title": "RerankerDebugCaseDetail"
+      },
+      "RerankerDebugLaneDetail": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "rrf",
+              "bge-reranker-v2-m3",
+              "qwen3-reranker-0.6b"
+            ],
+            "title": "Strategy"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "gatePassed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gatepassed"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/RerankerDebugResultDetail"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "metrics",
+          "gatePassed",
+          "results"
+        ],
+        "title": "RerankerDebugLaneDetail"
+      },
+      "RerankerDebugResultDetail": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "rrfRank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rrfrank"
+          },
+          "rrfScore": {
+            "type": "number",
+            "title": "Rrfscore"
+          },
+          "rankMovement": {
+            "type": "integer",
+            "title": "Rankmovement"
+          },
+          "chunkId": {
+            "type": "string",
+            "title": "Chunkid"
+          },
+          "parentChunkId": {
+            "type": "string",
+            "title": "Parentchunkid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sectionpath"
+          },
+          "contentExcerpt": {
+            "type": "string",
+            "title": "Contentexcerpt"
+          },
+          "sourceSpans": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievalDebugSourceSpanDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sourcespans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "score",
+          "rrfRank",
+          "rrfScore",
+          "rankMovement",
+          "chunkId",
+          "parentChunkId",
+          "documentId",
+          "companyCode",
+          "pageNumber",
+          "sectionPath",
+          "contentExcerpt",
+          "sourceSpans"
+        ],
+        "title": "RerankerDebugResultDetail"
+      },
+      "RerankerDecisionDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "RERANKER_FOUNDATION_SELECTED",
+              "NO_RERANKER_PASSED",
+              "TIED_NO_RERANKER_SELECTION"
+            ],
+            "title": "Status"
+          },
+          "selectedCandidateId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedcandidateid"
+          },
+          "passingCandidateIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Passingcandidateids"
+          },
+          "fallbackStrategy": {
+            "type": "string",
+            "const": "rrf",
+            "title": "Fallbackstrategy"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "selectedCandidateId",
+          "passingCandidateIds",
+          "fallbackStrategy",
+          "productionApproved",
+          "retrievalQualityClaimable",
+          "rationale"
+        ],
+        "title": "RerankerDecisionDetail"
+      },
+      "RerankerObservationDetail": {
+        "properties": {
+          "pairCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Paircount"
+          },
+          "maximumPairTokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Maximumpairtokens"
+          },
+          "truncatedInputCount": {
+            "type": "integer",
+            "const": 0,
+            "title": "Truncatedinputcount"
+          },
+          "scoringSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Scoringseconds"
+          },
+          "pairsPerSecond": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Pairspersecond"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pairCount",
+          "maximumPairTokens",
+          "truncatedInputCount",
+          "scoringSeconds",
+          "pairsPerSecond"
+        ],
+        "title": "RerankerObservationDetail"
+      },
+      "RerankerPolicyDetail": {
+        "properties": {
+          "primaryMetric": {
+            "type": "string",
+            "const": "held_out_ndcg_at_10",
+            "title": "Primarymetric"
+          },
+          "requireRecallAt10GteRrfBaseline": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requirerecallat10Gterrfbaseline"
+          },
+          "requireNdcgAt10GteRrfBaseline": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requirendcgat10Gterrfbaseline"
+          },
+          "maximumHeldOutZeroHitCaseCount": {
+            "type": "integer",
+            "const": 1,
+            "title": "Maximumheldoutzerohitcasecount"
+          },
+          "maximumHeldOutHardNegativeOutrankRate": {
+            "type": "number",
+            "title": "Maximumheldouthardnegativeoutrankrate"
+          },
+          "minimumHeldOutZhRecallAt10": {
+            "type": "number",
+            "title": "Minimumheldoutzhrecallat10"
+          },
+          "tieBreakers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Tiebreakers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "primaryMetric",
+          "requireRecallAt10GteRrfBaseline",
+          "requireNdcgAt10GteRrfBaseline",
+          "maximumHeldOutZeroHitCaseCount",
+          "maximumHeldOutHardNegativeOutrankRate",
+          "minimumHeldOutZhRecallAt10",
+          "tieBreakers"
+        ],
+        "title": "RerankerPolicyDetail"
+      },
+      "RerankerRuntimeProfileDetail": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "const": "onnxruntime",
+            "title": "Backend"
+          },
+          "executionProvider": {
+            "type": "string",
+            "const": "CPUExecutionProvider",
+            "title": "Executionprovider"
+          },
+          "quantization": {
+            "type": "string",
+            "const": "dynamic_qint8",
+            "title": "Quantization"
+          },
+          "targetIsaProfile": {
+            "type": "string",
+            "const": "avx2",
+            "title": "Targetisaprofile"
+          },
+          "maximumInputTokens": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Maximuminputtokens"
+          },
+          "batchSize": {
+            "type": "integer",
+            "const": 2,
+            "title": "Batchsize"
+          },
+          "rerankTopK": {
+            "type": "integer",
+            "const": 30,
+            "title": "Reranktopk"
+          },
+          "finalTopK": {
+            "type": "integer",
+            "const": 10,
+            "title": "Finaltopk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backend",
+          "executionProvider",
+          "quantization",
+          "targetIsaProfile",
+          "maximumInputTokens",
+          "batchSize",
+          "rerankTopK",
+          "finalTopK"
+        ],
+        "title": "RerankerRuntimeProfileDetail"
+      },
+      "RerankerSelectionFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "RERANKER_SELECTION_RECORDED",
+            "title": "Status"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/RerankerArtifactDetail"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RerankerSourceDetail"
+          },
+          "runtimeProfile": {
+            "$ref": "#/components/schemas/RerankerRuntimeProfileDetail"
+          },
+          "baselineRrf": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "candidates": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/RerankerCandidateDetail"
+              },
+              {
+                "$ref": "#/components/schemas/RerankerCandidateDetail"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Candidates"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/RerankerPolicyDetail"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/RerankerDecisionDetail"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/RerankerCaseSummaryDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Cases"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/RerankerCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "artifact",
+          "source",
+          "runtimeProfile",
+          "baselineRrf",
+          "candidates",
+          "policy",
+          "decision",
+          "cases",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "RerankerSelectionFoundationDetail"
+      },
+      "RerankerSourceDetail": {
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "title": "Datasetid"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "datasetFingerprint": {
+            "type": "string",
+            "title": "Datasetfingerprint"
+          },
+          "corpusId": {
+            "type": "string",
+            "title": "Corpusid"
+          },
+          "corpusVersion": {
+            "type": "string",
+            "title": "Corpusversion"
+          },
+          "corpusFingerprint": {
+            "type": "string",
+            "title": "Corpusfingerprint"
+          },
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "developmentCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentcasecount"
+          },
+          "heldOutCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutcasecount"
+          },
+          "candidatePoolStrategy": {
+            "type": "string",
+            "const": "rrf",
+            "title": "Candidatepoolstrategy"
+          },
+          "candidatePoolSize": {
+            "type": "integer",
+            "const": 30,
+            "title": "Candidatepoolsize"
+          },
+          "hybridReportFingerprint": {
+            "type": "string",
+            "title": "Hybridreportfingerprint"
+          },
+          "hybridRunId": {
+            "type": "string",
+            "title": "Hybridrunid"
+          },
+          "indexName": {
+            "type": "string",
+            "title": "Indexname"
+          },
+          "aliasName": {
+            "type": "string",
+            "title": "Aliasname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasetId",
+          "datasetVersion",
+          "datasetFingerprint",
+          "corpusId",
+          "corpusVersion",
+          "corpusFingerprint",
+          "caseCount",
+          "developmentCaseCount",
+          "heldOutCaseCount",
+          "candidatePoolStrategy",
+          "candidatePoolSize",
+          "hybridReportFingerprint",
+          "hybridRunId",
+          "indexName",
+          "aliasName"
+        ],
+        "title": "RerankerSourceDetail"
       },
       "ResearchAnswer": {
         "properties": {

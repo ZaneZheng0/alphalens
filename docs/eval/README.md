@@ -29,3 +29,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - deterministic application-layer RRF and contribution audit;
   - development/held-out stable-Evidence metrics and failure analysis;
   - frozen Debug replay with explicit no-live-query and no-answer boundary.
+- `M11-cross-encoder-reranker-selection.md`
+  - pinned BGE and Qwen Cross-Encoder ONNX CPU profiles;
+  - exact 960-pair token preflight and frozen M10 RRF Top-30 provenance;
+  - pre-registered non-regression gate and `NO_RERANKER_PASSED` decision;
+  - frozen rank-movement replay with RRF retained as the fallback.

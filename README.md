@@ -1,12 +1,13 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M10 Hybrid Retrieval Foundation**：在不修改 M7/M8/M9 冻结身份的前提下，
-对 `alphalens_filings_foundation_current` Alias 执行真实 SmartCN BM25、
-Qwen Dense 和应用层 RRF 评测，并提供可审计的三路冻结 Case Debug 重放。
+**M11 Cross-Encoder Reranker Foundation**：在不修改 M7/M8/M9/M10 冻结身份
+的前提下，对精确 M10 RRF Top-30 候选池评测 pinned BGE/Qwen
+Cross-Encoder，并提供可审计的三路冻结排名与位次变化重放。
 
-当前研究答案仍是固定问题 Fixture。**M10 证明真实索引上的 BM25、Dense 和 RRF
-链路可以复现并通过预注册门禁，但尚未实现任意在线查询、Reranker、
+当前研究答案仍是固定问题 Fixture。**M11 的正式结论是
+`NO_RERANKER_PASSED`：BGE 仅比 RRF NDCG@10 低 `0.000177` 仍按冻结门禁被
+拒绝，Qwen 明显回退，因此继续保留 RRF。项目尚未实现任意在线查询、
 Context Compiler、Temporal RAG、生成式 ResearchAnswer、最终测试或生产批准**。
 
 ## Source of truth
@@ -69,8 +70,14 @@ React Research Workbench
   → deterministic application-layer RRF with contribution provenance
   → stable-Evidence development / held-out evaluation
   → validated frozen Retrieval Debug Case replay
+  → pinned BGE Reranker v2 M3 / Qwen3 Reranker 0.6B profiles
+  → exact 960-pair token preflight and dynamic-QInt8 ONNX CPU scoring
+  → deterministic RRF-rank-preserving reranker provenance
+  → strict held-out non-regression gate
+  → NO_RERANKER_PASSED and RRF fallback decision
+  → validated frozen Reranker Debug Case replay
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
-  candidate-comparison, index-publication, and hybrid-retrieval cards
+  candidate-comparison, index-publication, hybrid-retrieval, and reranker cards
 ```
 
 已经实现：
@@ -167,6 +174,24 @@ React Research Workbench
   BM25/Dense/RRF 排名、Source Span、Timing 与 RRF Contribution；
 - 前端 Retrieval Observatory 展示策略指标、协议、可切换 Case、三路结果、
   Loading/Error/Empty 状态与非生产能力边界；
+- M11 固定 BGE Reranker v2 M3 与 Qwen3 Reranker 0.6B 的模型、Tokenizer、
+  ONNX Runtime、QInt8 图和评分契约；
+- Qwen 全词表输出在量化前裁剪为最终位置 `no`/`yes` 两个 Logit；
+- 对 16 个 Case、两款模型共 960 个 Pair 做精确 Token 预检，BGE 最大 659、
+  Qwen 最大 988，零截断；
+- 两款模型均只重排精确 M10 RRF Top 30，并保存 RRF Rank/Score、
+  Reranker Rank/Score、Child、Parent、页码和 Source Span；
+- M11 Held-out 结果：BGE Recall@10 `0.875`、MRR `0.645833`、
+  NDCG@10 `0.695292`；Qwen Recall@10 `0.875`、MRR `0.382440`、
+  NDCG@10 `0.492358`；
+- BGE/Qwen 均因 NDCG@10 低于冻结 RRF `0.695469` 而失败，正式决策为
+  `NO_RERANKER_PASSED`，`fallback_strategy=rrf`；
+- `GET /api/v1/evaluations/reranker-selection/foundation` 复核 M10/M11
+  制品、逐 Case 指标、RRF 来源和实时 Alias；
+- `GET /api/v1/reranker/debug/cases/{case_id}` 返回 RRF/BGE/Qwen
+  冻结排名及位次变化，不在 API 中加载模型；
+- 前端 Reranker Audit 展示严格门禁轨道、`-0.000177` 临界失败、Qwen
+  明显回退、Runtime 吞吐、可切换 Case 与非生产能力边界；
 - 固定 BGE-M3 / Qwen3-Embedding-0.6B 模型与 Tokenizer Revision；
 - ONNX Runtime `1.28.0`、CPUExecutionProvider、dynamic QInt8、AVX2、
   1,024 维、batch 4 的预注册 Runtime Profile；
@@ -444,7 +469,45 @@ serving data.
 
 See `docs/eval/M10-real-index-hybrid-retrieval.md`.
 
-## Explicit M10 boundary
+## M11 Cross-Encoder reranker selection
+
+M11 preserves the full M10 retrieval run and evaluates only an added ordering
+stage:
+
+```text
+Config fingerprint:      02aee291d90c6d3a…b4bbd7
+Report fingerprint:      b406f4a4357bb119…9a2de
+Run ID:                  8584b318b4412d32…abf0cd
+Experiment commit:       e883cd5da88e39fac9747bd5d3cee4dbed9411bb
+Candidate pool:          16 Cases × M10 RRF Top 30
+Runtime:                 ONNX Runtime 1.28.0 / CPU / dynamic QInt8 / AVX2
+Pair preflight:          960 total / zero truncation
+```
+
+| Strategy | Held-out Recall@10 | MRR | NDCG@10 | Delta from RRF | HN outrank |
+|---|---:|---:|---:|---:|---:|
+| Frozen RRF | 0.875000 | 0.703125 | 0.695469 | 0.000000 | 0.250000 |
+| BGE Reranker v2 M3 | 0.875000 | 0.645833 | 0.695292 | -0.000177 | 0.125000 |
+| Qwen3 Reranker 0.6B | 0.875000 | 0.382440 | 0.492358 | -0.203111 | 0.250000 |
+
+The pre-registered gate required NDCG@10 to be at least the RRF baseline.
+Therefore both candidates failed and the formal decision is:
+
+```text
+NO_RERANKER_PASSED
+selected_candidate_id = null
+fallback_strategy = rrf
+production_approved = false
+```
+
+BGE's near-tie was not rounded into a pass and the gate was not changed after
+measurement. The read-only API revalidates the M10 Alias, M11 report, stable
+labels, source RRF ranks/scores, candidate gates, and decision before exposing
+the result.
+
+See `docs/eval/M11-cross-encoder-reranker-selection.md`.
+
+## Explicit M11 boundary
 
 当前没有实现：
 
@@ -456,7 +519,7 @@ See `docs/eval/M10-real-index-hybrid-retrieval.md`.
 - 真实 correction filing，以及 `CORRECTS`、`SUPERSEDES`、`CANCELS` 关系；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
 - 任意用户问题的在线 BM25/Dense/Hybrid 执行 API；
-- Cross-Encoder Reranker；
+- 通过门禁并被启用的在线 Cross-Encoder Reranker；
 - As-Of 查询改写、时序过滤、关系扩展、Context Compiler 或 Temporal RAG；
 - 无偏 Final-Test、跨公司 Adversarial Eval 或生产质量结论；
 - 答案质量、Citation 质量、在线延迟、并发或 SLA 结论；
@@ -467,8 +530,9 @@ See `docs/eval/M10-real-index-hybrid-retrieval.md`.
 - 解析失败历史或 Worker Job 的 PostgreSQL 持久化；
 - Agent 或多模态分析。
 
-M10 的 Debug API 重放正式实验中已经执行过的真实索引排名，不在 API 进程中
-加载 Qwen，也不把冻结评测结果冒充任意在线查询。
+M10/M11 的 Debug API 重放正式实验中已经执行过的真实索引排名与 Reranker
+位次变化，不在 API 进程中加载 Qwen Embedding 或 Cross-Encoder，也不把冻结
+评测结果冒充任意在线查询。
 
 API 返回以下机器可读声明，防止界面误报能力：
 
@@ -680,7 +744,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M10 workbench
+## Run the M11 workbench
 
 API:
 
@@ -718,7 +782,10 @@ The M9 Index Docket separately verifies that the selected Qwen vectors now own t
 fixed answer path disabled. The M10 Retrieval Observatory then compares the measured
 SmartCN BM25, Qwen Dense, and application-layer RRF results, allows switching among
 the 16 frozen QueryBundles, and displays rank/source/contribution provenance without
-claiming an arbitrary live-query API.
+claiming an arbitrary live-query API. The M11 Reranker Audit adds the frozen RRF,
+BGE, and Qwen ordering comparison, exact NDCG deltas, runtime observations,
+pre-registered gate failures, and per-result rank movement while keeping RRF as the
+explicit fallback.
 
 ## Docker Compose and MinIO
 
@@ -767,6 +834,8 @@ GET  /api/v1/corpora/temporal/foundation
 GET  /api/v1/indexes/foundation
 GET  /api/v1/evaluations/retrieval/hybrid/foundation
 GET  /api/v1/retrieval/debug/cases/{case_id}
+GET  /api/v1/evaluations/reranker-selection/foundation
+GET  /api/v1/reranker/debug/cases/{case_id}
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -801,6 +870,7 @@ uv run pyright
 uv run pytest
 uv run python scripts/validate_m7_temporal_foundation.py
 uv run python scripts/validate_m10_hybrid_retrieval.py
+uv run python scripts/validate_m11_reranker_selection.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -814,19 +884,21 @@ Or:
 
 ## Next milestone
 
-The next slice must evaluate a pinned Cross-Encoder reranker without changing the
-M10 retrieval run:
+M12 must turn the accepted RRF foundation into a controlled arbitrary-query
+retrieval path without enabling the failed M11 rerankers:
 
 ```text
-preserve M7/M8/M9/M10 identities
-→ pin candidate model, revision, runtime, and scoring contract
-→ rerank only the committed M10 RRF candidate pool
-→ compare RRF with RRF + Reranker on stable Evidence labels
-→ record score provenance, failure slices, and latency observations
-→ enable the reranker foundation only if pre-registered held-out gates pass
+preserve M7/M8/M9/M10/M11 identities
+→ validate and normalize one user Query
+→ deterministic entity / language / date / As-Of routing
+→ hard Metadata Filters
+→ online SmartCN BM25 + selected-Qwen Dense + application RRF
+→ keep Cross-Encoder reranking disabled by the M11 decision
+→ Parent expansion, deduplication, and Context Compiler
+→ expose complete provenance and explicit bounded failure states
 ```
 
 A third isolated company/event chain is still required before claiming an
 adversarial split. Arbitrary online retrieval, Context Compiler, Temporal RAG,
-generated answers, and production approval remain later milestones; passing one
-company-held-out RRF gate does not establish production retrieval quality.
+generated answers, and production approval remain incomplete until their later
+milestones and validation gates pass.

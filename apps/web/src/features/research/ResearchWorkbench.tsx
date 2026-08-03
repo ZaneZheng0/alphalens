@@ -17,6 +17,7 @@ import { useResearchWorkspaceStore } from './researchStore'
 import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
 import { FoundationIndexCard } from './FoundationIndexCard'
 import { HybridRetrievalCard } from './HybridRetrievalCard'
+import { RerankerSelectionCard } from './RerankerSelectionCard'
 
 function TraceLedger({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
   return (
@@ -910,8 +911,9 @@ function EvidencePanel() {
           <p className="folio-disclaimer">
             M9 已将 M8 选出的 Qwen Vector Artifact 发布为 10 份 filing、
             2,610 个 Child 的独立 Elasticsearch Foundation Index；当前固定
-            回答仍不调用该索引。Hybrid Retrieval、Reranker、产品检索、
-            PDF.js 页面渲染和交互高亮仍未启用。
+            回答仍不调用该索引。M10 已评测 Hybrid Retrieval，M11
+            已严格拒绝两款未通过门禁的 Reranker；产品检索、PDF.js
+            页面渲染和交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -922,9 +924,9 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M9</span>
+      <span className="empty-index">M11</span>
       <div>
-        <h2>模型胜负必须能从冻结证据重新算出来。</h2>
+        <h2>模型不仅要能赢，还必须按冻结规则赢。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
@@ -932,7 +934,8 @@ function EmptyWorkbench() {
           Reference、Apple / NVIDIA 公司隔离的 filing 时间线、
           BGE-M3 / Qwen3-Embedding 的 pinned ONNX held-out 对比、Qwen
           语料索引与 Alias 发布记录，以及真实 BM25 / Dense / RRF
-          冻结检索结果。不会执行产品答案检索或答案模型调用。
+          冻结检索结果和两款 Cross-Encoder Reranker
+          的严格非回退门禁。不会执行产品答案检索或答案模型调用。
         </p>
       </div>
     </section>
@@ -981,7 +984,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M10 / hybrid retrieval foundation</p>
+          <p className="eyebrow">M11 / cross-encoder reranker audit</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -993,7 +996,9 @@ export function ResearchWorkbench() {
             filing、公司级 held-out Dataset 与 dynamic-QInt8 ONNX CPU
             Profile。Qwen 已被发布为独立的 10-Filing Foundation Index；
             M10 已在该 Alias 上冻结评测 SmartCN BM25、Qwen Dense 与应用层
-            RRF，但当前固定研究切片仍不调用产品答案检索。
+            RRF；M11 又冻结评测 BGE/Qwen Cross-Encoder，并因严格
+            NDCG 非回退门禁拒绝两者，继续保留 RRF。当前固定研究切片仍不调用
+            产品答案检索。
           </p>
         </div>
 
@@ -1028,6 +1033,9 @@ export function ResearchWorkbench() {
               <span>BM25 + Dense evaluated</span>
               <span>Application RRF passed</span>
               <span>Frozen Debug replay</span>
+              <span>2 rerankers evaluated</span>
+              <span>No reranker passed</span>
+              <span>RRF fallback retained</span>
               <span>No product retrieval</span>
               <span>No answer model</span>
             </div>
@@ -1086,6 +1094,7 @@ export function ResearchWorkbench() {
           <EmbeddingSelectionCard enabled />
           <FoundationIndexCard enabled />
           <HybridRetrievalCard enabled />
+          <RerankerSelectionCard enabled />
 
           <div className="workbench-grid">
             <TraceLedger snapshot={researchMutation.data} />

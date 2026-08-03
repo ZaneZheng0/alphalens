@@ -58,3 +58,16 @@ M11 will:
 - Held-out labels cannot tune the committed M11 Config after the freeze commit.
 - The selected model, if any, is a foundation choice rather than production
   approval.
+
+## Measured outcome
+
+The formal M11 run selected no candidate:
+
+- BGE missed the frozen RRF NDCG@10 baseline by `0.000177`;
+- Qwen missed it by `0.203111`;
+- both candidates therefore failed the pre-registered non-regression gate;
+- RRF remains the recommended fallback;
+- neither Cross-Encoder is loaded or enabled in the API or answer path.
+
+This outcome confirms the intended governance property of this ADR: a nearly
+tied held-out result is not promoted by changing the gate after measurement.

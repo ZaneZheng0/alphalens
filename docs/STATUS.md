@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M11 Cross-Encoder Reranker Foundation — in progress
+> Current milestone: M11 Cross-Encoder Reranker Foundation — completed; M12 next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -248,19 +248,25 @@
 | Qwen score contract | ✅ | Frozen finance instruction → selected final-position no/yes Logits → softmax |
 | Qwen graph reduction | ✅ | Full vocabulary output rewritten to `[batch, 2]` before quantization |
 | Exact pair preflight | ✅ | 960 candidate-model pairs; BGE max 659, Qwen max 988; zero over 1,024 |
-| BGE Runtime | 🚧 | Previous Runtime remains immutable but belongs to the superseded Config identity |
-| Qwen Runtime | 🚧 | Previous Runtime remains immutable but belongs to the superseded Config identity |
+| BGE Runtime | ✅ | Final Config-bound fingerprint `c70d7085…81f5`; dynamic-QInt8 graph and tokenizer identities verified |
+| Qwen Runtime | ✅ | Final Config-bound fingerprint `e6e48dcf…6eed`; reduced `[batch, 2]` graph and tokenizer identities verified |
 | Deterministic rerank contract | ✅ | Score descending → source RRF rank ascending → Child ID ascending |
 | Stable report contracts | ✅ | Runtime, Case trace, split metrics, gate, decision, Run ID, and canonical bytes |
-| Unit verification | ✅ | Six new Eval/Worker tests; total Python suite 174 passed before freeze |
-| Formal held-out run | 🚧 | Requires the clean M11 freeze commit |
-| API and frontend | ⬜ | Added only after a valid formal report exists |
+| Formal held-out run | ✅ | Report `b406f4a4…a2de`; Run `8584b318…f0cd`; experiment commit `e883cd5d…1bb` |
+| BGE held-out result | ✅ | Recall@10 `0.875`; MRR `0.645833`; NDCG@10 `0.695292`; delta `-0.000177`; failed strict NDCG gate |
+| Qwen held-out result | ✅ | Recall@10 `0.875`; MRR `0.382440`; NDCG@10 `0.492358`; delta `-0.203111`; failed strict NDCG gate |
+| Foundation decision | ✅ | `NO_RERANKER_PASSED`; selected candidate `null`; fallback `rrf` |
+| Report validator | ✅ | `scripts/validate_m11_reranker_selection.py` recomputes identities, metrics, gates, decision, and provenance |
+| Selection API | ✅ | `GET /api/v1/evaluations/reranker-selection/foundation` reuses live M10 Alias verification |
+| Frozen Debug API | ✅ | `GET /api/v1/reranker/debug/cases/{case_id}` returns RRF/BGE/Qwen ranks and movement |
+| Reranker Audit frontend | ✅ | Baseline/candidate gate rails, exact deltas, runtime, selectable Cases, three lanes, loading/error/empty/selected states |
+| Unit verification | ✅ | Frontend 9 tests; full Python suite 181 tests |
 | Product retrieval | ⬜ | Arbitrary query execution remains disabled |
 | Production approval | ⬜ | Final test and third-company adversarial split remain unavailable |
 
 ## Product capabilities
 
-The following PRD capabilities are intentionally incomplete after M10:
+The following PRD capabilities are intentionally incomplete after M11:
 
 | Capability | Status |
 |---|---|
@@ -268,14 +274,14 @@ The following PRD capabilities are intentionally incomplete after M10:
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
 | Embedding and vector indexing | ✅ Selected Qwen vectors are published in a verified corpus index |
-| Elasticsearch retrieval | 🧪 Real BM25/Dense/RRF evaluated with frozen Debug replay; no arbitrary product query API |
+| Elasticsearch retrieval | 🧪 Real BM25/Dense/RRF and two rerankers evaluated with frozen Debug replay; no arbitrary product query API; RRF retained |
 | Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
 | Agent state machine and tools | ⬜ |
 | Context Compiler | ⬜ |
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M10 adds measured company-held-out BM25/Dense/RRF results; no third-company adversarial or final-test split |
+| Gold Dataset and RAG Eval | 🧪 M11 adds measured company-held-out Cross-Encoder results; no third-company adversarial or final-test split |
 
 ## M0 verification snapshot
 
@@ -787,21 +793,77 @@ Known M10 boundaries:
 - The held-out set contains one NVIDIA company/event chain. A third isolated
   company and untouched final-test split remain required for unbiased claims.
 
+## M11 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 9 tests passed, including failed-gate, selected-state, and unavailable-state UI |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 181 tests passed |
+| `uv run python scripts/validate_m7_temporal_foundation.py` | Passed; frozen Corpus/Dataset identities unchanged |
+| `uv run python scripts/validate_m10_hybrid_retrieval.py` | Passed; source RRF run unchanged |
+| `uv run python scripts/validate_m11_reranker_selection.py` | Passed; Config, Report, metrics, gates, decision, Run ID, and provenance valid |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| M11 Config fingerprint | `02aee291d90c6d3…b4bbd7` |
+| M11 Report fingerprint | `b406f4a4357bb119…9a2de` |
+| M11 Run ID | `8584b318b4412d32…abf0cd` |
+| Experiment commit | `e883cd5da88e39fac9747bd5d3cee4dbed9411bb` |
+| Pair preflight | 960 total; BGE max 659; Qwen max 988; zero truncation |
+| Held-out RRF baseline | Recall@10 `0.875`; MRR `0.703125`; NDCG@10 `0.695469` |
+| Held-out BGE | Recall@10 `0.875`; MRR `0.645833`; NDCG@10 `0.695292`; delta `-0.000177`; failed |
+| Held-out Qwen | Recall@10 `0.875`; MRR `0.382440`; NDCG@10 `0.492358`; delta `-0.203111`; failed |
+| M11 decision | `NO_RERANKER_PASSED`; selected `null`; fallback `rrf` |
+| Direct Compose API | Summary and Debug endpoints returned `200` |
+| Nginx proxy API | Summary and Debug endpoints returned the same `200` states |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 420` | Passed; all six services healthy |
+| Browser interaction | Reranker Case changed from NVIDIA to Apple and refreshed all three frozen lanes |
+| Browser overflow | No horizontal overflow at inspected 591px and 390px viewports |
+| Browser console warnings/errors | None |
+
+Known M11 boundaries:
+
+- Neither reranker is selected or enabled. RRF remains the explicit fallback.
+- BGE's `-0.000177` NDCG delta was not rounded into a pass and the frozen gate
+  was not relaxed after observing held-out scores.
+- The API replays the bounded formal run and does not load either Cross-Encoder
+  or execute an arbitrary query.
+- The runtime observations cover 480 pairs per model on one local CPU profile;
+  they are not online latency, concurrency, GPU, p95/p99, or SLA evidence.
+- The held-out split still contains one NVIDIA company/event chain. There is no
+  third-company adversarial split or untouched final test.
+- The fixed M1 ResearchAnswer remains independent of retrieval and performs no
+  model call.
+
+Known non-blocking observation:
+
+- Current Starlette/FastAPI TestClient emits a deprecation warning about the
+  `httpx` compatibility path.
+
 ## Next milestone
 
-M11 should evaluate a pinned Cross-Encoder reranker without mutating the M10 run:
+M12 should implement controlled online retrieval without changing the M10/M11
+formal experiments or enabling either failed reranker:
 
 ```text
-preserve M7/M8/M9/M10 identities
-→ freeze candidate model/revision/runtime and scoring contract
-→ rerank only the committed M10 RRF candidate pool
-→ evaluate RRF versus RRF + Reranker on stable Evidence labels
-→ expose score provenance and failure analysis
-→ accept the reranker only if pre-registered held-out gates pass
-→ keep arbitrary live queries, Context Compiler, and answers disabled
+preserve M7/M8/M9/M10/M11 identities
+→ validate and normalize an arbitrary bounded user Query
+→ deterministic entity, language, date, and As-Of routing
+→ hard company/document/type/date Metadata Filters
+→ online SmartCN BM25 + selected-Qwen Dense + application RRF
+→ keep reranking disabled by the M11 decision
+→ Parent expansion, deduplication, and deterministic Context Compiler
+→ expose complete provenance, timings, and bounded failure states
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
-Temporal RAG, Context Compiler, generated answers, and retrieval-quality claims
-must follow measured later milestones rather than treating the M10 gate as a
+Temporal relation expansion, generated answers, and production-quality claims
+must remain separate later gates rather than treating M12 online execution as
 production approval.

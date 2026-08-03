@@ -1,6 +1,6 @@
 # M11 Plan: Cross-Encoder Reranker Foundation
 
-- Status: In progress
+- Status: Completed
 - Date: 2026-08-03
 - Branch: `codex/m11-reranker-foundation`
 - Base branch: `codex/m10-hybrid-retrieval-foundation`
@@ -207,3 +207,18 @@ Tests must cover:
 - API and frontend expose the result without loading models or claiming live use;
 - frontend, Python, contract, Compose, live API, and browser checks pass;
 - README, STATUS, ADR, Config docs, and Eval docs are updated.
+
+## Outcome
+
+The formal report records `NO_RERANKER_PASSED`.
+
+- BGE held-out NDCG@10: `0.695292`, delta from RRF `-0.000177`;
+- Qwen held-out NDCG@10: `0.492358`, delta from RRF `-0.203111`;
+- both candidates retain Recall@10 `0.875` and Chinese Recall@10 `0.50`;
+- both fail the committed NDCG non-regression gate;
+- `selected_candidate_id = null`;
+- `fallback_strategy = rrf`.
+
+The gate was not changed after formal scores were observed. The API and frontend
+therefore expose both failed candidates as an audit result rather than enabling
+either model in the product path.

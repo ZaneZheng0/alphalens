@@ -28,6 +28,10 @@ export type HybridRetrievalFoundationDetail =
   AlphaLensApiComponents['schemas']['HybridRetrievalFoundationDetail']
 export type RetrievalDebugCaseDetail =
   AlphaLensApiComponents['schemas']['RetrievalDebugCaseDetail']
+export type RerankerSelectionFoundationDetail =
+  AlphaLensApiComponents['schemas']['RerankerSelectionFoundationDetail']
+export type RerankerDebugCaseDetail =
+  AlphaLensApiComponents['schemas']['RerankerDebugCaseDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -244,6 +248,41 @@ export async function fetchRetrievalDebugCase(
 
   if (!result.data) {
     throw new ResearchApiError('指定的 Retrieval Debug Case 无法重放。')
+  }
+
+  return result.data
+}
+
+export async function fetchRerankerSelectionFoundation(): Promise<RerankerSelectionFoundationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/evaluations/reranker-selection/foundation',
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('Reranker 冻结评测、严格门禁与 M10 来源无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchRerankerDebugCase(
+  caseId: string,
+): Promise<RerankerDebugCaseDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/reranker/debug/cases/{case_id}',
+    {
+      params: {
+        path: {
+          case_id: caseId,
+        },
+      },
+    },
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('指定的 Reranker Debug Case 无法重放。')
   }
 
   return result.data

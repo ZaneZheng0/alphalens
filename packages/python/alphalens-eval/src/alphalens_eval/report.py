@@ -352,11 +352,7 @@ def run_retrieval_evaluation(
         production_candidate_models_evaluated=False,
         retrieval_quality_claimable=False,
         selection_eligible_dataset=False,
-        limitations=(
-            "Single-company, single-document development set; no held-out selection claim.",
-            "Lexical BM25 smoke Adapter only; no embedding candidate or reranker was run.",
-            "Metrics validate Eval plumbing and failure analysis, not production RAG quality.",
-        ),
+        limitations=_lexical_report_limitations(dataset),
     )
 
 
@@ -596,3 +592,22 @@ def _macro_average(values: Iterable[float]) -> float:
     if not value_tuple:
         raise ValueError("cannot average an empty metric set")
     return round(math.fsum(value_tuple) / len(value_tuple), 6)
+
+
+def _lexical_report_limitations(
+    dataset: GoldDataset,
+) -> tuple[str, ...]:
+    if dataset.scope == "multi_document_temporal_corpus":
+        return (
+            "Two-company temporal foundation Dataset; held-out results are "
+            "a reference observation, not an unbiased final test.",
+            "Lexical BM25 smoke Adapter only; no embedding candidate or "
+            "reranker contributed to this reference.",
+            "Metrics support comparison and failure analysis but do not "
+            "establish production RAG quality.",
+        )
+    return (
+        "Single-company, single-document development set; no held-out selection claim.",
+        "Lexical BM25 smoke Adapter only; no embedding candidate or reranker was run.",
+        "Metrics validate Eval plumbing and failure analysis, not production RAG quality.",
+    )

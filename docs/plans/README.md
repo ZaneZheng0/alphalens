@@ -18,3 +18,5 @@ Use this directory for multi-step implementation plans that outlive one developm
   deterministic retrieval metrics, lexical smoke baseline, and Eval audit UI.
 - `M7-temporal-corpus-foundation.md`: ten-filing, two-company temporal corpus,
   company-held-out split, relation contracts, and batch acquisition/parse/chunk.
+- `M8-embedding-model-selection.md`: pinned BGE-M3/Qwen3 candidate comparison,
+  ONNX CPU runtime, full-corpus dense Eval, and a non-production selection gate.

@@ -239,7 +239,7 @@
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Pre-registered Config | ✅ | `reranker-selection-onnx-int8-v1`; fingerprint `fba8b37d…fb57` |
+| Pre-registered Config | ✅ | `reranker-selection-onnx-int8-v1`; corrected pre-score fingerprint `02aee291…bbd7` |
 | Frozen candidate pool | ✅ | Exactly the committed M10 RRF Top 30 for every one of 16 Cases |
 | BGE candidate | ✅ | `BAAI/bge-reranker-v2-m3` revision `953dc6f…d41e` |
 | Qwen candidate | ✅ | `Qwen/Qwen3-Reranker-0.6B` revision `e61197e…5473` |
@@ -248,8 +248,8 @@
 | Qwen score contract | ✅ | Frozen finance instruction → selected final-position no/yes Logits → softmax |
 | Qwen graph reduction | ✅ | Full vocabulary output rewritten to `[batch, 2]` before quantization |
 | Exact pair preflight | ✅ | 960 candidate-model pairs; BGE max 659, Qwen max 988; zero over 1,024 |
-| BGE Runtime | ✅ | Local immutable Runtime fingerprint `8555888f…3723` |
-| Qwen Runtime | ✅ | Local immutable Runtime fingerprint `1912f2c0…c4cd` |
+| BGE Runtime | 🚧 | Previous Runtime remains immutable but belongs to the superseded Config identity |
+| Qwen Runtime | 🚧 | Previous Runtime remains immutable but belongs to the superseded Config identity |
 | Deterministic rerank contract | ✅ | Score descending → source RRF rank ascending → Child ID ascending |
 | Stable report contracts | ✅ | Runtime, Case trace, split metrics, gate, decision, Run ID, and canonical bytes |
 | Unit verification | ✅ | Six new Eval/Worker tests; total Python suite 174 passed before freeze |

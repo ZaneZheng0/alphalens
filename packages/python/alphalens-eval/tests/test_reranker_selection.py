@@ -49,7 +49,7 @@ def test_reranker_config_is_canonical_and_bound_to_m10() -> None:
 
     assert (
         config.fingerprint
-        == "fba8b37dc1c53b3abc51e483a53cb26043dd6cfd9a678f7488dece193b04fb57"
+        == "02aee291d90c6d3a40f8e46fed33219d4af70d4fc3f4970acb28b00e32b4bbd7"
     )
     assert [item.candidate_id for item in config.candidates] == [
         "bge-reranker-v2-m3",

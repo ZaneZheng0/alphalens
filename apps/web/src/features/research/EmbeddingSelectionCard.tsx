@@ -262,8 +262,8 @@ export function EmbeddingSelectionCard({
             <span>Decision</span>
             <strong>{data.decision.selectedCandidateId}</strong>
             <p>
-              Foundation candidate only. The current product index still uses
-              deterministic Fixture vectors.
+              This immutable M8 record selects the candidate only. M9 index
+              publication is verified independently in the dossier below.
             </p>
           </div>
 

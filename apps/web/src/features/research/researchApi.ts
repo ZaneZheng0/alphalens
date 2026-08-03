@@ -22,6 +22,8 @@ export type TemporalCorpusFoundationDetail =
   AlphaLensApiComponents['schemas']['TemporalCorpusFoundationDetail']
 export type EmbeddingSelectionFoundationDetail =
   AlphaLensApiComponents['schemas']['EmbeddingSelectionFoundationDetail']
+export type IndexFoundationDetail =
+  AlphaLensApiComponents['schemas']['IndexFoundationDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -192,6 +194,17 @@ export async function fetchEmbeddingSelectionFoundation(): Promise<EmbeddingSele
 
   if (!result.data) {
     throw new ResearchApiError('Embedding 候选模型评测与门禁结果无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchIndexFoundation(): Promise<IndexFoundationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET('/api/v1/indexes/foundation')
+
+  if (!result.data) {
+    throw new ResearchApiError('Qwen 语料索引与 Elasticsearch Alias 状态无法验证。')
   }
 
   return result.data

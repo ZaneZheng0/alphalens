@@ -155,6 +155,39 @@ class DocumentVectorCache:
             cache_directory=stored.cache_directory,
         )
 
+    def load_existing(
+        self,
+        *,
+        candidate: EmbeddingSelectionCandidateConfig,
+        runtime_manifest: CandidateRuntimeManifest,
+        document_id: str,
+        chunk_set_hash: str,
+        chunk_config_fingerprint: str,
+        chunk_ids: tuple[str, ...],
+    ) -> DocumentVectorCacheResult:
+        """Load one complete cache without permitting an implicit model run."""
+
+        directory = build_document_vector_cache_directory(
+            self._root,
+            candidate_config_fingerprint=candidate.fingerprint,
+            runtime_fingerprint=runtime_manifest.fingerprint,
+            document_id=document_id,
+            chunk_set_hash=chunk_set_hash,
+        )
+        if not directory.is_dir():
+            raise ModelRuntimeIntegrityError(
+                f"Selected vector cache is missing for {document_id}."
+            )
+        return self._load(
+            directory,
+            candidate=candidate,
+            runtime_manifest=runtime_manifest,
+            document_id=document_id,
+            chunk_set_hash=chunk_set_hash,
+            chunk_config_fingerprint=chunk_config_fingerprint,
+            chunk_ids=chunk_ids,
+        )
+
     def _load(
         self,
         directory: Path,

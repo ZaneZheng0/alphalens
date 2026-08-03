@@ -15,6 +15,7 @@ import {
 } from './researchApi'
 import { useResearchWorkspaceStore } from './researchStore'
 import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
+import { FoundationIndexCard } from './FoundationIndexCard'
 
 function TraceLedger({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
   return (
@@ -562,8 +563,9 @@ function EvidencePanel() {
                   </span>
                 </div>
                 <p className="index-record__disclosure">
-                  Current index predates M8 · Fixture vectors remain
-                  non-semantic · selected foundation model is not indexed
+                  This card audits the historical M5 single-document Fixture
+                  index · M9 separately publishes the selected Qwen corpus
+                  index · neither index powers this fixed answer
                 </p>
               </>
             ) : null}
@@ -905,10 +907,10 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M8 已在冻结的 10 份 filing、公司级 held-out Split 与稳定
-            Evidence Dataset 上完成一次候选选择，Qwen 仅被选为下一版索引
-            Foundation；Hybrid Retrieval、Reranker、产品检索、PDF.js
-            页面渲染和交互高亮仍未启用。
+            M9 已将 M8 选出的 Qwen Vector Artifact 发布为 10 份 filing、
+            2,610 个 Child 的独立 Elasticsearch Foundation Index；当前固定
+            回答仍不调用该索引。Hybrid Retrieval、Reranker、产品检索、
+            PDF.js 页面渲染和交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -919,16 +921,16 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M8</span>
+      <span className="empty-index">M9</span>
       <div>
         <h2>模型胜负必须能从冻结证据重新算出来。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
           ChunkSet、Fixture Index、稳定 Evidence/Hard Negative、Lexical
-          Reference、Apple / NVIDIA 公司隔离的 filing 时间线，以及
-          BGE-M3 / Qwen3-Embedding 的 pinned ONNX held-out
-          对比。不会执行产品检索或答案模型调用。
+          Reference、Apple / NVIDIA 公司隔离的 filing 时间线、
+          BGE-M3 / Qwen3-Embedding 的 pinned ONNX held-out 对比，以及
+          Qwen 语料索引与 Alias 发布记录。不会执行产品检索或答案模型调用。
         </p>
       </div>
     </section>
@@ -977,7 +979,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M8 / pinned embedding selection</p>
+          <p className="eyebrow">M9 / selected-model index foundation</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -987,8 +989,8 @@ export function ResearchWorkbench() {
             Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
             固定证据链；候选选择则使用独立冻结的 10 份 Apple / NVIDIA
             filing、公司级 held-out Dataset 与 dynamic-QInt8 ONNX CPU
-            Profile。Qwen 只被选为下一版索引 Foundation，当前页面仍不执行
-            产品检索。
+            Profile。Qwen 已被发布为独立的 10-Filing Foundation Index，
+            但当前固定研究切片仍不调用产品检索。
           </p>
         </div>
 
@@ -1013,12 +1015,13 @@ export function ResearchWorkbench() {
               <span>SHA-256 verified</span>
               <span>DocumentIR parsed</span>
               <span>Parent-Child chunked</span>
-              <span>Fixture vectors</span>
-              <span>Versioned ES index</span>
+              <span>Fixture answer path</span>
+              <span>Qwen corpus index</span>
               <span>16-case temporal Eval</span>
               <span>Pinned BGE / Qwen</span>
               <span>QInt8 ONNX CPU</span>
               <span>Qwen foundation selected</span>
+              <span>2,610 Qwen vectors indexed</span>
               <span>No product retrieval</span>
               <span>No answer model</span>
             </div>
@@ -1075,6 +1078,7 @@ export function ResearchWorkbench() {
           </div>
 
           <EmbeddingSelectionCard enabled />
+          <FoundationIndexCard enabled />
 
           <div className="workbench-grid">
             <TraceLedger snapshot={researchMutation.data} />

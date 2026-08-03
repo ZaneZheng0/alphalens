@@ -55,6 +55,18 @@ class Settings(BaseSettings):
     embedding_selection_lexical_reference_path: Path = Path(
         "data/eval/runs/temporal-repurchase-lexical-reference-v1.json"
     )
+    foundation_embedding_config_path: Path = Path(
+        "configs/embedding/qwen3-embedding-0.6b-foundation-v1.json"
+    )
+    foundation_embedding_manifest_path: Path = Path(
+        "data/corpora/reports/qwen-embedding-corpus-foundation-v1.json"
+    )
+    foundation_index_config_path: Path = Path(
+        "configs/indexing/elasticsearch-filings-foundation-v1.json"
+    )
+    foundation_index_report_path: Path = Path(
+        "data/corpora/reports/qwen-corpus-index-foundation-v1.json"
+    )
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

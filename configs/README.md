@@ -14,8 +14,12 @@ Current configuration:
   no winner is approved before finance Hard Negative Eval.
 - `embedding/deterministic-fixture-v1.json`: explicitly non-production deterministic
   vectors for cache and index infrastructure tests only.
+- `embedding/qwen3-embedding-0.6b-foundation-v1.json`: exact projection of the
+  immutable M8 winner, pinned Runtime fingerprint, and non-production boundaries.
 - `indexing/elasticsearch-v1.json`: SmartCN, dense-vector HNSW, immutable physical
   index naming, and structural publication checks.
+- `indexing/elasticsearch-filings-foundation-v1.json`: separate corpus-wide M9
+  Qwen index and Alias identity; product retrieval remains disabled.
 
 Changing parser, chunking, embedding, or indexing behavior requires a new version;
 do not silently edit a configuration while retaining the same cache or index

@@ -606,6 +606,47 @@
           }
         }
       }
+    },
+    "/api/v1/indexes/foundation": {
+      "get": {
+        "tags": [
+          "indexes"
+        ],
+        "summary": "Get Index Foundation",
+        "operationId": "get_index_foundation_api_v1_indexes_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2430,6 +2471,408 @@
         ],
         "title": "HealthResponse",
         "description": "Health response shared by liveness and readiness endpoints."
+      },
+      "IndexFoundationArtifactDetail": {
+        "properties": {
+          "embeddingManifestVersion": {
+            "type": "string",
+            "title": "Embeddingmanifestversion"
+          },
+          "embeddingManifestFingerprint": {
+            "type": "string",
+            "title": "Embeddingmanifestfingerprint"
+          },
+          "embeddingManifestGeneratedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Embeddingmanifestgeneratedon"
+          },
+          "indexReportVersion": {
+            "type": "string",
+            "title": "Indexreportversion"
+          },
+          "indexReportFingerprint": {
+            "type": "string",
+            "title": "Indexreportfingerprint"
+          },
+          "indexPublishedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Indexpublishedon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "embeddingManifestVersion",
+          "embeddingManifestFingerprint",
+          "embeddingManifestGeneratedOn",
+          "indexReportVersion",
+          "indexReportFingerprint",
+          "indexPublishedOn"
+        ],
+        "title": "IndexFoundationArtifactDetail"
+      },
+      "IndexFoundationCapabilityBoundaryDetail": {
+        "properties": {
+          "selectedModelIndexed": {
+            "type": "boolean",
+            "const": true,
+            "title": "Selectedmodelindexed"
+          },
+          "productRetrievalAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productretrievalavailable"
+          },
+          "hybridRetrievalAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Hybridretrievalavailable"
+          },
+          "rrfAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rrfavailable"
+          },
+          "rerankerEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rerankerevaluated"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          },
+          "answerGenerationAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answergenerationavailable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "selectedModelIndexed",
+          "productRetrievalAvailable",
+          "hybridRetrievalAvailable",
+          "rrfAvailable",
+          "rerankerEvaluated",
+          "productionApproved",
+          "retrievalQualityClaimable",
+          "answerGenerationAvailable"
+        ],
+        "title": "IndexFoundationCapabilityBoundaryDetail"
+      },
+      "IndexFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "FOUNDATION_INDEX_PUBLISHED",
+            "title": "Status"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/IndexFoundationArtifactDetail"
+          },
+          "model": {
+            "$ref": "#/components/schemas/IndexFoundationModelDetail"
+          },
+          "source": {
+            "$ref": "#/components/schemas/IndexFoundationSourceDetail"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/IndexFoundationRuntimeDetail"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/IndexFoundationVerificationDetail"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/IndexFoundationCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "artifact",
+          "model",
+          "source",
+          "runtime",
+          "verification",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "IndexFoundationDetail"
+      },
+      "IndexFoundationModelDetail": {
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "const": "qwen3-embedding-0.6b",
+            "title": "Candidateid"
+          },
+          "modelId": {
+            "type": "string",
+            "const": "Qwen/Qwen3-Embedding-0.6B",
+            "title": "Modelid"
+          },
+          "modelRevision": {
+            "type": "string",
+            "title": "Modelrevision"
+          },
+          "tokenizerRevision": {
+            "type": "string",
+            "title": "Tokenizerrevision"
+          },
+          "runtimeFingerprint": {
+            "type": "string",
+            "title": "Runtimefingerprint"
+          },
+          "provider": {
+            "type": "string",
+            "const": "onnxruntime",
+            "title": "Provider"
+          },
+          "executionProvider": {
+            "type": "string",
+            "const": "CPUExecutionProvider",
+            "title": "Executionprovider"
+          },
+          "quantization": {
+            "type": "string",
+            "const": "dynamic_qint8",
+            "title": "Quantization"
+          },
+          "pooling": {
+            "type": "string",
+            "const": "last_token",
+            "title": "Pooling"
+          },
+          "dimensions": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Dimensions"
+          },
+          "normalized": {
+            "type": "boolean",
+            "const": true,
+            "title": "Normalized"
+          },
+          "selectedForIndexing": {
+            "type": "boolean",
+            "const": true,
+            "title": "Selectedforindexing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidateId",
+          "modelId",
+          "modelRevision",
+          "tokenizerRevision",
+          "runtimeFingerprint",
+          "provider",
+          "executionProvider",
+          "quantization",
+          "pooling",
+          "dimensions",
+          "normalized",
+          "selectedForIndexing"
+        ],
+        "title": "IndexFoundationModelDetail"
+      },
+      "IndexFoundationRuntimeDetail": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "const": "elasticsearch",
+            "title": "Engine"
+          },
+          "engineVersion": {
+            "type": "string",
+            "title": "Engineversion"
+          },
+          "indexName": {
+            "type": "string",
+            "title": "Indexname"
+          },
+          "aliasName": {
+            "type": "string",
+            "title": "Aliasname"
+          },
+          "indexIdentity": {
+            "type": "string",
+            "title": "Indexidentity"
+          },
+          "analyzer": {
+            "type": "string",
+            "const": "smartcn",
+            "title": "Analyzer"
+          },
+          "similarity": {
+            "type": "string",
+            "const": "cosine",
+            "title": "Similarity"
+          },
+          "vectorDimensions": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Vectordimensions"
+          },
+          "hnswM": {
+            "type": "integer",
+            "minimum": 4.0,
+            "title": "Hnswm"
+          },
+          "hnswEfConstruction": {
+            "type": "integer",
+            "minimum": 16.0,
+            "title": "Hnswefconstruction"
+          },
+          "requiredPlugins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Requiredplugins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine",
+          "engineVersion",
+          "indexName",
+          "aliasName",
+          "indexIdentity",
+          "analyzer",
+          "similarity",
+          "vectorDimensions",
+          "hnswM",
+          "hnswEfConstruction",
+          "requiredPlugins"
+        ],
+        "title": "IndexFoundationRuntimeDetail"
+      },
+      "IndexFoundationSourceDetail": {
+        "properties": {
+          "corpusId": {
+            "type": "string",
+            "title": "Corpusid"
+          },
+          "corpusVersion": {
+            "type": "string",
+            "title": "Corpusversion"
+          },
+          "corpusFingerprint": {
+            "type": "string",
+            "title": "Corpusfingerprint"
+          },
+          "companyCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Companycount"
+          },
+          "sourceDocumentCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Sourcedocumentcount"
+          },
+          "indexedChildCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Indexedchildcount"
+          },
+          "developmentDocumentCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentdocumentcount"
+          },
+          "heldOutDocumentCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutdocumentcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "corpusId",
+          "corpusVersion",
+          "corpusFingerprint",
+          "companyCount",
+          "sourceDocumentCount",
+          "indexedChildCount",
+          "developmentDocumentCount",
+          "heldOutDocumentCount"
+        ],
+        "title": "IndexFoundationSourceDetail"
+      },
+      "IndexFoundationVerificationDetail": {
+        "properties": {
+          "runtimePluginVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Runtimepluginverified"
+          },
+          "reportMappingMetaVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reportmappingmetaverified"
+          },
+          "reportDocumentCountVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reportdocumentcountverified"
+          },
+          "reportCompleteChunkIdSetVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reportcompletechunkidsetverified"
+          },
+          "reportExactIdSmokeVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reportexactidsmokeverified"
+          },
+          "liveMappingMetaVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Livemappingmetaverified"
+          },
+          "liveDocumentCountVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Livedocumentcountverified"
+          },
+          "liveAliasTargetVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Livealiastargetverified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runtimePluginVerified",
+          "reportMappingMetaVerified",
+          "reportDocumentCountVerified",
+          "reportCompleteChunkIdSetVerified",
+          "reportExactIdSmokeVerified",
+          "liveMappingMetaVerified",
+          "liveDocumentCountVerified",
+          "liveAliasTargetVerified"
+        ],
+        "title": "IndexFoundationVerificationDetail"
       },
       "IndexingIdentityDetail": {
         "properties": {

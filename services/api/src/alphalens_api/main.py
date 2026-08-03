@@ -46,6 +46,8 @@ from alphalens_api.evaluations.service import (
     EmbeddingSelectionFoundationService,
     RetrievalEvalFoundationService,
 )
+from alphalens_api.indexes.router import create_index_foundation_router
+from alphalens_api.indexes.service import IndexFoundationAuditService
 from alphalens_api.research.fixture import FixtureResearchService
 from alphalens_api.research.router import create_research_router
 from alphalens_api.schemas import HealthResponse
@@ -195,6 +197,28 @@ def build_temporal_corpus_service(
     )
 
 
+def build_index_foundation_service(
+    settings: Settings,
+) -> IndexFoundationAuditService:
+    index_config = load_index_config(settings.foundation_index_config_path)
+    return IndexFoundationAuditService(
+        selection_config_path=settings.embedding_selection_config_path,
+        selection_report_path=settings.embedding_selection_report_path,
+        foundation_embedding_config_path=(
+            settings.foundation_embedding_config_path
+        ),
+        embedding_manifest_path=settings.foundation_embedding_manifest_path,
+        index_config=index_config,
+        index_report_path=settings.foundation_index_report_path,
+        corpus_path=settings.temporal_corpus_path,
+        batch_report_path=settings.temporal_batch_report_path,
+        search_backend=ElasticsearchSearchIndexBackend(
+            url=settings.elasticsearch_url,
+            request_timeout_seconds=index_config.request_timeout_seconds,
+        ),
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -241,6 +265,7 @@ def create_app(
         EmbeddingSelectionFoundationService | None
     ) = None,
     temporal_corpus_service: TemporalCorpusFoundationService | None = None,
+    index_foundation_service: IndexFoundationAuditService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -270,6 +295,10 @@ def create_app(
     resolved_temporal_corpus_service = (
         temporal_corpus_service
         or build_temporal_corpus_service(resolved_settings)
+    )
+    resolved_index_foundation_service = (
+        index_foundation_service
+        or build_index_foundation_service(resolved_settings)
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -306,6 +335,12 @@ def create_app(
     )
     application.include_router(
         create_corpus_router(resolved_temporal_corpus_service),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_index_foundation_router(
+            resolved_index_foundation_service
+        ),
         prefix=resolved_settings.api_prefix,
     )
     return application

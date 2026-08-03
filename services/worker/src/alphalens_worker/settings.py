@@ -78,6 +78,15 @@ class WorkerSettings(BaseSettings):
     hybrid_retrieval_report_path: Path = Path(
         "data/eval/runs/hybrid-retrieval-foundation-v1.json"
     )
+    reranker_selection_config_path: Path = Path(
+        "configs/eval/reranker-selection-onnx-int8-v1.json"
+    )
+    reranker_selection_report_path: Path = Path(
+        "data/eval/runs/reranker-selection-foundation-v1.json"
+    )
+    reranker_selection_runtime_root: Path = Path(
+        "data/raw/model-runtime"
+    )
     embedding_candidate_registry_path: Path = Path(
         "configs/embedding/candidates-v1.json"
     )

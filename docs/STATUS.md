@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M8 Pinned Embedding Candidate Selection — local verification complete
+> Current milestone: M8 Pinned Embedding Candidate Selection — complete; Draft PR #8 open
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -384,6 +384,7 @@ Verified locally on 2026-07-31:
 | Desktop horizontal overflow | None; document width equaled viewport width |
 | 390px responsive overflow check | Passed; document width equaled 390px viewport |
 | Browser console warnings/errors | None |
+| GitHub Actions run `30832830488` | Passed Frontend, Python, Contract drift, and Docker Compose |
 | GitHub Actions run `30636255199` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M4 boundaries:

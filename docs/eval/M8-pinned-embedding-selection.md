@@ -192,6 +192,7 @@ M7 guard:  temporal foundation validator passed unchanged
 Docker:    Web/API/Worker build and six-service healthy startup passed
 API:       direct and Nginx-proxied M8 projection returned the frozen decision
 Browser:   1280px and 390px no-overflow checks passed; console clean
+CI:        run 30832830488 passed all four jobs
 ```
 
 The browser showed candidates side by side at 1280px and stacked at 390px. It

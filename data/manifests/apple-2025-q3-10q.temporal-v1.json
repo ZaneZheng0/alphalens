@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "apple-2025-q3-10q.temporal-v1",
+  "verified_at": "2026-08-03",
+  "document": {
+    "document_id": "document_apple_2025_q3_10q",
+    "company_code": "AAPL",
+    "company_name": "Apple Inc.",
+    "title": "Apple Inc. 2025 Q3 Form 10-Q",
+    "document_type": "10-Q",
+    "published_date": "2025-08-01",
+    "report_period": "2025-Q3",
+    "source": {
+      "name": "Apple Investor Relations",
+      "url": "https://s2.q4cdn.com/470004039/files/doc_earnings/2025/q3/filing/10Q-Q3-2025-as-filed.pdf",
+      "allowed_host": "s2.q4cdn.com",
+      "media_type": "application/pdf",
+      "expected_sha256": "0e581dbee4def6badde0a107e6562558c14b953bc224ce48693886679d52ea17",
+      "expected_size_bytes": 1016454,
+      "file_name": "apple-2025-q3-form-10-q.pdf"
+    }
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

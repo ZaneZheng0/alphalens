@@ -9,6 +9,10 @@ PDFs, DocumentIR, ChunkSet, EmbeddingSet, and model weights remain outside Git.
 gold/finance-hard-negative-foundation-v1.json
   Canonical 20-case development Dataset with stable Block spans.
 
+gold/temporal-repurchase-heldout-foundation-v1.json
+  Canonical 16-case multi-document Dataset with Apple development and NVIDIA
+  held-out cases.
+
 runs/lexical-bm25-smoke-v1.json
   Canonical non-production lexical BM25 smoke report.
 ```
@@ -77,3 +81,33 @@ selection_eligible_dataset = false
 ```
 
 Do not use its aggregate metrics as production RAG or resume quality claims.
+
+## M7 temporal held-out Dataset
+
+The M7 Dataset:
+
+- binds to all ten documents in the canonical temporal corpus;
+- contains 8 Apple `development` and 8 NVIDIA `held_out` cases;
+- contains 21 Required Evidence spans and 16 typed Hard Negatives;
+- contains 12 English and 4 Chinese questions;
+- uses company and event-chain isolation;
+- verifies every label against exact DocumentIR text and current
+  `parent-child-filings-v2` Child coverage;
+- keeps every Hard Negative independently rankable from referenced Evidence;
+- remains `production_candidate_selection_eligible = false`;
+- does not claim an adversarial split or candidate-model result.
+
+Verified Dataset fingerprint:
+
+```text
+3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d
+```
+
+Revalidate after the ten local corpus artifacts exist:
+
+```powershell
+uv run python scripts/validate_m7_temporal_foundation.py
+```
+
+Held-out NVIDIA labels must not be used to tune prompts, Chunk parameters,
+retrieval weights, thresholds, or model-selection policy.

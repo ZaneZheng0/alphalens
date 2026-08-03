@@ -156,7 +156,7 @@ class RetrievalEvalFoundationService:
                 dataset_version=dataset.dataset_version,
                 fingerprint=dataset.fingerprint,
                 lifecycle=dataset.lifecycle,
-                scope=dataset.scope,
+                scope="single_public_filing",
                 split_policy=dataset.split_policy,
                 case_count=len(dataset.cases),
                 smoke_case_count=len(dataset.smoke_case_ids),

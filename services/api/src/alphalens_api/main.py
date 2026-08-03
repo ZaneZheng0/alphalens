@@ -29,6 +29,8 @@ from alphalens_core.indexing import (
 )
 from fastapi import APIRouter, FastAPI
 
+from alphalens_api.corpora.router import create_corpus_router
+from alphalens_api.corpora.service import TemporalCorpusFoundationService
 from alphalens_api.documents.chunking import DocumentChunkService
 from alphalens_api.documents.indexing import DocumentIndexService
 from alphalens_api.documents.parsing import (
@@ -160,6 +162,19 @@ def build_retrieval_eval_service(
     )
 
 
+def build_temporal_corpus_service(
+    settings: Settings,
+) -> TemporalCorpusFoundationService:
+    return TemporalCorpusFoundationService(
+        corpus_path=settings.temporal_corpus_path,
+        batch_report_path=settings.temporal_batch_report_path,
+        dataset_path=settings.temporal_eval_dataset_path,
+        manifest_catalog=DocumentManifestCatalog(
+            settings.manifest_directory
+        ),
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -202,6 +217,7 @@ def create_app(
     document_chunk_service: DocumentChunkService | None = None,
     document_index_service: DocumentIndexService | None = None,
     retrieval_eval_service: RetrievalEvalFoundationService | None = None,
+    temporal_corpus_service: TemporalCorpusFoundationService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -223,6 +239,10 @@ def create_app(
     resolved_retrieval_eval_service = (
         retrieval_eval_service
         or build_retrieval_eval_service(resolved_settings)
+    )
+    resolved_temporal_corpus_service = (
+        temporal_corpus_service
+        or build_temporal_corpus_service(resolved_settings)
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -249,6 +269,10 @@ def create_app(
     )
     application.include_router(
         create_evaluation_router(resolved_retrieval_eval_service),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_corpus_router(resolved_temporal_corpus_service),
         prefix=resolved_settings.api_prefix,
     )
     return application

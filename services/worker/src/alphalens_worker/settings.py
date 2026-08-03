@@ -27,6 +27,13 @@ class WorkerSettings(BaseSettings):
     document_parse_staging_directory: Path = Path("data/raw/.parse-staging")
     parser_config_path: Path = Path("configs/parser/pymupdf-v1.json")
     chunk_config_path: Path = Path("configs/chunking/parent-child-v1.json")
+    temporal_corpus_directory: Path = Path("data/corpora")
+    temporal_chunk_config_path: Path = Path(
+        "configs/chunking/parent-child-filings-v2.json"
+    )
+    temporal_batch_report_path: Path = Path(
+        "data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
+    )
     embedding_candidate_registry_path: Path = Path(
         "configs/embedding/candidates-v1.json"
     )
@@ -35,7 +42,9 @@ class WorkerSettings(BaseSettings):
     )
     index_config_path: Path = Path("configs/indexing/elasticsearch-v1.json")
     elasticsearch_url: str = "http://127.0.0.1:9200"
-    document_source_allowed_hosts: str = "s2.q4cdn.com"
+    document_source_allowed_hosts: str = (
+        "s2.q4cdn.com,d18rn0p25nwr6d.cloudfront.net"
+    )
     document_source_max_bytes: int = 64 * 1024 * 1024
     document_source_timeout_seconds: float = 45.0
     document_source_max_attempts: int = 2

@@ -31,6 +31,7 @@ from alphalens_core.documents import (
     build_parser_fingerprint,
     canonical_document_ir_bytes,
 )
+from alphalens_core.temporal import load_temporal_corpus
 from alphalens_eval import (
     DatasetSourceDocument,
     EvalReportIntegrityError,
@@ -51,6 +52,7 @@ from alphalens_eval import (
     parse_retrieval_eval_report_bytes,
     tokenize_lexical_text,
     validate_dataset_artifacts,
+    validate_dataset_temporal_corpus,
 )
 from pydantic import ValidationError
 
@@ -94,6 +96,83 @@ def test_committed_dataset_and_report_are_canonical_and_honest() -> None:
     }
     assert language_slices["en"].recall_at_10 == 1
     assert language_slices["zh-CN"].recall_at_10 == 0
+
+
+def test_committed_temporal_dataset_is_company_and_event_chain_isolated() -> None:
+    root = _repository_root()
+    dataset = load_gold_dataset(
+        root
+        / "data"
+        / "eval"
+        / "gold"
+        / "temporal-repurchase-heldout-foundation-v1.json"
+    )
+    corpus = load_temporal_corpus(
+        root
+        / "data"
+        / "corpora"
+        / "temporal-repurchase-foundation-v1.json"
+    )
+
+    validation = validate_dataset_temporal_corpus(dataset, corpus=corpus)
+
+    assert dataset.fingerprint == (
+        "3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d"
+    )
+    assert dataset.case_count == 16
+    assert dataset.hard_negative_count == 16
+    assert len(dataset.source_documents) == 10
+    assert sum(case.split == "development" for case in dataset.cases) == 8
+    assert sum(case.split == "held_out" for case in dataset.cases) == 8
+    assert sum(case.language == "zh-CN" for case in dataset.cases) == 4
+    assert validation.source_identity_verified is True
+    assert validation.company_split_isolation_verified is True
+    assert validation.event_chain_isolation_verified is True
+    assert validation.label_split_isolation_verified is True
+
+
+def test_temporal_dataset_validation_rejects_label_crossing_split() -> None:
+    root = _repository_root()
+    dataset = load_gold_dataset(
+        root
+        / "data"
+        / "eval"
+        / "gold"
+        / "temporal-repurchase-heldout-foundation-v1.json"
+    )
+    corpus = load_temporal_corpus(
+        root
+        / "data"
+        / "corpora"
+        / "temporal-repurchase-foundation-v1.json"
+    )
+    held_out_index = next(
+        index
+        for index, case in enumerate(dataset.cases)
+        if case.split == "held_out"
+    )
+    held_out_case = dataset.cases[held_out_index]
+    negative = held_out_case.hard_negatives[0].model_copy(
+        update={
+            "document_id": "document_apple_2024_10k",
+            "block_id": "block_document_apple_2024_10k_p0022_b0027",
+        }
+    )
+    drifted_case = held_out_case.model_copy(
+        update={"hard_negatives": (negative,)}
+    )
+    cases = list(dataset.cases)
+    cases[held_out_index] = drifted_case
+    drifted_dataset = dataset.model_copy(update={"cases": tuple(cases)})
+
+    with pytest.raises(
+        GoldDatasetIntegrityError,
+        match="crosses the case split or event chain",
+    ):
+        validate_dataset_temporal_corpus(
+            drifted_dataset,
+            corpus=corpus,
+        )
 
 
 def test_dataset_rejects_cross_split_leakage_group() -> None:

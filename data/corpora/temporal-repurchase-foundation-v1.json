@@ -1,0 +1,229 @@
+{
+  "adversarial_split_available": false,
+  "chunk_config_version": "parent-child-filings-v2",
+  "company_count": 2,
+  "corpus_id": "temporal_repurchase_foundation",
+  "corpus_version": "temporal_repurchase_foundation_v1",
+  "document_count": 10,
+  "documents": [
+    {
+      "company_code": "AAPL",
+      "document_id": "document_apple_2023_10k",
+      "event_ids": [
+        "event_aapl_share_repurchase_progression"
+      ],
+      "manifest_file_name": "apple-2023-10k.temporal-v1.json",
+      "split": "development"
+    },
+    {
+      "company_code": "AAPL",
+      "document_id": "document_apple_2024_10k",
+      "event_ids": [
+        "event_aapl_share_repurchase_progression"
+      ],
+      "manifest_file_name": "apple-2024-10k.fixture.json",
+      "split": "development"
+    },
+    {
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_q1_10q",
+      "event_ids": [
+        "event_aapl_share_repurchase_progression"
+      ],
+      "manifest_file_name": "apple-2025-q1-10q.temporal-v1.json",
+      "split": "development"
+    },
+    {
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_q2_10q",
+      "event_ids": [
+        "event_aapl_share_repurchase_progression"
+      ],
+      "manifest_file_name": "apple-2025-q2-10q.temporal-v1.json",
+      "split": "development"
+    },
+    {
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_q3_10q",
+      "event_ids": [
+        "event_aapl_share_repurchase_progression"
+      ],
+      "manifest_file_name": "apple-2025-q3-10q.temporal-v1.json",
+      "split": "development"
+    },
+    {
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_10k",
+      "event_ids": [
+        "event_aapl_share_repurchase_progression"
+      ],
+      "manifest_file_name": "apple-2025-10k.temporal-v1.json",
+      "split": "development"
+    },
+    {
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_q1_10q",
+      "event_ids": [
+        "event_nvda_share_repurchase_progression"
+      ],
+      "manifest_file_name": "nvidia-fy2025-q1-10q.temporal-v1.json",
+      "split": "held_out"
+    },
+    {
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_q2_10q",
+      "event_ids": [
+        "event_nvda_share_repurchase_progression"
+      ],
+      "manifest_file_name": "nvidia-fy2025-q2-10q.temporal-v1.json",
+      "split": "held_out"
+    },
+    {
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_q3_10q",
+      "event_ids": [
+        "event_nvda_share_repurchase_progression"
+      ],
+      "manifest_file_name": "nvidia-fy2025-q3-10q.temporal-v1.json",
+      "split": "held_out"
+    },
+    {
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_10k",
+      "event_ids": [
+        "event_nvda_share_repurchase_progression"
+      ],
+      "manifest_file_name": "nvidia-fy2025-10k.temporal-v1.json",
+      "split": "held_out"
+    }
+  ],
+  "event_count": 2,
+  "events": [
+    {
+      "company_code": "AAPL",
+      "document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "event_date": "2023-11-03",
+      "event_id": "event_aapl_share_repurchase_progression",
+      "event_type": "share_repurchase",
+      "market_effective_trade_date": null,
+      "split": "development",
+      "status": "IN_PROGRESS",
+      "title": "Apple filing-reported share repurchase program progression"
+    },
+    {
+      "company_code": "NVDA",
+      "document_ids": [
+        "document_nvidia_fy2025_q1_10q",
+        "document_nvidia_fy2025_q2_10q",
+        "document_nvidia_fy2025_q3_10q",
+        "document_nvidia_fy2025_10k"
+      ],
+      "event_date": "2024-05-29",
+      "event_id": "event_nvda_share_repurchase_progression",
+      "event_type": "share_repurchase",
+      "market_effective_trade_date": null,
+      "split": "held_out",
+      "status": "IN_PROGRESS",
+      "title": "NVIDIA filing-reported share repurchase program progression"
+    }
+  ],
+  "frozen_on": "2026-08-03",
+  "limitations": [
+    "The corpus contains two companies and two share-repurchase event chains; an adversarial split is deferred.",
+    "PROGRESSES records filing-reported state progression and does not claim field-level correction, supersession, or cancellation.",
+    "No production embedding model, reranker, hybrid retriever, or answer-generation model has been selected or run."
+  ],
+  "production_model_selection_eligible": false,
+  "relation_count": 8,
+  "relations": [
+    {
+      "effective_at": "2024-11-01T00:00:00Z",
+      "event_id": "event_aapl_share_repurchase_progression",
+      "evidence_block_id": "block_document_apple_2024_10k_p0022_b0027",
+      "rationale": "The 2024 filing reports the newer $110 billion authorization and amount utilized after the 2023 filing state.",
+      "relation_id": "relation_aapl_2024_10k_progresses_2023_10k",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_apple_2024_10k",
+      "target_document_id": "document_apple_2023_10k"
+    },
+    {
+      "effective_at": "2025-01-31T00:00:00Z",
+      "event_id": "event_aapl_share_repurchase_progression",
+      "evidence_block_id": "block_document_apple_2025_q1_10q_p0023_b0026",
+      "rationale": "The first-quarter filing updates utilization of the May 2024 $110 billion share repurchase program to $44.2 billion.",
+      "relation_id": "relation_aapl_2025_q1_progresses_2024_10k",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_apple_2025_q1_10q",
+      "target_document_id": "document_apple_2024_10k"
+    },
+    {
+      "effective_at": "2025-05-02T00:00:00Z",
+      "event_id": "event_aapl_share_repurchase_progression",
+      "evidence_block_id": "block_document_apple_2025_q2_10q_p0025_b0023",
+      "rationale": "The second-quarter filing updates May 2024 program utilization to $69.2 billion and discloses the additional May 2025 program.",
+      "relation_id": "relation_aapl_2025_q2_progresses_2025_q1",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_apple_2025_q2_10q",
+      "target_document_id": "document_apple_2025_q1_10q"
+    },
+    {
+      "effective_at": "2025-08-01T00:00:00Z",
+      "event_id": "event_aapl_share_repurchase_progression",
+      "evidence_block_id": "block_document_apple_2025_q3_10q_p0024_b0025",
+      "rationale": "The third-quarter filing reports $19.8 billion remaining under the May 2024 program while retaining the additional May 2025 program.",
+      "relation_id": "relation_aapl_2025_q3_progresses_2025_q2",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_apple_2025_q3_10q",
+      "target_document_id": "document_apple_2025_q2_10q"
+    },
+    {
+      "effective_at": "2025-10-31T00:00:00Z",
+      "event_id": "event_aapl_share_repurchase_progression",
+      "evidence_block_id": "block_document_apple_2025_10k_p0022_b0027",
+      "rationale": "The 2025 annual filing reports completion of the May 2024 program and initial utilization of the May 2025 $100 billion program.",
+      "relation_id": "relation_aapl_2025_10k_progresses_2025_q3",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_apple_2025_10k",
+      "target_document_id": "document_apple_2025_q3_10q"
+    },
+    {
+      "effective_at": "2024-08-28T00:00:00Z",
+      "event_id": "event_nvda_share_repurchase_progression",
+      "evidence_block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+      "rationale": "The second-quarter filing updates fiscal-year repurchases and records an additional $50 billion authorization with $53.9 billion available.",
+      "relation_id": "relation_nvda_2025_q2_progresses_2025_q1",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_nvidia_fy2025_q2_10q",
+      "target_document_id": "document_nvidia_fy2025_q1_10q"
+    },
+    {
+      "effective_at": "2024-11-20T00:00:00Z",
+      "event_id": "event_nvda_share_repurchase_progression",
+      "evidence_block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+      "rationale": "The third-quarter filing updates cumulative repurchases and reports $46.4 billion remaining under the authorization.",
+      "relation_id": "relation_nvda_2025_q3_progresses_2025_q2",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_nvidia_fy2025_q3_10q",
+      "target_document_id": "document_nvidia_fy2025_q2_10q"
+    },
+    {
+      "effective_at": "2025-02-26T00:00:00Z",
+      "event_id": "event_nvda_share_repurchase_progression",
+      "evidence_block_id": "block_document_nvidia_fy2025_10k_p0033_b0016",
+      "rationale": "The annual filing reports $34.0 billion repurchased in fiscal 2025 and $38.7 billion still authorized at fiscal year end.",
+      "relation_id": "relation_nvda_2025_10k_progresses_2025_q3",
+      "relation_type": "PROGRESSES",
+      "source_document_id": "document_nvidia_fy2025_10k",
+      "target_document_id": "document_nvidia_fy2025_q3_10q"
+    }
+  ],
+  "schema_version": "1.0",
+  "split_policy": "company_event_chain_isolated_v1"
+}

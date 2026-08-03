@@ -1,0 +1,1129 @@
+{
+  "annotation_policy_version": "stable-evidence-v1",
+  "case_count": 16,
+  "cases": [
+    {
+      "annotation_rationale": "Anchors the first Apple filing state using the exact authorization and utilization sentence.",
+      "case_id": "aapl_2023_authorization_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0027",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_2023_authorization_state"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 231,
+          "negative_id": "neg_aapl_2023_wrong_2024_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 21,
+          "page_number": 22,
+          "rationale": "The amounts are Apple’s later September 2024 state, not the requested 2023 state.",
+          "span": "As of September 28, 2024, the Company was authorized by the Board to purchase up to $110 billion of the Company’s\ncommon stock under a share repurchase program announced on May 2, 2024, of which $20.9 billion had been utilized.",
+          "start_char": 4
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What share repurchase authorization and utilized amount did Apple report as of September 30, 2023?",
+      "relevant_document_ids": [
+        "document_apple_2023_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Exact 2023 authorization ceiling and utilized amount.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2023_10k_p0021_b0028",
+          "document_id": "document_apple_2023_10k",
+          "end_char": 243,
+          "evidence_id": "ev_aapl_2023_authorization_state",
+          "page_index": 20,
+          "page_number": 21,
+          "relevance_grade": 3,
+          "span": "As of September 30, 2023, the Company was authorized by the Board of Directors to purchase up to $90 billion of the\nCompany’s common stock under a share repurchase program announced on May 4, 2023, of which $15.9 billion had been\nutilized.",
+          "start_char": 4
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "authorization",
+        "temporal"
+      ]
+    },
+    {
+      "annotation_rationale": "Captures the annual transition from the 2023 program state to the May 2024 authorization.",
+      "case_id": "aapl_2024_authorization_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2023_10k_p0021_b0028",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_2024_authorization_state"
+          ],
+          "document_id": "document_apple_2023_10k",
+          "end_char": 243,
+          "negative_id": "neg_aapl_2024_wrong_2023_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 20,
+          "page_number": 21,
+          "rationale": "The amounts belong to Apple’s September 2023 filing state.",
+          "span": "As of September 30, 2023, the Company was authorized by the Board of Directors to purchase up to $90 billion of the\nCompany’s common stock under a share repurchase program announced on May 4, 2023, of which $15.9 billion had been\nutilized.",
+          "start_char": 4
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What authorization ceiling and utilized amount did Apple disclose as of September 28, 2024?",
+      "relevant_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Exact 2024 authorization ceiling and utilized amount.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0027",
+          "document_id": "document_apple_2024_10k",
+          "end_char": 231,
+          "evidence_id": "ev_aapl_2024_authorization_state",
+          "page_index": 21,
+          "page_number": 22,
+          "relevance_grade": 3,
+          "span": "As of September 28, 2024, the Company was authorized by the Board to purchase up to $110 billion of the Company’s\ncommon stock under a share repurchase program announced on May 2, 2024, of which $20.9 billion had been utilized.",
+          "start_char": 4
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "authorization",
+        "temporal"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests a Chinese query against the exact English-source Q1 utilization state.",
+      "case_id": "aapl_2025_q1_utilization_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q2_10q_p0025_b0023",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_2025_q1_utilization_state"
+          ],
+          "document_id": "document_apple_2025_q2_10q",
+          "end_char": 404,
+          "negative_id": "neg_aapl_2025_q1_wrong_q2_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 24,
+          "page_number": 25,
+          "rationale": "The $69.2 billion utilization belongs to the later March 2025 state.",
+          "span": "of which $69.2 billion had been\nutilized. On May  1, 2025, the Company announced the Board of Directors had authorized an additional program to\nrepurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 200
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "截至 2024 年 12 月 28 日，苹果 1,100 亿美元回购计划已使用多少额度？",
+      "relevant_document_ids": [
+        "document_apple_2025_q1_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The Q1 filing states that $44.2 billion of the $110 billion program had been utilized.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q1_10q_p0023_b0026",
+          "document_id": "document_apple_2025_q1_10q",
+          "end_char": 243,
+          "evidence_id": "ev_aapl_2025_q1_utilization_state",
+          "page_index": 22,
+          "page_number": 23,
+          "relevance_grade": 3,
+          "span": "As of December 28, 2024, the Company was authorized by the Board of Directors to purchase up to $110 billion of the\nCompany’s common stock under a share repurchase program announced on May 2, 2024, of which $44.2 billion had been\nutilized.",
+          "start_char": 4
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "utilization",
+        "quarterly"
+      ]
+    },
+    {
+      "annotation_rationale": "Requires both the updated utilization and the additional program disclosed in the same source Block.",
+      "case_id": "aapl_2025_q2_program_update",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q1_10q_p0023_b0026",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_2025_q2_program_update"
+          ],
+          "document_id": "document_apple_2025_q1_10q",
+          "end_char": 243,
+          "negative_id": "neg_aapl_2025_q2_wrong_q1_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 22,
+          "page_number": 23,
+          "rationale": "The $44.2 billion amount is the prior Q1 utilization state and omits the May 2025 program.",
+          "span": "As of December 28, 2024, the Company was authorized by the Board of Directors to purchase up to $110 billion of the\nCompany’s common stock under a share repurchase program announced on May 2, 2024, of which $44.2 billion had been\nutilized.",
+          "start_char": 4
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "fact",
+      "question": "What did Apple report in Q2 2025 about utilization of the May 2024 program and the newly authorized May 2025 program?",
+      "relevant_document_ids": [
+        "document_apple_2025_q2_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The Q2 filing combines $69.2 billion utilized with the new $100 billion authorization.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q2_10q_p0025_b0023",
+          "document_id": "document_apple_2025_q2_10q",
+          "end_char": 404,
+          "evidence_id": "ev_aapl_2025_q2_program_update",
+          "page_index": 24,
+          "page_number": 25,
+          "relevance_grade": 3,
+          "span": "of which $69.2 billion had been\nutilized. On May  1, 2025, the Company announced the Board of Directors had authorized an additional program to\nrepurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 200
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "authorization",
+        "quarterly"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests temporal disambiguation between consecutive remaining-authorization snapshots.",
+      "case_id": "aapl_2025_q3_remaining_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q2_10q_p0020_b0008",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_2025_q3_remaining_state"
+          ],
+          "document_id": "document_apple_2025_q2_10q",
+          "end_char": 346,
+          "negative_id": "neg_aapl_2025_q3_wrong_q2_remaining",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $40.8 billion remaining amount is the earlier March 2025 state.",
+          "span": "remaining availability was $40.8 billion as of March 29, 2025. On May 1, 2025, the Company announced the Board of Directors\nhad authorized an additional program to repurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 122
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "amount",
+      "question": "截至 2025 年 6 月 28 日，苹果 2024 年 5 月回购计划剩余额度是多少，后续新增计划上限是多少？",
+      "relevant_document_ids": [
+        "document_apple_2025_q3_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The Q3 filing states $19.8 billion remaining and repeats the additional $100 billion program.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q3_10q_p0024_b0025",
+          "document_id": "document_apple_2025_q3_10q",
+          "end_char": 330,
+          "evidence_id": "ev_aapl_2025_q3_remaining_state",
+          "page_index": 23,
+          "page_number": 24,
+          "relevance_grade": 3,
+          "span": "of June  28, 2025, remaining availability under the May 2024 program was $19.8 billion. On May 1, 2025, the Company\nannounced an additional program to repurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 119
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "remaining_authorization",
+        "quarterly"
+      ]
+    },
+    {
+      "annotation_rationale": "Requires the annual filing’s completion-and-rollover state rather than the preceding quarterly snapshot.",
+      "case_id": "aapl_2025_annual_program_transition",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q3_10q_p0024_b0025",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_2025_annual_program_transition"
+          ],
+          "document_id": "document_apple_2025_q3_10q",
+          "end_char": 330,
+          "negative_id": "neg_aapl_2025_annual_wrong_q3_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 23,
+          "page_number": 24,
+          "rationale": "The Q3 span still reports $19.8 billion remaining and does not show completion or $221 million utilization.",
+          "span": "of June  28, 2025, remaining availability under the May 2024 program was $19.8 billion. On May 1, 2025, the Company\nannounced an additional program to repurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 119
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "explanation",
+      "question": "How did Apple describe the transition from the May 2024 repurchase program to the May 2025 program in its 2025 Form 10-K?",
+      "relevant_document_ids": [
+        "document_apple_2025_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The annual filing reports final use of the 2024 program and initial use of the 2025 program.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_10k_p0022_b0027",
+          "document_id": "document_apple_2025_10k",
+          "end_char": 429,
+          "evidence_id": "ev_aapl_2025_annual_program_transition",
+          "page_index": 21,
+          "page_number": 22,
+          "relevance_grade": 3,
+          "span": "During the fourth quarter of 2025, the Company utilized the final $19.8 billion under the May 2024 program. On May 1, 2025,\nthe Company announced an additional program to repurchase up to $100 billion of the Company’s common stock. As of\nSeptember 27, 2025, $221 million of the May 2025 program had been utilized.",
+          "start_char": 116
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "program_transition",
+        "annual"
+      ]
+    },
+    {
+      "annotation_rationale": "Requires two filing states from one isolated Apple event chain.",
+      "case_id": "aapl_q1_to_q2_utilization_progression",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2024_10k_p0022_b0027",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_q1_utilization_44_2",
+            "ev_aapl_q2_utilization_69_2"
+          ],
+          "document_id": "document_apple_2024_10k",
+          "end_char": 231,
+          "negative_id": "neg_aapl_q1_q2_wrong_2024_baseline",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 21,
+          "page_number": 22,
+          "rationale": "The $20.9 billion value is the September 2024 baseline, not either requested quarter.",
+          "span": "As of September 28, 2024, the Company was authorized by the Board to purchase up to $110 billion of the Company’s\ncommon stock under a share repurchase program announced on May 2, 2024, of which $20.9 billion had been utilized.",
+          "start_char": 4
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "comparison",
+      "question": "How did utilization of Apple’s May 2024 $110 billion repurchase program change from Q1 to Q2 2025?",
+      "relevant_document_ids": [
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q1 evidence for $44.2 billion utilized.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q1_10q_p0023_b0026",
+          "document_id": "document_apple_2025_q1_10q",
+          "end_char": 243,
+          "evidence_id": "ev_aapl_q1_utilization_44_2",
+          "page_index": 22,
+          "page_number": 23,
+          "relevance_grade": 2,
+          "span": "As of December 28, 2024, the Company was authorized by the Board of Directors to purchase up to $110 billion of the\nCompany’s common stock under a share repurchase program announced on May 2, 2024, of which $44.2 billion had been\nutilized.",
+          "start_char": 4
+        },
+        {
+          "annotation": "Q2 evidence for $69.2 billion utilized and the subsequent authorization.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q2_10q_p0025_b0023",
+          "document_id": "document_apple_2025_q2_10q",
+          "end_char": 404,
+          "evidence_id": "ev_aapl_q2_utilization_69_2",
+          "page_index": 24,
+          "page_number": 25,
+          "relevance_grade": 3,
+          "span": "of which $69.2 billion had been\nutilized. On May  1, 2025, the Company announced the Board of Directors had authorized an additional program to\nrepurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 200
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "comparison",
+        "temporal"
+      ]
+    },
+    {
+      "annotation_rationale": "Requires reading the Q3 remaining balance together with the annual completion state.",
+      "case_id": "aapl_q3_to_annual_completion_progression",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q2_10q_p0020_b0008",
+          "confusable_with_evidence_ids": [
+            "ev_aapl_q3_remaining_before_completion",
+            "ev_aapl_annual_completion_and_new_use"
+          ],
+          "document_id": "document_apple_2025_q2_10q",
+          "end_char": 346,
+          "negative_id": "neg_aapl_q3_annual_wrong_q2_remaining",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $40.8 billion remaining state predates both requested filings.",
+          "span": "remaining availability was $40.8 billion as of March 29, 2025. On May 1, 2025, the Company announced the Board of Directors\nhad authorized an additional program to repurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 122
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_aapl_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "AAPL"
+        ]
+      },
+      "query_type": "comparison",
+      "question": "What changed between Apple’s Q3 2025 filing and 2025 Form 10-K for the May 2024 and May 2025 repurchase programs?",
+      "relevant_document_ids": [
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q3 evidence for $19.8 billion remaining under the May 2024 program.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_q3_10q_p0024_b0025",
+          "document_id": "document_apple_2025_q3_10q",
+          "end_char": 330,
+          "evidence_id": "ev_aapl_q3_remaining_before_completion",
+          "page_index": 23,
+          "page_number": 24,
+          "relevance_grade": 2,
+          "span": "of June  28, 2025, remaining availability under the May 2024 program was $19.8 billion. On May 1, 2025, the Company\nannounced an additional program to repurchase up to $100 billion of the Company’s common stock.",
+          "start_char": 119
+        },
+        {
+          "annotation": "Annual evidence for completion and $221 million utilized under the May 2025 program.",
+          "artifact_id": null,
+          "block_id": "block_document_apple_2025_10k_p0022_b0027",
+          "document_id": "document_apple_2025_10k",
+          "end_char": 429,
+          "evidence_id": "ev_aapl_annual_completion_and_new_use",
+          "page_index": 21,
+          "page_number": 22,
+          "relevance_grade": 3,
+          "span": "During the fourth quarter of 2025, the Company utilized the final $19.8 billion under the May 2024 program. On May 1, 2025,\nthe Company announced an additional program to repurchase up to $100 billion of the Company’s common stock. As of\nSeptember 27, 2025, $221 million of the May 2025 program had been utilized.",
+          "start_char": 116
+        }
+      ],
+      "split": "development",
+      "tags": [
+        "share_repurchase",
+        "comparison",
+        "program_transition"
+      ]
+    },
+    {
+      "annotation_rationale": "First held-out NVIDIA state, labeled only after the Apple development boundary was frozen.",
+      "case_id": "nvda_2025_q1_repurchase_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_2025_q1_repurchase_state"
+          ],
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "end_char": 668,
+          "negative_id": "neg_nvda_2025_q1_wrong_q2_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $15.1 billion spend and $53.9 billion availability belong to NVIDIA’s later Q2 filing.",
+          "span": "During the second quarter and first half of fiscal year 2025, we repurchased 62.8 million and 162.1 million shares of our common stock for $7.0 billion and $15.1\nbillion, respectively. During the second quarter and first half of fiscal year 2024, we repurchased 75.5 million shares of our common stock for $3.3 billion. As of\nJuly 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $7.5 billion of our common stock. On August 26, 2024, our Board of\nDirectors approved an additional $50.0  billion to our share repurchase authorization, without expiration. As of August 26, 2024, a total of $53.9  billion was\navailable for repurchase.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What did NVIDIA report for first-quarter fiscal 2025 repurchases and remaining authorization as of April 28, 2024?",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q1_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Exact Q1 repurchase spend and $14.5 billion authorization state.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q1_10q_p0020_b0004",
+          "document_id": "document_nvidia_fy2025_q1_10q",
+          "end_char": 346,
+          "evidence_id": "ev_nvda_2025_q1_repurchase_state",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 3,
+          "span": "During the first quarter of fiscal year 2025, we repurchased 9.9 million shares of our common stock for $8.0 billion. We did not repurchase any shares during the\nfirst quarter of fiscal year 2024. As of April 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $14.5 billion additional shares of\nour common stock.",
+          "start_char": 0
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "authorization",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Combines Q2 activity and the August authorization state within one held-out source Block.",
+      "case_id": "nvda_2025_q2_repurchase_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q1_10q_p0020_b0004",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_2025_q2_repurchase_state"
+          ],
+          "document_id": "document_nvidia_fy2025_q1_10q",
+          "end_char": 346,
+          "negative_id": "neg_nvda_2025_q2_wrong_q1_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $8.0 billion and $14.5 billion values are NVIDIA’s earlier Q1 state.",
+          "span": "During the first quarter of fiscal year 2025, we repurchased 9.9 million shares of our common stock for $8.0 billion. We did not repurchase any shares during the\nfirst quarter of fiscal year 2024. As of April 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $14.5 billion additional shares of\nour common stock.",
+          "start_char": 0
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What repurchase activity and authorization availability did NVIDIA disclose in fiscal 2025 Q2?",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q2_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q2 evidence for first-half repurchases, the additional authorization, and $53.9 billion available.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "end_char": 668,
+          "evidence_id": "ev_nvda_2025_q2_repurchase_state",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 3,
+          "span": "During the second quarter and first half of fiscal year 2025, we repurchased 62.8 million and 162.1 million shares of our common stock for $7.0 billion and $15.1\nbillion, respectively. During the second quarter and first half of fiscal year 2024, we repurchased 75.5 million shares of our common stock for $3.3 billion. As of\nJuly 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $7.5 billion of our common stock. On August 26, 2024, our Board of\nDirectors approved an additional $50.0  billion to our share repurchase authorization, without expiration. As of August 26, 2024, a total of $53.9  billion was\navailable for repurchase.",
+          "start_char": 0
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "authorization",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Chinese held-out query against an English-source quarterly state without changing labels.",
+      "case_id": "nvda_2025_q3_repurchase_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_2025_q3_repurchase_state"
+          ],
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "end_char": 668,
+          "negative_id": "neg_nvda_2025_q3_wrong_q2_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $15.1 billion and $53.9 billion values belong to the prior Q2 state.",
+          "span": "During the second quarter and first half of fiscal year 2025, we repurchased 62.8 million and 162.1 million shares of our common stock for $7.0 billion and $15.1\nbillion, respectively. During the second quarter and first half of fiscal year 2024, we repurchased 75.5 million shares of our common stock for $3.3 billion. As of\nJuly 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $7.5 billion of our common stock. On August 26, 2024, our Board of\nDirectors approved an additional $50.0  billion to our share repurchase authorization, without expiration. As of August 26, 2024, a total of $53.9  billion was\navailable for repurchase.",
+          "start_char": 0
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "amount",
+      "question": "英伟达在 2025 财年第三季度披露的前九个月回购金额和截至 2024 年 10 月 27 日的可回购额度分别是多少？",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q3_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "The Q3 filing states $26.2 billion for the first nine months and $46.4 billion authorized.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q3_10q",
+          "end_char": 566,
+          "evidence_id": "ev_nvda_2025_q3_repurchase_state",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 3,
+          "span": "shares of our common stock for $26.2 billion and $7 billion during the first nine months, of fiscal years 2025 and 2024, respectively. On August 26, 2024, our\nBoard of Directors approved an additional $50 billion to our share repurchase authorization, without expiration. As of October 27, 2024, we were authorized,\nsubject to certain specifications, to repurchase up to $46.4 billion of our common stock.",
+          "start_char": 161
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "authorization",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Uses the annual endpoint of the NVIDIA held-out event chain.",
+      "case_id": "nvda_2025_annual_repurchase_state",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_2025_annual_repurchase_state"
+          ],
+          "document_id": "document_nvidia_fy2025_q3_10q",
+          "end_char": 566,
+          "negative_id": "neg_nvda_2025_annual_wrong_q3_state",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $26.2 billion and $46.4 billion amounts belong to the earlier Q3 filing.",
+          "span": "shares of our common stock for $26.2 billion and $7 billion during the first nine months, of fiscal years 2025 and 2024, respectively. On August 26, 2024, our\nBoard of Directors approved an additional $50 billion to our share repurchase authorization, without expiration. As of October 27, 2024, we were authorized,\nsubject to certain specifications, to repurchase up to $46.4 billion of our common stock.",
+          "start_char": 161
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "amount",
+      "question": "What fiscal 2025 repurchase amount and remaining authorization did NVIDIA report at January 26, 2025?",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Exact annual $34.0 billion repurchase amount and $38.7 billion authorization state.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_10k_p0033_b0016",
+          "document_id": "document_nvidia_fy2025_10k",
+          "end_char": 365,
+          "evidence_id": "ev_nvda_2025_annual_repurchase_state",
+          "page_index": 32,
+          "page_number": 33,
+          "relevance_grade": 3,
+          "span": "In fiscal year 2025, we\nrepurchased 310 million shares of our common stock for $34.0 billion. As of January  26, 2025, we were authorized, subject to certain specifications, to\nrepurchase up to $38.7 billion of our common stock.",
+          "start_char": 137
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "annual",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Requires two held-out quarterly sources while keeping all NVIDIA labels isolated from Apple development.",
+      "case_id": "nvda_q1_to_q2_authorization_progression",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_q1_authorization_14_5",
+            "ev_nvda_q2_availability_53_9"
+          ],
+          "document_id": "document_nvidia_fy2025_q3_10q",
+          "end_char": 566,
+          "negative_id": "neg_nvda_q1_q2_wrong_q3_authorization",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $46.4 billion state is from Q3, after both requested snapshots.",
+          "span": "As of October 27, 2024, we were authorized,\nsubject to certain specifications, to repurchase up to $46.4 billion of our common stock.",
+          "start_char": 433
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "comparison",
+      "question": "How did NVIDIA’s disclosed repurchase authorization change from fiscal 2025 Q1 to Q2?",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q1_10q",
+        "document_nvidia_fy2025_q2_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q1 evidence for $14.5 billion authorized.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q1_10q_p0020_b0004",
+          "document_id": "document_nvidia_fy2025_q1_10q",
+          "end_char": 346,
+          "evidence_id": "ev_nvda_q1_authorization_14_5",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 2,
+          "span": "As of April 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $14.5 billion additional shares of\nour common stock.",
+          "start_char": 197
+        },
+        {
+          "annotation": "Q2 evidence for $53.9 billion available after the additional authorization.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "end_char": 668,
+          "evidence_id": "ev_nvda_q2_availability_53_9",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 3,
+          "span": "As of August 26, 2024, a total of $53.9  billion was\navailable for repurchase.",
+          "start_char": 590
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "comparison",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Tests chronological comparison across adjacent held-out NVIDIA filings.",
+      "case_id": "nvda_q2_to_q3_authorization_progression",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q1_10q_p0020_b0004",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_q2_authorization_53_9",
+            "ev_nvda_q3_authorization_46_4"
+          ],
+          "document_id": "document_nvidia_fy2025_q1_10q",
+          "end_char": 346,
+          "negative_id": "neg_nvda_q2_q3_wrong_q1_authorization",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $14.5 billion authorization is the earlier Q1 state.",
+          "span": "As of April 28, 2024, we were authorized, subject to certain specifications, to repurchase up to $14.5 billion additional shares of\nour common stock.",
+          "start_char": 197
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "comparison",
+      "question": "How did NVIDIA’s available repurchase authorization move from Q2 to Q3 of fiscal 2025?",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q2_10q",
+        "document_nvidia_fy2025_q3_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q2 evidence for $53.9 billion available.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "end_char": 668,
+          "evidence_id": "ev_nvda_q2_authorization_53_9",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 2,
+          "span": "As of August 26, 2024, a total of $53.9  billion was\navailable for repurchase.",
+          "start_char": 590
+        },
+        {
+          "annotation": "Q3 evidence for $46.4 billion authorized.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q3_10q",
+          "end_char": 566,
+          "evidence_id": "ev_nvda_q3_authorization_46_4",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 3,
+          "span": "As of October 27, 2024, we were authorized,\nsubject to certain specifications, to repurchase up to $46.4 billion of our common stock.",
+          "start_char": 433
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "comparison",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Chinese held-out comparison across the final quarterly and annual NVIDIA snapshots.",
+      "case_id": "nvda_q3_to_annual_authorization_progression",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_q3_authorization_before_year_end",
+            "ev_nvda_annual_authorization_38_7"
+          ],
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "end_char": 668,
+          "negative_id": "neg_nvda_q3_annual_wrong_q2_authorization",
+          "negative_type": "same_metric_wrong_period",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The $53.9 billion availability is the earlier Q2 state.",
+          "span": "As of August 26, 2024, a total of $53.9  billion was\navailable for repurchase.",
+          "start_char": 590
+        }
+      ],
+      "language": "zh-CN",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "comparison",
+      "question": "从 2025 财年第三季度到年报，英伟达披露的剩余股票回购授权额度如何变化？",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q3_10q",
+        "document_nvidia_fy2025_10k"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q3 evidence for $46.4 billion authorized.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q3_10q",
+          "end_char": 566,
+          "evidence_id": "ev_nvda_q3_authorization_before_year_end",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 2,
+          "span": "As of October 27, 2024, we were authorized,\nsubject to certain specifications, to repurchase up to $46.4 billion of our common stock.",
+          "start_char": 433
+        },
+        {
+          "annotation": "Annual evidence for $38.7 billion authorized at year end.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_10k_p0033_b0016",
+          "document_id": "document_nvidia_fy2025_10k",
+          "end_char": 365,
+          "evidence_id": "ev_nvda_annual_authorization_38_7",
+          "page_index": 32,
+          "page_number": 33,
+          "relevance_grade": 3,
+          "span": "As of January  26, 2025, we were authorized, subject to certain specifications, to\nrepurchase up to $38.7 billion of our common stock.",
+          "start_char": 231
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "comparison",
+        "held_out"
+      ]
+    },
+    {
+      "annotation_rationale": "Uses a partial earlier statement as a scope-confusable held-out Hard Negative.",
+      "case_id": "nvda_repurchase_program_objective",
+      "expected_status": "ANSWERABLE",
+      "hard_negatives": [
+        {
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q1_10q_p0020_b0004",
+          "confusable_with_evidence_ids": [
+            "ev_nvda_repurchase_program_objective"
+          ],
+          "document_id": "document_nvidia_fy2025_q1_10q",
+          "end_char": 432,
+          "negative_id": "neg_nvda_objective_partial_q1",
+          "negative_type": "scope_confusion",
+          "page_index": 19,
+          "page_number": 20,
+          "rationale": "The Q1 sentence mentions dilution only and omits the Q3 liquidity constraint requested by the question.",
+          "span": "Our share repurchase program aims to offset dilution from shares issued to employees.",
+          "start_char": 347
+        }
+      ],
+      "language": "en",
+      "leakage_group": "event_nvda_share_repurchase_progression",
+      "near_duplicate_group": null,
+      "query_filters": {
+        "company_codes": [
+          "NVDA"
+        ]
+      },
+      "query_type": "explanation",
+      "question": "What objective and liquidity constraint did NVIDIA state for its share repurchase program in fiscal 2025 Q3?",
+      "relevant_document_ids": [
+        "document_nvidia_fy2025_q3_10q"
+      ],
+      "required_evidence": [
+        {
+          "annotation": "Q3 evidence states both dilution offset and adequate-liquidity objectives.",
+          "artifact_id": null,
+          "block_id": "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+          "document_id": "document_nvidia_fy2025_q3_10q",
+          "end_char": 724,
+          "evidence_id": "ev_nvda_repurchase_program_objective",
+          "page_index": 19,
+          "page_number": 20,
+          "relevance_grade": 3,
+          "span": "Our share repurchase program aims to offset dilution from shares issued\nto employees while maintaining adequate liquidity to meet our operating requirements.",
+          "start_char": 567
+        }
+      ],
+      "split": "held_out",
+      "tags": [
+        "share_repurchase",
+        "explanation",
+        "held_out"
+      ]
+    }
+  ],
+  "created_on": "2026-08-03",
+  "dataset_id": "temporal_repurchase_heldout_foundation",
+  "dataset_version": "temporal_repurchase_heldout_foundation_v1",
+  "hard_negative_count": 16,
+  "lifecycle": "FOUNDATION",
+  "limitations": [
+    "The Dataset contains two companies and two share-repurchase event chains; Apple is development and NVIDIA is held out.",
+    "Held-out NVIDIA labels are frozen for evaluation and must not tune prompts, ChunkConfig, retrieval weights, or model thresholds.",
+    "No adversarial split is claimed because a third isolated company or event chain is not yet present.",
+    "Production embedding candidates, hybrid retrieval, reranking, and generated-answer quality remain unevaluated."
+  ],
+  "production_candidate_selection_eligible": false,
+  "schema_version": "1.0",
+  "scope": "multi_document_temporal_corpus",
+  "smoke_case_ids": [
+    "aapl_2023_authorization_state",
+    "aapl_2024_authorization_state",
+    "aapl_2025_q1_utilization_state",
+    "aapl_2025_q2_program_update",
+    "aapl_2025_q3_remaining_state",
+    "aapl_2025_annual_program_transition",
+    "aapl_q1_to_q2_utilization_progression",
+    "aapl_q3_to_annual_completion_progression",
+    "nvda_2025_q1_repurchase_state",
+    "nvda_2025_q2_repurchase_state",
+    "nvda_2025_q3_repurchase_state",
+    "nvda_2025_annual_repurchase_state",
+    "nvda_q1_to_q2_authorization_progression",
+    "nvda_q2_to_q3_authorization_progression",
+    "nvda_q3_to_annual_authorization_progression",
+    "nvda_repurchase_program_objective"
+  ],
+  "source_documents": [
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "5a5d48b587d6c790f9fd0a5bc6d777a02b0c0d35d0cec8ff44234ea31b89494a",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2023_10k",
+      "document_ir_hash": "665b3a6b76448199eca921db564d854c116eac56991df5db872c15e3e95bb297",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "e36d41ed3a32874efba3e33dc89ef7e1329e32a26e91b453cb0e9b680288a783",
+      "title": "Apple Inc. 2023 Form 10-K"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "9a440aae0a9695f515fae36c80a2b41086aa4128330b669d6c3957f28f21d6be",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2024_10k",
+      "document_ir_hash": "27e3d34d154b73ab5e96bc19c35fb43fafceb1e6d3a518453d32469cc4e77d0d",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4",
+      "title": "Apple Inc. 2024 Form 10-K"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "bdd4e2d68297f5431eb2b11c7281aae7e09087e1bd232b128cbaa259a6015458",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_q1_10q",
+      "document_ir_hash": "c2fb367e3db3279a782c66532d4c16e0fb6d09eeb8a4cab3498587c462c3bac2",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "6b19dc26350b44c9dbd8c426116a17e0eff5e526729cbb80b523d0fd70c2ece5",
+      "title": "Apple Inc. 2025 Q1 Form 10-Q"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "2d750cbaa1120e93601a1d2f3c553f5afbfdc640a8e429ec470a5c46c07a7c1c",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_q2_10q",
+      "document_ir_hash": "0d17fc22e1b3a2a48fc0f3efd767add92dc98b05b850abd6309c3d96b0afa9c8",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "93a6a3b8b4587d02695b3aa30217e4185d27e65e4c652684b1c3748e50a2ff85",
+      "title": "Apple Inc. 2025 Q2 Form 10-Q"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "71eb7ac6b044801b4c544393821c0684b63e80304b9ef5088688bf0f8dcc1cdf",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_q3_10q",
+      "document_ir_hash": "460f303ac01f7c7dbe84c4f32cf6dae320d93dc0d6444f0bb39b31463d391e2e",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "0e581dbee4def6badde0a107e6562558c14b953bc224ce48693886679d52ea17",
+      "title": "Apple Inc. 2025 Q3 Form 10-Q"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "5270579166c4e01bf505d59e85f898b79ae86162210ab476ba0641af14915da8",
+      "company_code": "AAPL",
+      "document_id": "document_apple_2025_10k",
+      "document_ir_hash": "3416d0e5f5c58b746048c3ed731235bbccca8cd56ea59689e191814944cc4a4b",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "3eb270b22acb7d8d8e9c32a43dc221dec3345f8e4bca02755fdbc1ee16c823de",
+      "title": "Apple Inc. 2025 Form 10-K"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "3b8f91de1e1b47d75af950b9bbbdcb5dc1401b4f04930b66eab99daec0d8a64e",
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_q1_10q",
+      "document_ir_hash": "5cb5e7dfc9e2129dd532e950da179608b77de963b25d1fc34752c8d5197fadbe",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "4459a2a6dbbf8fc737aa869deffdceea95b5161ec7f261d1b444c00b927fee8b",
+      "title": "NVIDIA Corporation FY2025 Q1 Form 10-Q"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "1f4477c5f57fdd0c92f55ec34ac12afa37d2b325d22bb15ea1a8bfaf0d0cd616",
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_q2_10q",
+      "document_ir_hash": "85bb7d2ff46ba1c74602371d0810eba01255d34c6786b09d3052c3b6c8f8bf03",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "35d94221f0ed30f974b4fe6536fa54ff40945265d8b354b0ae17066c8856a861",
+      "title": "NVIDIA Corporation FY2025 Q2 Form 10-Q"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "7d2179cc967cc71ef08bc5352d3529d323e4cd57abca5a9768848974f78c34e9",
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_q3_10q",
+      "document_ir_hash": "a510a087e332b96f0cee58b20b84332dff9711d1dc2636b64f36c11b726b5dec",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "3ba345556252aea4b02c48ccba47baa3b3dab5abfd6e20ea978d00999ae7167f",
+      "title": "NVIDIA Corporation FY2025 Q3 Form 10-Q"
+    },
+    {
+      "chunk_config_fingerprint": "6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e",
+      "chunk_set_hash": "2346dbb42887bff6d8ea9d17775f8521830fb12ba65a1ff22badbd98109affcb",
+      "company_code": "NVDA",
+      "document_id": "document_nvidia_fy2025_10k",
+      "document_ir_hash": "a2110c5f21e3b37c261f951235b69de936c986b6e3a12b288ca004653d9aa872",
+      "parser_fingerprint": "e2898aa120915dfc70605018c2a1f2312ea5a3bfc5ba81e398b06169de57c4e5",
+      "source_hash": "b67bd67a64488a54886de001c788bc5059a965fc6ef5b4d8b71624951e13df8e",
+      "title": "NVIDIA Corporation FY2025 Form 10-K"
+    }
+  ],
+  "split_policy": "company_event_chain_isolated_v1",
+  "stable_evidence_labels": true
+}

@@ -6,12 +6,14 @@ from alphalens_core.documents import (
     DocumentObjectStore,
 )
 from alphalens_core.metadata import PackageMetadata
+from alphalens_core.temporal import TemporalCorpusManifest
 
 __all__ = [
     "DocumentManifest",
     "DocumentManifestCatalog",
     "DocumentObjectStore",
     "PackageMetadata",
+    "TemporalCorpusManifest",
     "__version__",
 ]
 

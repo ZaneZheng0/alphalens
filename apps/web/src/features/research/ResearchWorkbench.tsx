@@ -7,6 +7,7 @@ import {
   fetchDocumentIndex,
   fetchDocumentParse,
   fetchRetrievalEvalFoundation,
+  fetchTemporalCorpusFoundation,
   ResearchApiError,
   runFixtureResearch,
   SUPPORTED_RESEARCH_QUERY,
@@ -134,6 +135,8 @@ function AnswerPanel({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
 }
 
 function EvidencePanel() {
+  const [selectedTemporalCompany, setSelectedTemporalCompany] =
+    useState('AAPL')
   const selectedCitationId = useResearchWorkspaceStore(
     (state) => state.selectedCitationId,
   )
@@ -183,6 +186,15 @@ function EvidencePanel() {
     queryFn: fetchRetrievalEvalFoundation,
     enabled: parsedDocumentId !== null,
   })
+  const temporalCorpusQuery = useQuery({
+    queryKey: ['temporal-corpus-foundation'],
+    queryFn: fetchTemporalCorpusFoundation,
+    enabled: parsedDocumentId !== null,
+  })
+  const selectedTimeline =
+    temporalCorpusQuery.data?.timelines.find(
+      (timeline) => timeline.companyCode === selectedTemporalCompany,
+    ) ?? temporalCorpusQuery.data?.timelines.at(0)
 
   return (
     <aside className="evidence-panel" aria-labelledby="evidence-heading">
@@ -686,6 +698,182 @@ function EvidencePanel() {
             ) : null}
           </div>
 
+          <div
+            className="temporal-record"
+            data-status={
+              temporalCorpusQuery.isError
+                ? 'UNAVAILABLE'
+                : (temporalCorpusQuery.data?.status ?? 'PENDING')
+            }
+          >
+            <div className="temporal-record__heading">
+              <div>
+                <span>Temporal corpus</span>
+                <strong>
+                  {temporalCorpusQuery.isPending
+                    ? 'VERIFYING'
+                    : temporalCorpusQuery.isError
+                      ? 'UNAVAILABLE'
+                      : temporalCorpusQuery.data?.status}
+                </strong>
+              </div>
+              {temporalCorpusQuery.data ? (
+                <code>
+                  {temporalCorpusQuery.data.corpus.corpusVersion.replace(
+                    'temporal_repurchase_',
+                    '',
+                  )}
+                </code>
+              ) : null}
+            </div>
+
+            {temporalCorpusQuery.isError ? (
+              <p className="temporal-record__message">
+                Corpus、Batch Report 或 held-out Dataset
+                的身份无法验证；不会展示未校验的时间线。
+              </p>
+            ) : null}
+
+            {temporalCorpusQuery.data ? (
+              <>
+                <div className="temporal-ledger">
+                  <span>
+                    {temporalCorpusQuery.data.corpus.documentCount} filings
+                  </span>
+                  <span>
+                    {temporalCorpusQuery.data.corpus.companyCount} companies
+                  </span>
+                  <span>
+                    {temporalCorpusQuery.data.corpus.relationCount} edges
+                  </span>
+                  <strong>
+                    {
+                      temporalCorpusQuery.data.capabilityBoundary
+                        .modelSelectionStatus
+                    }
+                  </strong>
+                </div>
+
+                <dl className="temporal-split">
+                  <div>
+                    <dt>Development</dt>
+                    <dd>
+                      {
+                        temporalCorpusQuery.data.dataset
+                          .developmentCaseCount
+                      }{' '}
+                      cases
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Held-out</dt>
+                    <dd>
+                      {temporalCorpusQuery.data.dataset.heldOutCaseCount}{' '}
+                      cases
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Evidence</dt>
+                    <dd>
+                      {temporalCorpusQuery.data.dataset.evidenceCount}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div
+                  className="temporal-company-switch"
+                  aria-label="公司时间线"
+                >
+                  {temporalCorpusQuery.data.timelines.map((timeline) => (
+                    <button
+                      aria-label={`${timeline.companyCode} ${timeline.split}`}
+                      aria-pressed={
+                        selectedTimeline?.companyCode ===
+                        timeline.companyCode
+                      }
+                      key={timeline.companyCode}
+                      onClick={() => {
+                        setSelectedTemporalCompany(timeline.companyCode)
+                      }}
+                      type="button"
+                    >
+                      <span>{timeline.companyCode}</span>
+                      <small>{timeline.split}</small>
+                    </button>
+                  ))}
+                </div>
+
+                {selectedTimeline ? (
+                  <section
+                    className="temporal-chain"
+                    aria-label={`${selectedTimeline.companyCode} 回购事件时间线`}
+                  >
+                    <div className="temporal-chain__title">
+                      <div>
+                        <span>{selectedTimeline.companyName}</span>
+                        <strong>
+                          {selectedTimeline.events[0]?.status}
+                        </strong>
+                      </div>
+                      <code>
+                        {selectedTimeline.relations.length} PROGRESSES
+                      </code>
+                    </div>
+
+                    <ol>
+                      {selectedTimeline.documents.map(
+                        (document, index) => (
+                          <li key={document.documentId}>
+                            <i aria-hidden="true">
+                              {String(index + 1).padStart(2, '0')}
+                            </i>
+                            <div>
+                              <span>
+                                {document.reportPeriod ??
+                                  document.documentType}
+                              </span>
+                              <strong>{document.publishedDate}</strong>
+                              <small>
+                                {document.pageCount} pages ·{' '}
+                                {document.childCount} Children
+                              </small>
+                            </div>
+                            <em
+                              data-evidence={
+                                document.relationEvidenceBlockIds.length >
+                                0
+                              }
+                            >
+                              {document.relationEvidenceBlockIds.length >
+                              0
+                                ? 'EVIDENCE'
+                                : 'BASE'}
+                            </em>
+                          </li>
+                        ),
+                      )}
+                    </ol>
+                  </section>
+                ) : null}
+
+                <div className="temporal-contract">
+                  <span>company isolated</span>
+                  <span>event-chain isolated</span>
+                  <span>
+                    {
+                      temporalCorpusQuery.data.pipeline
+                        .chunkConfigVersion
+                    }
+                  </span>
+                </div>
+                <p className="temporal-record__disclosure">
+                  Corpus ready · Temporal RAG unavailable · adversarial
+                  split deferred · held-out labels are not tuning inputs
+                </p>
+              </>
+            ) : null}
+          </div>
+
           <div className="source-actions">
             {citationQuery.data.document.contentAvailable ? (
               <a
@@ -715,9 +903,9 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M6 已固定稳定 Evidence 标签、Hard Negative、检索指标与实验报告；
-            BGE-M3、Qwen3-Embedding、Hybrid Retrieval、Reranker、PDF.js
-            页面渲染和交互高亮仍未启用。
+            M7 已固定 10 份 filing、两条回购事件链、公司级 held-out
+            Split 与稳定 Evidence Dataset；BGE-M3、Qwen3-Embedding、
+            Hybrid Retrieval、Reranker、PDF.js 页面渲染和交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -728,14 +916,15 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M6</span>
+      <span className="empty-index">M7</span>
       <div>
         <h2>先固定评测边界，再讨论模型胜负。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
-          ChunkSet、Fixture Index，以及稳定 Evidence、Hard Negative 和
-          Lexical Baseline 审计状态。不会执行产品检索或模型调用。
+          ChunkSet、Fixture Index、稳定 Evidence/Hard Negative、Lexical
+          Baseline，以及 Apple / NVIDIA 公司隔离的 filing 时间线。不会执行
+          产品检索或模型调用。
         </p>
       </div>
     </section>
@@ -784,7 +973,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M6 / retrieval eval foundation</p>
+          <p className="eyebrow">M7 / temporal corpus foundation</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -792,8 +981,9 @@ export function ResearchWorkbench() {
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
             Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
-            固定证据链；20 条稳定 Evidence/Hard Negative 用于验证评测
-            管线，但候选 Embedding 尚未运行。
+            固定证据链；另有 10 份 Apple / NVIDIA filing、8 条
+            PROGRESSES 关系与公司级 held-out Dataset 用于验证时序语料
+            边界，但候选 Embedding 尚未运行。
           </p>
         </div>
 
@@ -811,13 +1001,16 @@ export function ResearchWorkbench() {
 
           <div className="query-actions">
             <div className="fixture-tags" aria-label="执行边界">
-              <span>1 document</span>
+              <span>10 immutable filings</span>
+              <span>2 companies</span>
+              <span>8 temporal edges</span>
+              <span>company held-out</span>
               <span>SHA-256 verified</span>
               <span>DocumentIR parsed</span>
               <span>Parent-Child chunked</span>
               <span>Fixture vectors</span>
               <span>Versioned ES index</span>
-              <span>20-case Eval</span>
+              <span>16-case temporal Eval</span>
               <span>Lexical smoke</span>
               <span>No retrieval</span>
               <span>No model</span>

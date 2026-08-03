@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     hybrid_retrieval_report_path: Path = Path(
         "data/eval/runs/hybrid-retrieval-foundation-v1.json"
     )
+    controlled_retrieval_config_path: Path = Path(
+        "configs/retrieval/controlled-online-retrieval-v1.json"
+    )
     reranker_selection_config_path: Path = Path(
         "configs/eval/reranker-selection-onnx-int8-v1.json"
     )
@@ -82,6 +85,7 @@ class Settings(BaseSettings):
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")
+    model_runtime_root: Path = Path("data/raw/model-runtime")
     minio_endpoint: str = "127.0.0.1:9000"
     minio_access_key: str = "alphalens"
     minio_secret_key: str = "change-me-now"

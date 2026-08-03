@@ -32,6 +32,10 @@ export type RerankerSelectionFoundationDetail =
   AlphaLensApiComponents['schemas']['RerankerSelectionFoundationDetail']
 export type RerankerDebugCaseDetail =
   AlphaLensApiComponents['schemas']['RerankerDebugCaseDetail']
+export type ControlledQueryRequest =
+  AlphaLensApiComponents['schemas']['ControlledQueryRequest']
+export type ControlledRetrievalResponse =
+  AlphaLensApiComponents['schemas']['ControlledRetrievalResponse']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -283,6 +287,26 @@ export async function fetchRerankerDebugCase(
 
   if (!result.data) {
     throw new ResearchApiError('指定的 Reranker Debug Case 无法重放。')
+  }
+
+  return result.data
+}
+
+export async function runControlledRetrieval(
+  request: ControlledQueryRequest,
+): Promise<ControlledRetrievalResponse> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.POST('/api/v1/retrieval/query', {
+    body: request,
+  })
+
+  if (!result.data) {
+    const detail = result.error?.detail
+    throw new ResearchApiError(
+      detail && 'message' in detail
+        ? detail.message
+        : '受控在线检索失败，请检查 Qwen Runtime 与 Elasticsearch。',
+    )
   }
 
   return result.data

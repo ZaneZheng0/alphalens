@@ -27,6 +27,7 @@ from alphalens_core.indexing import (
     ElasticsearchSearchIndexBackend,
     load_index_config,
 )
+from alphalens_core.retrieval import load_controlled_retrieval_config
 from fastapi import APIRouter, FastAPI
 
 from alphalens_api.corpora.router import create_corpus_router
@@ -56,7 +57,17 @@ from alphalens_api.rerankers.service import (
 )
 from alphalens_api.research.fixture import FixtureResearchService
 from alphalens_api.research.router import create_research_router
-from alphalens_api.retrieval.router import create_hybrid_retrieval_router
+from alphalens_api.retrieval.online_corpus import (
+    ArtifactOnlineCorpusProvider,
+)
+from alphalens_api.retrieval.online_runtime import LazyQwenQueryEmbedder
+from alphalens_api.retrieval.online_service import (
+    ControlledOnlineRetrievalService,
+)
+from alphalens_api.retrieval.router import (
+    create_controlled_retrieval_router,
+    create_hybrid_retrieval_router,
+)
 from alphalens_api.retrieval.service import HybridRetrievalAuditService
 from alphalens_api.schemas import HealthResponse
 from alphalens_api.settings import Settings, get_settings
@@ -270,6 +281,44 @@ def build_reranker_selection_service(
     )
 
 
+def build_controlled_online_retrieval_service(
+    settings: Settings,
+    *,
+    hybrid_verifier: HybridRetrievalAuditService,
+    reranker_verifier: RerankerSelectionAuditService,
+) -> ControlledOnlineRetrievalService:
+    config = load_controlled_retrieval_config(
+        settings.controlled_retrieval_config_path
+    )
+    index_config = load_index_config(settings.foundation_index_config_path)
+    return ControlledOnlineRetrievalService(
+        config=config,
+        corpus_provider=ArtifactOnlineCorpusProvider(
+            config=config,
+            corpus_path=settings.temporal_corpus_path,
+            batch_report_path=settings.temporal_batch_report_path,
+            manifest_catalog=DocumentManifestCatalog(
+                settings.manifest_directory
+            ),
+            chunk_set_store=build_chunk_set_store(settings),
+        ),
+        embedder=LazyQwenQueryEmbedder(
+            selection_config_path=settings.embedding_selection_config_path,
+            selection_report_path=settings.embedding_selection_report_path,
+            foundation_config_path=(
+                settings.foundation_embedding_config_path
+            ),
+            runtime_root=settings.model_runtime_root,
+        ),
+        search_backend=ElasticsearchSearchIndexBackend(
+            url=settings.elasticsearch_url,
+            request_timeout_seconds=index_config.request_timeout_seconds,
+        ),
+        hybrid_verifier=hybrid_verifier,
+        reranker_verifier=reranker_verifier,
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -321,6 +370,9 @@ def create_app(
     reranker_selection_service: (
         RerankerSelectionAuditService | None
     ) = None,
+    controlled_online_retrieval_service: (
+        ControlledOnlineRetrievalService | None
+    ) = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -364,6 +416,14 @@ def create_app(
         or build_reranker_selection_service(
             resolved_settings,
             resolved_hybrid_retrieval_service,
+        )
+    )
+    resolved_controlled_online_retrieval_service = (
+        controlled_online_retrieval_service
+        or build_controlled_online_retrieval_service(
+            resolved_settings,
+            hybrid_verifier=resolved_hybrid_retrieval_service,
+            reranker_verifier=resolved_reranker_selection_service,
         )
     )
     application = FastAPI(
@@ -418,6 +478,12 @@ def create_app(
     application.include_router(
         create_reranker_selection_router(
             resolved_reranker_selection_service
+        ),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_controlled_retrieval_router(
+            resolved_controlled_online_retrieval_service
         ),
         prefix=resolved_settings.api_prefix,
     )

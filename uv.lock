@@ -34,8 +34,12 @@ dependencies = [
     { name = "alphalens-core" },
     { name = "alphalens-eval" },
     { name = "fastapi" },
+    { name = "huggingface-hub" },
+    { name = "numpy" },
+    { name = "onnxruntime" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
+    { name = "transformers" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -45,8 +49,12 @@ requires-dist = [
     { name = "alphalens-core", editable = "packages/python/alphalens-core" },
     { name = "alphalens-eval", editable = "packages/python/alphalens-eval" },
     { name = "fastapi", specifier = ">=0.116.0" },
+    { name = "huggingface-hub", specifier = "==0.36.2" },
+    { name = "numpy", specifier = "==2.5.1" },
+    { name = "onnxruntime", specifier = "==1.28.0" },
     { name = "pydantic-settings", specifier = ">=2.10.0" },
     { name = "sqlalchemy", specifier = ">=2.0.41" },
+    { name = "transformers", specifier = "==4.57.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.35.0" },
 ]
 

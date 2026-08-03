@@ -26,7 +26,7 @@ export function ResearchPage() {
       <footer className="page-footer">
         <span>Public filing fixture</span>
         <span>No investment advice</span>
-        <span>M7 · temporal corpus foundation</span>
+        <span>M8 · embedding foundation selection</span>
       </footer>
     </main>
   )

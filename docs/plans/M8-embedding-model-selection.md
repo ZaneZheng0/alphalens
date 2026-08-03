@@ -1,6 +1,6 @@
 # M8 Plan: Pinned Embedding Candidate Selection
 
-- Status: Formal run complete; API/UI integration in progress
+- Status: Formal run, API/UI integration, and local verification complete; Draft PR CI pending
 - Date: 2026-08-03
 - Branch: `codex/m8-embedding-model-selection`
 - Base branch: `codex/m7-temporal-corpus-foundation`

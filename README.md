@@ -1,15 +1,15 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M7 Multi-Document Temporal Corpus Foundation**：在 M6 稳定 Evidence 与
-检索评测契约基础上，冻结 10 份 Apple / NVIDIA 官方 filing、两条股票回购事件
-链、8 条有真实 Evidence Block 的 `PROGRESSES` 关系、公司与事件链隔离的
-development / held-out Split，以及可幂等执行的批量
-acquire → parse → Parent-Child chunk 流程。
+**M8 Pinned Embedding Candidate Selection**：在不修改 M7 语料、Dataset、
+Prompt、阈值和 Tie Breaker 的前提下，用固定 Revision 的 BGE-M3 与
+Qwen3-Embedding-0.6B、dynamic-QInt8 ONNX CPU Profile 和完整 2,610 个
+Child 运行一次公司级 held-out 对比。Qwen 是唯一通过预注册门禁的候选，因此被
+记录为下一版索引的 Foundation Candidate。
 
-当前研究答案仍是固定问题 Fixture。**M7 只证明时序语料、关系、Split、标签与
-批处理基础已经可审计，不宣称已经实现 Temporal RAG、产品检索、候选模型选择、
-模型生成或完整 RAG**。
+当前研究答案仍是固定问题 Fixture。**M8 只完成可复算的候选模型选择，不代表
+当前 Elasticsearch Fixture Index 已切换到 Qwen，也不宣称已经实现产品检索、
+Temporal RAG、Reranker、最终测试、生产批准、模型生成或完整 RAG**。
 
 ## Source of truth
 
@@ -57,7 +57,11 @@ React Research Workbench
 → strict event, relation, chronology, and split-isolation validation
 → 16-case multi-document stable-evidence Dataset with company held-out cases
 → GET compact temporal corpus foundation state
-→ selected evidence folio with source, parse, chunk, index, Eval, and timeline cards
+→ pinned BGE-M3 / Qwen3 dynamic-QInt8 ONNX CPU evaluation
+→ pre-registered gate and deterministic foundation decision
+→ GET cross-validated embedding selection foundation state
+→ selected evidence folio with source, parse, chunk, index, Eval, timeline,
+  and candidate-comparison cards
 ```
 
 已经实现：
@@ -86,8 +90,8 @@ React Research Workbench
 - Canonical UTF-8 ChunkSet、稳定 Parent/Child ID 和幂等派生对象键；
 - 本地文件系统与 MinIO `ChunkSetStore` Adapter；
 - 文档 Context Units 状态 API；
-- BGE-M3 与 Qwen3-Embedding-0.6B 候选 Registry，最终选择状态明确为
-  `PENDING_HARD_NEGATIVE_EVAL`；
+- M5 Fixture Index 的历史候选 Registry 仍保留
+  `PENDING_HARD_NEGATIVE_EVAL`，避免把旧 Fixture Index 误报为 M8 结果；
 - Candidate Registry 已绑定 M6 Dataset ID、版本和指纹，但状态明确为
   `FOUNDATION_DEVELOPMENT_ONLY`、`selection_eligible = false`；
 - `deterministic-fixture-v1` 非语义 1,024 维 L2 归一化向量 Adapter；
@@ -124,11 +128,24 @@ React Research Workbench
 - 所有 M7 标签均通过真实 DocumentIR、当前 v2 Child coverage 和
   Hard-Negative 可独立排序校验；
 - Temporal Corpus Foundation API；
+- 固定 BGE-M3 / Qwen3-Embedding-0.6B 模型与 Tokenizer Revision；
+- ONNX Runtime `1.28.0`、CPUExecutionProvider、dynamic QInt8、AVX2、
+  1,024 维、batch 4 的预注册 Runtime Profile；
+- BGE `sentence_embedding` 与 Qwen `position_ids` + last-token pooling
+  Direct ONNX Adapter；
+- 2,610 个 Child 和 16 个 Query 的精确 Token 预检与零截断验证；
+- 每文档不可变 `.npy` Vector Cache、Runtime Manifest 与文件 Hash 校验；
+- Freeze Commit / clean worktree 门禁，以及只允许已提交配置的正式评测 CLI；
+- 同 Corpus Lexical Reference、Development / Held-out 指标、中文 Slice、
+  Hard Negative、Zero-Hit、门禁与 Tie Breaker 复算；
+- Qwen `FOUNDATION_SELECTED_FOR_INDEXING`，同时保持
+  `production_approved=false` 与 `retrieval_quality_claimable=false`；
+- Embedding Selection Foundation API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
 - 三栏 Research Workbench；
 - Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units、Index
-  Publication、Eval Foundation 与可切换公司时间线审计卡；
+  Publication、Eval Foundation、可切换公司时间线与候选对比审计卡；
 - 加载、错误、空状态和 Fixture 边界提示；
 - 桌面端与移动端响应式布局；
 - API、Worker、存储、前端交互和 Contract Drift 测试。
@@ -185,7 +202,7 @@ Token 数，也不是检索质量指标**。
 当前真实 Fixture 在 `deterministic-fixture-v1` 与 `elasticsearch-v1` 下已验证：
 
 ```text
-Candidate selection:       PENDING_HARD_NEGATIVE_EVAL
+Fixture registry snapshot: PENDING_HARD_NEGATIVE_EVAL
 Embedding config SHA-256:  902266753f4d3e354fe16631125ba01849ff0a9cd566cbe05ef4806c6d4ef2c1
 EmbeddingSet SHA-256:      ab0d1ba6b24edb87d9f4cf258e3462c2a2aa0931dca4e7a34161cfac036b69db
 EmbeddingSet bytes:        4,720,443
@@ -274,7 +291,7 @@ Hash, parser/config identity, relation Evidence Block, Gold span, page/character
 range, and current Child coverage was revalidated against the local canonical
 artifacts.
 
-M7 deliberately records:
+The immutable M7 snapshot deliberately records the pre-M8 state:
 
 ```text
 MODEL_SELECTION_NOT_RUN
@@ -286,23 +303,64 @@ productRetrievalAvailable = false
 NVIDIA held-out labels are frozen evaluation inputs. They must not be used to tune
 prompts, ChunkConfig, retrieval weights, thresholds, or candidate-selection policy.
 
-## Explicit M7 boundary
+## M8 pinned embedding selection
+
+M8 evaluates the exact deployment profiles that this repository can reproduce:
+
+```text
+Candidates:           BGE-M3 / Qwen3-Embedding-0.6B
+Runtime:              ONNX Runtime 1.28.0 / CPUExecutionProvider
+Quantization / ISA:   dynamic QInt8 / AVX2
+Dimensions / batch:   1,024 / 4
+Corpus:               10 filings / 2,610 Children
+Case split:           8 Apple development / 8 NVIDIA held_out
+Input truncations:    0
+```
+
+Formal result:
+
+| Candidate | Split | Recall@10 | MRR | NDCG@10 | HN outrank | Zero hit |
+|---|---|---:|---:|---:|---:|---:|
+| BGE-M3 | development | 0.937500 | 0.590774 | 0.671377 | 0.000000 | 0 |
+| BGE-M3 | held_out | 0.625000 | 0.179167 | 0.281817 | 0.000000 | 3 |
+| Qwen3-Embedding-0.6B | development | 0.750000 | 0.427083 | 0.476574 | 0.125000 | 2 |
+| Qwen3-Embedding-0.6B | held_out | 0.875000 | 0.625000 | 0.677109 | 0.125000 | 1 |
+
+```text
+Decision:                    FOUNDATION_SELECTED_FOR_INDEXING
+Selected candidate:          qwen3-embedding-0.6b
+Production approved:         false
+Retrieval quality claimable: false
+Final test available:        false
+Product retrieval available: false
+```
+
+The read-only
+`GET /api/v1/evaluations/embedding-selection/foundation` endpoint loads the frozen
+Config, M8 Report, Lexical Reference, M7 Dataset, and Corpus; recomputes every
+Candidate Case against stable Evidence labels; rejects company-filter, gate,
+decision, source, and fingerprint drift; and returns only a compact audit projection.
+
+Runtime throughput is one local CPU cache-build observation, not online latency,
+concurrency, GPU, or SLA evidence. The NVIDIA held-out set contains one company and
+eight cases, so this is one foundation-selection observation rather than an unbiased
+final test.
+
+## Explicit M8 boundary
 
 当前没有实现：
 
 - MinerU、OCR、Docling、VLM、Parser Router 或表格重建；
 - 页图、表格/图片 Artifact 物化；
-- 经过金融 Hard Negative Eval 选定并锁定 Revision 的生产 Embedding；
-- BGE-M3、Qwen3-Embedding、Torch、Transformers 或 GPU 推理运行时；
-- BGE-M3 或 Qwen3-Embedding 的 Revision/Tokenizer 锁定与实测对比；
+- 生产批准的 EmbeddingConfig 或由 Qwen 构建并发布的产品索引；
+- GPU/CUDA Profile，或 FP32/GPU 与 dynamic-QInt8 CPU 的等价性结论；
 - 第三家隔离公司或 Adversarial Dataset；
 - 真实 correction filing，以及 `CORRECTS`、`SUPERSEDES`、`CANCELS` 关系；
-- 精确生产模型 Tokenizer；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
 - 面向用户的 BM25、Dense、Hybrid Retrieval、RRF 或 Reranker；
 - As-Of 查询改写、时序过滤、关系扩展、Context Compiler 或 Temporal RAG；
-- 可用于生产模型选择或简历的 Recall、MRR、NDCG 质量结论；
-- 答案质量、Citation 质量或检索延迟结论；
+- 无偏 Final-Test、跨公司 Adversarial Eval 或生产质量结论；
+- 答案质量、Citation 质量、在线延迟、并发或 SLA 结论；
 - PostgreSQL 文档/摄入任务持久化；
 - Worker Job、队列或 SSE；
 - LLM 或其他模型调用；
@@ -520,7 +578,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M7 workbench
+## Run the M8 workbench
 
 API:
 
@@ -547,10 +605,12 @@ server-resolved evidence folio. When local acquisition, parsing, and chunking ha
 completed and M5 artifacts are available, the folio shows the immutable source record,
 exact DocumentIR parser contract, Parent-Child Context Units, gated Fixture Embedding,
 SmartCN/HNSW Mapping, indexed Child count, Alias state, stable Gold Dataset, lexical
-smoke metrics, language calibration, and candidate-selection boundary. The M7
-Temporal Corpus card additionally exposes the Apple/NVIDIA company-isolated split,
-filing timeline, `PROGRESSES` edges, relation Evidence markers, verified batch state,
-and the explicit no-model/no-Temporal-RAG boundary.
+smoke metrics, and language calibration. The M7 Temporal Corpus card exposes the
+Apple/NVIDIA company-isolated split, filing timeline, `PROGRESSES` edges, relation
+Evidence markers, and its frozen pre-M8 boundary. The M8 Selection Docket compares
+BGE and Qwen against the same held-out gate, including Recall/MRR/NDCG, Zero-Hit,
+Hard Negative, Chinese Recall, pinned revisions, runtime throughput, the selected
+foundation candidate, and explicit no-production/no-product-retrieval disclosures.
 
 ## Docker Compose and MinIO
 
@@ -591,6 +651,7 @@ GET  /api/v1/documents/{document_id}/parse
 GET  /api/v1/documents/{document_id}/chunks
 GET  /api/v1/documents/{document_id}/index
 GET  /api/v1/evaluations/retrieval/foundation
+GET  /api/v1/evaluations/embedding-selection/foundation
 GET  /api/v1/corpora/temporal/foundation
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
@@ -638,22 +699,19 @@ Or:
 
 ## Next milestone
 
-The next model-selection slice crosses an intentionally gated large-dependency
-boundary. It must not begin until Torch/Transformers/model-weight installation is
-explicitly approved:
+The next slice must consume the measured M8 decision without rewriting the held-out
+experiment:
 
 ```text
-explicitly approve the candidate-model runtime boundary
-→ pin BGE-M3 and Qwen3 model/tokenizer revisions
-→ freeze an experiment config against the unchanged M7 corpus
-→ tune only on Apple development cases
-→ compare once on frozen NVIDIA held-out cases
-→ publish Recall / MRR / NDCG and failure slices with non-claimable gates
-→ approve one production EmbeddingConfig only if the acceptance gate passes
-→ rebuild production EmbeddingSets and immutable physical indexes
+preserve the M8 Config, Report, Run ID, and freeze commit
+→ define a new Qwen foundation EmbeddingConfig and immutable index identity
+→ build versioned EmbeddingSets without mutating Fixture artifacts
+→ publish a separate Elasticsearch physical index behind verification gates
+→ keep product retrieval disabled until a retrieval API and its evaluation exist
+→ add a third isolated company before adversarial or final-test claims
 ```
 
 A third isolated company/event chain is still required before claiming an
 adversarial split. Product BM25/Dense/Hybrid Retrieval, RRF, reranking, Temporal RAG,
-and generated answers remain after measured model selection rather than being
-inferred from Fixture vectors or corpus readiness.
+and generated answers remain later milestones; foundation selection alone does not
+authorize them.

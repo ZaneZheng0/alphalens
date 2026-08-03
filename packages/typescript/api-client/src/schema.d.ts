@@ -200,6 +200,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/evaluations/embedding-selection/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Embedding Selection Foundation */
+        get: operations["get_embedding_selection_foundation_api_v1_evaluations_embedding_selection_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/corpora/temporal/foundation": {
         parameters: {
             query?: never;
@@ -651,6 +668,354 @@ export interface components {
              * @constant
              */
             semanticQualityEvaluated: false;
+        };
+        /**
+         * EmbeddingSelectionArtifactDetail
+         * @description Canonical M8 report and frozen experiment identities.
+         */
+        EmbeddingSelectionArtifactDetail: {
+            /** Reportid */
+            reportId: string;
+            /** Reportversion */
+            reportVersion: string;
+            /** Runid */
+            runId: string;
+            /** Reportfingerprint */
+            reportFingerprint: string;
+            /**
+             * Executedon
+             * Format: date
+             */
+            executedOn: string;
+            /** Experimentcommit */
+            experimentCommit: string;
+            /** Configversion */
+            configVersion: string;
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Lexicalreferencerunid */
+            lexicalReferenceRunId: string;
+        };
+        /**
+         * EmbeddingSelectionCandidateDetail
+         * @description Verified identity, metrics, gate, and runtime for one candidate.
+         */
+        EmbeddingSelectionCandidateDetail: {
+            /**
+             * Candidateid
+             * @enum {string}
+             */
+            candidateId: "bge-m3" | "qwen3-embedding-0.6b";
+            /** Modelid */
+            modelId: string;
+            /** Modelrevision */
+            modelRevision: string;
+            /** Tokenizerrevision */
+            tokenizerRevision: string;
+            /** Candidateconfigfingerprint */
+            candidateConfigFingerprint: string;
+            /** Runtimefingerprint */
+            runtimeFingerprint: string;
+            /**
+             * Pooling
+             * @enum {string}
+             */
+            pooling: "sentence_embedding" | "last_token";
+            /** Queryinstructionapplied */
+            queryInstructionApplied: boolean;
+            /**
+             * Runtimeidentityverified
+             * @constant
+             */
+            runtimeIdentityVerified: true;
+            development: components["schemas"]["RetrievalMetricDetail"];
+            heldOut: components["schemas"]["RetrievalMetricDetail"];
+            /** Heldoutchineserecallat10 */
+            heldOutChineseRecallAt10: number;
+            /**
+             * Gatestatus
+             * @enum {string}
+             */
+            gateStatus: "PASSED" | "FAILED";
+            /** Gatepassed */
+            gatePassed: boolean;
+            /** Gatefailurereasons */
+            gateFailureReasons: ("HELD_OUT_RECALL_AT_10_BELOW_MINIMUM" | "HELD_OUT_ZERO_HIT_CASES_ABOVE_MAXIMUM" | "HELD_OUT_HARD_NEGATIVE_OUTRANK_RATE_ABOVE_MAXIMUM" | "HELD_OUT_CHINESE_RECALL_AT_10_BELOW_MINIMUM" | "RUNTIME_IDENTITY_NOT_VERIFIED" | "INPUT_TRUNCATION_DETECTED")[];
+            /** Selectedforindexing */
+            selectedForIndexing: boolean;
+            observation: components["schemas"]["EmbeddingSelectionObservationDetail"];
+        };
+        /**
+         * EmbeddingSelectionCapabilityBoundaryDetail
+         * @description Machine-readable boundary between M8 evidence and product capability.
+         */
+        EmbeddingSelectionCapabilityBoundaryDetail: {
+            /**
+             * Foundationmodelselectioncompleted
+             * @constant
+             */
+            foundationModelSelectionCompleted: true;
+            /** Foundationindexingcandidateselected */
+            foundationIndexingCandidateSelected: boolean;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /**
+             * Retrievalqualityclaimable
+             * @constant
+             */
+            retrievalQualityClaimable: false;
+            /**
+             * Finaltestavailable
+             * @constant
+             */
+            finalTestAvailable: false;
+            /**
+             * Adversarialsplitavailable
+             * @constant
+             */
+            adversarialSplitAvailable: false;
+            /**
+             * Productretrievalavailable
+             * @constant
+             */
+            productRetrievalAvailable: false;
+            /**
+             * Rerankerevaluated
+             * @constant
+             */
+            rerankerEvaluated: false;
+            /**
+             * Onlinelatencymeasured
+             * @constant
+             */
+            onlineLatencyMeasured: false;
+            /**
+             * Runtimeobservationscope
+             * @constant
+             */
+            runtimeObservationScope: "single_local_cpu_cache_build";
+        };
+        /**
+         * EmbeddingSelectionDecisionDetail
+         * @description Derived foundation selection without a production approval claim.
+         */
+        EmbeddingSelectionDecisionDetail: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "FOUNDATION_SELECTED_FOR_INDEXING" | "NO_CANDIDATE_PASSED" | "TIED_NO_SELECTION";
+            /** Selectedcandidateid */
+            selectedCandidateId: string | null;
+            /** Passingcandidateids */
+            passingCandidateIds: string[];
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /**
+             * Retrievalqualityclaimable
+             * @constant
+             */
+            retrievalQualityClaimable: false;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
+         * EmbeddingSelectionFoundationDetail
+         * @description Compact cross-validated projection of the immutable M8 result.
+         */
+        EmbeddingSelectionFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "EMBEDDING_SELECTION_RECORDED";
+            artifact: components["schemas"]["EmbeddingSelectionArtifactDetail"];
+            source: components["schemas"]["EmbeddingSelectionSourceDetail"];
+            runtimeProfile: components["schemas"]["EmbeddingSelectionRuntimeProfileDetail"];
+            lexicalReference: components["schemas"]["EmbeddingSelectionLexicalReferenceDetail"];
+            /** Candidates */
+            candidates: components["schemas"]["EmbeddingSelectionCandidateDetail"][];
+            selectionPolicy: components["schemas"]["EmbeddingSelectionPolicyDetail"];
+            decision: components["schemas"]["EmbeddingSelectionDecisionDetail"];
+            capabilityBoundary: components["schemas"]["EmbeddingSelectionCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * EmbeddingSelectionLexicalReferenceDetail
+         * @description Same-corpus lexical reference that did not participate in selection.
+         */
+        EmbeddingSelectionLexicalReferenceDetail: {
+            /** Runid */
+            runId: string;
+            /**
+             * Adapter
+             * @constant
+             */
+            adapter: "lexical_bm25";
+            metrics: components["schemas"]["RetrievalMetricDetail"];
+            /**
+             * Productionretriever
+             * @constant
+             */
+            productionRetriever: false;
+            /**
+             * Semanticmodelused
+             * @constant
+             */
+            semanticModelUsed: false;
+            /**
+             * Candidategateparticipant
+             * @constant
+             */
+            candidateGateParticipant: false;
+        };
+        /**
+         * EmbeddingSelectionObservationDetail
+         * @description One local CPU cache-build observation, not an online SLA.
+         */
+        EmbeddingSelectionObservationDetail: {
+            /** Documentcount */
+            documentCount: number;
+            /** Childcount */
+            childCount: number;
+            /** Maximumdocumenttokens */
+            maximumDocumentTokens: number;
+            /** Maximumquerytokens */
+            maximumQueryTokens: number;
+            /**
+             * Truncatedinputcount
+             * @constant
+             */
+            truncatedInputCount: 0;
+            /** Embeddingseconds */
+            embeddingSeconds: number;
+            /** Queryembeddingseconds */
+            queryEmbeddingSeconds: number;
+            /** Retrievalseconds */
+            retrievalSeconds: number;
+            /** Contextspersecond */
+            contextsPerSecond: number;
+            /** Cachecreateddocumentcount */
+            cacheCreatedDocumentCount: number;
+            /** Cachereuseddocumentcount */
+            cacheReusedDocumentCount: number;
+        };
+        /**
+         * EmbeddingSelectionPolicyDetail
+         * @description Pre-registered held-out gate and deterministic tie breakers.
+         */
+        EmbeddingSelectionPolicyDetail: {
+            /**
+             * Primarymetric
+             * @constant
+             */
+            primaryMetric: "held_out_recall_at_10";
+            /** Tiebreakers */
+            tieBreakers: ("held_out_ndcg_at_10" | "held_out_mrr" | "held_out_recall_at_5" | "held_out_hard_negative_outrank_rate_ascending")[];
+            /** Minimumheldoutrecallat10 */
+            minimumHeldOutRecallAt10: number;
+            /** Maximumheldoutzerohitcasecount */
+            maximumHeldOutZeroHitCaseCount: number;
+            /** Maximumheldouthardnegativeoutrankrate */
+            maximumHeldOutHardNegativeOutrankRate: number;
+            /** Minimumheldoutzhrecallat10 */
+            minimumHeldOutZhRecallAt10: number;
+            /**
+             * Exacttieresult
+             * @constant
+             */
+            exactTieResult: "TIED_NO_SELECTION";
+        };
+        /**
+         * EmbeddingSelectionRuntimeProfileDetail
+         * @description Pre-registered deployment profile shared by both candidates.
+         */
+        EmbeddingSelectionRuntimeProfileDetail: {
+            /**
+             * Backend
+             * @constant
+             */
+            backend: "onnxruntime";
+            /**
+             * Executionprovider
+             * @constant
+             */
+            executionProvider: "CPUExecutionProvider";
+            /**
+             * Quantization
+             * @constant
+             */
+            quantization: "dynamic_qint8";
+            /**
+             * Targetisaprofile
+             * @constant
+             */
+            targetIsaProfile: "avx2";
+            /**
+             * Dimensions
+             * @constant
+             */
+            dimensions: 1024;
+            /**
+             * Maximuminputtokens
+             * @constant
+             */
+            maximumInputTokens: 1024;
+            /**
+             * Batchsize
+             * @constant
+             */
+            batchSize: 4;
+            /**
+             * Topk
+             * @constant
+             */
+            topK: 10;
+            /**
+             * Normalized
+             * @constant
+             */
+            normalized: true;
+        };
+        /**
+         * EmbeddingSelectionSourceDetail
+         * @description Frozen corpus and stable-Evidence Dataset boundary.
+         */
+        EmbeddingSelectionSourceDetail: {
+            /** Corpusid */
+            corpusId: string;
+            /** Corpusversion */
+            corpusVersion: string;
+            /** Corpusfingerprint */
+            corpusFingerprint: string;
+            /** Datasetid */
+            datasetId: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Datasetfingerprint */
+            datasetFingerprint: string;
+            /**
+             * Splitpolicy
+             * @constant
+             */
+            splitPolicy: "company_event_chain_isolated_v1";
+            /** Documentcount */
+            documentCount: number;
+            /** Childcount */
+            childCount: number;
+            /** Casecount */
+            caseCount: number;
+            /** Developmentcasecount */
+            developmentCaseCount: number;
+            /** Heldoutcasecount */
+            heldOutCaseCount: number;
         };
         /**
          * EvaluationCountDetail
@@ -1889,6 +2254,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetrievalEvalFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_embedding_selection_foundation_api_v1_evaluations_embedding_selection_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingSelectionFoundationDetail"];
                 };
             };
             /** @description Internal Server Error */

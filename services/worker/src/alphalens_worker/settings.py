@@ -34,6 +34,32 @@ class WorkerSettings(BaseSettings):
     temporal_batch_report_path: Path = Path(
         "data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
     )
+    embedding_selection_config_directory: Path = Path("configs/eval")
+    embedding_selection_config_file_name: str = (
+        "embedding-model-selection-onnx-int8-v1.json"
+    )
+    embedding_selection_runtime_root: Path = Path(
+        "data/raw/model-runtime"
+    )
+    embedding_selection_vector_cache_root: Path = Path(
+        "data/raw/model-vectors"
+    )
+    embedding_selection_dataset_path: Path = Path(
+        "data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
+    )
+    embedding_selection_corpus_file_name: str = (
+        "temporal-repurchase-foundation-v1.json"
+    )
+    embedding_selection_lexical_config_path: Path = Path(
+        "configs/eval/lexical-bm25-smoke-v1.json"
+    )
+    embedding_selection_lexical_report_path: Path = Path(
+        "data/eval/runs/temporal-repurchase-lexical-reference-v1.json"
+    )
+    embedding_selection_report_path: Path = Path(
+        "data/eval/runs/embedding-model-selection-foundation-v1.json"
+    )
+    embedding_selection_repository_root: Path = Path(".")
     embedding_candidate_registry_path: Path = Path(
         "configs/embedding/candidates-v1.json"
     )

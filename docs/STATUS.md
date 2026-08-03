@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M7 Multi-Document Temporal Corpus Foundation — complete
+> Current milestone: M8 Pinned Embedding Candidate Selection — freeze-ready
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -167,16 +167,37 @@
 | Production model selection | ⬜ | Large runtime remains unapproved; BGE-M3 and Qwen3-Embedding remain unrun |
 | GitHub Actions | ✅ | Draft PR run `30792942009` passed Frontend, Python, Contract drift, and Docker Compose |
 
+## M8 Pinned Embedding Candidate Selection
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen experiment config | ✅ | Canonical config fingerprint `bf96c431…86bc`; unchanged M7 corpus and Dataset |
+| Candidate revisions | ✅ | Exact BGE-M3 `5617a9f…` and Qwen3-Embedding-0.6B `97b0c61…` model/tokenizer commits |
+| Deployment profile | ✅ | ONNX Runtime `1.28.0`; CPUExecutionProvider; dynamic QInt8; AVX2; batch 4 |
+| Runtime dependency gate | ✅ | Exact versions checked at runtime; model-export dependencies remain an explicit Extra |
+| Quantized graph verification | ✅ | BGE 96/144 and Qwen 112/196 DynamicQuantizeLinear/MatMulInteger nodes |
+| Runtime fingerprints | ✅ | BGE `600c1087…f336`; Qwen `cc00e3ed…d67` |
+| Direct ONNX Adapters | ✅ | BGE `sentence_embedding`; Qwen `position_ids` + last-token pooling; L2 normalization |
+| Exact token preflight | ✅ | 2,610 Children and 16 queries; BGE max 727/41, Qwen max 958/67; zero truncation |
+| Resumable vector cache | ✅ | Immutable per-document `.npy`; runtime/config/ChunkSet/ordered Child IDs strongly bound |
+| Safe M8 CLI | ✅ | Filename-owned config; idempotent `prepare`; clean-freeze-gated `run` |
+| Selection policy | ✅ | Gate and tie breakers committed before formal metrics |
+| Freeze-ready quality gates | ✅ | Frontend 4 tests/build; Python 137 tests; Ruff/Pyright; M7 validator; Compose; API/Worker image |
+| Formal lexical reference | ⬜ | Must run only after the freeze commit |
+| Formal candidate metrics | ⬜ | No Recall/MRR/NDCG or winner has been produced |
+| Selection API and frontend | ⬜ | Implement only after the measured report exists |
+| Production approval | ⬜ | M8 can select only a non-production indexing foundation |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally incomplete after M7:
+The following PRD capabilities are intentionally incomplete during M8:
 
 | Capability | Status |
 |---|---|
 | Public-data ingestion | 🧪 Ten allowlisted documents through an explicit bounded CLI; no queue/job service |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
-| Embedding and vector indexing | 🧪 Deterministic non-semantic Fixture vectors and verified ES index only |
+| Embedding and vector indexing | 🧪 Two real candidate runtimes are prepared for Eval; product indexing still uses only the deterministic Fixture foundation |
 | Elasticsearch retrieval | ⬜ |
 | Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
 | Agent state machine and tools | ⬜ |
@@ -184,7 +205,7 @@ The following PRD capabilities are intentionally incomplete after M7:
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M6 lexical smoke plus M7 16-case company-held-out foundation; candidate models unrun |
+| Gold Dataset and RAG Eval | 🧪 M6 lexical smoke plus M7 company-held-out foundation; M8 formal candidate metrics remain unrun |
 
 ## M0 verification snapshot
 
@@ -565,21 +586,20 @@ Known M7 boundaries:
 
 ## Next milestone
 
-The next model-selection milestone requires explicit approval of the large runtime
-dependency boundary before implementation:
+M8 is ready for its pre-held-out freeze commit. No formal retrieval metric has been
+produced yet:
 
 ```text
-explicitly approve Torch / Transformers / candidate-model downloads
-→ pin BGE-M3 and Qwen3 model/tokenizer revisions
-→ freeze experiment configuration against the unchanged M7 corpus
-→ tune on Apple development only
-→ evaluate once on frozen NVIDIA held-out
-→ publish Recall / MRR / NDCG and failure slices
-→ approve one production EmbeddingConfig only if its gate passes
-→ rebuild production EmbeddingSets and immutable indexes
+commit the exact config, revisions, runtime, cache, metrics, gate, and CLI
+→ verify the clean commit is current Git HEAD
+→ generate the same-corpus lexical reference
+→ embed all 2,610 Children for both candidates with resumable caches
+→ evaluate Apple development and NVIDIA held_out once
+→ derive the decision only from the pre-registered gate and tie breakers
+→ publish the non-production report, API, and comparison UI
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
 Hybrid Retrieval, RRF, reranking, Temporal RAG, and retrieval-quality claims should
-follow the measured model-selection gate rather than using Fixture vectors or corpus
-readiness as a proxy.
+follow the measured model-selection result rather than using Fixture vectors,
+runtime readiness, or corpus readiness as a proxy.

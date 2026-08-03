@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 from alphalens_core.chunks import CHILD_CHUNK_ID_PATTERN, ChunkSet
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 _ENGLISH_MINIMAL_STOP_WORDS = frozenset(
     {
@@ -101,7 +101,7 @@ class RankedRetrievalResult(RetrievalModel):
     """One deterministic ranked Child result."""
 
     rank: int = Field(ge=1)
-    score: float = Field(gt=0)
+    score: float
     chunk_id: str = Field(pattern=CHILD_CHUNK_ID_PATTERN)
     parent_chunk_id: str
     document_id: str
@@ -110,6 +110,12 @@ class RankedRetrievalResult(RetrievalModel):
     section_path: tuple[str, ...] = Field(min_length=1)
     source_spans: tuple[RetrievedSourceSpan, ...] = Field(min_length=1)
     content_excerpt: str = Field(min_length=1, max_length=320)
+
+    @model_validator(mode="after")
+    def validate_score(self) -> "RankedRetrievalResult":
+        if not math.isfinite(self.score):
+            raise ValueError("retrieval score must be finite")
+        return self
 
 
 class _CorpusRecord:

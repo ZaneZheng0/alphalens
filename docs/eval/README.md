@@ -14,5 +14,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - company- and event-chain-isolated development/held-out Dataset;
   - exact artifact validation and explicit no-model boundary;
   - no retrieval run or quality metric is claimed.
-- M8 result record is intentionally absent until the pre-held-out freeze commit is
-  created and the one formal candidate-selection run completes.
+- `M8-pinned-embedding-selection.md`
+  - clean-commit, pinned ONNX CPU comparison;
+  - lexical reference plus Apple development and NVIDIA held-out metrics;
+  - pre-registered gate and Qwen foundation-selection decision;
+  - explicit non-production and no-final-test boundaries.

@@ -1,6 +1,6 @@
 # M8 Plan: Pinned Embedding Candidate Selection
 
-- Status: Freeze-ready; formal held-out run not executed
+- Status: Formal run complete; API/UI integration in progress
 - Date: 2026-08-03
 - Branch: `feature/m8-embedding-model-selection`
 - Base branch: `feature/m7-temporal-corpus-foundation`

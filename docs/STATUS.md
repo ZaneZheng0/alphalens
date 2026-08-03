@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M8 Pinned Embedding Candidate Selection — freeze-ready
+> Current milestone: M8 Pinned Embedding Candidate Selection — integration
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -183,10 +183,12 @@
 | Safe M8 CLI | ✅ | Filename-owned config; idempotent `prepare`; clean-freeze-gated `run` |
 | Selection policy | ✅ | Gate and tie breakers committed before formal metrics |
 | Freeze-ready quality gates | ✅ | Frontend 4 tests/build; Python 137 tests; Ruff/Pyright; M7 validator; Compose; API/Worker image |
-| Formal lexical reference | ⬜ | Must run only after the freeze commit |
-| Formal candidate metrics | ⬜ | No Recall/MRR/NDCG or winner has been produced |
-| Selection API and frontend | ⬜ | Implement only after the measured report exists |
-| Production approval | ⬜ | M8 can select only a non-production indexing foundation |
+| Formal lexical reference | ✅ | Recall@10 `0.718750`; MRR `0.396875`; NDCG@10 `0.459543`; reference only |
+| BGE held-out gate | ✅ | Failed: Recall@10 `0.625`; 3 zero-hit cases |
+| Qwen held-out gate | ✅ | Passed: Recall@10 `0.875`; MRR `0.625`; NDCG@10 `0.677109`; 1 zero-hit |
+| Foundation decision | ✅ | `qwen3-embedding-0.6b`; `FOUNDATION_SELECTED_FOR_INDEXING` |
+| Selection API and frontend | 🚧 | Measured report exists; compact audit projection is next |
+| Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
 
 ## Product capabilities
 
@@ -197,7 +199,7 @@ The following PRD capabilities are intentionally incomplete during M8:
 | Public-data ingestion | 🧪 Ten allowlisted documents through an explicit bounded CLI; no queue/job service |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
-| Embedding and vector indexing | 🧪 Two real candidate runtimes are prepared for Eval; product indexing still uses only the deterministic Fixture foundation |
+| Embedding and vector indexing | 🧪 Qwen is selected only as the next indexing foundation; product indexing still uses the deterministic Fixture foundation |
 | Elasticsearch retrieval | ⬜ |
 | Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
 | Agent state machine and tools | ⬜ |
@@ -205,7 +207,7 @@ The following PRD capabilities are intentionally incomplete during M8:
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M6 lexical smoke plus M7 company-held-out foundation; M8 formal candidate metrics remain unrun |
+| Gold Dataset and RAG Eval | 🧪 M8 has one measured company-held-out selection observation; no adversarial or final test |
 
 ## M0 verification snapshot
 
@@ -586,17 +588,15 @@ Known M7 boundaries:
 
 ## Next milestone
 
-M8 is ready for its pre-held-out freeze commit. No formal retrieval metric has been
-produced yet:
+M8 has completed its one formal model-selection run without retuning the frozen
+configuration:
 
 ```text
-commit the exact config, revisions, runtime, cache, metrics, gate, and CLI
-→ verify the clean commit is current Git HEAD
-→ generate the same-corpus lexical reference
-→ embed all 2,610 Children for both candidates with resumable caches
-→ evaluate Apple development and NVIDIA held_out once
-→ derive the decision only from the pre-registered gate and tie breakers
-→ publish the non-production report, API, and comparison UI
+preserve the immutable machine reports and freeze commit
+→ expose a compact cross-validated API projection
+→ add the frontend candidate-comparison and capability-boundary card
+→ run full local, Docker, browser, and CI verification
+→ use Qwen only for the next versioned indexing experiment
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.

@@ -647,6 +647,119 @@
           }
         }
       }
+    },
+    "/api/v1/evaluations/retrieval/hybrid/foundation": {
+      "get": {
+        "tags": [
+          "retrieval"
+        ],
+        "summary": "Get Foundation",
+        "operationId": "get_foundation_api_v1_evaluations_retrieval_hybrid_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HybridRetrievalFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/retrieval/debug/cases/{case_id}": {
+      "get": {
+        "tags": [
+          "retrieval"
+        ],
+        "summary": "Get Debug Case",
+        "operationId": "get_debug_case_api_v1_retrieval_debug_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalDebugCaseDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2472,6 +2585,612 @@
         "title": "HealthResponse",
         "description": "Health response shared by liveness and readiness endpoints."
       },
+      "HybridRetrievalArtifactDetail": {
+        "properties": {
+          "reportVersion": {
+            "type": "string",
+            "const": "hybrid_retrieval_foundation_v1",
+            "title": "Reportversion"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "executedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Executedon"
+          },
+          "experimentCommit": {
+            "type": "string",
+            "title": "Experimentcommit"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "hybrid-retrieval-foundation-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reportVersion",
+          "reportFingerprint",
+          "runId",
+          "executedOn",
+          "experimentCommit",
+          "configVersion",
+          "configFingerprint"
+        ],
+        "title": "HybridRetrievalArtifactDetail"
+      },
+      "HybridRetrievalCapabilityBoundaryDetail": {
+        "properties": {
+          "realIndexRetrievalEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Realindexretrievalevaluated"
+          },
+          "hybridRetrievalEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Hybridretrievalevaluated"
+          },
+          "rrfEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Rrfevaluated"
+          },
+          "debugReplayAvailable": {
+            "type": "boolean",
+            "const": true,
+            "title": "Debugreplayavailable"
+          },
+          "liveQueryApiAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Livequeryapiavailable"
+          },
+          "productRetrievalAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productretrievalavailable"
+          },
+          "answerPathEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answerpathenabled"
+          },
+          "rerankerEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rerankerevaluated"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "realIndexRetrievalEvaluated",
+          "hybridRetrievalEvaluated",
+          "rrfEvaluated",
+          "debugReplayAvailable",
+          "liveQueryApiAvailable",
+          "productRetrievalAvailable",
+          "answerPathEnabled",
+          "rerankerEvaluated",
+          "productionApproved",
+          "retrievalQualityClaimable"
+        ],
+        "title": "HybridRetrievalCapabilityBoundaryDetail"
+      },
+      "HybridRetrievalCaseSummaryDetail": {
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-CN"
+            ],
+            "title": "Language"
+          },
+          "queryType": {
+            "type": "string",
+            "enum": [
+              "amount",
+              "fact",
+              "explanation",
+              "location",
+              "comparison"
+            ],
+            "title": "Querytype"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "development",
+              "held_out"
+            ],
+            "title": "Split"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "rrfFirstRelevantRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrffirstrelevantrank"
+          },
+          "rrfFirstHardNegativeRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrffirsthardnegativerank"
+          },
+          "rrfFailureCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rrffailurecodes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caseId",
+          "question",
+          "language",
+          "queryType",
+          "split",
+          "companyCode",
+          "rrfFailureCodes"
+        ],
+        "title": "HybridRetrievalCaseSummaryDetail"
+      },
+      "HybridRetrievalDecisionDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "RRF_FOUNDATION_ACCEPTED_FOR_NEXT_STAGE",
+              "RRF_FOUNDATION_RECORDED_WITH_FAILURES"
+            ],
+            "title": "Status"
+          },
+          "recommendedStrategy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "rrf"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendedstrategy"
+          },
+          "rerankerNext": {
+            "type": "boolean",
+            "const": true,
+            "title": "Rerankernext"
+          },
+          "rationale": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "recommendedStrategy",
+          "rerankerNext",
+          "rationale"
+        ],
+        "title": "HybridRetrievalDecisionDetail"
+      },
+      "HybridRetrievalFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "HYBRID_RETRIEVAL_EVALUATED",
+            "title": "Status"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/HybridRetrievalArtifactDetail"
+          },
+          "source": {
+            "$ref": "#/components/schemas/HybridRetrievalSourceDetail"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/HybridRetrievalParameterDetail"
+          },
+          "strategies": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/HybridRetrievalStrategyDetail"
+              },
+              {
+                "$ref": "#/components/schemas/HybridRetrievalStrategyDetail"
+              },
+              {
+                "$ref": "#/components/schemas/HybridRetrievalStrategyDetail"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Strategies"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/HybridRetrievalGateDetail"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/HybridRetrievalDecisionDetail"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/HybridRetrievalObservationDetail"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/HybridRetrievalCaseSummaryDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Cases"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/HybridRetrievalCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "artifact",
+          "source",
+          "parameters",
+          "strategies",
+          "gate",
+          "decision",
+          "observation",
+          "cases",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "HybridRetrievalFoundationDetail"
+      },
+      "HybridRetrievalGateDetail": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "betterSingleLane": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense"
+            ],
+            "title": "Bettersinglelane"
+          },
+          "betterSingleLaneRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Bettersinglelanerecallat10"
+          },
+          "rrfHeldOutChineseRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Rrfheldoutchineserecallat10"
+          },
+          "failureReasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failurereasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed",
+          "betterSingleLane",
+          "betterSingleLaneRecallAt10",
+          "rrfHeldOutChineseRecallAt10",
+          "failureReasons"
+        ],
+        "title": "HybridRetrievalGateDetail"
+      },
+      "HybridRetrievalObservationDetail": {
+        "properties": {
+          "maximumQueryTokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Maximumquerytokens"
+          },
+          "truncatedQueryCount": {
+            "type": "integer",
+            "const": 0,
+            "title": "Truncatedquerycount"
+          },
+          "totalQueryEmbeddingSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Totalqueryembeddingseconds"
+          },
+          "totalBm25WallSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Totalbm25Wallseconds"
+          },
+          "totalDenseWallSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Totaldensewallseconds"
+          },
+          "totalFusionSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Totalfusionseconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "maximumQueryTokens",
+          "truncatedQueryCount",
+          "totalQueryEmbeddingSeconds",
+          "totalBm25WallSeconds",
+          "totalDenseWallSeconds",
+          "totalFusionSeconds"
+        ],
+        "title": "HybridRetrievalObservationDetail"
+      },
+      "HybridRetrievalParameterDetail": {
+        "properties": {
+          "bm25Fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Bm25Fields"
+          },
+          "bm25TopK": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Bm25Topk"
+          },
+          "denseTopK": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Densetopk"
+          },
+          "denseNumCandidates": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Densenumcandidates"
+          },
+          "denseDimensions": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Densedimensions"
+          },
+          "rrfRankConstant": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rrfrankconstant"
+          },
+          "rrfBm25Weight": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Rrfbm25Weight"
+          },
+          "rrfDenseWeight": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Rrfdenseweight"
+          },
+          "rrfTopK": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rrftopk"
+          },
+          "metadataFilterFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Metadatafilterfields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bm25Fields",
+          "bm25TopK",
+          "denseTopK",
+          "denseNumCandidates",
+          "denseDimensions",
+          "rrfRankConstant",
+          "rrfBm25Weight",
+          "rrfDenseWeight",
+          "rrfTopK",
+          "metadataFilterFields"
+        ],
+        "title": "HybridRetrievalParameterDetail"
+      },
+      "HybridRetrievalSourceDetail": {
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "title": "Datasetid"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "datasetFingerprint": {
+            "type": "string",
+            "title": "Datasetfingerprint"
+          },
+          "corpusId": {
+            "type": "string",
+            "title": "Corpusid"
+          },
+          "corpusVersion": {
+            "type": "string",
+            "title": "Corpusversion"
+          },
+          "corpusFingerprint": {
+            "type": "string",
+            "title": "Corpusfingerprint"
+          },
+          "splitPolicy": {
+            "type": "string",
+            "const": "company_event_chain_isolated_v1",
+            "title": "Splitpolicy"
+          },
+          "sourceDocumentCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Sourcedocumentcount"
+          },
+          "indexedChildCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Indexedchildcount"
+          },
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "developmentCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentcasecount"
+          },
+          "heldOutCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutcasecount"
+          },
+          "indexName": {
+            "type": "string",
+            "title": "Indexname"
+          },
+          "aliasName": {
+            "type": "string",
+            "title": "Aliasname"
+          },
+          "indexIdentity": {
+            "type": "string",
+            "title": "Indexidentity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasetId",
+          "datasetVersion",
+          "datasetFingerprint",
+          "corpusId",
+          "corpusVersion",
+          "corpusFingerprint",
+          "splitPolicy",
+          "sourceDocumentCount",
+          "indexedChildCount",
+          "caseCount",
+          "developmentCaseCount",
+          "heldOutCaseCount",
+          "indexName",
+          "aliasName",
+          "indexIdentity"
+        ],
+        "title": "HybridRetrievalSourceDetail"
+      },
+      "HybridRetrievalStrategyDetail": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense",
+              "rrf"
+            ],
+            "title": "Strategy"
+          },
+          "development": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "heldOut": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "heldOutChineseRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Heldoutchineserecallat10"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "development",
+          "heldOut",
+          "heldOutChineseRecallAt10"
+        ],
+        "title": "HybridRetrievalStrategyDetail"
+      },
       "IndexFoundationArtifactDetail": {
         "properties": {
           "embeddingManifestVersion": {
@@ -3259,6 +3978,441 @@
         ],
         "title": "ResearchTaskSnapshot",
         "description": "Completed task snapshot returned by the fixture service."
+      },
+      "RetrievalDebugCapabilityBoundaryDetail": {
+        "properties": {
+          "executionMode": {
+            "type": "string",
+            "const": "frozen_real_index_replay",
+            "title": "Executionmode"
+          },
+          "realIndexEvaluationRun": {
+            "type": "boolean",
+            "const": true,
+            "title": "Realindexevaluationrun"
+          },
+          "liveQueryExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Livequeryexecuted"
+          },
+          "modelLoadedInApi": {
+            "type": "boolean",
+            "const": false,
+            "title": "Modelloadedinapi"
+          },
+          "answerPathEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answerpathenabled"
+          },
+          "rerankerEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rerankerevaluated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "executionMode",
+          "realIndexEvaluationRun",
+          "liveQueryExecuted",
+          "modelLoadedInApi",
+          "answerPathEnabled",
+          "rerankerEvaluated"
+        ],
+        "title": "RetrievalDebugCapabilityBoundaryDetail"
+      },
+      "RetrievalDebugCaseDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "FROZEN_RETRIEVAL_REPLAY",
+            "title": "Status"
+          },
+          "reportRunId": {
+            "type": "string",
+            "title": "Reportrunid"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "indexAlias": {
+            "type": "string",
+            "title": "Indexalias"
+          },
+          "query": {
+            "$ref": "#/components/schemas/RetrievalDebugQueryDetail"
+          },
+          "queryTokenCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Querytokencount"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/RetrievalDebugTimingDetail"
+          },
+          "lanes": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/RetrievalDebugLaneDetail"
+              },
+              {
+                "$ref": "#/components/schemas/RetrievalDebugLaneDetail"
+              },
+              {
+                "$ref": "#/components/schemas/RetrievalDebugLaneDetail"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Lanes"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/RetrievalDebugCapabilityBoundaryDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reportRunId",
+          "reportFingerprint",
+          "indexAlias",
+          "query",
+          "queryTokenCount",
+          "timing",
+          "lanes",
+          "capabilityBoundary"
+        ],
+        "title": "RetrievalDebugCaseDetail"
+      },
+      "RetrievalDebugContributionDetail": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense"
+            ],
+            "title": "Source"
+          },
+          "sourceRank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sourcerank"
+          },
+          "sourceScore": {
+            "type": "number",
+            "title": "Sourcescore"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "contribution": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Contribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "sourceRank",
+          "sourceScore",
+          "weight",
+          "contribution"
+        ],
+        "title": "RetrievalDebugContributionDetail"
+      },
+      "RetrievalDebugLaneDetail": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense",
+              "rrf"
+            ],
+            "title": "Strategy"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievalDebugResultDetail"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "metrics",
+          "results"
+        ],
+        "title": "RetrievalDebugLaneDetail"
+      },
+      "RetrievalDebugQueryDetail": {
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "rawQuery": {
+            "type": "string",
+            "title": "Rawquery"
+          },
+          "normalizedQuery": {
+            "type": "string",
+            "title": "Normalizedquery"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-CN"
+            ],
+            "title": "Language"
+          },
+          "queryType": {
+            "type": "string",
+            "enum": [
+              "amount",
+              "fact",
+              "explanation",
+              "location",
+              "comparison"
+            ],
+            "title": "Querytype"
+          },
+          "companyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Companycodes"
+          },
+          "documentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documentids"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documenttypes"
+          },
+          "publishedFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedfrom"
+          },
+          "publishedTo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedto"
+          },
+          "route": {
+            "type": "string",
+            "const": "hybrid_retrieval_foundation",
+            "title": "Route"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caseId",
+          "rawQuery",
+          "normalizedQuery",
+          "language",
+          "queryType",
+          "companyCodes",
+          "documentIds",
+          "documentTypes",
+          "publishedFrom",
+          "publishedTo",
+          "route"
+        ],
+        "title": "RetrievalDebugQueryDetail"
+      },
+      "RetrievalDebugResultDetail": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "chunkId": {
+            "type": "string",
+            "title": "Chunkid"
+          },
+          "parentChunkId": {
+            "type": "string",
+            "title": "Parentchunkid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sectionpath"
+          },
+          "contentExcerpt": {
+            "type": "string",
+            "title": "Contentexcerpt"
+          },
+          "sourceSpans": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievalDebugSourceSpanDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sourcespans"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievalDebugContributionDetail"
+            },
+            "type": "array",
+            "title": "Contributions",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "score",
+          "chunkId",
+          "parentChunkId",
+          "documentId",
+          "companyCode",
+          "pageNumber",
+          "sectionPath",
+          "contentExcerpt",
+          "sourceSpans"
+        ],
+        "title": "RetrievalDebugResultDetail"
+      },
+      "RetrievalDebugSourceSpanDetail": {
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "title": "Blockid"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "startChar": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Startchar"
+          },
+          "endChar": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Endchar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blockId",
+          "pageIndex",
+          "pageNumber",
+          "startChar",
+          "endChar"
+        ],
+        "title": "RetrievalDebugSourceSpanDetail"
+      },
+      "RetrievalDebugTimingDetail": {
+        "properties": {
+          "queryEmbeddingMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Queryembeddingmilliseconds"
+          },
+          "bm25WallMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bm25Wallmilliseconds"
+          },
+          "bm25EngineMilliseconds": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Bm25Enginemilliseconds"
+          },
+          "denseWallMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Densewallmilliseconds"
+          },
+          "denseEngineMilliseconds": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Denseenginemilliseconds"
+          },
+          "fusionMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fusionmilliseconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "queryEmbeddingMilliseconds",
+          "bm25WallMilliseconds",
+          "bm25EngineMilliseconds",
+          "denseWallMilliseconds",
+          "denseEngineMilliseconds",
+          "fusionMilliseconds"
+        ],
+        "title": "RetrievalDebugTimingDetail"
       },
       "RetrievalEvalBaselineDetail": {
         "properties": {

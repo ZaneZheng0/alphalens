@@ -1,6 +1,6 @@
 # M10 Plan: Hybrid Retrieval Foundation
 
-- Status: In progress
+- Status: Complete
 - Date: 2026-08-03
 - Branch: `codex/m10-hybrid-retrieval-foundation`
 - Base branch: `codex/m9-qwen-index-foundation`
@@ -153,4 +153,3 @@ formal report requires the real M9 index and pinned local Qwen Runtime.
 - the Retrieval Observatory renders the measured result honestly;
 - frontend, Python, contract, Compose, live API, and browser checks pass;
 - README, STATUS, ADR, configuration docs, and Eval docs are updated.
-

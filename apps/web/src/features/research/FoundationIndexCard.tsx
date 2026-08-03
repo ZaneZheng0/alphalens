@@ -155,7 +155,7 @@ export function FoundationIndexCard({
             </div>
             <div>
               <span>Hybrid / RRF</span>
-              <strong>NOT ADDED</strong>
+              <strong>M10 SEPARATE</strong>
             </div>
             <div>
               <span>Production approval</span>
@@ -165,8 +165,9 @@ export function FoundationIndexCard({
 
           <p className="index-docket__disclosure">
             The selected model now owns a verified corpus index. This is an
-            indexing milestone—not proof of a product query path, reranker,
-            online latency, answer generation, or production quality.
+            indexing milestone. M10 evaluates the query path separately below;
+            neither milestone enables the fixed answer path, reranker, answer
+            generation, or production quality.
           </p>
         </>
       ) : null}

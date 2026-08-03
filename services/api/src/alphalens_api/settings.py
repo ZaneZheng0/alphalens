@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     foundation_index_report_path: Path = Path(
         "data/corpora/reports/qwen-corpus-index-foundation-v1.json"
     )
+    hybrid_retrieval_config_path: Path = Path(
+        "configs/retrieval/hybrid-retrieval-foundation-v1.json"
+    )
+    hybrid_retrieval_report_path: Path = Path(
+        "data/eval/runs/hybrid-retrieval-foundation-v1.json"
+    )
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

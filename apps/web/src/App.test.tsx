@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
@@ -763,6 +769,325 @@ const indexFoundation = {
   ],
 } as const
 
+const hybridMetric = {
+  caseCount: 8,
+  recallAt5: 0.75,
+  recallAt10: 0.875,
+  mrr: 0.703125,
+  ndcgAt10: 0.695469,
+  hardNegativeCaseCount: 8,
+  hardNegativeOutrankRate: 0.25,
+  zeroHitCaseCount: 1,
+  failureCaseCount: 3,
+} as const
+
+const hybridRetrievalFoundation = {
+  status: 'HYBRID_RETRIEVAL_EVALUATED',
+  artifact: {
+    reportVersion: 'hybrid_retrieval_foundation_v1',
+    reportFingerprint:
+      '19dfa4863fbd27e44429f3fe7c0c39df800cb684c0ea338befb1486339df759f',
+    runId:
+      '17865974c0a3f0176eef3ccdc9d190630a671efde4f06a10f776dc4e743382e2',
+    executedOn: '2026-08-03',
+    experimentCommit: '74d0c705db1e8c16909a0c96059e81798eba5b81',
+    configVersion: 'hybrid-retrieval-foundation-v1',
+    configFingerprint:
+      '7ca82b05dadfdcd7858f2d71c89157c8882e18a92986af68ed39ab7ac977751d',
+  },
+  source: {
+    datasetId: 'temporal_repurchase_heldout_foundation',
+    datasetVersion: 'temporal_repurchase_heldout_foundation_v1',
+    datasetFingerprint:
+      '3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d',
+    corpusId: 'temporal_repurchase_foundation',
+    corpusVersion: 'temporal_repurchase_foundation_v1',
+    corpusFingerprint:
+      '2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4',
+    splitPolicy: 'company_event_chain_isolated_v1',
+    sourceDocumentCount: 10,
+    indexedChildCount: 2610,
+    caseCount: 16,
+    developmentCaseCount: 8,
+    heldOutCaseCount: 8,
+    indexName: 'alphalens_filings_v002_ca866c030b4e',
+    aliasName: 'alphalens_filings_foundation_current',
+    indexIdentity:
+      'ca866c030b4ea595b1e09537f6d3ad47d8f76183123ee6ddf0d03be81d738a37',
+  },
+  parameters: {
+    bm25Fields: ['contextualized_content^2', 'content'],
+    bm25TopK: 30,
+    denseTopK: 30,
+    denseNumCandidates: 100,
+    denseDimensions: 1024,
+    rrfRankConstant: 60,
+    rrfBm25Weight: 1,
+    rrfDenseWeight: 1,
+    rrfTopK: 30,
+    metadataFilterFields: [
+      'company_code',
+      'document_id',
+      'document_type',
+      'published_date',
+    ],
+  },
+  strategies: [
+    {
+      strategy: 'bm25',
+      development: {
+        ...hybridMetric,
+        recallAt10: 0.75,
+        mrr: 0.54375,
+      },
+      heldOut: {
+        ...hybridMetric,
+        recallAt5: 0.6875,
+        recallAt10: 0.75,
+        mrr: 0.458333,
+        ndcgAt10: 0.470754,
+        hardNegativeOutrankRate: 0.375,
+        zeroHitCaseCount: 2,
+        failureCaseCount: 5,
+      },
+      heldOutChineseRecallAt10: 0.5,
+    },
+    {
+      strategy: 'dense',
+      development: {
+        ...hybridMetric,
+        recallAt10: 0.75,
+        mrr: 0.46875,
+      },
+      heldOut: {
+        ...hybridMetric,
+        mrr: 0.437829,
+        ndcgAt10: 0.54826,
+        hardNegativeOutrankRate: 0.375,
+        zeroHitCaseCount: 0,
+        failureCaseCount: 4,
+      },
+      heldOutChineseRecallAt10: 0.5,
+    },
+    {
+      strategy: 'rrf',
+      development: {
+        ...hybridMetric,
+        recallAt10: 0.875,
+        mrr: 0.422078,
+      },
+      heldOut: hybridMetric,
+      heldOutChineseRecallAt10: 0.5,
+    },
+  ],
+  gate: {
+    passed: true,
+    betterSingleLane: 'dense',
+    betterSingleLaneRecallAt10: 0.875,
+    rrfHeldOutChineseRecallAt10: 0.5,
+    failureReasons: [],
+  },
+  decision: {
+    status: 'RRF_FOUNDATION_ACCEPTED_FOR_NEXT_STAGE',
+    recommendedStrategy: 'rrf',
+    rerankerNext: true,
+    rationale: ['RRF passed every pre-registered M10 held-out gate.'],
+  },
+  observation: {
+    maximumQueryTokens: 67,
+    truncatedQueryCount: 0,
+    totalQueryEmbeddingSeconds: 2.7,
+    totalBm25WallSeconds: 3.6,
+    totalDenseWallSeconds: 1.5,
+    totalFusionSeconds: 0.07,
+  },
+  cases: [
+    {
+      caseId: 'aapl_2024_authorization_state',
+      question: 'What share repurchase authorization did Apple disclose?',
+      language: 'en',
+      queryType: 'amount',
+      split: 'development',
+      companyCode: 'AAPL',
+      rrfFirstRelevantRank: 3,
+      rrfFirstHardNegativeRank: 8,
+      rrfFailureCodes: [],
+    },
+    {
+      caseId: 'nvda_2025_q2_repurchase_state',
+      question:
+        'What share repurchase authorization remained available to NVIDIA?',
+      language: 'en',
+      queryType: 'amount',
+      split: 'held_out',
+      companyCode: 'NVDA',
+      rrfFirstRelevantRank: 1,
+      rrfFirstHardNegativeRank: 9,
+      rrfFailureCodes: [],
+    },
+  ],
+  capabilityBoundary: {
+    realIndexRetrievalEvaluated: true,
+    hybridRetrievalEvaluated: true,
+    rrfEvaluated: true,
+    debugReplayAvailable: true,
+    liveQueryApiAvailable: false,
+    productRetrievalAvailable: false,
+    answerPathEnabled: false,
+    rerankerEvaluated: false,
+    productionApproved: false,
+    retrievalQualityClaimable: false,
+  },
+  limitations: [
+    'One company-held-out foundation observation; no final test.',
+  ],
+} as const
+
+const retrievalDebugCase = {
+  status: 'FROZEN_RETRIEVAL_REPLAY',
+  reportRunId:
+    '17865974c0a3f0176eef3ccdc9d190630a671efde4f06a10f776dc4e743382e2',
+  reportFingerprint:
+    '19dfa4863fbd27e44429f3fe7c0c39df800cb684c0ea338befb1486339df759f',
+  indexAlias: 'alphalens_filings_foundation_current',
+  query: {
+    caseId: 'nvda_2025_q2_repurchase_state',
+    rawQuery:
+      'What share repurchase authorization remained available to NVIDIA?',
+    normalizedQuery:
+      'What share repurchase authorization remained available to NVIDIA?',
+    language: 'en',
+    queryType: 'amount',
+    companyCodes: ['NVDA'],
+    documentIds: [],
+    documentTypes: [],
+    publishedFrom: null,
+    publishedTo: null,
+    route: 'hybrid_retrieval_foundation',
+  },
+  queryTokenCount: 23,
+  timing: {
+    queryEmbeddingMilliseconds: 158.3,
+    bm25WallMilliseconds: 94.2,
+    bm25EngineMilliseconds: 8,
+    denseWallMilliseconds: 61.4,
+    denseEngineMilliseconds: 5,
+    fusionMilliseconds: 1.2,
+  },
+  lanes: [
+    {
+      strategy: 'bm25',
+      metrics: { ...hybridMetric, caseCount: 1 },
+      results: [
+        {
+          rank: 1,
+          score: 12.3456,
+          chunkId: `chunk_${'1'.repeat(32)}`,
+          parentChunkId: `parent_${'2'.repeat(32)}`,
+          documentId: 'document_nvidia_fy2025_q2_10q',
+          companyCode: 'NVDA',
+          pageNumber: 30,
+          sectionPath: ['Share repurchase'],
+          contentExcerpt:
+            'NVIDIA disclosed the remaining authorization under its repurchase program.',
+          sourceSpans: [
+            {
+              blockId:
+                'block_document_nvidia_fy2025_q2_10q_p0030_b0001',
+              pageIndex: 29,
+              pageNumber: 30,
+              startChar: 0,
+              endChar: 80,
+            },
+          ],
+          contributions: [],
+        },
+      ],
+    },
+    {
+      strategy: 'dense',
+      metrics: { ...hybridMetric, caseCount: 1 },
+      results: [
+        {
+          rank: 1,
+          score: 0.8214,
+          chunkId: `chunk_${'1'.repeat(32)}`,
+          parentChunkId: `parent_${'2'.repeat(32)}`,
+          documentId: 'document_nvidia_fy2025_q2_10q',
+          companyCode: 'NVDA',
+          pageNumber: 30,
+          sectionPath: ['Share repurchase'],
+          contentExcerpt:
+            'NVIDIA disclosed the remaining authorization under its repurchase program.',
+          sourceSpans: [
+            {
+              blockId:
+                'block_document_nvidia_fy2025_q2_10q_p0030_b0001',
+              pageIndex: 29,
+              pageNumber: 30,
+              startChar: 0,
+              endChar: 80,
+            },
+          ],
+          contributions: [],
+        },
+      ],
+    },
+    {
+      strategy: 'rrf',
+      metrics: { ...hybridMetric, caseCount: 1 },
+      results: [
+        {
+          rank: 1,
+          score: 0.032786,
+          chunkId: `chunk_${'1'.repeat(32)}`,
+          parentChunkId: `parent_${'2'.repeat(32)}`,
+          documentId: 'document_nvidia_fy2025_q2_10q',
+          companyCode: 'NVDA',
+          pageNumber: 30,
+          sectionPath: ['Share repurchase'],
+          contentExcerpt:
+            'NVIDIA disclosed the remaining authorization under its repurchase program.',
+          sourceSpans: [
+            {
+              blockId:
+                'block_document_nvidia_fy2025_q2_10q_p0030_b0001',
+              pageIndex: 29,
+              pageNumber: 30,
+              startChar: 0,
+              endChar: 80,
+            },
+          ],
+          contributions: [
+            {
+              source: 'bm25',
+              sourceRank: 1,
+              sourceScore: 12.3456,
+              weight: 1,
+              contribution: 0.016393,
+            },
+            {
+              source: 'dense',
+              sourceRank: 1,
+              sourceScore: 0.8214,
+              weight: 1,
+              contribution: 0.016393,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  capabilityBoundary: {
+    executionMode: 'frozen_real_index_replay',
+    realIndexEvaluationRun: true,
+    liveQueryExecuted: false,
+    modelLoadedInApi: false,
+    answerPathEnabled: false,
+    rerankerEvaluated: false,
+  },
+} as const
+
 const document = {
   documentId: 'document_apple_2024_10k',
   companyCode: 'AAPL',
@@ -847,12 +1172,13 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M9 research workbench', () => {
+describe('AlphaLens M10 research workbench', () => {
   let rejectResearchRequest = false
   let rejectRetrievalEvalRequest = false
   let rejectTemporalCorpusRequest = false
   let rejectEmbeddingSelectionRequest = false
   let rejectIndexFoundationRequest = false
+  let rejectHybridRetrievalRequest = false
 
   beforeEach(() => {
     rejectResearchRequest = false
@@ -860,6 +1186,7 @@ describe('AlphaLens M9 research workbench', () => {
     rejectTemporalCorpusRequest = false
     rejectEmbeddingSelectionRequest = false
     rejectIndexFoundationRequest = false
+    rejectHybridRetrievalRequest = false
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -1023,6 +1350,37 @@ describe('AlphaLens M9 research workbench', () => {
             return Promise.resolve(jsonResponse(indexFoundation))
           }
 
+          if (
+            request.pathname ===
+            '/api/v1/evaluations/retrieval/hybrid/foundation'
+          ) {
+            if (rejectHybridRetrievalRequest) {
+              return Promise.resolve(
+                jsonResponse(
+                  {
+                    detail: {
+                      code: 'hybrid_retrieval_identity_drift',
+                      message:
+                        'M10 Dataset、Corpus、Index 或实验身份发生漂移。',
+                    },
+                  },
+                  500,
+                ),
+              )
+            }
+            return Promise.resolve(
+              jsonResponse(hybridRetrievalFoundation),
+            )
+          }
+
+          if (
+            request.pathname.startsWith(
+              '/api/v1/retrieval/debug/cases/',
+            )
+          ) {
+            return Promise.resolve(jsonResponse(retrievalDebugCase))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -1121,13 +1479,13 @@ describe('AlphaLens M9 research workbench', () => {
       }),
     ).toBeInTheDocument()
     expect(screen.getByText('62.5%')).toBeInTheDocument()
-    expect(screen.getByText('87.5%')).toBeInTheDocument()
+    expect(screen.getAllByText('87.5%').length).toBeGreaterThanOrEqual(3)
     expect(
       screen.getByText('Selected for indexing foundation'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('production approved: false'),
-    ).toBeInTheDocument()
+      screen.getAllByText('production approved: false').length,
+    ).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('final test unavailable')).toBeInTheDocument()
     expect(
       screen.getByText('product retrieval unavailable'),
@@ -1140,11 +1498,34 @@ describe('AlphaLens M9 research workbench', () => {
     ).toBeInTheDocument()
     expect(await screen.findByText('QWEN INDEXED')).toBeInTheDocument()
     expect(
-      screen.getByText('alphalens_filings_foundation_current'),
-    ).toBeInTheDocument()
+      screen.getAllByText('alphalens_filings_foundation_current').length,
+    ).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('2,610 exact count')).toBeInTheDocument()
     expect(screen.getByText('Product retrieval')).toBeInTheDocument()
     expect(screen.getByText('DISABLED')).toBeInTheDocument()
+
+    const observatory = await screen.findByRole('region', {
+      name: 'Hybrid retrieval observatory',
+    })
+    expect(
+      within(observatory).getByText('RRF GATE PASSED'),
+    ).toBeInTheDocument()
+    expect(
+      within(observatory).getAllByText('Application RRF').length,
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      within(observatory).getByRole('combobox', {
+        name: 'Retrieval Debug Case',
+      }),
+    ).toHaveValue('nvda_2025_q2_repurchase_state')
+    expect(
+      within(observatory).getByText(
+        /What share repurchase authorization remained available/,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(observatory).getByLabelText('RRF contributions'),
+    ).toBeInTheDocument()
   })
 
   it('explains the fixture boundary and restores the supported question', async () => {
@@ -1252,5 +1633,25 @@ describe('AlphaLens M9 research workbench', () => {
     expect(
       await screen.findByText('FOUNDATION_SELECTED_FOR_INDEXING'),
     ).toBeInTheDocument()
+  })
+
+  it('fails closed when the M10 Hybrid Retrieval report drifts', async () => {
+    rejectHybridRetrievalRequest = true
+    render(<App />)
+
+    const queryForm = screen.getByLabelText('研究问题').closest('form')
+    expect(queryForm).not.toBeNull()
+    fireEvent.submit(queryForm)
+
+    expect(
+      await screen.findByText('Hybrid retrieval report unavailable'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/不会展示 RRF 通过结论/),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('RRF GATE PASSED'),
+    ).not.toBeInTheDocument()
+    expect(await screen.findByText('QWEN INDEXED')).toBeInTheDocument()
   })
 })

@@ -1,0 +1,118 @@
+{
+  "boundaries": {
+    "adversarial_split_available": false,
+    "answer_path_enabled": false,
+    "arbitrary_query_api_available": false,
+    "context_compiler_available": false,
+    "final_test_available": false,
+    "frozen_m10_candidate_pool_only": true,
+    "product_retrieval_available": false,
+    "production_approved": false,
+    "retrieval_quality_claimable": false
+  },
+  "candidates": [
+    {
+      "architecture": "sequence_classification",
+      "candidate_id": "bge-reranker-v2-m3",
+      "model_id": "BAAI/bge-reranker-v2-m3",
+      "model_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "no_token_id": null,
+      "query_instruction": null,
+      "score_method": "single_logit_sigmoid",
+      "source_format": "transformers_onnx_export",
+      "tokenizer_fix_mistral_regex": true,
+      "tokenizer_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "yes_token_id": null
+    },
+    {
+      "architecture": "causal_lm_yes_no",
+      "candidate_id": "qwen3-reranker-0.6b",
+      "model_id": "Qwen/Qwen3-Reranker-0.6B",
+      "model_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "no_token_id": 2152,
+      "query_instruction": "Given a financial filing research question, judge whether the document contains evidence that directly answers the question.",
+      "score_method": "yes_no_logit_softmax",
+      "source_format": "transformers_onnx_export",
+      "tokenizer_fix_mistral_regex": true,
+      "tokenizer_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "yes_token_id": 9693
+    }
+  ],
+  "config_version": "reranker-selection-onnx-int8-v1",
+  "corpus": {
+    "corpus_fingerprint": "2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4",
+    "corpus_id": "temporal_repurchase_foundation",
+    "corpus_version": "temporal_repurchase_foundation_v1"
+  },
+  "dataset": {
+    "dataset_fingerprint": "3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d",
+    "dataset_id": "temporal_repurchase_heldout_foundation",
+    "dataset_version": "temporal_repurchase_heldout_foundation_v1"
+  },
+  "dependencies": {
+    "huggingface_hub": "0.36.2",
+    "numpy": "2.5.1",
+    "onnx": "1.22.0",
+    "onnxruntime": "1.28.0",
+    "optimum": "2.1.0",
+    "optimum_onnx": "0.1.0",
+    "sentence_transformers": "5.6.1",
+    "torch": "2.13.0",
+    "transformers": "4.57.6"
+  },
+  "hybrid": {
+    "baseline_held_out": {
+      "case_count": 8,
+      "failure_case_count": 3,
+      "hard_negative_case_count": 8,
+      "hard_negative_outrank_rate": 0.25,
+      "mrr": 0.703125,
+      "ndcg_at_10": 0.695469,
+      "recall_at_10": 0.875,
+      "recall_at_5": 0.75,
+      "zero_hit_case_count": 1
+    },
+    "candidate_pool_size": 30,
+    "candidate_pool_strategy": "rrf",
+    "config_fingerprint": "7ca82b05dadfdcd7858f2d71c89157c8882e18a92986af68ed39ab7ac977751d",
+    "config_version": "hybrid-retrieval-foundation-v1",
+    "report_fingerprint": "19dfa4863fbd27e44429f3fe7c0c39df800cb684c0ea338befb1486339df759f",
+    "report_version": "hybrid_retrieval_foundation_v1",
+    "run_id": "17865974c0a3f0176eef3ccdc9d190630a671efde4f06a10f776dc4e743382e2"
+  },
+  "purpose": "FOUNDATION_RERANKER_SELECTION",
+  "runtime": {
+    "backend": "onnxruntime",
+    "batch_size": 2,
+    "execution_provider": "CPUExecutionProvider",
+    "final_top_k": 10,
+    "inter_op_threads": 1,
+    "intra_op_threads": 8,
+    "length_bucketing": "ascending_exact_token_count",
+    "matmul_const_b_only": true,
+    "max_length": 1024,
+    "per_channel": false,
+    "quantization": "dynamic_qint8",
+    "reduce_range": false,
+    "rerank_top_k": 30,
+    "score_precision_decimals": 8,
+    "target_isa_profile": "avx2",
+    "tie_breaker": "reranker_score_desc_rrf_rank_asc_chunk_id_asc"
+  },
+  "schema_version": "1.0",
+  "selection_policy": {
+    "exact_tie_result": "TIED_NO_RERANKER_SELECTION",
+    "maximum_held_out_hard_negative_outrank_rate": 0.25,
+    "maximum_held_out_zero_hit_case_count": 1,
+    "minimum_held_out_zh_recall_at_10": 0.5,
+    "primary_metric": "held_out_ndcg_at_10",
+    "require_ndcg_at_10_gte_rrf_baseline": true,
+    "require_recall_at_10_gte_rrf_baseline": true,
+    "tie_breakers": [
+      "held_out_mrr",
+      "held_out_recall_at_5",
+      "held_out_hard_negative_outrank_rate_ascending",
+      "scoring_seconds_ascending"
+    ]
+  }
+}

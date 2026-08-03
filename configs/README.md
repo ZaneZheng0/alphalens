@@ -23,6 +23,9 @@ Current configuration:
 - `retrieval/hybrid-retrieval-foundation-v1.json`: frozen M10 SmartCN BM25,
   selected-Qwen HNSW, application-layer RRF, held-out gate, and Debug-replay
   boundaries.
+- `eval/reranker-selection-onnx-int8-v1.json`: frozen M11 BGE/Qwen
+  Cross-Encoder revisions, ONNX CPU dynamic-QInt8 Runtime, M10 RRF Top-30
+  candidate pool, score contracts, tie breakers, and non-regression gate.
 
 Changing parser, chunking, embedding, or indexing behavior requires a new version;
 do not silently edit a configuration while retaining the same cache or index

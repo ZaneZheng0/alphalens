@@ -25,3 +25,6 @@ Use this directory for multi-step implementation plans that outlive one Codex ta
 - `M10-hybrid-retrieval-foundation.md`: run real SmartCN BM25 and selected-Qwen
   Dense retrieval against the M9 Alias, fuse them with application-layer RRF, and
   expose a validated frozen Debug replay.
+- `M11-cross-encoder-reranker-foundation.md`: compare pinned BGE/Qwen
+  Cross-Encoders on the immutable M10 RRF Top-30 pool and select only through a
+  pre-registered non-regression gate.

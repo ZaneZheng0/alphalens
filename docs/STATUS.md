@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M10 Hybrid Retrieval Foundation — complete; Draft PR #10 open
+> Current milestone: M11 Cross-Encoder Reranker Foundation — in progress
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -235,6 +235,29 @@
 | Product answer path | ⬜ | Fixed M1 ResearchAnswer remains independent of M10 retrieval |
 | Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
 
+## M11 Cross-Encoder Reranker Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Pre-registered Config | ✅ | `reranker-selection-onnx-int8-v1`; fingerprint `fba8b37d…fb57` |
+| Frozen candidate pool | ✅ | Exactly the committed M10 RRF Top 30 for every one of 16 Cases |
+| BGE candidate | ✅ | `BAAI/bge-reranker-v2-m3` revision `953dc6f…d41e` |
+| Qwen candidate | ✅ | `Qwen/Qwen3-Reranker-0.6B` revision `e61197e…5473` |
+| Runtime profile | ✅ | ONNX Runtime `1.28.0`; CPUExecutionProvider; dynamic QInt8; AVX2; max 1,024; batch 2 |
+| BGE score contract | ✅ | Pair tokenizer → one classification Logit → sigmoid |
+| Qwen score contract | ✅ | Frozen finance instruction → selected final-position no/yes Logits → softmax |
+| Qwen graph reduction | ✅ | Full vocabulary output rewritten to `[batch, 2]` before quantization |
+| Exact pair preflight | ✅ | 960 candidate-model pairs; BGE max 659, Qwen max 988; zero over 1,024 |
+| BGE Runtime | ✅ | Local immutable Runtime fingerprint `8555888f…3723` |
+| Qwen Runtime | ✅ | Local immutable Runtime fingerprint `1912f2c0…c4cd` |
+| Deterministic rerank contract | ✅ | Score descending → source RRF rank ascending → Child ID ascending |
+| Stable report contracts | ✅ | Runtime, Case trace, split metrics, gate, decision, Run ID, and canonical bytes |
+| Unit verification | ✅ | Six new Eval/Worker tests; total Python suite 174 passed before freeze |
+| Formal held-out run | 🚧 | Requires the clean M11 freeze commit |
+| API and frontend | ⬜ | Added only after a valid formal report exists |
+| Product retrieval | ⬜ | Arbitrary query execution remains disabled |
+| Production approval | ⬜ | Final test and third-company adversarial split remain unavailable |
+
 ## Product capabilities
 
 The following PRD capabilities are intentionally incomplete after M10:
@@ -299,6 +322,7 @@ Verified locally on 2026-07-31:
 | Desktop browser interaction | Passed |
 | 390px responsive overflow check | Passed |
 | Browser console errors | None |
+| GitHub Actions run `30842157683` | Passed Frontend, Python, Contract drift, and Docker Compose |
 | GitHub Actions run `30617665673` | Passed (4 jobs) |
 
 Known M1 boundaries:

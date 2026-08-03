@@ -9,6 +9,9 @@ import {
 
 type OnlineLane = ControlledRetrievalResponse['lanes'][number]
 type OnlineResult = OnlineLane['results'][number]
+type TemporalResolution = NonNullable<
+  ControlledRetrievalResponse['temporalResolution']
+>
 
 const QUERY_SAMPLES = [
   {
@@ -211,6 +214,141 @@ function ContextInspector({
   )
 }
 
+function TemporalAsOfInspector({
+  resolution,
+}: {
+  resolution: TemporalResolution
+}) {
+  return (
+    <section
+      className="temporal-asof"
+      aria-label="Temporal As-Of Inspector"
+    >
+      <header className="temporal-asof__heading">
+        <div>
+          <span>M13 / Temporal Service</span>
+          <strong>
+            {resolution.mode} · {resolution.eventStatus}
+          </strong>
+        </div>
+        <code>{resolution.fingerprint.slice(0, 12)}</code>
+      </header>
+
+      <div className="temporal-asof__ledger">
+        <div>
+          <span>Effective As-Of</span>
+          <strong>{resolution.effectiveAsOf}</strong>
+          <code>{resolution.asOfSource}</code>
+        </div>
+        <div>
+          <span>Current</span>
+          <strong>{resolution.currentDocumentId}</strong>
+          <code>latest eligible observation</code>
+        </div>
+        <div>
+          <span>Prior</span>
+          <strong>{resolution.priorDocumentId ?? 'none'}</strong>
+          <code>
+            {resolution.mode === 'PROGRESSION_COMPARE'
+              ? 'comparison candidate'
+              : 'audit only'}
+          </code>
+        </div>
+        <div>
+          <span>Hard retrieval scope</span>
+          <strong>
+            {resolution.retrievalDocumentIds.length}{' '}
+            {resolution.retrievalDocumentIds.length === 1
+              ? 'filing'
+              : 'filings'}
+          </strong>
+          <code>
+            {resolution.excludedFutureDocumentIds.length} future excluded
+          </code>
+        </div>
+      </div>
+
+      <div className="temporal-asof__timeline">
+        <div className="temporal-asof__section-title">
+          <span>As-Of availability timeline</span>
+          <strong>{resolution.documentStates.length} immutable filings</strong>
+        </div>
+        <ol>
+          {resolution.documentStates.map((document, index) => (
+            <li
+              data-role={document.role}
+              key={document.documentId}
+            >
+              <i>{String(index + 1).padStart(2, '0')}</i>
+              <div>
+                <span>
+                  {document.reportPeriod ?? document.documentType}
+                </span>
+                <strong>{document.publishedDate}</strong>
+                <code>{document.documentId}</code>
+              </div>
+              <em>{document.role}</em>
+              <small>
+                {document.availability}
+                {document.selectedForRetrieval ? ' · RETRIEVED' : ''}
+              </small>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="temporal-asof__relations">
+        <div className="temporal-asof__section-title">
+          <span>Evidence-backed progression path</span>
+          <strong>
+            {resolution.progressionEdges.length} PROGRESSES edges
+          </strong>
+        </div>
+        {resolution.progressionEdges.length === 0 ? (
+          <p className="temporal-asof__empty">
+            The current observation is the first available filing.
+          </p>
+        ) : (
+          <ol>
+            {resolution.progressionEdges.map((edge, index) => (
+              <li key={edge.relationId}>
+                <header>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <strong>
+                    {edge.targetPublishedDate} →{' '}
+                    {edge.sourcePublishedDate}
+                  </strong>
+                  <em>{edge.relationType}</em>
+                </header>
+                <p>{edge.rationale}</p>
+                <div>
+                  <code>{edge.evidenceBlockId}</code>
+                  <span>PDF {edge.evidencePageNumber}</span>
+                  <span>{edge.evidenceChunkIds.length} covering Child</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+
+      <div className="temporal-asof__boundaries">
+        <span>correction: false</span>
+        <span>supersession: false</span>
+        <span>cancellation: false</span>
+        <span>conflict resolution: false</span>
+        <strong>PROGRESSES ≠ SUPERSEDED</strong>
+      </div>
+
+      <div className="temporal-asof__assumptions">
+        {resolution.assumptions.map((assumption) => (
+          <p key={assumption}>{assumption}</p>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function OnlineExecutionResult({
   response,
 }: {
@@ -302,6 +440,12 @@ function OnlineExecutionResult({
             ))}
           </div>
 
+          {response.temporalResolution ? (
+            <TemporalAsOfInspector
+              resolution={response.temporalResolution}
+            />
+          ) : null}
+
           <div className="online-lanes">
             {response.lanes.map((lane) => (
               <OnlineResultLane key={lane.strategy} lane={lane} />
@@ -314,6 +458,10 @@ function OnlineExecutionResult({
 
       <div className="online-timing">
         <span>router {milliseconds(response.timing.routerMilliseconds)}</span>
+        <span>
+          temporal{' '}
+          {milliseconds(response.timing.temporalResolutionMilliseconds)}
+        </span>
         <span>
           embed {milliseconds(response.timing.queryEmbeddingMilliseconds)}
         </span>
@@ -372,16 +520,17 @@ export function ControlledRetrievalWorkbench() {
     >
       <div className="controlled-retrieval__masthead">
         <div>
-          <p>M12 / controlled online retrieval</p>
+          <p>M13 / temporal As-Of resolution</p>
           <h1 id="controlled-retrieval-title">
-            先限制问题，
+            先确定当时能看到什么，
             <span>再让检索真正发生。</span>
           </h1>
           <p>
             Query Router 在任何模型加载前解析公司、Route、日期与
-            As-Of；通过边界后，API 才会懒加载固定版本的 Qwen ONNX，
-            对同一组硬过滤同时执行 SmartCN BM25 与 Dense HNSW，并用
-            RRF 组装 Parent/Neighbor ContextPack。
+            As-Of；Temporal Service 再沿证据化的 PROGRESSES
+            事件链确定当前与前一份 Filing、排除未来文档，然后 API
+            才会懒加载固定版本的 Qwen ONNX，执行 BM25、Dense、RRF
+            与 Parent/Neighbor ContextPack。
           </p>
         </div>
 
@@ -447,24 +596,30 @@ export function ControlledRetrievalWorkbench() {
         <i aria-hidden="true">→</i>
         <div>
           <span>02</span>
-          <strong>Hard filter</strong>
-          <small>company · filing · As-Of</small>
+          <strong>As-Of</strong>
+          <small>availability · PROGRESSES</small>
         </div>
         <i aria-hidden="true">→</i>
         <div>
           <span>03</span>
+          <strong>Hard filter</strong>
+          <small>current · prior · no future</small>
+        </div>
+        <i aria-hidden="true">→</i>
+        <div>
+          <span>04</span>
           <strong>Hybrid</strong>
           <small>BM25 + Qwen Dense</small>
         </div>
         <i aria-hidden="true">→</i>
         <div>
-          <span>04</span>
+          <span>05</span>
           <strong>RRF</strong>
           <small>reranker disabled</small>
         </div>
         <i aria-hidden="true">→</i>
         <div>
-          <span>05</span>
+          <span>06</span>
           <strong>ContextPack</strong>
           <small>Parent · Evidence · budget</small>
         </div>
@@ -474,10 +629,11 @@ export function ControlledRetrievalWorkbench() {
         <OnlineExecutionResult response={retrievalMutation.data} />
       ) : (
         <div className="controlled-retrieval__empty">
-          <span>LIVE PATH READY</span>
+          <span>TEMPORAL LIVE PATH READY</span>
           <p>
-            运行一个问题后，这里会展示 Query Router、硬过滤、三路排名、
-            RRF 贡献、Parent 扩展、Context Budget 与可引用 Evidence ID。
+            运行一个问题后，这里会展示 Query Router、As-Of
+            时间线、当前/前一版本、关系 Evidence、硬过滤、三路排名、
+            RRF 贡献、Parent 扩展与可引用 Evidence ID。
           </p>
         </div>
       )}

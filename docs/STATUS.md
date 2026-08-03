@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M12 Controlled Online Retrieval — completed; Temporal / As-Of relation resolution next
+> Current milestone: M13 Temporal / As-Of Resolution — completed; Single Agent + Typed Tools + SSE next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -292,9 +292,34 @@
 | Answer generation | ⬜ | M12 ends at a deterministic ContextPack and performs no answer-model call |
 | Production approval | ⬜ | Final test, third-company adversarial split, concurrency, and SLA evidence remain unavailable |
 
+## M13 Temporal / As-Of Resolution
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen M13 Config | ✅ | `temporal-as-of-resolution-v1`; fingerprint `270a792b…b9a` |
+| Immutable upstream gate | ✅ | M7 Corpus/Batch and M12 Controlled Retrieval identities are unchanged and cross-validated |
+| Cutoff resolution | ✅ | Explicit As-Of, explicit `publishedTo`, and deterministic request reference-date fallback |
+| Resolution modes | ✅ | `STATE_AS_OF`, `LATEST_STATE`, and `PROGRESSION_COMPARE` |
+| Availability timeline | ✅ | `CURRENT`, `PRIOR`, `HISTORICAL`, `FILTERED_OUT`, and `FUTURE` roles |
+| Current/prior policy | ✅ | Latest eligible Filing is current; progression queries add at most the prior eligible Filing |
+| Future leakage boundary | ✅ | Later Filing IDs cannot enter eligible, retrieval, or applied relation scope |
+| Evidence-backed path | ✅ | Every adjacent applied `PROGRESSES` edge resolves relation ID, source/target, Evidence Block, PDF page, covering Child IDs, and rationale |
+| Honest relation semantics | ✅ | `PROGRESSES` is not mapped to correction, supersession, cancellation, or conflict resolution |
+| Elasticsearch hard scope | ✅ | State/latest queries use current only; comparison queries use current plus prior |
+| No-document boundary | ✅ | Cutoff before first Filing returns clarification before embedding or search |
+| API and trace contract | ✅ | Response exposes Temporal Resolution, timing, capability boundary, and `TEMPORAL_AS_OF_RESOLVED` |
+| Temporal Inspector frontend | ✅ | Cutoff/source, current/prior, availability timeline, future exclusion, relation Evidence, and `PROGRESSES ≠ SUPERSEDED` |
+| Deterministic Eval Dataset | ✅ | 14 Cases: 9 Apple development, 5 NVIDIA held-out; Dataset fingerprint `a5987e80…88ef` |
+| Deterministic Eval result | ✅ | 14/14 passed; selection/scope/path/Evidence accuracy `1.0`; future leakage `0.0`; fixed-corpus contract only |
+| Local validator | ✅ | `scripts/validate_m13_temporal_asof.py` revalidates Corpus, Batch, Configs, immutable ChunkSets, Dataset, Report, and Run ID |
+| Full quality gates | ✅ | Frontend 12 tests/build; Python 207 tests; Ruff/Pyright; M7/M10/M11/M12/M13 Validators; OpenAPI/TypeScript byte-stable |
+| Compose and browser acceptance | ✅ | Rebuilt six-service stack; Apple/NVIDIA As-Of, no-document, 1280px/390px, no page overflow, and zero console logs verified |
+| Answer generation | ⬜ | M13 still ends at Temporal Resolution plus ContextPack |
+| Production approval | ⬜ | No third-company final test, generalized temporal-quality claim, concurrency, or SLA evidence |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally incomplete after M12:
+The following PRD capabilities remain intentionally incomplete after M13:
 
 | Capability | Status |
 |---|---|
@@ -303,13 +328,13 @@ The following PRD capabilities are intentionally incomplete after M12:
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
 | Embedding and vector indexing | ✅ Selected Qwen vectors are published in a verified corpus index |
 | Elasticsearch retrieval | ✅ Bounded AAPL/NVDA online BM25/Dense/RRF with server-owned provenance; no general-company or production approval |
-| Temporal/version RAG | 🧪 Absolute publication and As-Of hard filters only; no relation traversal, state reconciliation, or correction semantics |
+| Temporal/version RAG | ✅ Source-backed `PROGRESSES` chronology, current/prior scope, and future exclusion for the two frozen event chains; correction/supersession semantics remain unavailable |
 | Agent state machine and tools | ⬜ |
-| Context Compiler | ✅ Deterministic text Parent/neighbor ContextPack; no answer-model token budget or relation expansion |
+| Context Compiler | ✅ Deterministic text Parent/neighbor ContextPack with Temporal assumptions; no answer-model token budget |
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M11 adds measured company-held-out Cross-Encoder results; no third-company adversarial or final-test split |
+| Gold Dataset and RAG Eval | 🧪 M13 adds a 14-Case deterministic Temporal contract Eval; no third-company adversarial or final-test split |
 
 ## M0 verification snapshot
 
@@ -922,21 +947,71 @@ Known non-blocking observation:
 - Current Starlette/FastAPI TestClient emits a deprecation warning about the
   `httpx` compatibility path.
 
+## M13 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 12 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 207 tests passed |
+| M7/M10/M11/M12 Validators | Passed; all frozen upstream identities unchanged |
+| `uv run python scripts/validate_m13_temporal_asof.py` | Passed; Config, Corpus, Batch, immutable ChunkSets, Dataset, Report, Run ID, and 14 Cases validated |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| M13 Config fingerprint | `270a792b8865c620…371098b9a` |
+| M13 Dataset fingerprint | `a5987e8095edcd07…1064f1df88ef` |
+| M13 Report fingerprint | `92031f4fd0b3ebbd…4cb29a64bce1` |
+| M13 Run ID | `9918f2694c18ac36…55145473b7f6` |
+| Deterministic Eval | 14/14 passed; current/prior/eligible/retrieval/path/Evidence accuracy `1.0`; future leakage `0.0` |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 420` | Passed; all six services healthy |
+| Apple compare As-Of `2025-05-02` | Current Q2, prior Q1, two-document hard scope, two future excluded, three Evidence-backed edges |
+| NVIDIA compare As-Of `2024-08-28` | Current Q2, prior Q1, two-document hard scope, two future excluded, one Evidence-backed edge |
+| Apple state As-Of `2025-05-02` | Current Q2 only in retrieval; prior remains audit metadata |
+| Cutoff before first Filing | `CLARIFICATION_REQUIRED`; zero embedding, BM25, Dense, RRF, or ContextPack execution |
+| Browser desktop | 1280px; Temporal Inspector, six-node timeline, current/prior, future nodes, three relation Evidence cards; no page overflow |
+| Browser mobile | 390px viewport / 375px document; Temporal Inspector width `337.6px`; no page-level horizontal overflow |
+| Browser console warnings/errors | None |
+
+Observed API timings were individual local requests, not benchmark or SLA
+evidence. The first rebuilt Apple request included one-time Qwen Runtime loading
+(`~14.75s` total); warmed NVIDIA compare and Apple state requests were
+approximately `2.21s` and `1.56s`.
+
+Known M13 boundaries:
+
+- The event graph contains only AAPL and NVDA share-repurchase
+  `PROGRESSES` chains.
+- `PROGRESSES` means a later Filing reports a later observation; it does not
+  prove legal supersession or a field-level correction.
+- Correction, cancellation, conflict resolution, answer generation, Agent
+  tools, PDF.js interaction, and multimodal inference remain disabled.
+- The 14-Case result is a deterministic fixed-corpus contract acceptance set,
+  not generalized temporal-reasoning quality.
+- A third isolated company/event chain and untouched final-test split remain
+  required before unbiased claims.
+
 ## Next milestone
 
-The next milestone should turn the M12 publication-date boundary into an
-auditable Temporal / As-Of resolver without mutating M7-M12 identities:
+After M13 acceptance, the next milestone adds one bounded Agent runtime without
+mutating M7-M13 identities:
 
 ```text
-preserve M7-M12 identities
-→ resolve one supported event chain at a requested As-Of date
-→ distinguish available-before-cutoff from later evidence
-→ traverse only evidence-backed `PROGRESSES` relations
-→ construct prior/current state observations without inventing field changes
-→ expose relation provenance, unsupported semantics, and conflict states
-→ feed the resolved temporal evidence into the existing ContextPack
+preserve M7-M13 identities
+→ one Single Agent planner with a strict step budget
+→ server-owned typed Tool Registry
+→ deterministic document, market-data, and calculation contracts
+→ idempotent task events and reconnectable SSE
+→ no arbitrary SQL, Python, shell, browser, or network execution
+→ keep answer generation behind a later validator gate
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
-Generated answers, Agent tools, PDF rendering, multimodal analysis, and
-production-quality claims remain separate later gates.
+Generated answers, PDF rendering, multimodal analysis, and production-quality
+claims remain separate later gates.

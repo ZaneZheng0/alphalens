@@ -1,4 +1,4 @@
-"""Execute bounded M12 online BM25/Dense/RRF and compile ContextPack."""
+"""Execute bounded online retrieval with M13 Temporal / As-Of resolution."""
 
 import hashlib
 import json
@@ -30,6 +30,14 @@ from alphalens_core.retrieval import (
     fuse_online_rrf,
     retrieval_result_from_child,
     route_controlled_query,
+)
+from alphalens_core.temporal import (
+    TemporalAsOfConfig,
+    TemporalAsOfError,
+    TemporalAsOfIntegrityError,
+    TemporalAsOfNoDocumentError,
+    TemporalAsOfResolution,
+    resolve_temporal_as_of,
 )
 
 from alphalens_api.rerankers.schemas import RerankerSelectionFoundationDetail
@@ -66,6 +74,9 @@ from alphalens_api.retrieval.online_schemas import (
     OnlineRectDetail,
     OnlineResultDetail,
     OnlineSourceSpanDetail,
+    TemporalAsOfResolutionDetail,
+    TemporalDocumentStateDetail,
+    TemporalProgressionEdgeDetail,
 )
 from alphalens_api.retrieval.schemas import HybridRetrievalFoundationDetail
 from alphalens_api.retrieval.service import HybridRetrievalAuditError
@@ -96,12 +107,13 @@ class RerankerAuditVerifier(Protocol):
 
 
 class ControlledOnlineRetrievalService:
-    """Run only queries that pass deterministic M12 policy and artifact gates."""
+    """Run queries that pass deterministic M12 and M13 artifact gates."""
 
     def __init__(
         self,
         *,
         config: ControlledRetrievalConfig,
+        temporal_config: TemporalAsOfConfig,
         corpus_provider: OnlineCorpusProvider,
         embedder: QueryEmbedder,
         search_backend: SearchIndexBackend,
@@ -110,6 +122,7 @@ class ControlledOnlineRetrievalService:
         clock: Callable[[], date] = date.today,
     ) -> None:
         self._config = config
+        self._temporal_config = temporal_config
         self._corpus_provider = corpus_provider
         self._embedder = embedder
         self._search_backend = search_backend
@@ -123,6 +136,7 @@ class ControlledOnlineRetrievalService:
     ) -> ControlledRetrievalResponse:
         total_started = perf_counter()
         router_started = perf_counter()
+        reference_date = self._clock()
         resolution = route_controlled_query(
             ControlledQueryInput(
                 raw_query=request.query,
@@ -131,7 +145,7 @@ class ControlledOnlineRetrievalService:
                 published_from=request.published_from,
                 published_to=request.published_to,
                 as_of=request.as_of,
-                reference_date=self._clock(),
+                reference_date=reference_date,
             ),
             config=self._config,
         )
@@ -156,31 +170,69 @@ class ControlledOnlineRetrievalService:
                 status_code=500,
             ) from error
         corpus_ms = _elapsed_ms(corpus_started)
-        document_ids = corpus.eligible_document_ids(
-            company_code=_required_company(resolution),
-            document_types=resolution.document_types,
-            published_from=resolution.temporal.published_from,
-            published_to=resolution.temporal.published_to,
-            latest_only=resolution.temporal.latest_only,
-        )
+        temporal_started = perf_counter()
+        temporal_resolution: TemporalAsOfResolution | None = None
+        if resolution.route == "temporal_rag":
+            try:
+                self._verify_temporal_upstream(corpus)
+                temporal_resolution = resolve_temporal_as_of(
+                    query=resolution,
+                    corpus=corpus.corpus,
+                    documents=corpus.temporal_documents,
+                    relation_evidence=corpus.relation_evidence,
+                    config=self._temporal_config,
+                    reference_date=reference_date,
+                )
+            except TemporalAsOfNoDocumentError:
+                no_documents = _no_document_resolution(
+                    resolution,
+                    reason_code="NO_TEMPORAL_DOCUMENT_AT_CUTOFF",
+                    user_message=(
+                        "当前事件链在指定 As-Of 与文档筛选下没有可用 Filing。"
+                    ),
+                )
+                return self._stopped_response(
+                    resolution=no_documents,
+                    router_ms=router_ms,
+                    corpus_ms=corpus_ms,
+                    temporal_ms=_elapsed_ms(temporal_started),
+                    total_started=total_started,
+                )
+            except (
+                TemporalAsOfIntegrityError,
+                TemporalAsOfError,
+            ) as error:
+                raise ControlledRetrievalApiError(
+                    code="controlled_retrieval_temporal_integrity_error",
+                    public_message=(
+                        "Temporal Event、As-Of、PROGRESSES 或关系 Evidence "
+                        "身份不一致。"
+                    ),
+                    status_code=500,
+                ) from error
+            document_ids = temporal_resolution.retrieval_document_ids
+        else:
+            document_ids = corpus.eligible_document_ids(
+                company_code=_required_company(resolution),
+                document_types=resolution.document_types,
+                published_from=resolution.temporal.published_from,
+                published_to=resolution.temporal.published_to,
+                latest_only=resolution.temporal.latest_only,
+            )
+        temporal_ms = _elapsed_ms(temporal_started)
         if not document_ids:
-            no_documents = QueryResolution.model_validate(
-                {
-                    **resolution.model_dump(mode="python"),
-                    "status": "CLARIFICATION_REQUIRED",
-                    "reason_codes": (
-                        *resolution.reason_codes,
-                        "NO_APPLICABLE_DOCUMENT",
-                    ),
-                    "user_message": (
-                        "当前语料中没有满足公司、文档类型和时间边界的 Filing。"
-                    ),
-                }
+            no_documents = _no_document_resolution(
+                resolution,
+                reason_code="NO_APPLICABLE_DOCUMENT",
+                user_message=(
+                    "当前语料中没有满足公司、文档类型和时间边界的 Filing。"
+                ),
             )
             return self._stopped_response(
                 resolution=no_documents,
                 router_ms=router_ms,
                 corpus_ms=corpus_ms,
+                temporal_ms=temporal_ms,
                 total_started=total_started,
             )
 
@@ -312,6 +364,14 @@ class ControlledOnlineRetrievalService:
                 parents=corpus.parents,
                 documents=corpus.documents,
                 config=self._config.context_compiler,
+                temporal_relation_resolution_applied=(
+                    temporal_resolution is not None
+                ),
+                additional_assumptions=(
+                    temporal_resolution.assumptions
+                    if temporal_resolution is not None
+                    else ()
+                ),
             )
         except ValueError as error:
             raise ControlledRetrievalApiError(
@@ -325,6 +385,7 @@ class ControlledOnlineRetrievalService:
         timing = ControlledTimingDetail(
             router_milliseconds=router_ms,
             corpus_milliseconds=corpus_ms,
+            temporal_resolution_milliseconds=temporal_ms,
             query_embedding_milliseconds=embedding_ms,
             bm25_wall_milliseconds=bm25_ms,
             bm25_engine_milliseconds=bm25_page.took_milliseconds,
@@ -343,17 +404,25 @@ class ControlledOnlineRetrievalService:
             dense=dense_results,
             rrf=rrf_results,
             context_pack=context_pack,
+            temporal_resolution=temporal_resolution,
         )
         return ControlledRetrievalResponse(
             status="ONLINE_RETRIEVAL_COMPLETED",
             trace_id=trace_id,
             config_version=self._config.config_version,
             config_fingerprint=self._config.fingerprint,
+            temporal_config_version=self._temporal_config.config_version,
+            temporal_config_fingerprint=self._temporal_config.fingerprint,
             index_alias=self._config.upstream.index_alias,
             query=_query_detail(resolution),
             filters=_filter_detail(
                 resolution,
                 document_ids=document_ids,
+            ),
+            temporal_resolution=(
+                _temporal_resolution_detail(temporal_resolution)
+                if temporal_resolution is not None
+                else None
             ),
             runtime=ControlledRuntimeDetail(
                 candidate_id=embedding.candidate_id,
@@ -394,6 +463,7 @@ class ControlledOnlineRetrievalService:
                 filters=filters,
                 embedding=embedding,
                 context_pack=context_pack,
+                temporal_resolution=temporal_resolution,
             ),
             capability_boundary=ControlledCapabilityBoundaryDetail(
                 controlled_online_query_available=True,
@@ -405,7 +475,9 @@ class ControlledOnlineRetrievalService:
                 rrf_executed=True,
                 reranker_executed=False,
                 context_pack_compiled=True,
-                temporal_relation_resolution_executed=False,
+                temporal_relation_resolution_executed=(
+                    temporal_resolution is not None
+                ),
                 agent_tools_executed=False,
                 multimodal_model_executed=False,
                 answer_generated=False,
@@ -455,6 +527,28 @@ class ControlledOnlineRetrievalService:
                 code="controlled_retrieval_upstream_identity_drift",
                 public_message="M10/M11 报告、索引或 RRF fallback 身份发生漂移。",
                 status_code=500,
+            )
+
+    def _verify_temporal_upstream(
+        self,
+        corpus: OnlineCorpusSnapshot,
+    ) -> None:
+        upstream = self._temporal_config.upstream
+        if (
+            upstream.corpus_id != corpus.corpus.corpus_id
+            or upstream.corpus_version != corpus.corpus.corpus_version
+            or upstream.corpus_fingerprint != corpus.corpus.fingerprint
+            or upstream.batch_report_version
+            != corpus.batch_report.report_version
+            or upstream.batch_report_fingerprint
+            != corpus.batch_report.fingerprint
+            or upstream.controlled_retrieval_config_version
+            != self._config.config_version
+            or upstream.controlled_retrieval_config_fingerprint
+            != self._config.fingerprint
+        ):
+            raise TemporalAsOfIntegrityError(
+                "M13 Config conflicts with M7 or M12 identities"
             )
 
     def _rank_hits(
@@ -548,6 +642,7 @@ class ControlledOnlineRetrievalService:
         router_ms: float,
         total_started: float,
         corpus_ms: float = 0,
+        temporal_ms: float = 0,
     ) -> ControlledRetrievalResponse:
         response_status = cast(
             Literal[
@@ -559,6 +654,7 @@ class ControlledOnlineRetrievalService:
         )
         trace_id = _build_stopped_trace_id(
             config=self._config,
+            temporal_config=self._temporal_config,
             resolution=resolution,
         )
         return ControlledRetrievalResponse(
@@ -566,9 +662,12 @@ class ControlledOnlineRetrievalService:
             trace_id=trace_id,
             config_version=self._config.config_version,
             config_fingerprint=self._config.fingerprint,
+            temporal_config_version=self._temporal_config.config_version,
+            temporal_config_fingerprint=self._temporal_config.fingerprint,
             index_alias=self._config.upstream.index_alias,
             query=_query_detail(resolution),
             filters=_filter_detail(resolution, document_ids=()),
+            temporal_resolution=None,
             runtime=ControlledRuntimeDetail(
                 candidate_id=None,
                 runtime_fingerprint=None,
@@ -582,6 +681,7 @@ class ControlledOnlineRetrievalService:
             timing=ControlledTimingDetail(
                 router_milliseconds=router_ms,
                 corpus_milliseconds=corpus_ms,
+                temporal_resolution_milliseconds=temporal_ms,
                 query_embedding_milliseconds=0,
                 bm25_wall_milliseconds=0,
                 bm25_engine_milliseconds=None,
@@ -635,6 +735,25 @@ def _required_company(resolution: QueryResolution) -> str:
     if resolution.company_code is None:
         raise ValueError("executable query lacks a company")
     return resolution.company_code
+
+
+def _no_document_resolution(
+    resolution: QueryResolution,
+    *,
+    reason_code: str,
+    user_message: str,
+) -> QueryResolution:
+    return QueryResolution.model_validate(
+        {
+            **resolution.model_dump(mode="python"),
+            "status": "CLARIFICATION_REQUIRED",
+            "reason_codes": (
+                *resolution.reason_codes,
+                reason_code,
+            ),
+            "user_message": user_message,
+        }
+    )
 
 
 def _query_detail(resolution: QueryResolution) -> ControlledQueryDetail:
@@ -839,8 +958,71 @@ def _context_pack_detail(context: ContextPack) -> ContextPackDetail:
             exact_model_tokens=False,
         ),
         reranker_applied=False,
-        temporal_relation_resolution_applied=False,
+        temporal_relation_resolution_applied=(
+            context.temporal_relation_resolution_applied
+        ),
         answer_generation_allowed=False,
+    )
+
+
+def _temporal_resolution_detail(
+    resolution: TemporalAsOfResolution,
+) -> TemporalAsOfResolutionDetail:
+    return TemporalAsOfResolutionDetail(
+        schema_version=resolution.schema_version,
+        fingerprint=resolution.fingerprint,
+        config_version=resolution.config_version,
+        config_fingerprint=resolution.config_fingerprint,
+        mode=resolution.mode,
+        company_code=resolution.company_code,
+        event_id=resolution.event_id,
+        event_status=resolution.event_status,
+        requested_as_of=resolution.requested_as_of,
+        effective_as_of=resolution.effective_as_of,
+        as_of_source=resolution.as_of_source,
+        available_document_ids=resolution.available_document_ids,
+        eligible_document_ids=resolution.eligible_document_ids,
+        excluded_future_document_ids=(
+            resolution.excluded_future_document_ids
+        ),
+        current_document_id=resolution.current_document_id,
+        prior_document_id=resolution.prior_document_id,
+        retrieval_document_ids=resolution.retrieval_document_ids,
+        document_states=tuple(
+            TemporalDocumentStateDetail(
+                document_id=state.document_id,
+                document_type=state.document_type,
+                report_period=state.report_period,
+                published_date=state.published_date,
+                availability=state.availability,
+                role=state.role,
+                eligible_for_query=state.eligible_for_query,
+                selected_for_retrieval=state.selected_for_retrieval,
+            )
+            for state in resolution.document_states
+        ),
+        progression_edges=tuple(
+            TemporalProgressionEdgeDetail(
+                relation_id=edge.relation_id,
+                relation_type=edge.relation_type,
+                source_document_id=edge.source_document_id,
+                target_document_id=edge.target_document_id,
+                source_published_date=edge.source_published_date,
+                target_published_date=edge.target_published_date,
+                effective_at=edge.effective_at,
+                evidence_block_id=edge.evidence_block_id,
+                evidence_page_number=edge.evidence_page_number,
+                evidence_chunk_ids=edge.evidence_chunk_ids,
+                rationale=edge.rationale,
+            )
+            for edge in resolution.progression_edges
+        ),
+        relation_types_applied=resolution.relation_types_applied,
+        correction_resolution_applied=False,
+        supersession_resolution_applied=False,
+        cancellation_resolution_applied=False,
+        conflict_resolution_applied=False,
+        assumptions=resolution.assumptions,
     )
 
 
@@ -850,8 +1032,9 @@ def _completed_trace(
     filters: SearchQueryFilters,
     embedding: QueryEmbedding,
     context_pack: ContextPack,
+    temporal_resolution: TemporalAsOfResolution | None,
 ) -> tuple[ControlledTraceStepDetail, ...]:
-    return (
+    steps: list[ControlledTraceStepDetail] = [
         ControlledTraceStepDetail(
             sequence=1,
             code="QUERY_ROUTED",
@@ -862,8 +1045,26 @@ def _completed_trace(
             ),
             status="COMPLETED",
         ),
+    ]
+    if temporal_resolution is not None:
+        steps.append(
+            ControlledTraceStepDetail(
+                sequence=len(steps) + 1,
+                code="TEMPORAL_AS_OF_RESOLVED",
+                label="Temporal / As-Of resolver",
+                detail=(
+                    f"{temporal_resolution.mode}; "
+                    f"as_of={temporal_resolution.effective_as_of}; "
+                    f"current={temporal_resolution.current_document_id}; "
+                    f"prior={temporal_resolution.prior_document_id or 'none'}"
+                ),
+                status="COMPLETED",
+            )
+        )
+    steps.extend(
+        (
         ControlledTraceStepDetail(
-            sequence=2,
+            sequence=len(steps) + 1,
             code="HARD_FILTERS_RESOLVED",
             label="Metadata filters",
             detail=(
@@ -873,7 +1074,7 @@ def _completed_trace(
             status="COMPLETED",
         ),
         ControlledTraceStepDetail(
-            sequence=3,
+            sequence=len(steps) + 2,
             code="QUERY_EMBEDDED",
             label="Selected Qwen embedding",
             detail=(
@@ -883,21 +1084,21 @@ def _completed_trace(
             status="COMPLETED",
         ),
         ControlledTraceStepDetail(
-            sequence=4,
+            sequence=len(steps) + 3,
             code="HYBRID_RETRIEVAL_EXECUTED",
             label="BM25 + Dense + RRF",
             detail="Identical hard filters; application RRF k=60.",
             status="COMPLETED",
         ),
         ControlledTraceStepDetail(
-            sequence=5,
+            sequence=len(steps) + 4,
             code="RERANKER_SKIPPED",
             label="M11 decision",
             detail="NO_RERANKER_PASSED; RRF order retained.",
             status="SKIPPED",
         ),
         ControlledTraceStepDetail(
-            sequence=6,
+            sequence=len(steps) + 5,
             code="CONTEXT_PACK_COMPILED",
             label="Parent/neighbor Context Compiler",
             detail=(
@@ -907,17 +1108,21 @@ def _completed_trace(
             ),
             status="COMPLETED",
         ),
+        )
     )
+    return tuple(steps)
 
 
 def _build_stopped_trace_id(
     *,
     config: ControlledRetrievalConfig,
+    temporal_config: TemporalAsOfConfig,
     resolution: QueryResolution,
 ) -> str:
     return _sha256_payload(
         {
             "config_fingerprint": config.fingerprint,
+            "temporal_config_fingerprint": temporal_config.fingerprint,
             "query": resolution.model_dump(mode="json"),
             "status": resolution.status,
         }
@@ -934,6 +1139,7 @@ def _build_trace_id(
     dense: tuple[OnlineRetrievalResult, ...],
     rrf: tuple[OnlineRetrievalResult, ...],
     context_pack: ContextPack,
+    temporal_resolution: TemporalAsOfResolution | None,
 ) -> str:
     return _sha256_payload(
         {
@@ -942,6 +1148,11 @@ def _build_trace_id(
             "embedding_runtime_fingerprint": embedding.runtime_fingerprint,
             "filters": filters.model_dump(mode="json"),
             "query": resolution.model_dump(mode="json"),
+            "temporal_resolution_fingerprint": (
+                temporal_resolution.fingerprint
+                if temporal_resolution is not None
+                else None
+            ),
             "rankings": {
                 "bm25": _ranking_identity(bm25),
                 "dense": _ranking_identity(dense),
@@ -983,8 +1194,11 @@ def _limitations() -> tuple[str, ...]:
     return (
         "The controlled corpus contains only AAPL and NVDA public filings.",
         "Online timings are single-request observations, not p95/p99 or SLA evidence.",
-        "M12 does not generate an answer, execute Agent tools, resolve "
-        "temporal relations, or run a multimodal model.",
+        "Temporal resolution applies only source-backed PROGRESSES relations; "
+        "correction, supersession, cancellation, and conflict resolution are "
+        "unavailable.",
+        "M13 does not generate an answer, execute Agent tools, or run a "
+        "multimodal model.",
         "No reranker is executed because both M11 candidates failed the frozen gate.",
         "Production approval and unbiased final-test claims remain unavailable.",
     )

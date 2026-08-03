@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     controlled_retrieval_config_path: Path = Path(
         "configs/retrieval/controlled-online-retrieval-v1.json"
     )
+    temporal_as_of_config_path: Path = Path(
+        "configs/temporal/temporal-as-of-resolution-v1.json"
+    )
     reranker_selection_config_path: Path = Path(
         "configs/eval/reranker-selection-onnx-int8-v1.json"
     )

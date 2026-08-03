@@ -34,3 +34,13 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - exact 960-pair token preflight and frozen M10 RRF Top-30 provenance;
   - pre-registered non-regression gate and `NO_RERANKER_PASSED` decision;
   - frozen rank-movement replay with RRF retained as the fallback.
+- `M12-controlled-online-retrieval.md`
+  - bounded arbitrary AAPL/NVDA query path;
+  - verified Qwen query Runtime, live BM25/Dense/RRF, and ContextPack;
+  - clarification, refusal, Agent-deferred, and multimodal-deferred boundaries;
+  - explicit no-answer and no-production claims.
+- `M13-temporal-as-of-resolution.md`
+  - deterministic current/prior and future-exclusion acceptance;
+  - 14 Apple/NVIDIA Cases with exact event-chain expectations;
+  - evidence-backed adjacent `PROGRESSES` path and relation locator checks;
+  - explicit no-correction/no-supersession/no-generalization boundary.

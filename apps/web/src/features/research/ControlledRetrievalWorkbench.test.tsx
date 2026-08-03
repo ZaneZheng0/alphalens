@@ -66,6 +66,9 @@ const completedResponse: ControlledRetrievalResponse = {
   traceId: '2'.repeat(64),
   configVersion: 'controlled-online-retrieval-v1',
   configFingerprint: '3'.repeat(64),
+  temporalConfigVersion: 'temporal-as-of-resolution-v1',
+  temporalConfigFingerprint:
+    '270a792b8865c6206e7aec820c69415a0736f5d24c71eb111d5646f437098b9a',
   indexAlias: 'alphalens_filings_foundation_current',
   query: {
     executionStatus: 'EXECUTE',
@@ -101,6 +104,7 @@ const completedResponse: ControlledRetrievalResponse = {
     latestDocumentOnly: false,
     hardFilterApplied: true,
   },
+  temporalResolution: null,
   runtime: {
     candidateId: 'qwen3-embedding-0.6b',
     runtimeFingerprint:
@@ -206,6 +210,7 @@ const completedResponse: ControlledRetrievalResponse = {
   timing: {
     routerMilliseconds: 0.2,
     corpusMilliseconds: 1.1,
+    temporalResolutionMilliseconds: 0,
     queryEmbeddingMilliseconds: 28.4,
     bm25WallMilliseconds: 4.1,
     bm25EngineMilliseconds: 2,
@@ -343,6 +348,196 @@ const clarificationResponse: ControlledRetrievalResponse = {
   },
 }
 
+const temporalResponse: ControlledRetrievalResponse = {
+  ...completedResponse,
+  query: {
+    ...completedResponse.query,
+    rawQuery:
+      '截至 2025-05-02，Apple 披露的股票回购计划利用进度是什么？',
+    normalizedQuery:
+      '截至 2025-05-02，Apple 披露的股票回购计划利用进度是什么？',
+    route: 'temporal_rag',
+    temporal: {
+      asOf: '2025-05-02',
+      publishedFrom: null,
+      publishedTo: '2025-05-02',
+      reportYear: 2025,
+      latestOnly: false,
+      dateMentions: ['2025-05-02'],
+      sortConstraint: 'relevance',
+    },
+    reasonCodes: [
+      'ROUTE_TEMPORAL_RAG',
+      'SINGLE_COMPANY_RESOLVED',
+      'AS_OF_HARD_FILTER',
+    ],
+  },
+  filters: {
+    ...completedResponse.filters,
+    documentIds: [
+      'document_apple_2025_q2_10q',
+      'document_apple_2025_q1_10q',
+    ],
+    publishedTo: '2025-05-02',
+    asOf: '2025-05-02',
+  },
+  temporalResolution: {
+    schemaVersion: '1.0',
+    fingerprint: '5'.repeat(64),
+    configVersion: 'temporal-as-of-resolution-v1',
+    configFingerprint:
+      '270a792b8865c6206e7aec820c69415a0736f5d24c71eb111d5646f437098b9a',
+    mode: 'PROGRESSION_COMPARE',
+    companyCode: 'AAPL',
+    eventId: 'event_aapl_share_repurchase_progression',
+    eventStatus: 'IN_PROGRESS',
+    requestedAsOf: '2025-05-02',
+    effectiveAsOf: '2025-05-02',
+    asOfSource: 'EXPLICIT_AS_OF',
+    availableDocumentIds: [
+      'document_apple_2023_10k',
+      'document_apple_2024_10k',
+      'document_apple_2025_q1_10q',
+      'document_apple_2025_q2_10q',
+    ],
+    eligibleDocumentIds: [
+      'document_apple_2023_10k',
+      'document_apple_2024_10k',
+      'document_apple_2025_q1_10q',
+      'document_apple_2025_q2_10q',
+    ],
+    excludedFutureDocumentIds: [
+      'document_apple_2025_q3_10q',
+      'document_apple_2025_10k',
+    ],
+    currentDocumentId: 'document_apple_2025_q2_10q',
+    priorDocumentId: 'document_apple_2025_q1_10q',
+    retrievalDocumentIds: [
+      'document_apple_2025_q2_10q',
+      'document_apple_2025_q1_10q',
+    ],
+    documentStates: [
+      {
+        documentId: 'document_apple_2023_10k',
+        documentType: '10-K',
+        reportPeriod: '2023-FY',
+        publishedDate: '2023-11-03',
+        availability: 'AVAILABLE',
+        role: 'HISTORICAL',
+        eligibleForQuery: true,
+        selectedForRetrieval: false,
+      },
+      {
+        documentId: 'document_apple_2024_10k',
+        documentType: '10-K',
+        reportPeriod: '2024-FY',
+        publishedDate: '2024-11-01',
+        availability: 'AVAILABLE',
+        role: 'HISTORICAL',
+        eligibleForQuery: true,
+        selectedForRetrieval: false,
+      },
+      {
+        documentId: 'document_apple_2025_q1_10q',
+        documentType: '10-Q',
+        reportPeriod: '2025-Q1',
+        publishedDate: '2025-01-31',
+        availability: 'AVAILABLE',
+        role: 'PRIOR',
+        eligibleForQuery: true,
+        selectedForRetrieval: true,
+      },
+      {
+        documentId: 'document_apple_2025_q2_10q',
+        documentType: '10-Q',
+        reportPeriod: '2025-Q2',
+        publishedDate: '2025-05-02',
+        availability: 'AVAILABLE',
+        role: 'CURRENT',
+        eligibleForQuery: true,
+        selectedForRetrieval: true,
+      },
+      {
+        documentId: 'document_apple_2025_q3_10q',
+        documentType: '10-Q',
+        reportPeriod: '2025-Q3',
+        publishedDate: '2025-08-01',
+        availability: 'NOT_YET_AVAILABLE',
+        role: 'FUTURE',
+        eligibleForQuery: false,
+        selectedForRetrieval: false,
+      },
+      {
+        documentId: 'document_apple_2025_10k',
+        documentType: '10-K',
+        reportPeriod: '2025-FY',
+        publishedDate: '2025-10-31',
+        availability: 'NOT_YET_AVAILABLE',
+        role: 'FUTURE',
+        eligibleForQuery: false,
+        selectedForRetrieval: false,
+      },
+    ],
+    progressionEdges: [
+      {
+        relationId: 'relation_aapl_2025_q2_progresses_2025_q1',
+        relationType: 'PROGRESSES',
+        sourceDocumentId: 'document_apple_2025_q2_10q',
+        targetDocumentId: 'document_apple_2025_q1_10q',
+        sourcePublishedDate: '2025-05-02',
+        targetPublishedDate: '2025-01-31',
+        effectiveAt: '2025-05-02T00:00:00Z',
+        evidenceBlockId:
+          'block_document_apple_2025_q2_10q_p0025_b0023',
+        evidencePageNumber: 25,
+        evidenceChunkIds: [`chunk_${'6'.repeat(32)}`],
+        rationale:
+          'The later filing reports a later state of the same program.',
+      },
+    ],
+    relationTypesApplied: ['PROGRESSES'],
+    correctionResolutionApplied: false,
+    supersessionResolutionApplied: false,
+    cancellationResolutionApplied: false,
+    conflictResolutionApplied: false,
+    assumptions: [
+      'Only filings published on or before the cutoff are available.',
+      'PROGRESSES is not legal supersession.',
+    ],
+  },
+  contextPack: {
+    ...completedResponse.contextPack,
+    route: 'temporal_rag',
+    assumptions: [
+      'Context units are not exact model tokens.',
+      'PROGRESSES is not legal supersession.',
+    ],
+    temporalRelationResolutionApplied: true,
+  },
+  timing: {
+    ...completedResponse.timing,
+    temporalResolutionMilliseconds: 0.4,
+  },
+  trace: [
+    completedResponse.trace[0],
+    {
+      sequence: 2,
+      code: 'TEMPORAL_AS_OF_RESOLVED',
+      label: 'Temporal / As-Of resolver',
+      detail: 'PROGRESSION_COMPARE',
+      status: 'COMPLETED',
+    },
+    ...completedResponse.trace.slice(1).map((step) => ({
+      ...step,
+      sequence: step.sequence + 1,
+    })),
+  ],
+  capabilityBoundary: {
+    ...completedResponse.capabilityBoundary,
+    temporalRelationResolutionExecuted: true,
+  },
+}
+
 function renderWorkbench() {
   const client = new QueryClient({
     defaultOptions: {
@@ -424,4 +619,38 @@ it('shows clarification without claiming embedding or retrieval', async () => {
   expect(
     screen.queryByLabelText('Online Context Inspector'),
   ).not.toBeInTheDocument()
+})
+
+it('renders the As-Of timeline and evidence-backed progression path', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(jsonResponse(temporalResponse))),
+  )
+  renderWorkbench()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Apple · As-Of' }))
+  const form = screen.getByLabelText('在线研究问题').closest('form')
+  expect(form).not.toBeNull()
+  fireEvent.submit(form)
+
+  const inspector = await screen.findByRole('region', {
+    name: 'Temporal As-Of Inspector',
+  })
+  expect(
+    within(inspector).getByText(/PROGRESSION_COMPARE/),
+  ).toBeInTheDocument()
+  expect(
+    within(inspector).getAllByText('document_apple_2025_q2_10q'),
+  ).toHaveLength(2)
+  expect(
+    within(inspector).getByText('2 future excluded'),
+  ).toBeInTheDocument()
+  expect(
+    within(inspector).getByText(
+      'block_document_apple_2025_q2_10q_p0025_b0023',
+    ),
+  ).toBeInTheDocument()
+  expect(
+    within(inspector).getByText('PROGRESSES ≠ SUPERSEDED'),
+  ).toBeInTheDocument()
 })

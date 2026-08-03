@@ -1,6 +1,6 @@
 """Public M12 controlled online retrieval and ContextPack contracts."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -85,6 +85,71 @@ class ControlledRuntimeDetail(OnlineRetrievalApiModel):
     model_loaded_in_api: bool
     reranker_decision: Literal["NO_RERANKER_PASSED"]
     reranker_fallback: Literal["rrf"]
+
+
+class TemporalDocumentStateDetail(OnlineRetrievalApiModel):
+    document_id: str
+    document_type: str
+    report_period: str | None
+    published_date: date
+    availability: Literal["AVAILABLE", "NOT_YET_AVAILABLE"]
+    role: Literal[
+        "CURRENT",
+        "PRIOR",
+        "HISTORICAL",
+        "FILTERED_OUT",
+        "FUTURE",
+    ]
+    eligible_for_query: bool
+    selected_for_retrieval: bool
+
+
+class TemporalProgressionEdgeDetail(OnlineRetrievalApiModel):
+    relation_id: str
+    relation_type: Literal["PROGRESSES"]
+    source_document_id: str
+    target_document_id: str
+    source_published_date: date
+    target_published_date: date
+    effective_at: datetime
+    evidence_block_id: str
+    evidence_page_number: int = Field(ge=1)
+    evidence_chunk_ids: tuple[str, ...] = Field(min_length=1)
+    rationale: str
+
+
+class TemporalAsOfResolutionDetail(OnlineRetrievalApiModel):
+    schema_version: Literal["1.0"]
+    fingerprint: str
+    config_version: Literal["temporal-as-of-resolution-v1"]
+    config_fingerprint: str
+    mode: Literal["STATE_AS_OF", "LATEST_STATE", "PROGRESSION_COMPARE"]
+    company_code: str
+    event_id: str
+    event_status: Literal["IN_PROGRESS", "COMPLETED", "UNKNOWN"]
+    requested_as_of: date | None
+    effective_as_of: date
+    as_of_source: Literal[
+        "EXPLICIT_AS_OF",
+        "PUBLISHED_TO",
+        "REFERENCE_DATE",
+    ]
+    available_document_ids: tuple[str, ...] = Field(min_length=1)
+    eligible_document_ids: tuple[str, ...] = Field(min_length=1)
+    excluded_future_document_ids: tuple[str, ...]
+    current_document_id: str
+    prior_document_id: str | None
+    retrieval_document_ids: tuple[str, ...] = Field(min_length=1, max_length=2)
+    document_states: tuple[TemporalDocumentStateDetail, ...] = Field(
+        min_length=2
+    )
+    progression_edges: tuple[TemporalProgressionEdgeDetail, ...]
+    relation_types_applied: tuple[Literal["PROGRESSES"], ...]
+    correction_resolution_applied: Literal[False]
+    supersession_resolution_applied: Literal[False]
+    cancellation_resolution_applied: Literal[False]
+    conflict_resolution_applied: Literal[False]
+    assumptions: tuple[str, ...] = Field(min_length=1)
 
 
 class OnlineRectDetail(OnlineRetrievalApiModel):
@@ -202,13 +267,14 @@ class ContextPackDetail(OnlineRetrievalApiModel):
     allowed_citation_ids: tuple[str, ...]
     budget: ContextBudgetDetail
     reranker_applied: Literal[False]
-    temporal_relation_resolution_applied: Literal[False]
+    temporal_relation_resolution_applied: bool
     answer_generation_allowed: Literal[False]
 
 
 class ControlledTimingDetail(OnlineRetrievalApiModel):
     router_milliseconds: float = Field(ge=0)
     corpus_milliseconds: float = Field(ge=0)
+    temporal_resolution_milliseconds: float = Field(ge=0)
     query_embedding_milliseconds: float = Field(ge=0)
     bm25_wall_milliseconds: float = Field(ge=0)
     bm25_engine_milliseconds: int | None = Field(default=None, ge=0)
@@ -237,7 +303,7 @@ class ControlledCapabilityBoundaryDetail(OnlineRetrievalApiModel):
     rrf_executed: bool
     reranker_executed: Literal[False]
     context_pack_compiled: bool
-    temporal_relation_resolution_executed: Literal[False]
+    temporal_relation_resolution_executed: bool
     agent_tools_executed: Literal[False]
     multimodal_model_executed: Literal[False]
     answer_generated: Literal[False]
@@ -255,9 +321,12 @@ class ControlledRetrievalResponse(OnlineRetrievalApiModel):
     trace_id: str
     config_version: Literal["controlled-online-retrieval-v1"]
     config_fingerprint: str
+    temporal_config_version: Literal["temporal-as-of-resolution-v1"]
+    temporal_config_fingerprint: str
     index_alias: str
     query: ControlledQueryDetail
     filters: ControlledFilterDetail
+    temporal_resolution: TemporalAsOfResolutionDetail | None
     runtime: ControlledRuntimeDetail
     lanes: tuple[OnlineLaneDetail, ...]
     context_pack: ContextPackDetail | None
@@ -278,10 +347,31 @@ class ControlledRetrievalResponse(OnlineRetrievalApiModel):
                 raise ValueError(
                     "completed online retrieval requires three lanes and ContextPack"
                 )
+            temporal = self.query.route == "temporal_rag"
+            if temporal and (
+                self.temporal_resolution is None
+                or not self.capability_boundary
+                .temporal_relation_resolution_executed
+                or not self.context_pack.temporal_relation_resolution_applied
+            ):
+                raise ValueError(
+                    "completed temporal retrieval requires As-Of resolution"
+                )
+            if not temporal and (
+                self.temporal_resolution is not None
+                or self.capability_boundary
+                .temporal_relation_resolution_executed
+                or self.context_pack.temporal_relation_resolution_applied
+            ):
+                raise ValueError(
+                    "text retrieval cannot claim temporal relation resolution"
+                )
         elif (
             self.lanes
             or self.context_pack is not None
+            or self.temporal_resolution is not None
             or self.capability_boundary.live_query_executed
+            or self.capability_boundary.temporal_relation_resolution_executed
         ):
             raise ValueError(
                 "non-executable response cannot expose search results or ContextPack"

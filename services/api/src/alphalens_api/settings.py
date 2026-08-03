@@ -37,6 +37,15 @@ class Settings(BaseSettings):
     retrieval_eval_report_path: Path = Path(
         "data/eval/runs/lexical-bm25-smoke-v1.json"
     )
+    temporal_corpus_path: Path = Path(
+        "data/corpora/temporal-repurchase-foundation-v1.json"
+    )
+    temporal_batch_report_path: Path = Path(
+        "data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
+    )
+    temporal_eval_dataset_path: Path = Path(
+        "data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
+    )
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

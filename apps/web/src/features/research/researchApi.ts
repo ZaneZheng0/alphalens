@@ -18,6 +18,8 @@ export type DocumentIndexDetail =
   AlphaLensApiComponents['schemas']['DocumentIndexDetail']
 export type RetrievalEvalFoundationDetail =
   AlphaLensApiComponents['schemas']['RetrievalEvalFoundationDetail']
+export type TemporalCorpusFoundationDetail =
+  AlphaLensApiComponents['schemas']['TemporalCorpusFoundationDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -162,6 +164,19 @@ export async function fetchRetrievalEvalFoundation(): Promise<RetrievalEvalFound
 
   if (!result.data) {
     throw new ResearchApiError('检索评测集与实验报告状态无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchTemporalCorpusFoundation(): Promise<TemporalCorpusFoundationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/corpora/temporal/foundation',
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('时序语料、批处理报告与 held-out 数据集状态无法验证。')
   }
 
   return result.data

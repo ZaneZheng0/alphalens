@@ -10,6 +10,7 @@ from typing import Literal
 
 from alphalens_core.chunks import ChunkSet, canonical_chunk_set_bytes
 from alphalens_core.documents import DocumentIR, canonical_document_ir_bytes
+from alphalens_core.temporal import TemporalCorpusManifest
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 EVAL_ID_PATTERN = r"^[a-z][a-z0-9_-]{2,119}$"
@@ -197,6 +198,12 @@ class DatasetSourceDocument(EvalModel):
     chunk_set_hash: str = Field(pattern=SHA256_PATTERN)
     chunk_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
 
+    @model_validator(mode="after")
+    def validate_source_document(self) -> "DatasetSourceDocument":
+        if self.company_code != self.company_code.strip().upper():
+            raise ValueError("Dataset source company_code must be uppercase and trimmed")
+        return self
+
 
 class GoldDataset(EvalModel):
     """Canonical versioned finance retrieval Dataset Manifest."""
@@ -207,10 +214,14 @@ class GoldDataset(EvalModel):
     created_on: date
     annotation_policy_version: Literal["stable-evidence-v1"]
     lifecycle: Literal["FOUNDATION"]
-    scope: Literal["single_public_filing"]
+    scope: Literal[
+        "single_public_filing",
+        "multi_document_temporal_corpus",
+    ]
     split_policy: Literal[
         "development_only_single_document_fixture",
         "group_isolated_v1",
+        "company_event_chain_isolated_v1",
     ]
     source_documents: tuple[DatasetSourceDocument, ...] = Field(min_length=1)
     cases: tuple[GoldQueryCase, ...] = Field(min_length=1)
@@ -296,6 +307,43 @@ class GoldDataset(EvalModel):
             raise ValueError(
                 "development-only Dataset cannot contain held-out or adversarial cases"
             )
+        if self.split_policy == "company_event_chain_isolated_v1":
+            if self.scope != "multi_document_temporal_corpus":
+                raise ValueError(
+                    "company/event-chain split requires a temporal corpus scope"
+                )
+            source_by_id = {
+                source.document_id: source for source in self.source_documents
+            }
+            company_splits: dict[str, set[DatasetSplit]] = {}
+            for case in self.cases:
+                relevant_companies = {
+                    source_by_id[document_id].company_code
+                    for document_id in case.relevant_document_ids
+                }
+                if len(relevant_companies) != 1:
+                    raise ValueError(
+                        "temporal Dataset cases cannot cross company boundaries"
+                    )
+                if set(case.query_filters.company_codes) != relevant_companies:
+                    raise ValueError(
+                        "temporal Dataset query filters must match the "
+                        "relevant company"
+                    )
+                company_code = next(iter(relevant_companies))
+                company_splits.setdefault(company_code, set()).add(case.split)
+            if any(len(splits) != 1 for splits in company_splits.values()):
+                raise ValueError("Dataset company crosses case splits")
+            if not any(case.split == "development" for case in self.cases):
+                raise ValueError(
+                    "temporal Dataset requires development cases"
+                )
+            if not any(case.split == "held_out" for case in self.cases):
+                raise ValueError("temporal Dataset requires held-out cases")
+            if any(case.split == "adversarial" for case in self.cases):
+                raise ValueError(
+                    "M7 temporal Dataset cannot claim an adversarial split"
+                )
         return self
 
     @property
@@ -318,6 +366,24 @@ class DatasetArtifactValidation(EvalModel):
     document_ir_labels_verified: Literal[True]
     chunk_coverage_verified: Literal[True]
     hard_negative_separation_verified: Literal[True]
+
+
+class TemporalDatasetValidation(EvalModel):
+    """Cross-check a temporal Dataset against its frozen corpus boundary."""
+
+    dataset_id: str
+    dataset_version: str
+    dataset_fingerprint: str = Field(pattern=SHA256_PATTERN)
+    corpus_id: str
+    corpus_version: str
+    corpus_fingerprint: str = Field(pattern=SHA256_PATTERN)
+    source_document_count: int = Field(ge=2)
+    development_case_count: int = Field(ge=1)
+    held_out_case_count: int = Field(ge=1)
+    source_identity_verified: Literal[True]
+    company_split_isolation_verified: Literal[True]
+    event_chain_isolation_verified: Literal[True]
+    label_split_isolation_verified: Literal[True]
 
 
 def load_gold_dataset(path: Path) -> GoldDataset:
@@ -504,6 +570,91 @@ def validate_dataset_artifacts(
         document_ir_labels_verified=True,
         chunk_coverage_verified=True,
         hard_negative_separation_verified=True,
+    )
+
+
+def validate_dataset_temporal_corpus(
+    dataset: GoldDataset,
+    *,
+    corpus: TemporalCorpusManifest,
+) -> TemporalDatasetValidation:
+    """Verify source, company, event-chain, and label split isolation."""
+
+    if (
+        dataset.scope != "multi_document_temporal_corpus"
+        or dataset.split_policy != "company_event_chain_isolated_v1"
+    ):
+        raise GoldDatasetIntegrityError(
+            "Dataset is not a company/event-chain isolated temporal Dataset."
+        )
+    if tuple(
+        source.document_id for source in dataset.source_documents
+    ) != tuple(document.document_id for document in corpus.documents):
+        raise GoldDatasetIntegrityError(
+            "Dataset source document order conflicts with temporal corpus."
+        )
+
+    corpus_document_by_id = {
+        document.document_id: document for document in corpus.documents
+    }
+    for source in dataset.source_documents:
+        corpus_document = corpus_document_by_id[source.document_id]
+        if source.company_code != corpus_document.company_code:
+            raise GoldDatasetIntegrityError(
+                f"Dataset source company conflicts for {source.document_id!r}."
+            )
+
+    for case in dataset.cases:
+        relevant_documents = [
+            corpus_document_by_id[document_id]
+            for document_id in case.relevant_document_ids
+        ]
+        companies = {
+            document.company_code for document in relevant_documents
+        }
+        splits = {document.split for document in relevant_documents}
+        common_event_ids = set(relevant_documents[0].event_ids)
+        for document in relevant_documents[1:]:
+            common_event_ids.intersection_update(document.event_ids)
+        if len(companies) != 1 or splits != {case.split}:
+            raise GoldDatasetIntegrityError(
+                f"Dataset case {case.case_id!r} crosses corpus boundaries."
+            )
+        if case.leakage_group not in common_event_ids:
+            raise GoldDatasetIntegrityError(
+                f"Dataset case {case.case_id!r} is not bound to a common "
+                "corpus event chain."
+            )
+        for label in (*case.required_evidence, *case.hard_negatives):
+            label_document = corpus_document_by_id[label.document_id]
+            if (
+                label_document.company_code not in companies
+                or label_document.split != case.split
+                or case.leakage_group not in label_document.event_ids
+            ):
+                raise GoldDatasetIntegrityError(
+                    f"Dataset label {label.identity!r} crosses the case split "
+                    "or event chain."
+                )
+
+    return TemporalDatasetValidation(
+        dataset_id=dataset.dataset_id,
+        dataset_version=dataset.dataset_version,
+        dataset_fingerprint=dataset.fingerprint,
+        corpus_id=corpus.corpus_id,
+        corpus_version=corpus.corpus_version,
+        corpus_fingerprint=corpus.fingerprint,
+        source_document_count=len(dataset.source_documents),
+        development_case_count=sum(
+            case.split == "development" for case in dataset.cases
+        ),
+        held_out_case_count=sum(
+            case.split == "held_out" for case in dataset.cases
+        ),
+        source_identity_verified=True,
+        company_split_isolation_verified=True,
+        event_chain_isolation_verified=True,
+        label_split_isolation_verified=True,
     )
 
 

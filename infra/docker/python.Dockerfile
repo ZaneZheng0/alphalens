@@ -17,6 +17,7 @@ COPY services/api ./services/api
 COPY services/worker ./services/worker
 COPY configs ./configs
 COPY data/manifests ./data/manifests
+COPY data/corpora ./data/corpora
 COPY data/eval ./data/eval
 
 RUN uv sync --all-packages --frozen --no-dev

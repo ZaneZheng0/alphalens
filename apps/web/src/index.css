@@ -1520,6 +1520,337 @@ h1 span {
   line-height: 1.55;
 }
 
+.temporal-record {
+  position: relative;
+  margin-top: 10px;
+  padding: 13px;
+  overflow: hidden;
+  color: #dce7ed;
+  background:
+    linear-gradient(135deg, rgba(232, 152, 66, 0.08), transparent 44%),
+    linear-gradient(rgba(111, 149, 168, 0.06) 1px, transparent 1px),
+    #13252d;
+  background-size:
+    auto,
+    100% 18px,
+    auto;
+  border: 1px solid rgba(111, 184, 190, 0.38);
+  box-shadow: inset 3px 0 0 #6fb8be;
+}
+
+.temporal-record::after {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  content: "";
+  border-top: 1px solid rgba(232, 152, 66, 0.72);
+  border-right: 1px solid rgba(232, 152, 66, 0.72);
+  pointer-events: none;
+}
+
+.temporal-record__heading,
+.temporal-record__heading > div,
+.temporal-ledger,
+.temporal-chain__title,
+.temporal-chain__title > div,
+.temporal-contract {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.temporal-record__heading > div,
+.temporal-chain__title > div {
+  justify-content: flex-start;
+}
+
+.temporal-record__heading span,
+.temporal-record__heading strong,
+.temporal-record__heading code,
+.temporal-ledger,
+.temporal-split,
+.temporal-company-switch,
+.temporal-chain,
+.temporal-contract,
+.temporal-record__disclosure {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.temporal-record__heading span {
+  color: #8ea7b0;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.temporal-record__heading strong {
+  color: #87d3c6;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+.temporal-record__heading code {
+  padding-right: 18px;
+  color: #f0ad67;
+  font-size: 8px;
+}
+
+.temporal-record[data-status="UNAVAILABLE"] {
+  border-color: rgba(224, 166, 87, 0.42);
+  box-shadow: inset 3px 0 0 #e0a657;
+}
+
+.temporal-record[data-status="UNAVAILABLE"]
+  .temporal-record__heading
+  strong {
+  color: #f0bd77;
+}
+
+.temporal-record__message {
+  margin: 12px 0 0;
+  color: #e3b47d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.temporal-ledger {
+  margin-top: 12px;
+  padding: 7px 8px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  color: #a9bcc4;
+  border-top: 1px solid rgba(111, 184, 190, 0.24);
+  border-bottom: 1px solid rgba(111, 184, 190, 0.24);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.temporal-ledger span {
+  padding-right: 8px;
+  border-right: 1px solid rgba(111, 184, 190, 0.24);
+}
+
+.temporal-ledger strong {
+  overflow-wrap: anywhere;
+  color: #f0ad67;
+  font-size: 7px;
+}
+
+.temporal-split {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid rgba(111, 184, 190, 0.22);
+}
+
+.temporal-split div {
+  padding: 10px 8px 9px 0;
+}
+
+.temporal-split div + div {
+  padding-left: 9px;
+  border-left: 1px solid rgba(111, 184, 190, 0.16);
+}
+
+.temporal-split dt {
+  color: #8099a3;
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.temporal-split dd {
+  margin: 5px 0 0;
+  color: white;
+  font-size: 12px;
+}
+
+.temporal-company-switch {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.temporal-company-switch button {
+  min-width: 0;
+  padding: 8px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #93aab3;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(147, 170, 179, 0.2);
+}
+
+.temporal-company-switch button:hover,
+.temporal-company-switch button[aria-pressed="true"] {
+  color: #13252d;
+  background: #91d3ca;
+  border-color: #91d3ca;
+}
+
+.temporal-company-switch span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.temporal-company-switch small {
+  overflow: hidden;
+  font-size: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.temporal-chain {
+  margin-top: 10px;
+  padding: 10px;
+  background: rgba(5, 15, 19, 0.3);
+  border: 1px solid rgba(111, 184, 190, 0.18);
+}
+
+.temporal-chain__title {
+  align-items: flex-start;
+}
+
+.temporal-chain__title > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.temporal-chain__title span {
+  overflow: hidden;
+  color: #dce7ed;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.temporal-chain__title strong {
+  color: #87d3c6;
+  font-size: 7px;
+  letter-spacing: 0.06em;
+}
+
+.temporal-chain__title code {
+  flex: 0 0 auto;
+  color: #f0ad67;
+  font-size: 7px;
+}
+
+.temporal-chain ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.temporal-chain li {
+  position: relative;
+  min-height: 48px;
+  padding: 6px 0 6px 27px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid rgba(111, 184, 190, 0.13);
+}
+
+.temporal-chain li::before {
+  position: absolute;
+  top: 24px;
+  bottom: -25px;
+  left: 9px;
+  width: 1px;
+  content: "";
+  background: rgba(111, 184, 190, 0.42);
+}
+
+.temporal-chain li:last-child::before {
+  display: none;
+}
+
+.temporal-chain li > i {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  display: grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  color: #13252d;
+  background: #6fb8be;
+  border-radius: 50%;
+  font-size: 7px;
+  font-style: normal;
+}
+
+.temporal-chain li > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.temporal-chain li span {
+  overflow: hidden;
+  color: #d6e2e6;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.temporal-chain li strong {
+  color: #91aab3;
+  font-size: 7px;
+  font-weight: 500;
+}
+
+.temporal-chain li small {
+  color: #657f89;
+  font-size: 7px;
+}
+
+.temporal-chain li em {
+  padding: 4px 5px;
+  color: #758e97;
+  border: 1px solid rgba(117, 142, 151, 0.24);
+  font-size: 6px;
+  font-style: normal;
+  letter-spacing: 0.05em;
+}
+
+.temporal-chain li em[data-evidence="true"] {
+  color: #f3bd83;
+  border-color: rgba(240, 173, 103, 0.42);
+}
+
+.temporal-contract {
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  color: #8fb1b8;
+  font-size: 7px;
+}
+
+.temporal-contract span {
+  padding: 4px 6px;
+  border: 1px solid rgba(143, 177, 184, 0.22);
+}
+
+.temporal-record__disclosure {
+  margin: 10px 0 0;
+  color: #6f8992;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
 .source-actions {
   margin-top: 18px;
   display: grid;

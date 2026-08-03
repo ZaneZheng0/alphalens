@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "apple-2025-10k.temporal-v1",
+  "verified_at": "2026-08-03",
+  "document": {
+    "document_id": "document_apple_2025_10k",
+    "company_code": "AAPL",
+    "company_name": "Apple Inc.",
+    "title": "Apple Inc. 2025 Form 10-K",
+    "document_type": "10-K",
+    "published_date": "2025-10-31",
+    "report_period": "2025-FY",
+    "source": {
+      "name": "Apple Investor Relations",
+      "url": "https://s2.q4cdn.com/470004039/files/doc_financials/2025/ar/_10-K-2025-As-Filed.pdf",
+      "allowed_host": "s2.q4cdn.com",
+      "media_type": "application/pdf",
+      "expected_sha256": "3eb270b22acb7d8d8e9c32a43dc221dec3345f8e4bca02755fdbc1ee16c823de",
+      "expected_size_bytes": 1858048,
+      "file_name": "apple-2025-form-10-k.pdf"
+    }
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

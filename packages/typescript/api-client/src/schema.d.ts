@@ -200,6 +200,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/corpora/temporal/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Temporal Foundation */
+        get: operations["get_temporal_foundation_api_v1_corpora_temporal_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1088,6 +1105,336 @@ export interface components {
             contentAvailable: boolean;
         };
         /**
+         * TemporalCapabilityBoundaryDetail
+         * @description Explicitly disclose what M7 does and does not provide.
+         */
+        TemporalCapabilityBoundaryDetail: {
+            /**
+             * Temporalcorpusready
+             * @constant
+             */
+            temporalCorpusReady: true;
+            /**
+             * Temporalragavailable
+             * @constant
+             */
+            temporalRagAvailable: false;
+            /**
+             * Productretrievalavailable
+             * @constant
+             */
+            productRetrievalAvailable: false;
+            /**
+             * Productionembeddingselected
+             * @constant
+             */
+            productionEmbeddingSelected: false;
+            /**
+             * Answergenerationavailable
+             * @constant
+             */
+            answerGenerationAvailable: false;
+            /**
+             * Modelselectionstatus
+             * @constant
+             */
+            modelSelectionStatus: "MODEL_SELECTION_NOT_RUN";
+            /**
+             * Adversarialsplitstatus
+             * @constant
+             */
+            adversarialSplitStatus: "ADVERSARIAL_SPLIT_DEFERRED";
+        };
+        /**
+         * TemporalCompanyTimelineDetail
+         * @description Company-isolated filing, event, and relation timeline.
+         */
+        TemporalCompanyTimelineDetail: {
+            /** Companycode */
+            companyCode: string;
+            /** Companyname */
+            companyName: string;
+            /**
+             * Split
+             * @enum {string}
+             */
+            split: "development" | "held_out";
+            /** Documents */
+            documents: components["schemas"]["TemporalDocumentTimelineDetail"][];
+            /** Events */
+            events: components["schemas"]["TemporalEventTimelineDetail"][];
+            /** Relations */
+            relations: components["schemas"]["TemporalRelationTimelineDetail"][];
+        };
+        /**
+         * TemporalCorpusFoundationDetail
+         * @description Complete compact audit projection for the M7 foundation.
+         */
+        TemporalCorpusFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "TEMPORAL_CORPUS_READY";
+            corpus: components["schemas"]["TemporalCorpusIdentityDetail"];
+            pipeline: components["schemas"]["TemporalPipelineDetail"];
+            dataset: components["schemas"]["TemporalDatasetDetail"];
+            /** Timelines */
+            timelines: components["schemas"]["TemporalCompanyTimelineDetail"][];
+            capabilityBoundary: components["schemas"]["TemporalCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * TemporalCorpusIdentityDetail
+         * @description Frozen corpus identity and split counts.
+         */
+        TemporalCorpusIdentityDetail: {
+            /** Corpusid */
+            corpusId: string;
+            /** Corpusversion */
+            corpusVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Frozenon
+             * Format: date
+             */
+            frozenOn: string;
+            /**
+             * Splitpolicy
+             * @constant
+             */
+            splitPolicy: "company_event_chain_isolated_v1";
+            /** Companycount */
+            companyCount: number;
+            /** Documentcount */
+            documentCount: number;
+            /** Eventcount */
+            eventCount: number;
+            /** Relationcount */
+            relationCount: number;
+            /** Developmentdocumentcount */
+            developmentDocumentCount: number;
+            /** Heldoutdocumentcount */
+            heldOutDocumentCount: number;
+        };
+        /**
+         * TemporalDatasetDetail
+         * @description Stable-evidence development/held-out Dataset boundary.
+         */
+        TemporalDatasetDetail: {
+            /** Datasetid */
+            datasetId: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Scope
+             * @constant
+             */
+            scope: "multi_document_temporal_corpus";
+            /**
+             * Splitpolicy
+             * @constant
+             */
+            splitPolicy: "company_event_chain_isolated_v1";
+            /** Sourcedocumentcount */
+            sourceDocumentCount: number;
+            /** Casecount */
+            caseCount: number;
+            /** Evidencecount */
+            evidenceCount: number;
+            /** Hardnegativecount */
+            hardNegativeCount: number;
+            /** Developmentcasecount */
+            developmentCaseCount: number;
+            /** Heldoutcasecount */
+            heldOutCaseCount: number;
+            /** Languagecounts */
+            languageCounts: components["schemas"]["TemporalLabelCountDetail"][];
+            /**
+             * Stableevidencelabels
+             * @constant
+             */
+            stableEvidenceLabels: true;
+            /**
+             * Productioncandidateselectioneligible
+             * @constant
+             */
+            productionCandidateSelectionEligible: false;
+        };
+        /**
+         * TemporalDocumentTimelineDetail
+         * @description One immutable filing and its verified artifact state.
+         */
+        TemporalDocumentTimelineDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string | null;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /**
+             * Split
+             * @enum {string}
+             */
+            split: "development" | "held_out";
+            /** Sourcehash */
+            sourceHash: string;
+            /**
+             * Sourceartifactstatus
+             * @enum {string}
+             */
+            sourceArtifactStatus: "STORED" | "ALREADY_PRESENT";
+            /**
+             * Parseartifactstatus
+             * @enum {string}
+             */
+            parseArtifactStatus: "STORED" | "ALREADY_PRESENT";
+            /**
+             * Parsestatus
+             * @enum {string}
+             */
+            parseStatus: "PARSED" | "PARTIALLY_PARSED";
+            /**
+             * Chunkartifactstatus
+             * @enum {string}
+             */
+            chunkArtifactStatus: "STORED" | "ALREADY_PRESENT";
+            /** Pagecount */
+            pageCount: number;
+            /** Textblockcount */
+            textBlockCount: number;
+            /** Parentcount */
+            parentCount: number;
+            /** Childcount */
+            childCount: number;
+            /** Relationevidenceblockids */
+            relationEvidenceBlockIds: string[];
+        };
+        /**
+         * TemporalEventTimelineDetail
+         * @description One source-backed event chain.
+         */
+        TemporalEventTimelineDetail: {
+            /** Eventid */
+            eventId: string;
+            /**
+             * Eventtype
+             * @constant
+             */
+            eventType: "share_repurchase";
+            /**
+             * Eventdate
+             * Format: date
+             */
+            eventDate: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "IN_PROGRESS" | "COMPLETED" | "UNKNOWN";
+            /** Title */
+            title: string;
+            /** Documentids */
+            documentIds: string[];
+        };
+        /**
+         * TemporalLabelCountDetail
+         * @description One deterministic label/count pair.
+         */
+        TemporalLabelCountDetail: {
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
+        };
+        /**
+         * TemporalPipelineDetail
+         * @description Verified batch artifact and configuration identity.
+         */
+        TemporalPipelineDetail: {
+            /** Reportid */
+            reportId: string;
+            /** Reportversion */
+            reportVersion: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Verifiedon
+             * Format: date
+             */
+            verifiedOn: string;
+            /** Parserconfigversion */
+            parserConfigVersion: string;
+            /** Parserfingerprint */
+            parserFingerprint: string;
+            /**
+             * Chunkconfigversion
+             * @constant
+             */
+            chunkConfigVersion: "parent-child-filings-v2";
+            /** Chunkconfigfingerprint */
+            chunkConfigFingerprint: string;
+            /**
+             * Sourceartifactsverified
+             * @constant
+             */
+            sourceArtifactsVerified: true;
+            /**
+             * Documentirartifactsverified
+             * @constant
+             */
+            documentIrArtifactsVerified: true;
+            /**
+             * Chunksetartifactsverified
+             * @constant
+             */
+            chunkSetArtifactsVerified: true;
+            /**
+             * Relationevidenceblocksverified
+             * @constant
+             */
+            relationEvidenceBlocksVerified: true;
+        };
+        /**
+         * TemporalRelationTimelineDetail
+         * @description One chronological relation edge and its stable Evidence Block.
+         */
+        TemporalRelationTimelineDetail: {
+            /** Relationid */
+            relationId: string;
+            /** Eventid */
+            eventId: string;
+            /**
+             * Relationtype
+             * @constant
+             */
+            relationType: "PROGRESSES";
+            /** Sourcedocumentid */
+            sourceDocumentId: string;
+            /** Targetdocumentid */
+            targetDocumentId: string;
+            /**
+             * Effectiveat
+             * Format: date-time
+             */
+            effectiveAt: string;
+            /** Evidenceblockid */
+            evidenceBlockId: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
          * TraceStep
          * @description Deterministic trace entry shown in the M1 workbench.
          */
@@ -1542,6 +1889,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetrievalEvalFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_temporal_foundation_api_v1_corpora_temporal_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporalCorpusFoundationDetail"];
                 };
             };
             /** @description Internal Server Error */

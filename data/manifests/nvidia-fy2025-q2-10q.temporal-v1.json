@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "nvidia-fy2025-q2-10q.temporal-v1",
+  "verified_at": "2026-08-03",
+  "document": {
+    "document_id": "document_nvidia_fy2025_q2_10q",
+    "company_code": "NVDA",
+    "company_name": "NVIDIA Corporation",
+    "title": "NVIDIA Corporation FY2025 Q2 Form 10-Q",
+    "document_type": "10-Q",
+    "published_date": "2024-08-28",
+    "report_period": "FY2025-Q2",
+    "source": {
+      "name": "NVIDIA Investor Relations SEC Filings",
+      "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001045810/78501ce3-7816-4c4d-8688-53dd140df456.pdf",
+      "allowed_host": "d18rn0p25nwr6d.cloudfront.net",
+      "media_type": "application/pdf",
+      "expected_sha256": "35d94221f0ed30f974b4fe6536fa54ff40945265d8b354b0ae17066c8856a861",
+      "expected_size_bytes": 708766,
+      "file_name": "nvidia-fy2025-q2-form-10-q.pdf"
+    }
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

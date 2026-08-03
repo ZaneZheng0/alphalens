@@ -544,6 +544,37 @@
           }
         }
       }
+    },
+    "/api/v1/corpora/temporal/foundation": {
+      "get": {
+        "tags": [
+          "corpora"
+        ],
+        "summary": "Get Temporal Foundation",
+        "operationId": "get_temporal_foundation_api_v1_corpora_temporal_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporalCorpusFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2513,6 +2544,646 @@
         ],
         "title": "SourceDocument",
         "description": "Public filing metadata attached to the fixture answer."
+      },
+      "TemporalCapabilityBoundaryDetail": {
+        "properties": {
+          "temporalCorpusReady": {
+            "type": "boolean",
+            "const": true,
+            "title": "Temporalcorpusready"
+          },
+          "temporalRagAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Temporalragavailable"
+          },
+          "productRetrievalAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productretrievalavailable"
+          },
+          "productionEmbeddingSelected": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionembeddingselected"
+          },
+          "answerGenerationAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answergenerationavailable"
+          },
+          "modelSelectionStatus": {
+            "type": "string",
+            "const": "MODEL_SELECTION_NOT_RUN",
+            "title": "Modelselectionstatus"
+          },
+          "adversarialSplitStatus": {
+            "type": "string",
+            "const": "ADVERSARIAL_SPLIT_DEFERRED",
+            "title": "Adversarialsplitstatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "temporalCorpusReady",
+          "temporalRagAvailable",
+          "productRetrievalAvailable",
+          "productionEmbeddingSelected",
+          "answerGenerationAvailable",
+          "modelSelectionStatus",
+          "adversarialSplitStatus"
+        ],
+        "title": "TemporalCapabilityBoundaryDetail",
+        "description": "Explicitly disclose what M7 does and does not provide."
+      },
+      "TemporalCompanyTimelineDetail": {
+        "properties": {
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "companyName": {
+            "type": "string",
+            "title": "Companyname"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "development",
+              "held_out"
+            ],
+            "title": "Split"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalDocumentTimelineDetail"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Documents"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalEventTimelineDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Events"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalRelationTimelineDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Relations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "companyCode",
+          "companyName",
+          "split",
+          "documents",
+          "events",
+          "relations"
+        ],
+        "title": "TemporalCompanyTimelineDetail",
+        "description": "Company-isolated filing, event, and relation timeline."
+      },
+      "TemporalCorpusFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "TEMPORAL_CORPUS_READY",
+            "title": "Status"
+          },
+          "corpus": {
+            "$ref": "#/components/schemas/TemporalCorpusIdentityDetail"
+          },
+          "pipeline": {
+            "$ref": "#/components/schemas/TemporalPipelineDetail"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/TemporalDatasetDetail"
+          },
+          "timelines": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalCompanyTimelineDetail"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Timelines"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/TemporalCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "corpus",
+          "pipeline",
+          "dataset",
+          "timelines",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "TemporalCorpusFoundationDetail",
+        "description": "Complete compact audit projection for the M7 foundation."
+      },
+      "TemporalCorpusIdentityDetail": {
+        "properties": {
+          "corpusId": {
+            "type": "string",
+            "title": "Corpusid"
+          },
+          "corpusVersion": {
+            "type": "string",
+            "title": "Corpusversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "frozenOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Frozenon"
+          },
+          "splitPolicy": {
+            "type": "string",
+            "const": "company_event_chain_isolated_v1",
+            "title": "Splitpolicy"
+          },
+          "companyCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Companycount"
+          },
+          "documentCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Documentcount"
+          },
+          "eventCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Eventcount"
+          },
+          "relationCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Relationcount"
+          },
+          "developmentDocumentCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentdocumentcount"
+          },
+          "heldOutDocumentCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutdocumentcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "corpusId",
+          "corpusVersion",
+          "fingerprint",
+          "frozenOn",
+          "splitPolicy",
+          "companyCount",
+          "documentCount",
+          "eventCount",
+          "relationCount",
+          "developmentDocumentCount",
+          "heldOutDocumentCount"
+        ],
+        "title": "TemporalCorpusIdentityDetail",
+        "description": "Frozen corpus identity and split counts."
+      },
+      "TemporalDatasetDetail": {
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "title": "Datasetid"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "scope": {
+            "type": "string",
+            "const": "multi_document_temporal_corpus",
+            "title": "Scope"
+          },
+          "splitPolicy": {
+            "type": "string",
+            "const": "company_event_chain_isolated_v1",
+            "title": "Splitpolicy"
+          },
+          "sourceDocumentCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Sourcedocumentcount"
+          },
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "evidenceCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Evidencecount"
+          },
+          "hardNegativeCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Hardnegativecount"
+          },
+          "developmentCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentcasecount"
+          },
+          "heldOutCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutcasecount"
+          },
+          "languageCounts": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalLabelCountDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Languagecounts"
+          },
+          "stableEvidenceLabels": {
+            "type": "boolean",
+            "const": true,
+            "title": "Stableevidencelabels"
+          },
+          "productionCandidateSelectionEligible": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productioncandidateselectioneligible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datasetId",
+          "datasetVersion",
+          "fingerprint",
+          "scope",
+          "splitPolicy",
+          "sourceDocumentCount",
+          "caseCount",
+          "evidenceCount",
+          "hardNegativeCount",
+          "developmentCaseCount",
+          "heldOutCaseCount",
+          "languageCounts",
+          "stableEvidenceLabels",
+          "productionCandidateSelectionEligible"
+        ],
+        "title": "TemporalDatasetDetail",
+        "description": "Stable-evidence development/held-out Dataset boundary."
+      },
+      "TemporalDocumentTimelineDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "development",
+              "held_out"
+            ],
+            "title": "Split"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "sourceArtifactStatus": {
+            "type": "string",
+            "enum": [
+              "STORED",
+              "ALREADY_PRESENT"
+            ],
+            "title": "Sourceartifactstatus"
+          },
+          "parseArtifactStatus": {
+            "type": "string",
+            "enum": [
+              "STORED",
+              "ALREADY_PRESENT"
+            ],
+            "title": "Parseartifactstatus"
+          },
+          "parseStatus": {
+            "type": "string",
+            "enum": [
+              "PARSED",
+              "PARTIALLY_PARSED"
+            ],
+            "title": "Parsestatus"
+          },
+          "chunkArtifactStatus": {
+            "type": "string",
+            "enum": [
+              "STORED",
+              "ALREADY_PRESENT"
+            ],
+            "title": "Chunkartifactstatus"
+          },
+          "pageCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagecount"
+          },
+          "textBlockCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Textblockcount"
+          },
+          "parentCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Parentcount"
+          },
+          "childCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Childcount"
+          },
+          "relationEvidenceBlockIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Relationevidenceblockids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "title",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "split",
+          "sourceHash",
+          "sourceArtifactStatus",
+          "parseArtifactStatus",
+          "parseStatus",
+          "chunkArtifactStatus",
+          "pageCount",
+          "textBlockCount",
+          "parentCount",
+          "childCount",
+          "relationEvidenceBlockIds"
+        ],
+        "title": "TemporalDocumentTimelineDetail",
+        "description": "One immutable filing and its verified artifact state."
+      },
+      "TemporalEventTimelineDetail": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "eventType": {
+            "type": "string",
+            "const": "share_repurchase",
+            "title": "Eventtype"
+          },
+          "eventDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Eventdate"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "UNKNOWN"
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Documentids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventId",
+          "eventType",
+          "eventDate",
+          "status",
+          "title",
+          "documentIds"
+        ],
+        "title": "TemporalEventTimelineDetail",
+        "description": "One source-backed event chain."
+      },
+      "TemporalLabelCountDetail": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "count"
+        ],
+        "title": "TemporalLabelCountDetail",
+        "description": "One deterministic label/count pair."
+      },
+      "TemporalPipelineDetail": {
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "title": "Reportid"
+          },
+          "reportVersion": {
+            "type": "string",
+            "title": "Reportversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "verifiedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Verifiedon"
+          },
+          "parserConfigVersion": {
+            "type": "string",
+            "title": "Parserconfigversion"
+          },
+          "parserFingerprint": {
+            "type": "string",
+            "title": "Parserfingerprint"
+          },
+          "chunkConfigVersion": {
+            "type": "string",
+            "const": "parent-child-filings-v2",
+            "title": "Chunkconfigversion"
+          },
+          "chunkConfigFingerprint": {
+            "type": "string",
+            "title": "Chunkconfigfingerprint"
+          },
+          "sourceArtifactsVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Sourceartifactsverified"
+          },
+          "documentIrArtifactsVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Documentirartifactsverified"
+          },
+          "chunkSetArtifactsVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Chunksetartifactsverified"
+          },
+          "relationEvidenceBlocksVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Relationevidenceblocksverified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reportId",
+          "reportVersion",
+          "fingerprint",
+          "verifiedOn",
+          "parserConfigVersion",
+          "parserFingerprint",
+          "chunkConfigVersion",
+          "chunkConfigFingerprint",
+          "sourceArtifactsVerified",
+          "documentIrArtifactsVerified",
+          "chunkSetArtifactsVerified",
+          "relationEvidenceBlocksVerified"
+        ],
+        "title": "TemporalPipelineDetail",
+        "description": "Verified batch artifact and configuration identity."
+      },
+      "TemporalRelationTimelineDetail": {
+        "properties": {
+          "relationId": {
+            "type": "string",
+            "title": "Relationid"
+          },
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "relationType": {
+            "type": "string",
+            "const": "PROGRESSES",
+            "title": "Relationtype"
+          },
+          "sourceDocumentId": {
+            "type": "string",
+            "title": "Sourcedocumentid"
+          },
+          "targetDocumentId": {
+            "type": "string",
+            "title": "Targetdocumentid"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Effectiveat"
+          },
+          "evidenceBlockId": {
+            "type": "string",
+            "title": "Evidenceblockid"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "relationId",
+          "eventId",
+          "relationType",
+          "sourceDocumentId",
+          "targetDocumentId",
+          "effectiveAt",
+          "evidenceBlockId",
+          "rationale"
+        ],
+        "title": "TemporalRelationTimelineDetail",
+        "description": "One chronological relation edge and its stable Evidence Block."
       },
       "TraceStep": {
         "properties": {

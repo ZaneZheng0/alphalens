@@ -16,3 +16,5 @@ Use this directory for multi-step implementation plans that outlive one developm
   fixture vectors, and versioned Elasticsearch index publication.
 - `M6-gold-retrieval-eval.md`: stable-evidence finance Dataset, Hard Negatives,
   deterministic retrieval metrics, lexical smoke baseline, and Eval audit UI.
+- `M7-temporal-corpus-foundation.md`: ten-filing, two-company temporal corpus,
+  company-held-out split, relation contracts, and batch acquisition/parse/chunk.

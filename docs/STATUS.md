@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M6 Finance Gold Dataset and Retrieval Eval Foundation — complete
+> Current milestone: M7 Multi-Document Temporal Corpus Foundation — local verification complete; Draft PR CI pending
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -144,24 +144,47 @@
 | Production candidate Eval | ⬜ | BGE-M3 and Qwen3-Embedding remain unrun and unselected |
 | GitHub Actions | ✅ | Draft PR run `30758972025` passed Frontend, Python, Contract drift, and Docker Compose |
 
+## M7 Multi-Document Temporal Corpus Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen public corpus | ✅ | 10 verified official PDFs: 6 Apple development and 4 NVIDIA held-out filings |
+| Canonical corpus identity | ✅ | `temporal_repurchase_foundation_v1`; fingerprint `2c1fb60e…72f4` |
+| Filing ChunkConfig v2 | ✅ | `parent-child-filings-v2` supports 10-K/10-Q without mutating historical v1 |
+| Bounded corpus Worker | ✅ | Safe corpus filename; deterministic acquire → parse → chunk order |
+| Batch failure boundary | ✅ | Explicit document/stage attribution and deterministic canonical report |
+| Idempotent corpus rebuild | ✅ | 10 source, 10 DocumentIR, and 10 ChunkSet stages all returned `ALREADY_PRESENT` |
+| Temporal domain contracts | ✅ | Strict CorpusDocument, CorporateEvent, DocumentRelation, Corpus, and Batch models |
+| Temporal relation evidence | ✅ | 8 chronological `PROGRESSES` edges verified against source DocumentIR Blocks |
+| Honest relation semantics | ✅ | No fabricated `CORRECTS`, `SUPERSEDES`, or `CANCELS` |
+| Split isolation | ✅ | Company, event-chain, and related-document leakage fails closed |
+| Multi-document Dataset | ✅ | 10 source documents; 16 cases; 21 Evidence; 16 Hard Negatives |
+| Held-out boundary | ✅ | 8 Apple development and 8 NVIDIA held-out cases; held-out tuning prohibited |
+| Artifact label validation | ✅ | Exact Block text/page/range, v2 Child coverage, and independently rankable negatives |
+| Temporal corpus API | ✅ | `GET /api/v1/corpora/temporal/foundation` returns cross-verified audit state |
+| Temporal timeline frontend | 🧪 | AAPL/NVDA switch, filing nodes, Evidence markers, and relation counts |
+| Capability disclosure | ✅ | `MODEL_SELECTION_NOT_RUN`; `ADVERSARIAL_SPLIT_DEFERRED`; no retrieval or Temporal RAG |
+| Production model selection | ⬜ | Large runtime remains unapproved; BGE-M3 and Qwen3-Embedding remain unrun |
+| GitHub Actions | 🚧 | Draft PR not yet created |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally not completed after M5:
+The following PRD capabilities are intentionally incomplete after M7:
 
 | Capability | Status |
 |---|---|
-| Public-data ingestion | 🧪 Single allowlisted document and explicit CLI only |
+| Public-data ingestion | 🧪 Ten allowlisted documents through an explicit bounded CLI; no queue/job service |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
-| Deterministic Parent-Child Chunking | ✅ Text-only annual-report profile |
+| Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
 | Embedding and vector indexing | 🧪 Deterministic non-semantic Fixture vectors and verified ES index only |
 | Elasticsearch retrieval | ⬜ |
-| Temporal/version RAG | ⬜ |
+| Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
 | Agent state machine and tools | ⬜ |
 | Context Compiler | ⬜ |
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 20-case development foundation and lexical smoke only |
+| Gold Dataset and RAG Eval | 🧪 M6 lexical smoke plus M7 16-case company-held-out foundation; candidate models unrun |
 
 ## M0 verification snapshot
 
@@ -485,20 +508,78 @@ Known non-blocking observation:
 - Current Starlette/FastAPI TestClient emits a deprecation warning about the `httpx`
   compatibility path.
 
+## M7 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 4 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 110 tests passed |
+| OpenAPI and TypeScript generation | Passed; generated contracts are stable |
+| `uv run python scripts/validate_m7_temporal_foundation.py` | Passed |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 420` | Passed; all six services healthy/running |
+| Real Compose API health | `ok` |
+| M6 Eval API | `FOUNDATION_READY` |
+| M7 Temporal Corpus API | `TEMPORAL_CORPUS_READY` |
+| Corpus fingerprint | `2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4` |
+| Batch report fingerprint | `bc9f07c66edf15a3c350d02e25ee42b1c3cb5dae5e79b531455cfdea28d8007f` |
+| Filing ChunkConfig fingerprint | `6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e` |
+| Temporal Dataset fingerprint | `3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d` |
+| Corpus | 2 companies; 10 filings; 2 events; 8 `PROGRESSES` relations |
+| Artifact rerun | 10 source, 10 DocumentIR, and 10 ChunkSet outcomes all `ALREADY_PRESENT` |
+| Temporal Dataset | 16 cases; 21 Required Evidence; 16 Hard Negatives |
+| Dataset split | 8 Apple development; 8 NVIDIA held-out |
+| Dataset languages | 12 English; 4 Chinese |
+| Relation evidence validation | All 8 Evidence Blocks verified in their source DocumentIR |
+| Dataset artifact validation | All labels match exact Block text/page/range and current v2 Child coverage |
+| Desktop browser interaction | Passed; AAPL/NVDA timeline switch and live Temporal card verified |
+| 1280px responsive overflow check | Passed; no horizontal overflow |
+| 390px responsive overflow check | Passed; document width `375`, Temporal card width `293.6` |
+| Browser console warnings/errors | None |
+| GitHub Actions | Pending Draft PR |
+
+Known M7 boundaries:
+
+- The corpus has two companies and two share-repurchase event chains. A third
+  isolated company or event chain is still required for an honest adversarial split.
+- `PROGRESSES` means that a later filing reports a later state of the same program.
+  It does not imply a field-level correction, legal supersession, or cancellation.
+- NVIDIA held-out labels are frozen evaluation inputs and must not tune prompts,
+  ChunkConfig, retrieval weights, thresholds, or model-selection policy.
+- No production candidate model, tokenizer, revision, runtime, or weight was
+  installed, downloaded, run, or selected.
+- The M7 Dataset has no committed retrieval run. Corpus and held-out readiness are
+  not Recall/MRR/NDCG quality results.
+- No product BM25, Dense, Hybrid Retrieval, RRF, reranking, As-Of retrieval,
+  Temporal RAG, generated answer, or model call was added.
+- Corpus execution is an explicit bounded CLI. PostgreSQL job state, queues,
+  persisted retries, and operational scheduling remain later work.
+
 ## Next milestone
 
-M7 should make the model-selection experiment honest before adding product Hybrid
-Retrieval:
+The next model-selection milestone requires explicit approval of the large runtime
+dependency boundary before implementation:
 
 ```text
-add companies, documents, and at least one event chain
-→ freeze leakage-safe held-out and adversarial splits
-→ explicitly approve the large model runtime dependency boundary
+explicitly approve Torch / Transformers / candidate-model downloads
 → pin BGE-M3 and Qwen3 model/tokenizer revisions
-→ Recall / MRR / NDCG plus failure slices
-→ approved production EmbeddingConfig
-→ production EmbeddingSet and index rebuild
+→ freeze experiment configuration against the unchanged M7 corpus
+→ tune on Apple development only
+→ evaluate once on frozen NVIDIA held-out
+→ publish Recall / MRR / NDCG and failure slices
+→ approve one production EmbeddingConfig only if its gate passes
+→ rebuild production EmbeddingSets and immutable indexes
 ```
 
-Hybrid retrieval, RRF, reranking, and retrieval-quality claims should follow this
-measured model-selection gate rather than using Fixture vectors.
+A third isolated company/event chain is still needed for an adversarial split.
+Hybrid Retrieval, RRF, reranking, Temporal RAG, and retrieval-quality claims should
+follow the measured model-selection gate rather than using Fixture vectors or corpus
+readiness as a proxy.

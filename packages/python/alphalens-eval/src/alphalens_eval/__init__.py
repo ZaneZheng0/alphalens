@@ -12,10 +12,12 @@ from alphalens_eval.models import (
     GoldQueryFilters,
     HardNegative,
     StableEvidenceSpan,
+    TemporalDatasetValidation,
     canonical_gold_dataset_bytes,
     load_gold_dataset,
     parse_gold_dataset_bytes,
     validate_dataset_artifacts,
+    validate_dataset_temporal_corpus,
 )
 from alphalens_eval.report import (
     AggregateRetrievalMetrics,
@@ -65,6 +67,7 @@ __all__ = [
     "RetrievalMetricSlice",
     "RetrievedSourceSpan",
     "StableEvidenceSpan",
+    "TemporalDatasetValidation",
     "__version__",
     "aggregate_case_metrics",
     "canonical_gold_dataset_bytes",
@@ -79,6 +82,7 @@ __all__ = [
     "run_retrieval_evaluation",
     "tokenize_lexical_text",
     "validate_dataset_artifacts",
+    "validate_dataset_temporal_corpus",
 ]
 
 __version__ = "0.1.0"

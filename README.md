@@ -1,14 +1,15 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M6 Finance Gold Dataset and Retrieval Eval Foundation**：在 M5 可审计索引
-基础上，增加稳定 Block/Evidence 标签、金融 Hard Negative、泄漏约束、
-Recall/MRR/NDCG、失败切片、非生产 Lexical BM25 Smoke Baseline，以及前后端
-Eval 审计视图。
+**M7 Multi-Document Temporal Corpus Foundation**：在 M6 稳定 Evidence 与
+检索评测契约基础上，冻结 10 份 Apple / NVIDIA 官方 filing、两条股票回购事件
+链、8 条有真实 Evidence Block 的 `PROGRESSES` 关系、公司与事件链隔离的
+development / held-out Split，以及可幂等执行的批量
+acquire → parse → Parent-Child chunk 流程。
 
-当前仍是固定研究问题，**不宣称 Fixture Vector 具有语义质量，不把 Lexical
-Smoke 指标包装成生产 RAG 指标，也不宣称已经实现产品检索、模型生成或完整
-RAG**。
+当前研究答案仍是固定问题 Fixture。**M7 只证明时序语料、关系、Split、标签与
+批处理基础已经可审计，不宣称已经实现 Temporal RAG、产品检索、候选模型选择、
+模型生成或完整 RAG**。
 
 ## Source of truth
 
@@ -51,7 +52,12 @@ React Research Workbench
 → non-production lexical BM25 smoke Adapter
 → canonical Eval report and failure slices
 → GET compact retrieval Eval foundation state
-→ selected evidence folio with source, parse, chunk, index, and Eval audit cards
+→ canonical 10-document / two-company temporal corpus
+→ bounded acquire / parse / chunk corpus Worker
+→ strict event, relation, chronology, and split-isolation validation
+→ 16-case multi-document stable-evidence Dataset with company held-out cases
+→ GET compact temporal corpus foundation state
+→ selected evidence folio with source, parse, chunk, index, Eval, and timeline cards
 ```
 
 已经实现：
@@ -104,11 +110,25 @@ React Research Workbench
   Smoke Adapter；
 - Canonical Eval Report、Dataset/Corpus/Config 指纹和确定性 Run ID；
 - Retrieval Eval Foundation API；
+- 10 份官方 PDF 的版本化时序语料：Apple 6 份、NVIDIA 4 份；
+- `parent-child-filings-v2` 显式支持 10-K / 10-Q，且不修改历史 v1；
+- 只接受安全 Corpus filename 的批量 Worker，按确定性顺序执行 acquisition、
+  DocumentIR 和 Parent-Child ChunkSet；
+- 文档级与阶段级失败归因，以及 source / DocumentIR / ChunkSet 幂等重跑；
+- 严格 `CorporateEvent`、`DocumentRelation` 和 Canonical Corpus/Batch
+  契约；
+- 两条 filing-reported 股票回购进展事件链与 8 条 `PROGRESSES`；
+- 每条 Relation 的 Evidence Block 均在真实 source DocumentIR 中验证；
+- Apple `development` / NVIDIA `held_out` 的公司与事件链隔离；
+- 16 条多文档时序问题、21 条 Required Evidence、16 条 Hard Negative；
+- 所有 M7 标签均通过真实 DocumentIR、当前 v2 Child coverage 和
+  Hard-Negative 可独立排序校验；
+- Temporal Corpus Foundation API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
 - 三栏 Research Workbench；
 - Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units、Index
-  Publication 与 Eval Foundation 审计卡；
+  Publication、Eval Foundation 与可切换公司时间线审计卡；
 - 加载、错误、空状态和 Fixture 边界提示；
 - 桌面端与移动端响应式布局；
 - API、Worker、存储、前端交互和 Contract Drift 测试。
@@ -212,7 +232,61 @@ retrieval_quality_claimable = false
 selection_eligible_dataset = false
 ```
 
-## Explicit M6 boundary
+## M7 temporal corpus foundation
+
+M7 freezes the source and evaluation boundary before any large candidate-model
+runtime is introduced:
+
+```text
+Corpus:              temporal_repurchase_foundation_v1
+Companies:           2
+Documents:           10 official PDFs
+Events / relations:  2 / 8 PROGRESSES
+Document split:      6 development / 4 held_out
+Chunk configuration: parent-child-filings-v2
+
+Dataset:              temporal_repurchase_heldout_foundation_v1
+Cases:                16
+Case split:           8 development / 8 held_out
+Evidence / negatives: 21 / 16
+Languages:            12 English / 4 Chinese
+```
+
+Verified canonical identities:
+
+```text
+Corpus fingerprint:
+2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4
+
+Batch report fingerprint:
+bc9f07c66edf15a3c350d02e25ee42b1c3cb5dae5e79b531455cfdea28d8007f
+
+ChunkConfig fingerprint:
+6f6a565d1d9685f2f33b2b7bb5c8177ea0b20a542b20105ad0aed0e35bed871e
+
+Dataset fingerprint:
+3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d
+```
+
+The committed Batch Report is an idempotent rerun: all ten source objects, ten
+DocumentIR artifacts, and ten ChunkSets resolved as `ALREADY_PRESENT`. Every source
+Hash, parser/config identity, relation Evidence Block, Gold span, page/character
+range, and current Child coverage was revalidated against the local canonical
+artifacts.
+
+M7 deliberately records:
+
+```text
+MODEL_SELECTION_NOT_RUN
+ADVERSARIAL_SPLIT_DEFERRED
+temporalRagAvailable = false
+productRetrievalAvailable = false
+```
+
+NVIDIA held-out labels are frozen evaluation inputs. They must not be used to tune
+prompts, ChunkConfig, retrieval weights, thresholds, or candidate-selection policy.
+
+## Explicit M7 boundary
 
 当前没有实现：
 
@@ -221,10 +295,12 @@ selection_eligible_dataset = false
 - 经过金融 Hard Negative Eval 选定并锁定 Revision 的生产 Embedding；
 - BGE-M3、Qwen3-Embedding、Torch、Transformers 或 GPU 推理运行时；
 - BGE-M3 或 Qwen3-Embedding 的 Revision/Tokenizer 锁定与实测对比；
-- 多公司、多文档、事件链级 Held-out Test 和 Adversarial Dataset；
+- 第三家隔离公司或 Adversarial Dataset；
+- 真实 correction filing，以及 `CORRECTS`、`SUPERSEDES`、`CANCELS` 关系；
 - 精确生产模型 Tokenizer；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
 - 面向用户的 BM25、Dense、Hybrid Retrieval、RRF 或 Reranker；
+- As-Of 查询改写、时序过滤、关系扩展、Context Compiler 或 Temporal RAG；
 - 可用于生产模型选择或公开项目说明的 Recall、MRR、NDCG 质量结论；
 - 答案质量、Citation 质量或检索延迟结论；
 - PostgreSQL 文档/摄入任务持久化；
@@ -232,7 +308,7 @@ selection_eligible_dataset = false
 - LLM 或其他模型调用；
 - PDF.js、页码跳转或 Bounding Box 高亮；
 - 解析失败历史或 Worker Job 的 PostgreSQL 持久化；
-- 时序版本 RAG、Agent 或多模态分析。
+- Agent 或多模态分析。
 
 API 返回以下机器可读声明，防止界面误报能力：
 
@@ -249,13 +325,14 @@ API 返回以下机器可读声明，防止界面误报能力：
 
 ```text
 apps/web                              React/Vite workbench
-services/api                          FastAPI fixture, artifact, and Eval audit APIs
-services/worker                       Ingestion, parsing, chunking, embedding, and indexing CLIs
-packages/python/alphalens-core        Artifact, embedding, index, and provider Adapter contracts
-packages/python/alphalens-eval        Gold Dataset, retrieval metrics, baseline, and report contracts
+services/api                          FastAPI fixture, artifact, Eval, and corpus audit APIs
+services/worker                       Single-document and bounded corpus pipeline CLIs
+packages/python/alphalens-core        Artifact, index, temporal, and provider Adapter contracts
+packages/python/alphalens-eval        Stable-evidence Dataset, metrics, and report contracts
 packages/typescript/api-client        Generated OpenAPI client
 data/manifests                        Public-source provenance
-data/eval                             Versioned public-data Dataset and smoke report
+data/corpora                          Versioned temporal corpus and batch audit report
+data/eval                             Development/held-out Datasets and smoke report
 docs/adr                              Architecture decisions
 docs/plans                            Milestone execution plans
 ```
@@ -410,7 +487,40 @@ uv run python -m alphalens_eval `
 
 See `data/eval/README.md` and `docs/eval/M6-lexical-bm25-smoke.md`.
 
-## Run the M6 workbench
+## Build and validate the M7 temporal corpus
+
+The corpus command accepts a safe committed corpus filename, never an arbitrary URL
+or filesystem path:
+
+```powershell
+uv run python -m alphalens_worker.corpus `
+  --corpus temporal-repurchase-foundation-v1.json
+```
+
+It resolves each versioned source Manifest in deterministic order, then performs:
+
+```text
+acquire immutable PDF
+→ parse canonical DocumentIR
+→ build parent-child-filings-v2 ChunkSet
+→ verify relation Evidence Blocks
+→ emit canonical per-document Batch outcomes
+```
+
+Re-running an already materialized corpus returns `ALREADY_PRESENT` for all three
+artifact stages. No EmbeddingSet or Elasticsearch index is built by this command.
+
+After all local artifacts exist, validate Corpus, Batch, Relation, Dataset, exact
+Evidence spans, and current Child coverage together:
+
+```powershell
+uv run python scripts/validate_m7_temporal_foundation.py
+```
+
+See `data/corpora/README.md` and
+`docs/eval/M7-temporal-heldout-foundation.md`.
+
+## Run the M7 workbench
 
 API:
 
@@ -437,7 +547,10 @@ server-resolved evidence folio. When local acquisition, parsing, and chunking ha
 completed and M5 artifacts are available, the folio shows the immutable source record,
 exact DocumentIR parser contract, Parent-Child Context Units, gated Fixture Embedding,
 SmartCN/HNSW Mapping, indexed Child count, Alias state, stable Gold Dataset, lexical
-smoke metrics, language calibration, and candidate-selection boundary.
+smoke metrics, language calibration, and candidate-selection boundary. The M7
+Temporal Corpus card additionally exposes the Apple/NVIDIA company-isolated split,
+filing timeline, `PROGRESSES` edges, relation Evidence markers, verified batch state,
+and the explicit no-model/no-Temporal-RAG boundary.
 
 ## Docker Compose and MinIO
 
@@ -460,6 +573,9 @@ docker compose exec -T worker `
 docker compose exec -T worker `
   uv run --no-sync python -m alphalens_worker.indexing `
   --manifest apple-2024-10k.fixture.json
+docker compose exec -T worker `
+  uv run --no-sync python -m alphalens_worker.corpus `
+  --corpus temporal-repurchase-foundation-v1.json
 ```
 
 Downloaded objects remain runtime data and are not baked into the image.
@@ -475,6 +591,7 @@ GET  /api/v1/documents/{document_id}/parse
 GET  /api/v1/documents/{document_id}/chunks
 GET  /api/v1/documents/{document_id}/index
 GET  /api/v1/evaluations/retrieval/foundation
+GET  /api/v1/corpora/temporal/foundation
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -507,6 +624,7 @@ pnpm build
 uv run ruff check .
 uv run pyright
 uv run pytest
+uv run python scripts/validate_m7_temporal_foundation.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -520,18 +638,22 @@ Or:
 
 ## Next milestone
 
-The next slice should make production-candidate comparison honest before enabling
-product Hybrid Retrieval:
+The next model-selection slice crosses an intentionally gated large-dependency
+boundary. It must not begin until Torch/Transformers/model-weight installation is
+explicitly approved:
 
 ```text
-add companies, documents, and at least one event chain
-→ freeze leakage-safe held-out and adversarial splits
-→ explicitly approve the large model runtime dependency boundary
+explicitly approve the candidate-model runtime boundary
 → pin BGE-M3 and Qwen3 model/tokenizer revisions
-→ compare Recall / MRR / NDCG and failure slices
-→ approve one production EmbeddingConfig
-→ rebuild a production EmbeddingSet and physical index
+→ freeze an experiment config against the unchanged M7 corpus
+→ tune only on Apple development cases
+→ compare once on frozen NVIDIA held-out cases
+→ publish Recall / MRR / NDCG and failure slices with non-claimable gates
+→ approve one production EmbeddingConfig only if the acceptance gate passes
+→ rebuild production EmbeddingSets and immutable physical indexes
 ```
 
-Hybrid retrieval, RRF, and reranking should remain after this measured model-selection
-gate rather than being inferred from Fixture vectors.
+A third isolated company/event chain is still required before claiming an
+adversarial split. Product BM25/Dense/Hybrid Retrieval, RRF, reranking, Temporal RAG,
+and generated answers remain after measured model selection rather than being
+inferred from Fixture vectors or corpus readiness.

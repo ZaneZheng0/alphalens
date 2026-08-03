@@ -16,6 +16,7 @@ import {
 import { useResearchWorkspaceStore } from './researchStore'
 import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
 import { FoundationIndexCard } from './FoundationIndexCard'
+import { HybridRetrievalCard } from './HybridRetrievalCard'
 
 function TraceLedger({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
   return (
@@ -929,8 +930,9 @@ function EmptyWorkbench() {
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
           ChunkSet、Fixture Index、稳定 Evidence/Hard Negative、Lexical
           Reference、Apple / NVIDIA 公司隔离的 filing 时间线、
-          BGE-M3 / Qwen3-Embedding 的 pinned ONNX held-out 对比，以及
-          Qwen 语料索引与 Alias 发布记录。不会执行产品检索或答案模型调用。
+          BGE-M3 / Qwen3-Embedding 的 pinned ONNX held-out 对比、Qwen
+          语料索引与 Alias 发布记录，以及真实 BM25 / Dense / RRF
+          冻结检索结果。不会执行产品答案检索或答案模型调用。
         </p>
       </div>
     </section>
@@ -979,7 +981,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M9 / selected-model index foundation</p>
+          <p className="eyebrow">M10 / hybrid retrieval foundation</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -989,8 +991,9 @@ export function ResearchWorkbench() {
             Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
             固定证据链；候选选择则使用独立冻结的 10 份 Apple / NVIDIA
             filing、公司级 held-out Dataset 与 dynamic-QInt8 ONNX CPU
-            Profile。Qwen 已被发布为独立的 10-Filing Foundation Index，
-            但当前固定研究切片仍不调用产品检索。
+            Profile。Qwen 已被发布为独立的 10-Filing Foundation Index；
+            M10 已在该 Alias 上冻结评测 SmartCN BM25、Qwen Dense 与应用层
+            RRF，但当前固定研究切片仍不调用产品答案检索。
           </p>
         </div>
 
@@ -1022,6 +1025,9 @@ export function ResearchWorkbench() {
               <span>QInt8 ONNX CPU</span>
               <span>Qwen foundation selected</span>
               <span>2,610 Qwen vectors indexed</span>
+              <span>BM25 + Dense evaluated</span>
+              <span>Application RRF passed</span>
+              <span>Frozen Debug replay</span>
               <span>No product retrieval</span>
               <span>No answer model</span>
             </div>
@@ -1079,6 +1085,7 @@ export function ResearchWorkbench() {
 
           <EmbeddingSelectionCard enabled />
           <FoundationIndexCard enabled />
+          <HybridRetrievalCard enabled />
 
           <div className="workbench-grid">
             <TraceLedger snapshot={researchMutation.data} />

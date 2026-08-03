@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M9 Selected Qwen Corpus Index Foundation — complete; Draft PR #9 open
+> Current milestone: M10 Hybrid Retrieval Foundation — complete locally
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -210,24 +210,49 @@
 | Product retrieval | ⬜ | No BM25/Dense query endpoint, Hybrid Retrieval, RRF, reranker, or answer path |
 | Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
 
+## M10 Hybrid Retrieval Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen QueryBundle | ✅ | Raw/normalized query, language, query type, hard Metadata Filter, route, and Config fingerprint for all 16 Cases |
+| Real BM25 lane | ✅ | Elasticsearch SmartCN over `contextualized_content^2` + `content`; Top 30 |
+| Real Dense lane | ✅ | Selected Qwen dynamic-QInt8 query vectors against M9 HNSW; Top 30 / candidates 100 |
+| Metadata Filter parity | ✅ | BM25 and Dense use the same company/document/type/date filter contract |
+| Application-layer RRF | ✅ | Equal weights, `k=60`, deterministic Child-ID tie break, and per-source contribution trace |
+| Stable-Evidence evaluation | ✅ | Every BM25/Dense/RRF Case recomputed against frozen Block-span labels and Hard Negatives |
+| Held-out BM25 | ✅ | Recall@10 `0.750000`; MRR `0.458333`; NDCG@10 `0.470754`; 2 Zero-Hit |
+| Held-out Dense | ✅ | Recall@10 `0.875000`; MRR `0.437829`; NDCG@10 `0.548260`; 0 Zero-Hit |
+| Held-out RRF | ✅ | Recall@10 `0.875000`; MRR `0.703125`; NDCG@10 `0.695469`; HN outrank `0.250000` |
+| Pre-registered gate | ✅ | RRF passed Recall, Zero-Hit, Hard Negative, Chinese, and non-regression requirements |
+| Canonical report | ✅ | Run `17865974…82e2`; report fingerprint `19dfa486…759f` |
+| Report validator | ✅ | `scripts/validate_m10_hybrid_retrieval.py` checks M7/M9 identities, per-Case metrics, RRF, and experiment commit |
+| Live Alias validation | ✅ | API verifies Elasticsearch runtime/plugin, Mapping `_meta`, 2,610 count, physical index, and single Alias target |
+| Retrieval summary API | ✅ | `GET /api/v1/evaluations/retrieval/hybrid/foundation` |
+| Frozen Case Debug API | ✅ | `GET /api/v1/retrieval/debug/cases/{case_id}` exposes three lanes and RRF provenance |
+| Retrieval Observatory | ✅ | Strategy metrics, protocol, selectable Cases, ranked lanes, timing, loading/error/empty states, and boundaries |
+| Live arbitrary query | ⬜ | M10 replays a frozen real-index run; it does not load Qwen in the API or execute user-defined queries |
+| Reranker | ⬜ | Explicitly deferred to M11 |
+| Product answer path | ⬜ | Fixed M1 ResearchAnswer remains independent of M10 retrieval |
+| Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally incomplete during M9:
+The following PRD capabilities are intentionally incomplete after M10:
 
 | Capability | Status |
 |---|---|
 | Public-data ingestion | 🧪 Ten allowlisted documents through an explicit bounded CLI; no queue/job service |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
-| Embedding and vector indexing | 🧪 Selected Qwen vectors are published in a verified corpus index; no product query path exists |
-| Elasticsearch retrieval | ⬜ |
+| Embedding and vector indexing | ✅ Selected Qwen vectors are published in a verified corpus index |
+| Elasticsearch retrieval | 🧪 Real BM25/Dense/RRF evaluated with frozen Debug replay; no arbitrary product query API |
 | Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
 | Agent state machine and tools | ⬜ |
 | Context Compiler | ⬜ |
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M8 has one measured company-held-out selection observation; M9 adds no new retrieval metric, adversarial split, or final test |
+| Gold Dataset and RAG Eval | 🧪 M10 adds measured company-held-out BM25/Dense/RRF results; no third-company adversarial or final-test split |
 
 ## M0 verification snapshot
 
@@ -693,21 +718,66 @@ Known M9 boundaries:
 - M8 still contains only one held-out company and eight held-out cases.
 - A third isolated company/event chain remains required for an adversarial split.
 
+## M10 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 7 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 168 tests passed |
+| `uv run python scripts/validate_m10_hybrid_retrieval.py` | Passed; Config, Report, Dataset, M9 Index, metrics, RRF, and commit identities validated |
+| Retrieval Config fingerprint | `7ca82b05dadfdcd7…7751d` |
+| Report fingerprint | `19dfa4863fbd27e4…f759f` |
+| Run ID | `17865974c0a3f017…382e2` |
+| Experiment commit | `74d0c705db1e8c16909a0c96059e81798eba5b81` |
+| Real index | `alphalens_filings_v002_ca866c030b4e`; 2,610 Children |
+| Real Alias | `alphalens_filings_foundation_current`; one verified target |
+| Held-out BM25 | Recall@10 `0.750000`; MRR `0.458333`; NDCG@10 `0.470754` |
+| Held-out Dense | Recall@10 `0.875000`; MRR `0.437829`; NDCG@10 `0.548260` |
+| Held-out RRF | Recall@10 `0.875000`; MRR `0.703125`; NDCG@10 `0.695469` |
+| M10 gate | Passed; Chinese Recall@10 `0.50`; HN outrank `0.25`; 1 RRF Zero-Hit |
+| M10 summary API | `HYBRID_RETRIEVAL_EVALUATED` against the live Alias |
+| M10 Debug API | `FROZEN_RETRIEVAL_REPLAY`; BM25/Dense/RRF lists and contribution terms present |
+| `docker compose config --quiet` | Passed |
+| Compose runtime | Web, API, Worker, PostgreSQL, Elasticsearch, and MinIO running; API and Elasticsearch healthy |
+| Browser interaction | Selectable AAPL/NVDA Debug Case changed all three ranked lanes |
+| Browser overflow | No horizontal overflow in the inspected 591px workbench viewport |
+| Browser console errors | None |
+
+Known M10 boundaries:
+
+- M10 executes real retrieval only in the bounded formal Worker experiment.
+  Public API responses replay the frozen report and do not execute arbitrary
+  online user queries.
+- The fixed M1 ResearchAnswer still performs no retrieval or model call.
+- No Cross-Encoder reranker, Context Compiler, As-Of resolver, answer generation,
+  PDF.js renderer, or multimodal path is enabled.
+- Timings are totals from one local 16-Case experiment, not online p95/p99,
+  concurrency, GPU, or SLA evidence.
+- The held-out set contains one NVIDIA company/event chain. A third isolated
+  company and untouched final-test split remain required for unbiased claims.
+
 ## Next milestone
 
-M10 should measure the first real retrieval path against the immutable M9 index:
+M11 should evaluate a pinned Cross-Encoder reranker without mutating the M10 run:
 
 ```text
-preserve M7/M8/M9 identities and the current Alias
-→ define a deterministic QueryBundle and Metadata Filter contract
-→ expose BM25 Top-30 and Qwen Dense Top-30 candidate lists
-→ implement application-layer RRF with committed parameters
-→ evaluate BM25 / Dense / RRF on the frozen temporal Dataset
-→ publish a retrieval-debug API only after deterministic report validation
-→ keep answer generation and production approval disabled
+preserve M7/M8/M9/M10 identities
+→ freeze candidate model/revision/runtime and scoring contract
+→ rerank only the committed M10 RRF candidate pool
+→ evaluate RRF versus RRF + Reranker on stable Evidence labels
+→ expose score provenance and failure analysis
+→ accept the reranker only if pre-registered held-out gates pass
+→ keep arbitrary live queries, Context Compiler, and answers disabled
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
-Reranking, Temporal RAG, and retrieval-quality claims should follow measured M10
-results rather than using index publication, runtime readiness, or corpus readiness
-as a proxy.
+Temporal RAG, Context Compiler, generated answers, and retrieval-quality claims
+must follow measured later milestones rather than treating the M10 gate as a
+production approval.

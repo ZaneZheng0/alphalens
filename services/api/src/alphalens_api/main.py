@@ -50,6 +50,8 @@ from alphalens_api.indexes.router import create_index_foundation_router
 from alphalens_api.indexes.service import IndexFoundationAuditService
 from alphalens_api.research.fixture import FixtureResearchService
 from alphalens_api.research.router import create_research_router
+from alphalens_api.retrieval.router import create_hybrid_retrieval_router
+from alphalens_api.retrieval.service import HybridRetrievalAuditService
 from alphalens_api.schemas import HealthResponse
 from alphalens_api.settings import Settings, get_settings
 
@@ -219,6 +221,35 @@ def build_index_foundation_service(
     )
 
 
+def build_hybrid_retrieval_service(
+    settings: Settings,
+) -> HybridRetrievalAuditService:
+    index_config = load_index_config(settings.foundation_index_config_path)
+    return HybridRetrievalAuditService(
+        retrieval_config_path=settings.hybrid_retrieval_config_path,
+        retrieval_report_path=settings.hybrid_retrieval_report_path,
+        selection_config_path=settings.embedding_selection_config_path,
+        selection_report_path=settings.embedding_selection_report_path,
+        foundation_embedding_config_path=(
+            settings.foundation_embedding_config_path
+        ),
+        foundation_embedding_manifest_path=(
+            settings.foundation_embedding_manifest_path
+        ),
+        foundation_index_report_path=(
+            settings.foundation_index_report_path
+        ),
+        corpus_path=settings.temporal_corpus_path,
+        batch_report_path=settings.temporal_batch_report_path,
+        dataset_path=settings.temporal_eval_dataset_path,
+        index_config=index_config,
+        search_backend=ElasticsearchSearchIndexBackend(
+            url=settings.elasticsearch_url,
+            request_timeout_seconds=index_config.request_timeout_seconds,
+        ),
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -266,6 +297,7 @@ def create_app(
     ) = None,
     temporal_corpus_service: TemporalCorpusFoundationService | None = None,
     index_foundation_service: IndexFoundationAuditService | None = None,
+    hybrid_retrieval_service: HybridRetrievalAuditService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -299,6 +331,10 @@ def create_app(
     resolved_index_foundation_service = (
         index_foundation_service
         or build_index_foundation_service(resolved_settings)
+    )
+    resolved_hybrid_retrieval_service = (
+        hybrid_retrieval_service
+        or build_hybrid_retrieval_service(resolved_settings)
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -340,6 +376,12 @@ def create_app(
     application.include_router(
         create_index_foundation_router(
             resolved_index_foundation_service
+        ),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_hybrid_retrieval_router(
+            resolved_hybrid_retrieval_service
         ),
         prefix=resolved_settings.api_prefix,
     )

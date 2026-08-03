@@ -24,3 +24,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - corpus embedding Manifest and immutable Elasticsearch identity;
   - 2,610-Child Mapping, count, complete-ID, and Alias publication checks;
   - explicit no-product-retrieval and no-production-approval boundary.
+- `M10-real-index-hybrid-retrieval.md`
+  - real SmartCN BM25 and selected-Qwen Dense retrieval against the M9 Alias;
+  - deterministic application-layer RRF and contribution audit;
+  - development/held-out stable-Evidence metrics and failure analysis;
+  - frozen Debug replay with explicit no-live-query and no-answer boundary.

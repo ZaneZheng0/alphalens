@@ -1,15 +1,13 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M9 Selected-Model Corpus Index Foundation**：保持 M8 Config、Report、
-Run ID 和冻结实验不变，重新验证 10 份 Filing 的 Qwen QInt8 Vector
-Artifact，并将 2,610 个 Child 发布到独立、身份派生的 Elasticsearch
-物理索引 `alphalens_filings_v002_ca866c030b4e`，由
-`alphalens_filings_foundation_current` Alias 原子指向。
+**M10 Hybrid Retrieval Foundation**：在不修改 M7/M8/M9 冻结身份的前提下，
+对 `alphalens_filings_foundation_current` Alias 执行真实 SmartCN BM25、
+Qwen Dense 和应用层 RRF 评测，并提供可审计的三路冻结 Case Debug 重放。
 
-当前研究答案仍是固定问题 Fixture。**M9 证明所选模型已经拥有可验证的语料索引，
-但尚未实现产品 BM25/Dense/Hybrid 查询、RRF、Reranker、Temporal RAG、
-生成式 ResearchAnswer、最终测试、生产批准或完整 RAG**。
+当前研究答案仍是固定问题 Fixture。**M10 证明真实索引上的 BM25、Dense 和 RRF
+链路可以复现并通过预注册门禁，但尚未实现任意在线查询、Reranker、
+Context Compiler、Temporal RAG、生成式 ResearchAnswer、最终测试或生产批准**。
 
 ## Source of truth
 
@@ -66,8 +64,13 @@ React Research Workbench
   → immutable 2,610-Child Qwen Elasticsearch index
   → Mapping / Count / complete Child IDs / Alias publication gates
   → GET live selected-model index foundation state
+  → deterministic QueryBundle and hard Metadata Filters
+  → real SmartCN BM25 Top 30 and selected-Qwen Dense Top 30
+  → deterministic application-layer RRF with contribution provenance
+  → stable-Evidence development / held-out evaluation
+  → validated frozen Retrieval Debug Case replay
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
-  candidate-comparison, and index-publication cards
+  candidate-comparison, index-publication, and hybrid-retrieval cards
 ```
 
 已经实现：
@@ -150,6 +153,20 @@ React Research Workbench
   状态进行交叉验证；
 - 前端 M9 Index Docket 展示 Qwen Runtime、Corpus、HNSW、发布链、检查项和
   `product retrieval = disabled` 边界；
+- 冻结 QueryBundle、统一 Metadata Filter、SmartCN BM25 Top 30、Qwen Dense
+  Top 30 与应用层等权 RRF `k=60`；
+- RRF Child-ID 稳定 Tie Break，以及每个结果的 BM25/Dense Rank、Score、
+  Weight 和 Contribution；
+- 对全部 16 个冻结 Case 复算 Evidence Recall、MRR、NDCG、Hard Negative 与
+  Zero-Hit；
+- M10 Held-out 结果：BM25 Recall@10 `0.75`、Dense `0.875`、RRF `0.875`；
+  RRF MRR `0.703125`、NDCG@10 `0.695469`；
+- `GET /api/v1/evaluations/retrieval/hybrid/foundation` 对 M7/M8/M9/M10
+  制品身份、逐 Case 指标、RRF 公式和实时 Alias 状态进行交叉验证；
+- `GET /api/v1/retrieval/debug/cases/{case_id}` 返回冻结真实索引实验的
+  BM25/Dense/RRF 排名、Source Span、Timing 与 RRF Contribution；
+- 前端 Retrieval Observatory 展示策略指标、协议、可切换 Case、三路结果、
+  Loading/Error/Empty 状态与非生产能力边界；
 - 固定 BGE-M3 / Qwen3-Embedding-0.6B 模型与 Tokenizer Revision；
 - ONNX Runtime `1.28.0`、CPUExecutionProvider、dynamic QInt8、AVX2、
   1,024 维、batch 4 的预注册 Runtime Profile；
@@ -395,7 +412,39 @@ The read-only `GET /api/v1/indexes/foundation` endpoint cross-validates the M7
 Corpus/Batch, M8 Config/Report, M9 EmbeddingConfig/Manifest/Index Report, and the
 live Elasticsearch Mapping, Count, plugin, and Alias target.
 
-## Explicit M9 boundary
+## M10 real-index hybrid retrieval
+
+M10 preserves the M7 Dataset, M8 selection, and M9 index identities and measures
+three retrieval strategies against the same immutable Alias:
+
+```text
+Config fingerprint:  7ca82b05dadfdcd7…7751d
+Report fingerprint:  19dfa4863fbd27e4…f759f
+Run ID:              17865974c0a3f017…382e2
+Experiment commit:   74d0c705db1e8c16909a0c96059e81798eba5b81
+Cases:               8 Apple development / 8 NVIDIA held_out
+Corpus:              10 filings / 2,610 Children
+```
+
+| Strategy | Held-out Recall@10 | MRR | NDCG@10 | HN outrank | Zero hit |
+|---|---:|---:|---:|---:|---:|
+| SmartCN BM25 | 0.750000 | 0.458333 | 0.470754 | 0.375000 | 2 |
+| Qwen Dense | 0.875000 | 0.437829 | 0.548260 | 0.375000 | 0 |
+| Application RRF | 0.875000 | 0.703125 | 0.695469 | 0.250000 | 1 |
+
+The pre-registered RRF gate passed, including held-out Chinese Recall@10 `0.50`
+and non-regression against the better single retrieval lane. The resulting decision
+is `RRF_FOUNDATION_ACCEPTED_FOR_NEXT_STAGE`, which permits a later reranker
+experiment but is not a production approval.
+
+The read-only summary and Debug APIs validate the canonical report, recompute
+stable-Evidence metrics and RRF contributions, and verify the live Elasticsearch
+Mapping, document count, plugin, physical index, and single Alias target before
+serving data.
+
+See `docs/eval/M10-real-index-hybrid-retrieval.md`.
+
+## Explicit M10 boundary
 
 当前没有实现：
 
@@ -406,7 +455,8 @@ live Elasticsearch Mapping, Count, plugin, and Alias target.
 - 第三家隔离公司或 Adversarial Dataset；
 - 真实 correction filing，以及 `CORRECTS`、`SUPERSEDES`、`CANCELS` 关系；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
-- 面向用户的 BM25、Dense、Hybrid Retrieval、RRF 或 Reranker；
+- 任意用户问题的在线 BM25/Dense/Hybrid 执行 API；
+- Cross-Encoder Reranker；
 - As-Of 查询改写、时序过滤、关系扩展、Context Compiler 或 Temporal RAG；
 - 无偏 Final-Test、跨公司 Adversarial Eval 或生产质量结论；
 - 答案质量、Citation 质量、在线延迟、并发或 SLA 结论；
@@ -416,6 +466,9 @@ live Elasticsearch Mapping, Count, plugin, and Alias target.
 - PDF.js、页码跳转或 Bounding Box 高亮；
 - 解析失败历史或 Worker Job 的 PostgreSQL 持久化；
 - Agent 或多模态分析。
+
+M10 的 Debug API 重放正式实验中已经执行过的真实索引排名，不在 API 进程中
+加载 Qwen，也不把冻结评测结果冒充任意在线查询。
 
 API 返回以下机器可读声明，防止界面误报能力：
 
@@ -627,7 +680,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M9 workbench
+## Run the M10 workbench
 
 API:
 
@@ -662,7 +715,10 @@ Hard Negative, Chinese Recall, pinned revisions, runtime throughput, the selecte
 foundation candidate, and explicit no-production/no-product-retrieval disclosures.
 The M9 Index Docket separately verifies that the selected Qwen vectors now own the
 10-Filing / 2,610-Child immutable HNSW index and current Alias, while keeping the
-fixed answer path and product retrieval disabled.
+fixed answer path disabled. The M10 Retrieval Observatory then compares the measured
+SmartCN BM25, Qwen Dense, and application-layer RRF results, allows switching among
+the 16 frozen QueryBundles, and displays rank/source/contribution provenance without
+claiming an arbitrary live-query API.
 
 ## Docker Compose and MinIO
 
@@ -709,6 +765,8 @@ GET  /api/v1/evaluations/retrieval/foundation
 GET  /api/v1/evaluations/embedding-selection/foundation
 GET  /api/v1/corpora/temporal/foundation
 GET  /api/v1/indexes/foundation
+GET  /api/v1/evaluations/retrieval/hybrid/foundation
+GET  /api/v1/retrieval/debug/cases/{case_id}
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -742,6 +800,7 @@ uv run ruff check .
 uv run pyright
 uv run pytest
 uv run python scripts/validate_m7_temporal_foundation.py
+uv run python scripts/validate_m10_hybrid_retrieval.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -755,19 +814,19 @@ Or:
 
 ## Next milestone
 
-The next slice must evaluate a real query path against the immutable M9 index:
+The next slice must evaluate a pinned Cross-Encoder reranker without changing the
+M10 retrieval run:
 
 ```text
-preserve M7/M8/M9 artifact and index identities
-→ define a deterministic QueryBundle and Hard Metadata Filters
-→ expose BM25 and Qwen Dense candidate lists separately
-→ implement application-layer RRF with versioned parameters
-→ evaluate BM25 / Dense / RRF on the frozen temporal Dataset
-→ enable only a retrieval-debug API after the measured gate passes
-→ add a third isolated company before adversarial or final-test claims
+preserve M7/M8/M9/M10 identities
+→ pin candidate model, revision, runtime, and scoring contract
+→ rerank only the committed M10 RRF candidate pool
+→ compare RRF with RRF + Reranker on stable Evidence labels
+→ record score provenance, failure slices, and latency observations
+→ enable the reranker foundation only if pre-registered held-out gates pass
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Reranking, Temporal RAG, generated answers, and production
-approval remain later milestones; publishing vectors alone does not establish
-retrieval quality.
+adversarial split. Arbitrary online retrieval, Context Compiler, Temporal RAG,
+generated answers, and production approval remain later milestones; passing one
+company-held-out RRF gate does not establish production retrieval quality.

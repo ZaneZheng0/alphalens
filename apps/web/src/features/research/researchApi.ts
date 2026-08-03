@@ -24,6 +24,10 @@ export type EmbeddingSelectionFoundationDetail =
   AlphaLensApiComponents['schemas']['EmbeddingSelectionFoundationDetail']
 export type IndexFoundationDetail =
   AlphaLensApiComponents['schemas']['IndexFoundationDetail']
+export type HybridRetrievalFoundationDetail =
+  AlphaLensApiComponents['schemas']['HybridRetrievalFoundationDetail']
+export type RetrievalDebugCaseDetail =
+  AlphaLensApiComponents['schemas']['RetrievalDebugCaseDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -205,6 +209,41 @@ export async function fetchIndexFoundation(): Promise<IndexFoundationDetail> {
 
   if (!result.data) {
     throw new ResearchApiError('Qwen 语料索引与 Elasticsearch Alias 状态无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchHybridRetrievalFoundation(): Promise<HybridRetrievalFoundationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/evaluations/retrieval/hybrid/foundation',
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('Hybrid Retrieval 冻结评测与 RRF 门禁无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchRetrievalDebugCase(
+  caseId: string,
+): Promise<RetrievalDebugCaseDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/retrieval/debug/cases/{case_id}',
+    {
+      params: {
+        path: {
+          case_id: caseId,
+        },
+      },
+    },
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('指定的 Retrieval Debug Case 无法重放。')
   }
 
   return result.data

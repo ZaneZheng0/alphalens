@@ -251,6 +251,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/evaluations/retrieval/hybrid/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Foundation */
+        get: operations["get_foundation_api_v1_evaluations_retrieval_hybrid_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/retrieval/debug/cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Debug Case */
+        get: operations["get_debug_case_api_v1_retrieval_debug_cases__case_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1067,6 +1101,262 @@ export interface components {
             /** Environment */
             environment: string;
         };
+        /** HybridRetrievalArtifactDetail */
+        HybridRetrievalArtifactDetail: {
+            /**
+             * Reportversion
+             * @constant
+             */
+            reportVersion: "hybrid_retrieval_foundation_v1";
+            /** Reportfingerprint */
+            reportFingerprint: string;
+            /** Runid */
+            runId: string;
+            /**
+             * Executedon
+             * Format: date
+             */
+            executedOn: string;
+            /** Experimentcommit */
+            experimentCommit: string;
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "hybrid-retrieval-foundation-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+        };
+        /** HybridRetrievalCapabilityBoundaryDetail */
+        HybridRetrievalCapabilityBoundaryDetail: {
+            /**
+             * Realindexretrievalevaluated
+             * @constant
+             */
+            realIndexRetrievalEvaluated: true;
+            /**
+             * Hybridretrievalevaluated
+             * @constant
+             */
+            hybridRetrievalEvaluated: true;
+            /**
+             * Rrfevaluated
+             * @constant
+             */
+            rrfEvaluated: true;
+            /**
+             * Debugreplayavailable
+             * @constant
+             */
+            debugReplayAvailable: true;
+            /**
+             * Livequeryapiavailable
+             * @constant
+             */
+            liveQueryApiAvailable: false;
+            /**
+             * Productretrievalavailable
+             * @constant
+             */
+            productRetrievalAvailable: false;
+            /**
+             * Answerpathenabled
+             * @constant
+             */
+            answerPathEnabled: false;
+            /**
+             * Rerankerevaluated
+             * @constant
+             */
+            rerankerEvaluated: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /**
+             * Retrievalqualityclaimable
+             * @constant
+             */
+            retrievalQualityClaimable: false;
+        };
+        /** HybridRetrievalCaseSummaryDetail */
+        HybridRetrievalCaseSummaryDetail: {
+            /** Caseid */
+            caseId: string;
+            /** Question */
+            question: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "zh-CN";
+            /**
+             * Querytype
+             * @enum {string}
+             */
+            queryType: "amount" | "fact" | "explanation" | "location" | "comparison";
+            /**
+             * Split
+             * @enum {string}
+             */
+            split: "development" | "held_out";
+            /** Companycode */
+            companyCode: string;
+            /** Rrffirstrelevantrank */
+            rrfFirstRelevantRank?: number | null;
+            /** Rrffirsthardnegativerank */
+            rrfFirstHardNegativeRank?: number | null;
+            /** Rrffailurecodes */
+            rrfFailureCodes: string[];
+        };
+        /** HybridRetrievalDecisionDetail */
+        HybridRetrievalDecisionDetail: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "RRF_FOUNDATION_ACCEPTED_FOR_NEXT_STAGE" | "RRF_FOUNDATION_RECORDED_WITH_FAILURES";
+            /** Recommendedstrategy */
+            recommendedStrategy: "rrf" | null;
+            /**
+             * Rerankernext
+             * @constant
+             */
+            rerankerNext: true;
+            /** Rationale */
+            rationale: string[];
+        };
+        /** HybridRetrievalFoundationDetail */
+        HybridRetrievalFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "HYBRID_RETRIEVAL_EVALUATED";
+            artifact: components["schemas"]["HybridRetrievalArtifactDetail"];
+            source: components["schemas"]["HybridRetrievalSourceDetail"];
+            parameters: components["schemas"]["HybridRetrievalParameterDetail"];
+            /** Strategies */
+            strategies: [
+                components["schemas"]["HybridRetrievalStrategyDetail"],
+                components["schemas"]["HybridRetrievalStrategyDetail"],
+                components["schemas"]["HybridRetrievalStrategyDetail"]
+            ];
+            gate: components["schemas"]["HybridRetrievalGateDetail"];
+            decision: components["schemas"]["HybridRetrievalDecisionDetail"];
+            observation: components["schemas"]["HybridRetrievalObservationDetail"];
+            /** Cases */
+            cases: components["schemas"]["HybridRetrievalCaseSummaryDetail"][];
+            capabilityBoundary: components["schemas"]["HybridRetrievalCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /** HybridRetrievalGateDetail */
+        HybridRetrievalGateDetail: {
+            /** Passed */
+            passed: boolean;
+            /**
+             * Bettersinglelane
+             * @enum {string}
+             */
+            betterSingleLane: "bm25" | "dense";
+            /** Bettersinglelanerecallat10 */
+            betterSingleLaneRecallAt10: number;
+            /** Rrfheldoutchineserecallat10 */
+            rrfHeldOutChineseRecallAt10: number;
+            /** Failurereasons */
+            failureReasons: string[];
+        };
+        /** HybridRetrievalObservationDetail */
+        HybridRetrievalObservationDetail: {
+            /** Maximumquerytokens */
+            maximumQueryTokens: number;
+            /**
+             * Truncatedquerycount
+             * @constant
+             */
+            truncatedQueryCount: 0;
+            /** Totalqueryembeddingseconds */
+            totalQueryEmbeddingSeconds: number;
+            /** Totalbm25Wallseconds */
+            totalBm25WallSeconds: number;
+            /** Totaldensewallseconds */
+            totalDenseWallSeconds: number;
+            /** Totalfusionseconds */
+            totalFusionSeconds: number;
+        };
+        /** HybridRetrievalParameterDetail */
+        HybridRetrievalParameterDetail: {
+            /** Bm25Fields */
+            bm25Fields: string[];
+            /** Bm25Topk */
+            bm25TopK: number;
+            /** Densetopk */
+            denseTopK: number;
+            /** Densenumcandidates */
+            denseNumCandidates: number;
+            /** Densedimensions */
+            denseDimensions: number;
+            /** Rrfrankconstant */
+            rrfRankConstant: number;
+            /** Rrfbm25Weight */
+            rrfBm25Weight: number;
+            /** Rrfdenseweight */
+            rrfDenseWeight: number;
+            /** Rrftopk */
+            rrfTopK: number;
+            /** Metadatafilterfields */
+            metadataFilterFields: string[];
+        };
+        /** HybridRetrievalSourceDetail */
+        HybridRetrievalSourceDetail: {
+            /** Datasetid */
+            datasetId: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Datasetfingerprint */
+            datasetFingerprint: string;
+            /** Corpusid */
+            corpusId: string;
+            /** Corpusversion */
+            corpusVersion: string;
+            /** Corpusfingerprint */
+            corpusFingerprint: string;
+            /**
+             * Splitpolicy
+             * @constant
+             */
+            splitPolicy: "company_event_chain_isolated_v1";
+            /** Sourcedocumentcount */
+            sourceDocumentCount: number;
+            /** Indexedchildcount */
+            indexedChildCount: number;
+            /** Casecount */
+            caseCount: number;
+            /** Developmentcasecount */
+            developmentCaseCount: number;
+            /** Heldoutcasecount */
+            heldOutCaseCount: number;
+            /** Indexname */
+            indexName: string;
+            /** Aliasname */
+            aliasName: string;
+            /** Indexidentity */
+            indexIdentity: string;
+        };
+        /** HybridRetrievalStrategyDetail */
+        HybridRetrievalStrategyDetail: {
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "bm25" | "dense" | "rrf";
+            development: components["schemas"]["RetrievalMetricDetail"];
+            heldOut: components["schemas"]["RetrievalMetricDetail"];
+            /** Heldoutchineserecallat10 */
+            heldOutChineseRecallAt10: number;
+        };
         /** IndexFoundationArtifactDetail */
         IndexFoundationArtifactDetail: {
             /** Embeddingmanifestversion */
@@ -1494,6 +1784,181 @@ export interface components {
             execution: components["schemas"]["ResearchExecution"];
             /** Trace */
             trace: components["schemas"]["TraceStep"][];
+        };
+        /** RetrievalDebugCapabilityBoundaryDetail */
+        RetrievalDebugCapabilityBoundaryDetail: {
+            /**
+             * Executionmode
+             * @constant
+             */
+            executionMode: "frozen_real_index_replay";
+            /**
+             * Realindexevaluationrun
+             * @constant
+             */
+            realIndexEvaluationRun: true;
+            /**
+             * Livequeryexecuted
+             * @constant
+             */
+            liveQueryExecuted: false;
+            /**
+             * Modelloadedinapi
+             * @constant
+             */
+            modelLoadedInApi: false;
+            /**
+             * Answerpathenabled
+             * @constant
+             */
+            answerPathEnabled: false;
+            /**
+             * Rerankerevaluated
+             * @constant
+             */
+            rerankerEvaluated: false;
+        };
+        /** RetrievalDebugCaseDetail */
+        RetrievalDebugCaseDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "FROZEN_RETRIEVAL_REPLAY";
+            /** Reportrunid */
+            reportRunId: string;
+            /** Reportfingerprint */
+            reportFingerprint: string;
+            /** Indexalias */
+            indexAlias: string;
+            query: components["schemas"]["RetrievalDebugQueryDetail"];
+            /** Querytokencount */
+            queryTokenCount: number;
+            timing: components["schemas"]["RetrievalDebugTimingDetail"];
+            /** Lanes */
+            lanes: [
+                components["schemas"]["RetrievalDebugLaneDetail"],
+                components["schemas"]["RetrievalDebugLaneDetail"],
+                components["schemas"]["RetrievalDebugLaneDetail"]
+            ];
+            capabilityBoundary: components["schemas"]["RetrievalDebugCapabilityBoundaryDetail"];
+        };
+        /** RetrievalDebugContributionDetail */
+        RetrievalDebugContributionDetail: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "bm25" | "dense";
+            /** Sourcerank */
+            sourceRank: number;
+            /** Sourcescore */
+            sourceScore: number;
+            /** Weight */
+            weight: number;
+            /** Contribution */
+            contribution: number;
+        };
+        /** RetrievalDebugLaneDetail */
+        RetrievalDebugLaneDetail: {
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "bm25" | "dense" | "rrf";
+            metrics: components["schemas"]["RetrievalMetricDetail"];
+            /** Results */
+            results: components["schemas"]["RetrievalDebugResultDetail"][];
+        };
+        /** RetrievalDebugQueryDetail */
+        RetrievalDebugQueryDetail: {
+            /** Caseid */
+            caseId: string;
+            /** Rawquery */
+            rawQuery: string;
+            /** Normalizedquery */
+            normalizedQuery: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "zh-CN";
+            /**
+             * Querytype
+             * @enum {string}
+             */
+            queryType: "amount" | "fact" | "explanation" | "location" | "comparison";
+            /** Companycodes */
+            companyCodes: string[];
+            /** Documentids */
+            documentIds: string[];
+            /** Documenttypes */
+            documentTypes: string[];
+            /** Publishedfrom */
+            publishedFrom: string | null;
+            /** Publishedto */
+            publishedTo: string | null;
+            /**
+             * Route
+             * @constant
+             */
+            route: "hybrid_retrieval_foundation";
+        };
+        /** RetrievalDebugResultDetail */
+        RetrievalDebugResultDetail: {
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /** Chunkid */
+            chunkId: string;
+            /** Parentchunkid */
+            parentChunkId: string;
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Sectionpath */
+            sectionPath: string[];
+            /** Contentexcerpt */
+            contentExcerpt: string;
+            /** Sourcespans */
+            sourceSpans: components["schemas"]["RetrievalDebugSourceSpanDetail"][];
+            /**
+             * Contributions
+             * @default []
+             */
+            contributions: components["schemas"]["RetrievalDebugContributionDetail"][];
+        };
+        /** RetrievalDebugSourceSpanDetail */
+        RetrievalDebugSourceSpanDetail: {
+            /** Blockid */
+            blockId: string;
+            /** Pageindex */
+            pageIndex: number;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Startchar */
+            startChar: number;
+            /** Endchar */
+            endChar: number;
+        };
+        /** RetrievalDebugTimingDetail */
+        RetrievalDebugTimingDetail: {
+            /** Queryembeddingmilliseconds */
+            queryEmbeddingMilliseconds: number;
+            /** Bm25Wallmilliseconds */
+            bm25WallMilliseconds: number;
+            /** Bm25Enginemilliseconds */
+            bm25EngineMilliseconds: number;
+            /** Densewallmilliseconds */
+            denseWallMilliseconds: number;
+            /** Denseenginemilliseconds */
+            denseEngineMilliseconds: number;
+            /** Fusionmilliseconds */
+            fusionMilliseconds: number;
         };
         /**
          * RetrievalEvalBaselineDetail
@@ -2591,6 +3056,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IndexFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_foundation_api_v1_evaluations_retrieval_hybrid_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HybridRetrievalFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_debug_case_api_v1_retrieval_debug_cases__case_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalDebugCaseDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Internal Server Error */

@@ -20,7 +20,7 @@
       "query_instruction": null,
       "score_method": "single_logit_sigmoid",
       "source_format": "transformers_onnx_export",
-      "tokenizer_fix_mistral_regex": true,
+      "tokenizer_fix_mistral_regex": false,
       "tokenizer_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
       "yes_token_id": null
     },

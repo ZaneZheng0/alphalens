@@ -129,7 +129,7 @@ class RerankerCandidateConfig(RerankerModel):
                 or self.query_instruction is not None
                 or self.yes_token_id is not None
                 or self.no_token_id is not None
-                or not self.tokenizer_fix_mistral_regex
+                or self.tokenizer_fix_mistral_regex
             ):
                 raise ValueError("BGE reranker profile is inconsistent")
         elif (

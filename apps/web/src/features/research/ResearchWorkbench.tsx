@@ -14,6 +14,7 @@ import {
   type ResearchTaskSnapshot,
 } from './researchApi'
 import { useResearchWorkspaceStore } from './researchStore'
+import { ControlledRetrievalWorkbench } from './ControlledRetrievalWorkbench'
 import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
 import { FoundationIndexCard } from './FoundationIndexCard'
 import { HybridRetrievalCard } from './HybridRetrievalCard'
@@ -982,6 +983,8 @@ export function ResearchWorkbench() {
 
   return (
     <>
+      <ControlledRetrievalWorkbench />
+
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
           <p className="eyebrow">M11 / cross-encoder reranker audit</p>

@@ -16,7 +16,7 @@ export function ResearchPage() {
         </a>
 
         <div className="topbar-meta">
-          <span className="fixture-badge">Foundation mode</span>
+          <span className="fixture-badge">Controlled + foundation</span>
           <HealthStatus />
         </div>
       </header>
@@ -26,7 +26,7 @@ export function ResearchPage() {
       <footer className="page-footer">
         <span>Public filing fixture</span>
         <span>No investment advice</span>
-        <span>M11 · cross-encoder reranker audit</span>
+        <span>M12 · controlled online retrieval</span>
       </footer>
     </main>
   )

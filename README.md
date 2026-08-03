@@ -1,14 +1,17 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M11 Cross-Encoder Reranker Foundation**：在不修改 M7/M8/M9/M10 冻结身份
-的前提下，对精确 M10 RRF Top-30 候选池评测 pinned BGE/Qwen
-Cross-Encoder，并提供可审计的三路冻结排名与位次变化重放。
+**M12 Controlled Online Retrieval**：在不修改 M7-M11 冻结身份的前提下，
+为 AAPL/NVDA 十份公开 Filing 提供受控任意查询、确定性 Query Router、
+统一硬过滤、真实 SmartCN BM25、固定 Qwen Dense、应用层 RRF，以及
+Parent/Neighbor ContextPack。
 
-当前研究答案仍是固定问题 Fixture。**M11 的正式结论是
+当前研究答案仍是固定问题 Fixture；M12 在线链路只返回可审计
+ContextPack，不生成答案。**M11 的正式结论仍是
 `NO_RERANKER_PASSED`：BGE 仅比 RRF NDCG@10 低 `0.000177` 仍按冻结门禁被
-拒绝，Qwen 明显回退，因此继续保留 RRF。项目尚未实现任意在线查询、
-Context Compiler、Temporal RAG、生成式 ResearchAnswer、最终测试或生产批准**。
+拒绝，Qwen 明显回退，因此 M12 不加载两款 Cross-Encoder 并继续保留
+RRF。项目尚未实现关系级 Temporal RAG、生成式 ResearchAnswer、最终测试
+或生产批准**。
 
 ## Source of truth
 
@@ -76,8 +79,17 @@ React Research Workbench
   → strict held-out non-regression gate
   → NO_RERANKER_PASSED and RRF fallback decision
   → validated frozen Reranker Debug Case replay
+  → frozen controlled-online-retrieval-v1 policy
+  → deterministic safety / entity / date / As-Of Query Router
+  → bounded AAPL/NVDA arbitrary-query API
+  → lazy verified Qwen ONNX query embedding
+  → online SmartCN BM25 + Qwen Dense + application RRF
+  → immutable hit revalidation and RRF contribution provenance
+  → Parent/neighbor Context Compiler with Evidence IDs and budget
+  → clarification / refusal / deferred / 500 / 503 failure states
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
-  candidate-comparison, index-publication, hybrid-retrieval, and reranker cards
+  candidate-comparison, index-publication, hybrid-retrieval, reranker, and
+  controlled-online-retrieval cards
 ```
 
 已经实现：
@@ -192,6 +204,22 @@ React Research Workbench
   冻结排名及位次变化，不在 API 中加载模型；
 - 前端 Reranker Audit 展示严格门禁轨道、`-0.000177` 临界失败、Qwen
   明显回退、Runtime 吞吐、可切换 Case 与非生产能力边界；
+- `controlled-online-retrieval-v1` 固定 M7-M11 指纹、M10 检索参数、允许公司、
+  安全边界、Context Budget 与明确的 no-answer/no-Agent 能力边界；
+- Query Router 在模型调用前确定性解析 NFKC、语言、AAPL/NVDA、10-K/10-Q、
+  绝对日期、As-Of、latest、text/temporal/agentic/multimodal Route；
+- `POST /api/v1/retrieval/query` 对受控任意问题执行同一硬过滤下的真实
+  SmartCN BM25 Top 30、Qwen Dense Top 30 与应用层 RRF；
+- API 懒加载且逐文件验证 M8 选中的 Qwen ONNX Runtime；缺失或漂移以
+  HTTP `503` 关闭失败，不影响 liveness；
+- 每个 Elasticsearch Hit 都重新绑定不可变 Child、Parent、Document、
+  ChunkSet、EmbeddingConfig、IndexConfig 和请求过滤；
+- Context Compiler 对 RRF 结果去重，扩展 Parent/Neighbor，分配 E1-E6，
+  记录 Coverage，并执行 9,000 Unicode Budget Units；
+- 前端 M12 工作台展示 Route/Entity/Hard Scope/Runtime、六阶段执行轨道、
+  三路在线排名、RRF Contribution、Context Inspector、Timing 与能力边界；
+- 澄清、投资建议拒绝、Agent 延后和多模态延后路径均不会执行本次请求的
+  Embedding、BM25、Dense、RRF 或 Context Compiler；
 - 固定 BGE-M3 / Qwen3-Embedding-0.6B 模型与 Tokenizer Revision；
 - ONNX Runtime `1.28.0`、CPUExecutionProvider、dynamic QInt8、AVX2、
   1,024 维、batch 4 的预注册 Runtime Profile；
@@ -507,7 +535,51 @@ the result.
 
 See `docs/eval/M11-cross-encoder-reranker-selection.md`.
 
-## Explicit M11 boundary
+## M12 Controlled online retrieval
+
+M12 preserves every M7-M11 artifact identity and turns the accepted RRF
+foundation into a bounded live path:
+
+```text
+Config fingerprint:      3eae80327f9674bb…187ed7c4
+Endpoint:                POST /api/v1/retrieval/query
+Supported companies:     AAPL / NVDA
+Supported filings:       10-K / 10-Q
+Embedding Runtime:       Qwen3-Embedding-0.6B / ONNX Runtime 1.28.0
+Search:                  SmartCN BM25 Top 30 + Dense Top 30
+Fusion:                  application RRF k=60
+Context:                 up to 6 Evidence / 6 Parent groups / 9,000 units
+Reranker:                disabled by NO_RERANKER_PASSED
+Answer generation:       disabled
+```
+
+```text
+bounded query
+→ safety / entity / Route / date resolver
+→ identical hard metadata filters
+→ lazy verified Qwen query embedding
+→ SmartCN BM25 + Qwen HNSW
+→ deterministic RRF with contribution trace
+→ immutable Child validation and deduplication
+→ Parent / neighbor expansion
+→ deterministic ContextPack
+```
+
+Requests without one supported company return `CLARIFICATION_REQUIRED`.
+Investment advice and price-prediction requests return `REFUSED`.
+Agent-market-data and visual-analysis routes return `ROUTE_DEFERRED`.
+None of those stopped paths execute retrieval for that request. Missing or drifted
+local Qwen files and unavailable Elasticsearch fail closed instead of silently
+falling back to an unverified model or index.
+
+The local Compose acceptance executed arbitrary AAPL and NVDA questions plus an
+Apple As-Of request. Each executable request returned three live lanes and up to
+six server-owned Evidence IDs. These are single-machine functional observations,
+not online p95/p99, concurrency, GPU, or SLA measurements.
+
+See `docs/eval/M12-controlled-online-retrieval.md`.
+
+## Explicit M12 boundary
 
 当前没有实现：
 
@@ -518,21 +590,21 @@ See `docs/eval/M11-cross-encoder-reranker-selection.md`.
 - 第三家隔离公司或 Adversarial Dataset；
 - 真实 correction filing，以及 `CORRECTS`、`SUPERSEDES`、`CANCELS` 关系；
 - Semantic Chunking、RAPTOR、Late Chunking 或模型生成摘要；
-- 任意用户问题的在线 BM25/Dense/Hybrid 执行 API；
 - 通过门禁并被启用的在线 Cross-Encoder Reranker；
-- As-Of 查询改写、时序过滤、关系扩展、Context Compiler 或 Temporal RAG；
+- 关系级 As-Of 状态解析、`PROGRESSES` 遍历、修订冲突处理或 Temporal
+  ResearchAnswer；
 - 无偏 Final-Test、跨公司 Adversarial Eval 或生产质量结论；
 - 答案质量、Citation 质量、在线延迟、并发或 SLA 结论；
 - PostgreSQL 文档/摄入任务持久化；
 - Worker Job、队列或 SSE；
-- LLM 或其他模型调用；
+- LLM ResearchAnswer、答案验证器或模型生成 Citation；
 - PDF.js、页码跳转或 Bounding Box 高亮；
 - 解析失败历史或 Worker Job 的 PostgreSQL 持久化；
-- Agent 或多模态分析。
+- Agent 工具执行或多模态模型分析。
 
-M10/M11 的 Debug API 重放正式实验中已经执行过的真实索引排名与 Reranker
-位次变化，不在 API 进程中加载 Qwen Embedding 或 Cross-Encoder，也不把冻结
-评测结果冒充任意在线查询。
+M10/M11 的 Debug API 仍只重放冻结实验。只有 M12
+`POST /api/v1/retrieval/query` 会在 API 进程中懒加载选中的 Qwen Embedding，
+并执行受控在线 BM25/Dense/RRF；两款 Cross-Encoder 始终不会加载。
 
 API 返回以下机器可读声明，防止界面误报能力：
 
@@ -744,7 +816,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M11 workbench
+## Run the M12 workbench
 
 API:
 
@@ -766,7 +838,12 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-Run the prefilled question, select the `E1 / PDF 22` citation, and inspect the
+The first card runs a real bounded NVIDIA query through Query Router, Qwen,
+BM25/Dense/RRF, and Context Compiler. Try `Apple · As-Of`, `Clarification`, and
+`Safety boundary` to inspect the temporal hard filter and stopped execution
+states. The same page retains the M1-M11 audit surfaces below it.
+
+Run the fixed research question, select the `E1 / PDF 22` citation, and inspect the
 server-resolved evidence folio. When local acquisition, parsing, and chunking have
 completed and M5 artifacts are available, the folio shows the immutable source record,
 exact DocumentIR parser contract, Parent-Child Context Units, gated Fixture Embedding,
@@ -785,7 +862,10 @@ the 16 frozen QueryBundles, and displays rank/source/contribution provenance wit
 claiming an arbitrary live-query API. The M11 Reranker Audit adds the frozen RRF,
 BGE, and Qwen ordering comparison, exact NDCG deltas, runtime observations,
 pre-registered gate failures, and per-result rank movement while keeping RRF as the
-explicit fallback.
+explicit fallback. The M12 Controlled Retrieval card then executes arbitrary bounded
+AAPL/NVDA questions and exposes the Router ledger, identical hard filters, three live
+lanes, RRF contributions, Parent/neighbor expansion, Context budget, and server-owned
+Evidence IDs without generating an answer.
 
 ## Docker Compose and MinIO
 
@@ -836,6 +916,7 @@ GET  /api/v1/evaluations/retrieval/hybrid/foundation
 GET  /api/v1/retrieval/debug/cases/{case_id}
 GET  /api/v1/evaluations/reranker-selection/foundation
 GET  /api/v1/reranker/debug/cases/{case_id}
+POST /api/v1/retrieval/query
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -871,6 +952,7 @@ uv run pytest
 uv run python scripts/validate_m7_temporal_foundation.py
 uv run python scripts/validate_m10_hybrid_retrieval.py
 uv run python scripts/validate_m11_reranker_selection.py
+uv run python scripts/validate_m12_controlled_retrieval.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -884,21 +966,19 @@ Or:
 
 ## Next milestone
 
-M12 must turn the accepted RRF foundation into a controlled arbitrary-query
-retrieval path without enabling the failed M11 rerankers:
+The next milestone turns M12's publication-date cutoff into a bounded,
+evidence-backed Temporal / As-Of resolver:
 
 ```text
-preserve M7/M8/M9/M10/M11 identities
-→ validate and normalize one user Query
-→ deterministic entity / language / date / As-Of routing
-→ hard Metadata Filters
-→ online SmartCN BM25 + selected-Qwen Dense + application RRF
-→ keep Cross-Encoder reranking disabled by the M11 decision
-→ Parent expansion, deduplication, and Context Compiler
-→ expose complete provenance and explicit bounded failure states
+preserve M7-M12 identities
+→ resolve the event chain available at one As-Of cutoff
+→ traverse only evidence-backed PROGRESSES relations
+→ keep later filings outside the answerable evidence window
+→ expose prior/current observations and unsupported relation semantics
+→ compile the resolved temporal evidence into the existing ContextPack
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Arbitrary online retrieval, Context Compiler, Temporal RAG,
-generated answers, and production approval remain incomplete until their later
-milestones and validation gates pass.
+adversarial split. Generated answers, typed Agent tools, PDF.js evidence
+interaction, selective multimodal analysis, and production approval remain
+separate later milestones.

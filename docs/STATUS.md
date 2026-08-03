@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M11 Cross-Encoder Reranker Foundation — completed; M12 next
+> Current milestone: M12 Controlled Online Retrieval — completed; Temporal / As-Of relation resolution next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -265,9 +265,36 @@
 | Product retrieval | ⬜ | Arbitrary query execution remains disabled |
 | Production approval | ⬜ | Final test and third-company adversarial split remain unavailable |
 
+## M12 Controlled Online Retrieval
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen M12 Config | ✅ | `controlled-online-retrieval-v1`; fingerprint `3eae8032…d7c4` |
+| Upstream identity gate | ✅ | M7 Corpus/Batch, M8 Qwen Runtime, M9 Index, M10 Report, and M11 Report fingerprints are cross-validated |
+| Deterministic Query Router | ✅ | NFKC normalization plus bounded entity, language, document type, Route, absolute-date, `latest`, and As-Of resolution |
+| Controlled company boundary | ✅ | Exactly one of AAPL/Apple or NVDA/NVIDIA is required |
+| Safety boundary | ✅ | Investment advice, target price, and stock-prediction requests return `REFUSED` before retrieval |
+| Deferred-route boundary | ✅ | `agentic_mixed` and `multimodal` are classified but return `ROUTE_DEFERRED` |
+| Hard metadata filters | ✅ | BM25 and Dense share company, document, type, publication-window, and As-Of filters |
+| Lazy selected-Qwen Runtime | ✅ | Exact M8 Runtime manifest, files, revisions, dependencies, AVX2, provider, ONNX contract, dimensions, and L2 normalization verified before use |
+| Runtime failure state | ✅ | Missing or drifted local Runtime fails closed with HTTP `503`; API liveness is independent |
+| Online SmartCN BM25 | ✅ | Arbitrary bounded queries execute Top 30 against the verified M9 Alias |
+| Online Qwen Dense | ✅ | 1,024-d Qwen query vectors execute HNSW Top 30 / candidates 100 |
+| Application-layer RRF | ✅ | Frozen M10 `k=60`, equal weights, deterministic tie break, and contribution provenance |
+| Reranker boundary | ✅ | Neither M11 Cross-Encoder is loaded or executed; RRF order is retained |
+| Search-hit integrity | ✅ | Every hit is revalidated against immutable Child, document, ChunkSet, embedding, index, and hard-filter identities |
+| Context Compiler | ✅ | Child deduplication, Parent/neighbor expansion, six Evidence IDs, coverage, and 9,000 Unicode Budget Units |
+| Controlled retrieval API | ✅ | `POST /api/v1/retrieval/query` with completed, clarification, refusal, deferred, `500`, and `503` states |
+| Online Retrieval Workbench | ✅ | Router ledger, execution rail, three ranked lanes, RRF contributions, Context Inspector, timing, and capability disclosures |
+| Real local runtime acceptance | ✅ | AAPL, NVDA, Apple As-Of, clarification, refusal, Agent-deferred, and multimodal-deferred requests executed through Compose |
+| Unit verification | ✅ | Frontend 11 tests; full Python suite 194 tests |
+| Temporal relation resolution | ⬜ | M12 applies publication/As-Of hard filters only; it does not traverse or reconcile `PROGRESSES` relations |
+| Answer generation | ⬜ | M12 ends at a deterministic ContextPack and performs no answer-model call |
+| Production approval | ⬜ | Final test, third-company adversarial split, concurrency, and SLA evidence remain unavailable |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally incomplete after M11:
+The following PRD capabilities are intentionally incomplete after M12:
 
 | Capability | Status |
 |---|---|
@@ -275,10 +302,10 @@ The following PRD capabilities are intentionally incomplete after M11:
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
 | Embedding and vector indexing | ✅ Selected Qwen vectors are published in a verified corpus index |
-| Elasticsearch retrieval | 🧪 Real BM25/Dense/RRF and two rerankers evaluated with frozen Debug replay; no arbitrary product query API; RRF retained |
-| Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
+| Elasticsearch retrieval | ✅ Bounded AAPL/NVDA online BM25/Dense/RRF with server-owned provenance; no general-company or production approval |
+| Temporal/version RAG | 🧪 Absolute publication and As-Of hard filters only; no relation traversal, state reconciliation, or correction semantics |
 | Agent state machine and tools | ⬜ |
-| Context Compiler | ⬜ |
+| Context Compiler | ✅ Deterministic text Parent/neighbor ContextPack; no answer-model token budget or relation expansion |
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
@@ -844,6 +871,52 @@ Known M11 boundaries:
 - The fixed M1 ResearchAnswer remains independent of retrieval and performs no
   model call.
 
+## M12 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 11 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 194 tests passed |
+| `uv run python scripts/validate_m12_controlled_retrieval.py` | Passed; M7-M11 identities, M10 parameter parity, Config freeze, and six routing probes validated |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| M12 Config fingerprint | `3eae80327f9674bb…187ed7c4` |
+| Selected Qwen Runtime | `cc00e3edc93849cde…d4ad501d67`; loaded lazily and verified in the API container |
+| M9 search target | `alphalens_filings_v002_ca866c030b4e` through `alphalens_filings_foundation_current` |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 420` | Passed; all six services healthy/running |
+| AAPL arbitrary query | `ONLINE_RETRIEVAL_COMPLETED`; 30 BM25, 30 Dense, 30 RRF, and 6 Evidence IDs |
+| NVDA arbitrary query | `ONLINE_RETRIEVAL_COMPLETED`; four hard-filtered filings and three live lanes |
+| Apple As-Of query | `temporal_rag`; As-Of `2025-05-02`; four applicable filings |
+| Clarification | `CLARIFICATION_REQUIRED`; zero lanes and no ContextPack |
+| Investment-advice boundary | `REFUSED`; zero lanes and no ContextPack |
+| Agent/multimodal boundaries | Both returned `ROUTE_DEFERRED`; no retrieval or tool/model execution |
+| Browser desktop | 1280px; three lanes, RRF contributions, and Context Inspector verified; page width equals client width |
+| Browser mobile | 390px viewport; document width `375`; three lanes and Context Inspector rendered without page-level horizontal overflow |
+| Browser console warnings/errors | None |
+
+Known M12 boundaries:
+
+- The online corpus is intentionally limited to ten public AAPL/NVDA filings.
+- `temporal_rag` currently means deterministic date interpretation and hard
+  publication/As-Of filtering. It does not yet resolve event relations,
+  reconcile successive filing states, or distinguish correction/supersession.
+- The first executable request pays the local Qwen Runtime load cost. Observed
+  single-request timings are not p95/p99, concurrency, GPU, or SLA evidence.
+- Neither failed M11 reranker is loaded or executed.
+- The ContextPack uses deterministic Unicode Budget Units, not exact answer-model
+  tokens, and M12 does not generate a ResearchAnswer.
+- The company-held-out evaluation still has no third isolated company/event
+  chain or untouched final-test split.
+- Production approval and broad retrieval-quality claims remain false.
+
 Known non-blocking observation:
 
 - Current Starlette/FastAPI TestClient emits a deprecation warning about the
@@ -851,21 +924,19 @@ Known non-blocking observation:
 
 ## Next milestone
 
-M12 should implement controlled online retrieval without changing the M10/M11
-formal experiments or enabling either failed reranker:
+The next milestone should turn the M12 publication-date boundary into an
+auditable Temporal / As-Of resolver without mutating M7-M12 identities:
 
 ```text
-preserve M7/M8/M9/M10/M11 identities
-→ validate and normalize an arbitrary bounded user Query
-→ deterministic entity, language, date, and As-Of routing
-→ hard company/document/type/date Metadata Filters
-→ online SmartCN BM25 + selected-Qwen Dense + application RRF
-→ keep reranking disabled by the M11 decision
-→ Parent expansion, deduplication, and deterministic Context Compiler
-→ expose complete provenance, timings, and bounded failure states
+preserve M7-M12 identities
+→ resolve one supported event chain at a requested As-Of date
+→ distinguish available-before-cutoff from later evidence
+→ traverse only evidence-backed `PROGRESSES` relations
+→ construct prior/current state observations without inventing field changes
+→ expose relation provenance, unsupported semantics, and conflict states
+→ feed the resolved temporal evidence into the existing ContextPack
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
-Temporal relation expansion, generated answers, and production-quality claims
-must remain separate later gates rather than treating M12 online execution as
-production approval.
+Generated answers, Agent tools, PDF rendering, multimodal analysis, and
+production-quality claims remain separate later gates.

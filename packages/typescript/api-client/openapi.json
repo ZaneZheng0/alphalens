@@ -873,6 +873,67 @@
           }
         }
       }
+    },
+    "/api/v1/retrieval/query": {
+      "post": {
+        "tags": [
+          "retrieval"
+        ],
+        "summary": "Query Retrieval",
+        "operationId": "query_retrieval_api_v1_retrieval_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlledQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlledRetrievalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1071,6 +1132,1119 @@
         ],
         "title": "Claim",
         "description": "A structured answer claim backed by server-issued evidence IDs."
+      },
+      "ContextBudgetDetail": {
+        "properties": {
+          "unitName": {
+            "type": "string",
+            "const": "unicode-budget",
+            "title": "Unitname"
+          },
+          "unitVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Unitversion"
+          },
+          "maximumUnits": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Maximumunits"
+          },
+          "usedUnits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Usedunits"
+          },
+          "remainingUnits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Remainingunits"
+          },
+          "exactModelTokens": {
+            "type": "boolean",
+            "const": false,
+            "title": "Exactmodeltokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unitName",
+          "unitVersion",
+          "maximumUnits",
+          "usedUnits",
+          "remainingUnits",
+          "exactModelTokens"
+        ],
+        "title": "ContextBudgetDetail"
+      },
+      "ContextCoverageDetail": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "const": "query_evidence",
+            "title": "Requirement"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COVERED",
+              "MISSING"
+            ],
+            "title": "Status"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceids"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement",
+          "status",
+          "evidenceIds",
+          "note"
+        ],
+        "title": "ContextCoverageDetail"
+      },
+      "ContextEvidenceDetail": {
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "retrievalRank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Retrievalrank"
+          },
+          "retrievalScore": {
+            "type": "number",
+            "title": "Retrievalscore"
+          },
+          "chunkId": {
+            "type": "string",
+            "title": "Chunkid"
+          },
+          "parentChunkId": {
+            "type": "string",
+            "title": "Parentchunkid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sectionpath"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "sourceSpans": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineSourceSpanDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sourcespans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evidenceId",
+          "retrievalRank",
+          "retrievalScore",
+          "chunkId",
+          "parentChunkId",
+          "documentId",
+          "companyCode",
+          "title",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "pageNumber",
+          "sectionPath",
+          "quote",
+          "sourceSpans"
+        ],
+        "title": "ContextEvidenceDetail"
+      },
+      "ContextEvidenceGroupDetail": {
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "title": "Groupid"
+          },
+          "parentChunkId": {
+            "type": "string",
+            "title": "Parentchunkid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sectionpath"
+          },
+          "pageStart": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagestart"
+          },
+          "pageEnd": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pageend"
+          },
+          "contextMode": {
+            "type": "string",
+            "enum": [
+              "parent_full",
+              "child_window",
+              "child_only"
+            ],
+            "title": "Contextmode"
+          },
+          "contextText": {
+            "type": "string",
+            "title": "Contexttext"
+          },
+          "contextUnits": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Contextunits"
+          },
+          "neighborChildIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Neighborchildids"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ContextEvidenceDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "groupId",
+          "parentChunkId",
+          "documentId",
+          "companyCode",
+          "title",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "sectionPath",
+          "pageStart",
+          "pageEnd",
+          "contextMode",
+          "contextText",
+          "contextUnits",
+          "neighborChildIds",
+          "evidence"
+        ],
+        "title": "ContextEvidenceGroupDetail"
+      },
+      "ContextPackDetail": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "text_rag",
+              "temporal_rag"
+            ],
+            "title": "Route"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/ContextCoverageDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Coverage"
+          },
+          "evidenceGroups": {
+            "items": {
+              "$ref": "#/components/schemas/ContextEvidenceGroupDetail"
+            },
+            "type": "array",
+            "title": "Evidencegroups"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "allowedCitationIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowedcitationids"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/ContextBudgetDetail"
+          },
+          "rerankerApplied": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rerankerapplied"
+          },
+          "temporalRelationResolutionApplied": {
+            "type": "boolean",
+            "const": false,
+            "title": "Temporalrelationresolutionapplied"
+          },
+          "answerGenerationAllowed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answergenerationallowed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "fingerprint",
+          "query",
+          "route",
+          "companyCode",
+          "coverage",
+          "evidenceGroups",
+          "assumptions",
+          "allowedCitationIds",
+          "budget",
+          "rerankerApplied",
+          "temporalRelationResolutionApplied",
+          "answerGenerationAllowed"
+        ],
+        "title": "ContextPackDetail"
+      },
+      "ControlledCapabilityBoundaryDetail": {
+        "properties": {
+          "controlledOnlineQueryAvailable": {
+            "type": "boolean",
+            "const": true,
+            "title": "Controlledonlinequeryavailable"
+          },
+          "liveQueryExecuted": {
+            "type": "boolean",
+            "title": "Livequeryexecuted"
+          },
+          "queryRouterExecuted": {
+            "type": "boolean",
+            "const": true,
+            "title": "Queryrouterexecuted"
+          },
+          "selectedEmbeddingLoaded": {
+            "type": "boolean",
+            "title": "Selectedembeddingloaded"
+          },
+          "bm25Executed": {
+            "type": "boolean",
+            "title": "Bm25Executed"
+          },
+          "denseExecuted": {
+            "type": "boolean",
+            "title": "Denseexecuted"
+          },
+          "rrfExecuted": {
+            "type": "boolean",
+            "title": "Rrfexecuted"
+          },
+          "rerankerExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rerankerexecuted"
+          },
+          "contextPackCompiled": {
+            "type": "boolean",
+            "title": "Contextpackcompiled"
+          },
+          "temporalRelationResolutionExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Temporalrelationresolutionexecuted"
+          },
+          "agentToolsExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Agenttoolsexecuted"
+          },
+          "multimodalModelExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Multimodalmodelexecuted"
+          },
+          "answerGenerated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answergenerated"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "controlledOnlineQueryAvailable",
+          "liveQueryExecuted",
+          "queryRouterExecuted",
+          "selectedEmbeddingLoaded",
+          "bm25Executed",
+          "denseExecuted",
+          "rrfExecuted",
+          "rerankerExecuted",
+          "contextPackCompiled",
+          "temporalRelationResolutionExecuted",
+          "agentToolsExecuted",
+          "multimodalModelExecuted",
+          "answerGenerated",
+          "productionApproved",
+          "retrievalQualityClaimable"
+        ],
+        "title": "ControlledCapabilityBoundaryDetail"
+      },
+      "ControlledFilterDetail": {
+        "properties": {
+          "companyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Companycodes"
+          },
+          "documentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documentids"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documenttypes"
+          },
+          "publishedFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedfrom"
+          },
+          "publishedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedto"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "latestDocumentOnly": {
+            "type": "boolean",
+            "title": "Latestdocumentonly"
+          },
+          "hardFilterApplied": {
+            "type": "boolean",
+            "title": "Hardfilterapplied"
+          }
+        },
+        "type": "object",
+        "required": [
+          "companyCodes",
+          "documentIds",
+          "documentTypes",
+          "publishedFrom",
+          "publishedTo",
+          "asOf",
+          "latestDocumentOnly",
+          "hardFilterApplied"
+        ],
+        "title": "ControlledFilterDetail"
+      },
+      "ControlledQueryDetail": {
+        "properties": {
+          "executionStatus": {
+            "type": "string",
+            "enum": [
+              "EXECUTE",
+              "CLARIFICATION_REQUIRED",
+              "REFUSED",
+              "ROUTE_DEFERRED"
+            ],
+            "title": "Executionstatus"
+          },
+          "rawQuery": {
+            "type": "string",
+            "title": "Rawquery"
+          },
+          "normalizedQuery": {
+            "type": "string",
+            "title": "Normalizedquery"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-CN"
+            ],
+            "title": "Language"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "text_rag",
+              "temporal_rag",
+              "agentic_mixed",
+              "multimodal"
+            ],
+            "title": "Route"
+          },
+          "companyCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companycode"
+          },
+          "detectedCompanyCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Detectedcompanycodes"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documenttypes"
+          },
+          "eventType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "share_repurchase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventtype"
+          },
+          "temporal": {
+            "$ref": "#/components/schemas/ControlledTemporalDetail"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Reasoncodes"
+          },
+          "userMessage": {
+            "type": "string",
+            "title": "Usermessage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "executionStatus",
+          "rawQuery",
+          "normalizedQuery",
+          "language",
+          "route",
+          "companyCode",
+          "detectedCompanyCodes",
+          "documentTypes",
+          "eventType",
+          "temporal",
+          "reasonCodes",
+          "userMessage"
+        ],
+        "title": "ControlledQueryDetail"
+      },
+      "ControlledQueryRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "companyCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AAPL",
+                  "NVDA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companycode"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-Q"
+              ]
+            },
+            "type": "array",
+            "title": "Documenttypes",
+            "default": []
+          },
+          "publishedFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedfrom"
+          },
+          "publishedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedto"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "debug": {
+            "type": "boolean",
+            "title": "Debug",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "ControlledQueryRequest"
+      },
+      "ControlledRetrievalResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ONLINE_RETRIEVAL_COMPLETED",
+              "CLARIFICATION_REQUIRED",
+              "REFUSED",
+              "ROUTE_DEFERRED"
+            ],
+            "title": "Status"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "controlled-online-retrieval-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "indexAlias": {
+            "type": "string",
+            "title": "Indexalias"
+          },
+          "query": {
+            "$ref": "#/components/schemas/ControlledQueryDetail"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ControlledFilterDetail"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/ControlledRuntimeDetail"
+          },
+          "lanes": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineLaneDetail"
+            },
+            "type": "array",
+            "title": "Lanes"
+          },
+          "contextPack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextPackDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timing": {
+            "$ref": "#/components/schemas/ControlledTimingDetail"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/ControlledTraceStepDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Trace"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/ControlledCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "traceId",
+          "configVersion",
+          "configFingerprint",
+          "indexAlias",
+          "query",
+          "filters",
+          "runtime",
+          "lanes",
+          "contextPack",
+          "timing",
+          "trace",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "ControlledRetrievalResponse"
+      },
+      "ControlledRuntimeDetail": {
+        "properties": {
+          "candidateId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "qwen3-embedding-0.6b"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidateid"
+          },
+          "runtimeFingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtimefingerprint"
+          },
+          "queryTokenCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1024.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Querytokencount"
+          },
+          "modelLoadedInApi": {
+            "type": "boolean",
+            "title": "Modelloadedinapi"
+          },
+          "rerankerDecision": {
+            "type": "string",
+            "const": "NO_RERANKER_PASSED",
+            "title": "Rerankerdecision"
+          },
+          "rerankerFallback": {
+            "type": "string",
+            "const": "rrf",
+            "title": "Rerankerfallback"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidateId",
+          "runtimeFingerprint",
+          "modelLoadedInApi",
+          "rerankerDecision",
+          "rerankerFallback"
+        ],
+        "title": "ControlledRuntimeDetail"
+      },
+      "ControlledTemporalDetail": {
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "publishedFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedfrom"
+          },
+          "publishedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedto"
+          },
+          "reportYear": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportyear"
+          },
+          "latestOnly": {
+            "type": "boolean",
+            "title": "Latestonly"
+          },
+          "dateMentions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Datementions"
+          },
+          "sortConstraint": {
+            "type": "string",
+            "enum": [
+              "relevance",
+              "published_date_desc"
+            ],
+            "title": "Sortconstraint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asOf",
+          "publishedFrom",
+          "publishedTo",
+          "reportYear",
+          "latestOnly",
+          "dateMentions",
+          "sortConstraint"
+        ],
+        "title": "ControlledTemporalDetail"
+      },
+      "ControlledTimingDetail": {
+        "properties": {
+          "routerMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Routermilliseconds"
+          },
+          "corpusMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Corpusmilliseconds"
+          },
+          "queryEmbeddingMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Queryembeddingmilliseconds"
+          },
+          "bm25WallMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bm25Wallmilliseconds"
+          },
+          "bm25EngineMilliseconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bm25Enginemilliseconds"
+          },
+          "denseWallMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Densewallmilliseconds"
+          },
+          "denseEngineMilliseconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denseenginemilliseconds"
+          },
+          "fusionMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fusionmilliseconds"
+          },
+          "contextCompilerMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Contextcompilermilliseconds"
+          },
+          "totalMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Totalmilliseconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "routerMilliseconds",
+          "corpusMilliseconds",
+          "queryEmbeddingMilliseconds",
+          "bm25WallMilliseconds",
+          "denseWallMilliseconds",
+          "fusionMilliseconds",
+          "contextCompilerMilliseconds",
+          "totalMilliseconds"
+        ],
+        "title": "ControlledTimingDetail"
+      },
+      "ControlledTraceStepDetail": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "SKIPPED",
+              "STOPPED"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "code",
+          "label",
+          "detail",
+          "status"
+        ],
+        "title": "ControlledTraceStepDetail"
       },
       "DocumentChunkDetail": {
         "properties": {
@@ -3785,6 +4959,270 @@
         ],
         "title": "IndexingIdentityDetail",
         "description": "Expected SmartCN and dense-vector Elasticsearch identity."
+      },
+      "OnlineContributionDetail": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense"
+            ],
+            "title": "Source"
+          },
+          "sourceRank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sourcerank"
+          },
+          "sourceScore": {
+            "type": "number",
+            "title": "Sourcescore"
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "contribution": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Contribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "sourceRank",
+          "sourceScore",
+          "weight",
+          "contribution"
+        ],
+        "title": "OnlineContributionDetail"
+      },
+      "OnlineLaneDetail": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "bm25",
+              "dense",
+              "rrf"
+            ],
+            "title": "Strategy"
+          },
+          "topK": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Topk"
+          },
+          "engineMilliseconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enginemilliseconds"
+          },
+          "wallMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Wallmilliseconds"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineResultDetail"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "topK",
+          "wallMilliseconds",
+          "results"
+        ],
+        "title": "OnlineLaneDetail"
+      },
+      "OnlineRectDetail": {
+        "properties": {
+          "x0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X0"
+          },
+          "y0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "OnlineRectDetail"
+      },
+      "OnlineResultDetail": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "chunkId": {
+            "type": "string",
+            "title": "Chunkid"
+          },
+          "parentChunkId": {
+            "type": "string",
+            "title": "Parentchunkid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sectionpath"
+          },
+          "contentHash": {
+            "type": "string",
+            "title": "Contenthash"
+          },
+          "contentExcerpt": {
+            "type": "string",
+            "title": "Contentexcerpt"
+          },
+          "sourceSpans": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineSourceSpanDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sourcespans"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineContributionDetail"
+            },
+            "type": "array",
+            "title": "Contributions",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "score",
+          "chunkId",
+          "parentChunkId",
+          "documentId",
+          "companyCode",
+          "documentType",
+          "publishedDate",
+          "pageNumber",
+          "sectionPath",
+          "contentHash",
+          "contentExcerpt",
+          "sourceSpans"
+        ],
+        "title": "OnlineResultDetail"
+      },
+      "OnlineSourceSpanDetail": {
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "title": "Blockid"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "startChar": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Startchar"
+          },
+          "endChar": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Endchar"
+          },
+          "bbox": {
+            "$ref": "#/components/schemas/OnlineRectDetail"
+          },
+          "overlapFromPrevious": {
+            "type": "boolean",
+            "title": "Overlapfromprevious"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blockId",
+          "pageIndex",
+          "pageNumber",
+          "startChar",
+          "endChar",
+          "bbox",
+          "overlapFromPrevious"
+        ],
+        "title": "OnlineSourceSpanDetail"
       },
       "ParserIdentityDetail": {
         "properties": {

@@ -319,6 +319,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/retrieval/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Query Retrieval */
+        post: operations["query_retrieval_api_v1_retrieval_query_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -421,6 +438,415 @@ export interface components {
              * @enum {string}
              */
             supportStatus: "SUPPORTED" | "PARTIALLY_SUPPORTED" | "CONFLICTED";
+        };
+        /** ContextBudgetDetail */
+        ContextBudgetDetail: {
+            /**
+             * Unitname
+             * @constant
+             */
+            unitName: "unicode-budget";
+            /**
+             * Unitversion
+             * @constant
+             */
+            unitVersion: "1.0";
+            /** Maximumunits */
+            maximumUnits: number;
+            /** Usedunits */
+            usedUnits: number;
+            /** Remainingunits */
+            remainingUnits: number;
+            /**
+             * Exactmodeltokens
+             * @constant
+             */
+            exactModelTokens: false;
+        };
+        /** ContextCoverageDetail */
+        ContextCoverageDetail: {
+            /**
+             * Requirement
+             * @constant
+             */
+            requirement: "query_evidence";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "COVERED" | "MISSING";
+            /** Evidenceids */
+            evidenceIds: string[];
+            /** Note */
+            note: string;
+        };
+        /** ContextEvidenceDetail */
+        ContextEvidenceDetail: {
+            /** Evidenceid */
+            evidenceId: string;
+            /** Retrievalrank */
+            retrievalRank: number;
+            /** Retrievalscore */
+            retrievalScore: number;
+            /** Chunkid */
+            chunkId: string;
+            /** Parentchunkid */
+            parentChunkId: string;
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string | null;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Sectionpath */
+            sectionPath: string[];
+            /** Quote */
+            quote: string;
+            /** Sourcespans */
+            sourceSpans: components["schemas"]["OnlineSourceSpanDetail"][];
+        };
+        /** ContextEvidenceGroupDetail */
+        ContextEvidenceGroupDetail: {
+            /** Groupid */
+            groupId: string;
+            /** Parentchunkid */
+            parentChunkId: string;
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string | null;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Sectionpath */
+            sectionPath: string[];
+            /** Pagestart */
+            pageStart: number;
+            /** Pageend */
+            pageEnd: number;
+            /**
+             * Contextmode
+             * @enum {string}
+             */
+            contextMode: "parent_full" | "child_window" | "child_only";
+            /** Contexttext */
+            contextText: string;
+            /** Contextunits */
+            contextUnits: number;
+            /** Neighborchildids */
+            neighborChildIds: string[];
+            /** Evidence */
+            evidence: components["schemas"]["ContextEvidenceDetail"][];
+        };
+        /** ContextPackDetail */
+        ContextPackDetail: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /** Fingerprint */
+            fingerprint: string;
+            /** Query */
+            query: string;
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "text_rag" | "temporal_rag";
+            /** Companycode */
+            companyCode: string;
+            /** Coverage */
+            coverage: components["schemas"]["ContextCoverageDetail"][];
+            /** Evidencegroups */
+            evidenceGroups: components["schemas"]["ContextEvidenceGroupDetail"][];
+            /** Assumptions */
+            assumptions: string[];
+            /** Allowedcitationids */
+            allowedCitationIds: string[];
+            budget: components["schemas"]["ContextBudgetDetail"];
+            /**
+             * Rerankerapplied
+             * @constant
+             */
+            rerankerApplied: false;
+            /**
+             * Temporalrelationresolutionapplied
+             * @constant
+             */
+            temporalRelationResolutionApplied: false;
+            /**
+             * Answergenerationallowed
+             * @constant
+             */
+            answerGenerationAllowed: false;
+        };
+        /** ControlledCapabilityBoundaryDetail */
+        ControlledCapabilityBoundaryDetail: {
+            /**
+             * Controlledonlinequeryavailable
+             * @constant
+             */
+            controlledOnlineQueryAvailable: true;
+            /** Livequeryexecuted */
+            liveQueryExecuted: boolean;
+            /**
+             * Queryrouterexecuted
+             * @constant
+             */
+            queryRouterExecuted: true;
+            /** Selectedembeddingloaded */
+            selectedEmbeddingLoaded: boolean;
+            /** Bm25Executed */
+            bm25Executed: boolean;
+            /** Denseexecuted */
+            denseExecuted: boolean;
+            /** Rrfexecuted */
+            rrfExecuted: boolean;
+            /**
+             * Rerankerexecuted
+             * @constant
+             */
+            rerankerExecuted: false;
+            /** Contextpackcompiled */
+            contextPackCompiled: boolean;
+            /**
+             * Temporalrelationresolutionexecuted
+             * @constant
+             */
+            temporalRelationResolutionExecuted: false;
+            /**
+             * Agenttoolsexecuted
+             * @constant
+             */
+            agentToolsExecuted: false;
+            /**
+             * Multimodalmodelexecuted
+             * @constant
+             */
+            multimodalModelExecuted: false;
+            /**
+             * Answergenerated
+             * @constant
+             */
+            answerGenerated: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /**
+             * Retrievalqualityclaimable
+             * @constant
+             */
+            retrievalQualityClaimable: false;
+        };
+        /** ControlledFilterDetail */
+        ControlledFilterDetail: {
+            /** Companycodes */
+            companyCodes: string[];
+            /** Documentids */
+            documentIds: string[];
+            /** Documenttypes */
+            documentTypes: string[];
+            /** Publishedfrom */
+            publishedFrom: string | null;
+            /** Publishedto */
+            publishedTo: string | null;
+            /** Asof */
+            asOf: string | null;
+            /** Latestdocumentonly */
+            latestDocumentOnly: boolean;
+            /** Hardfilterapplied */
+            hardFilterApplied: boolean;
+        };
+        /** ControlledQueryDetail */
+        ControlledQueryDetail: {
+            /**
+             * Executionstatus
+             * @enum {string}
+             */
+            executionStatus: "EXECUTE" | "CLARIFICATION_REQUIRED" | "REFUSED" | "ROUTE_DEFERRED";
+            /** Rawquery */
+            rawQuery: string;
+            /** Normalizedquery */
+            normalizedQuery: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "zh-CN";
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "text_rag" | "temporal_rag" | "agentic_mixed" | "multimodal";
+            /** Companycode */
+            companyCode: string | null;
+            /** Detectedcompanycodes */
+            detectedCompanyCodes: string[];
+            /** Documenttypes */
+            documentTypes: string[];
+            /** Eventtype */
+            eventType: "share_repurchase" | null;
+            temporal: components["schemas"]["ControlledTemporalDetail"];
+            /** Reasoncodes */
+            reasonCodes: string[];
+            /** Usermessage */
+            userMessage: string;
+        };
+        /** ControlledQueryRequest */
+        ControlledQueryRequest: {
+            /** Query */
+            query: string;
+            /** Companycode */
+            companyCode?: ("AAPL" | "NVDA") | null;
+            /**
+             * Documenttypes
+             * @default []
+             */
+            documentTypes: ("10-K" | "10-Q")[];
+            /** Publishedfrom */
+            publishedFrom?: string | null;
+            /** Publishedto */
+            publishedTo?: string | null;
+            /** Asof */
+            asOf?: string | null;
+            /**
+             * Debug
+             * @default true
+             */
+            debug: boolean;
+        };
+        /** ControlledRetrievalResponse */
+        ControlledRetrievalResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ONLINE_RETRIEVAL_COMPLETED" | "CLARIFICATION_REQUIRED" | "REFUSED" | "ROUTE_DEFERRED";
+            /** Traceid */
+            traceId: string;
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "controlled-online-retrieval-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Indexalias */
+            indexAlias: string;
+            query: components["schemas"]["ControlledQueryDetail"];
+            filters: components["schemas"]["ControlledFilterDetail"];
+            runtime: components["schemas"]["ControlledRuntimeDetail"];
+            /** Lanes */
+            lanes: components["schemas"]["OnlineLaneDetail"][];
+            contextPack: components["schemas"]["ContextPackDetail"] | null;
+            timing: components["schemas"]["ControlledTimingDetail"];
+            /** Trace */
+            trace: components["schemas"]["ControlledTraceStepDetail"][];
+            capabilityBoundary: components["schemas"]["ControlledCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /** ControlledRuntimeDetail */
+        ControlledRuntimeDetail: {
+            /** Candidateid */
+            candidateId: "qwen3-embedding-0.6b" | null;
+            /** Runtimefingerprint */
+            runtimeFingerprint: string | null;
+            /** Querytokencount */
+            queryTokenCount?: number | null;
+            /** Modelloadedinapi */
+            modelLoadedInApi: boolean;
+            /**
+             * Rerankerdecision
+             * @constant
+             */
+            rerankerDecision: "NO_RERANKER_PASSED";
+            /**
+             * Rerankerfallback
+             * @constant
+             */
+            rerankerFallback: "rrf";
+        };
+        /** ControlledTemporalDetail */
+        ControlledTemporalDetail: {
+            /** Asof */
+            asOf: string | null;
+            /** Publishedfrom */
+            publishedFrom: string | null;
+            /** Publishedto */
+            publishedTo: string | null;
+            /** Reportyear */
+            reportYear: number | null;
+            /** Latestonly */
+            latestOnly: boolean;
+            /** Datementions */
+            dateMentions: string[];
+            /**
+             * Sortconstraint
+             * @enum {string}
+             */
+            sortConstraint: "relevance" | "published_date_desc";
+        };
+        /** ControlledTimingDetail */
+        ControlledTimingDetail: {
+            /** Routermilliseconds */
+            routerMilliseconds: number;
+            /** Corpusmilliseconds */
+            corpusMilliseconds: number;
+            /** Queryembeddingmilliseconds */
+            queryEmbeddingMilliseconds: number;
+            /** Bm25Wallmilliseconds */
+            bm25WallMilliseconds: number;
+            /** Bm25Enginemilliseconds */
+            bm25EngineMilliseconds?: number | null;
+            /** Densewallmilliseconds */
+            denseWallMilliseconds: number;
+            /** Denseenginemilliseconds */
+            denseEngineMilliseconds?: number | null;
+            /** Fusionmilliseconds */
+            fusionMilliseconds: number;
+            /** Contextcompilermilliseconds */
+            contextCompilerMilliseconds: number;
+            /** Totalmilliseconds */
+            totalMilliseconds: number;
+        };
+        /** ControlledTraceStepDetail */
+        ControlledTraceStepDetail: {
+            /** Sequence */
+            sequence: number;
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "COMPLETED" | "SKIPPED" | "STOPPED";
         };
         /**
          * DocumentChunkDetail
@@ -1674,6 +2100,102 @@ export interface components {
              * @constant
              */
             retrievalQualityEvaluated: false;
+        };
+        /** OnlineContributionDetail */
+        OnlineContributionDetail: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "bm25" | "dense";
+            /** Sourcerank */
+            sourceRank: number;
+            /** Sourcescore */
+            sourceScore: number;
+            /** Weight */
+            weight: number;
+            /** Contribution */
+            contribution: number;
+        };
+        /** OnlineLaneDetail */
+        OnlineLaneDetail: {
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "bm25" | "dense" | "rrf";
+            /** Topk */
+            topK: number;
+            /** Enginemilliseconds */
+            engineMilliseconds?: number | null;
+            /** Wallmilliseconds */
+            wallMilliseconds: number;
+            /** Results */
+            results: components["schemas"]["OnlineResultDetail"][];
+        };
+        /** OnlineRectDetail */
+        OnlineRectDetail: {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
+        /** OnlineResultDetail */
+        OnlineResultDetail: {
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /** Chunkid */
+            chunkId: string;
+            /** Parentchunkid */
+            parentChunkId: string;
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Documenttype */
+            documentType: string;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Sectionpath */
+            sectionPath: string[];
+            /** Contenthash */
+            contentHash: string;
+            /** Contentexcerpt */
+            contentExcerpt: string;
+            /** Sourcespans */
+            sourceSpans: components["schemas"]["OnlineSourceSpanDetail"][];
+            /**
+             * Contributions
+             * @default []
+             */
+            contributions: components["schemas"]["OnlineContributionDetail"][];
+        };
+        /** OnlineSourceSpanDetail */
+        OnlineSourceSpanDetail: {
+            /** Blockid */
+            blockId: string;
+            /** Pageindex */
+            pageIndex: number;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Startchar */
+            startChar: number;
+            /** Endchar */
+            endChar: number;
+            bbox: components["schemas"]["OnlineRectDetail"];
+            /** Overlapfromprevious */
+            overlapFromPrevious: boolean;
         };
         /**
          * ParserIdentityDetail
@@ -3734,6 +4256,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    query_retrieval_api_v1_retrieval_query_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlledQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlledRetrievalResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
             /** @description Internal Server Error */

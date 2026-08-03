@@ -1495,7 +1495,6 @@
           },
           "temporalRelationResolutionApplied": {
             "type": "boolean",
-            "const": false,
             "title": "Temporalrelationresolutionapplied"
           },
           "answerGenerationAllowed": {
@@ -1565,7 +1564,6 @@
           },
           "temporalRelationResolutionExecuted": {
             "type": "boolean",
-            "const": false,
             "title": "Temporalrelationresolutionexecuted"
           },
           "agentToolsExecuted": {
@@ -1911,6 +1909,15 @@
             "type": "string",
             "title": "Configfingerprint"
           },
+          "temporalConfigVersion": {
+            "type": "string",
+            "const": "temporal-as-of-resolution-v1",
+            "title": "Temporalconfigversion"
+          },
+          "temporalConfigFingerprint": {
+            "type": "string",
+            "title": "Temporalconfigfingerprint"
+          },
           "indexAlias": {
             "type": "string",
             "title": "Indexalias"
@@ -1920,6 +1927,16 @@
           },
           "filters": {
             "$ref": "#/components/schemas/ControlledFilterDetail"
+          },
+          "temporalResolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemporalAsOfResolutionDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "runtime": {
             "$ref": "#/components/schemas/ControlledRuntimeDetail"
@@ -1970,9 +1987,12 @@
           "traceId",
           "configVersion",
           "configFingerprint",
+          "temporalConfigVersion",
+          "temporalConfigFingerprint",
           "indexAlias",
           "query",
           "filters",
+          "temporalResolution",
           "runtime",
           "lanes",
           "contextPack",
@@ -2139,6 +2159,11 @@
             "minimum": 0.0,
             "title": "Corpusmilliseconds"
           },
+          "temporalResolutionMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Temporalresolutionmilliseconds"
+          },
           "queryEmbeddingMilliseconds": {
             "type": "number",
             "minimum": 0.0,
@@ -2198,6 +2223,7 @@
         "required": [
           "routerMilliseconds",
           "corpusMilliseconds",
+          "temporalResolutionMilliseconds",
           "queryEmbeddingMilliseconds",
           "bm25WallMilliseconds",
           "denseWallMilliseconds",
@@ -7353,6 +7379,207 @@
         "title": "SourceDocument",
         "description": "Public filing metadata attached to the fixture answer."
       },
+      "TemporalAsOfResolutionDetail": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "temporal-as-of-resolution-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "STATE_AS_OF",
+              "LATEST_STATE",
+              "PROGRESSION_COMPARE"
+            ],
+            "title": "Mode"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "eventStatus": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "UNKNOWN"
+            ],
+            "title": "Eventstatus"
+          },
+          "requestedAsOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedasof"
+          },
+          "effectiveAsOf": {
+            "type": "string",
+            "format": "date",
+            "title": "Effectiveasof"
+          },
+          "asOfSource": {
+            "type": "string",
+            "enum": [
+              "EXPLICIT_AS_OF",
+              "PUBLISHED_TO",
+              "REFERENCE_DATE"
+            ],
+            "title": "Asofsource"
+          },
+          "availableDocumentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Availabledocumentids"
+          },
+          "eligibleDocumentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Eligibledocumentids"
+          },
+          "excludedFutureDocumentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excludedfuturedocumentids"
+          },
+          "currentDocumentId": {
+            "type": "string",
+            "title": "Currentdocumentid"
+          },
+          "priorDocumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priordocumentid"
+          },
+          "retrievalDocumentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Retrievaldocumentids"
+          },
+          "documentStates": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalDocumentStateDetail"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Documentstates"
+          },
+          "progressionEdges": {
+            "items": {
+              "$ref": "#/components/schemas/TemporalProgressionEdgeDetail"
+            },
+            "type": "array",
+            "title": "Progressionedges"
+          },
+          "relationTypesApplied": {
+            "items": {
+              "type": "string",
+              "const": "PROGRESSES"
+            },
+            "type": "array",
+            "title": "Relationtypesapplied"
+          },
+          "correctionResolutionApplied": {
+            "type": "boolean",
+            "const": false,
+            "title": "Correctionresolutionapplied"
+          },
+          "supersessionResolutionApplied": {
+            "type": "boolean",
+            "const": false,
+            "title": "Supersessionresolutionapplied"
+          },
+          "cancellationResolutionApplied": {
+            "type": "boolean",
+            "const": false,
+            "title": "Cancellationresolutionapplied"
+          },
+          "conflictResolutionApplied": {
+            "type": "boolean",
+            "const": false,
+            "title": "Conflictresolutionapplied"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Assumptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "fingerprint",
+          "configVersion",
+          "configFingerprint",
+          "mode",
+          "companyCode",
+          "eventId",
+          "eventStatus",
+          "requestedAsOf",
+          "effectiveAsOf",
+          "asOfSource",
+          "availableDocumentIds",
+          "eligibleDocumentIds",
+          "excludedFutureDocumentIds",
+          "currentDocumentId",
+          "priorDocumentId",
+          "retrievalDocumentIds",
+          "documentStates",
+          "progressionEdges",
+          "relationTypesApplied",
+          "correctionResolutionApplied",
+          "supersessionResolutionApplied",
+          "cancellationResolutionApplied",
+          "conflictResolutionApplied",
+          "assumptions"
+        ],
+        "title": "TemporalAsOfResolutionDetail"
+      },
       "TemporalCapabilityBoundaryDetail": {
         "properties": {
           "temporalCorpusReady": {
@@ -7673,6 +7900,73 @@
         "title": "TemporalDatasetDetail",
         "description": "Stable-evidence development/held-out Dataset boundary."
       },
+      "TemporalDocumentStateDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "NOT_YET_AVAILABLE"
+            ],
+            "title": "Availability"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CURRENT",
+              "PRIOR",
+              "HISTORICAL",
+              "FILTERED_OUT",
+              "FUTURE"
+            ],
+            "title": "Role"
+          },
+          "eligibleForQuery": {
+            "type": "boolean",
+            "title": "Eligibleforquery"
+          },
+          "selectedForRetrieval": {
+            "type": "boolean",
+            "title": "Selectedforretrieval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "availability",
+          "role",
+          "eligibleForQuery",
+          "selectedForRetrieval"
+        ],
+        "title": "TemporalDocumentStateDetail"
+      },
       "TemporalDocumentTimelineDetail": {
         "properties": {
           "documentId": {
@@ -7941,6 +8235,78 @@
         ],
         "title": "TemporalPipelineDetail",
         "description": "Verified batch artifact and configuration identity."
+      },
+      "TemporalProgressionEdgeDetail": {
+        "properties": {
+          "relationId": {
+            "type": "string",
+            "title": "Relationid"
+          },
+          "relationType": {
+            "type": "string",
+            "const": "PROGRESSES",
+            "title": "Relationtype"
+          },
+          "sourceDocumentId": {
+            "type": "string",
+            "title": "Sourcedocumentid"
+          },
+          "targetDocumentId": {
+            "type": "string",
+            "title": "Targetdocumentid"
+          },
+          "sourcePublishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Sourcepublisheddate"
+          },
+          "targetPublishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Targetpublisheddate"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Effectiveat"
+          },
+          "evidenceBlockId": {
+            "type": "string",
+            "title": "Evidenceblockid"
+          },
+          "evidencePageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Evidencepagenumber"
+          },
+          "evidenceChunkIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Evidencechunkids"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "relationId",
+          "relationType",
+          "sourceDocumentId",
+          "targetDocumentId",
+          "sourcePublishedDate",
+          "targetPublishedDate",
+          "effectiveAt",
+          "evidenceBlockId",
+          "evidencePageNumber",
+          "evidenceChunkIds",
+          "rationale"
+        ],
+        "title": "TemporalProgressionEdgeDetail"
       },
       "TemporalRelationTimelineDetail": {
         "properties": {

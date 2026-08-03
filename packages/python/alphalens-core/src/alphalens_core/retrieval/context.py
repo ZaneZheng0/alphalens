@@ -46,6 +46,8 @@ def compile_context_pack(
     parents: Mapping[str, ParentChunk],
     documents: Mapping[str, RetrievalDocumentMetadata],
     config: ControlledContextCompilerConfig,
+    temporal_relation_resolution_applied: bool = False,
+    additional_assumptions: tuple[str, ...] = (),
 ) -> ContextPack:
     """Build a bounded, deterministic server-owned ContextPack."""
 
@@ -172,7 +174,10 @@ def compile_context_pack(
         "Context units use unicode-budget 1.0 and are not exact model tokens.",
         "Reranking is disabled because no M11 candidate passed the frozen gate.",
     ]
-    if query.temporal.as_of is not None:
+    if (
+        query.temporal.as_of is not None
+        and not temporal_relation_resolution_applied
+    ):
         assumptions.append(
             "As-Of currently means filing publish_date is on or before the "
             f"cutoff {query.temporal.as_of.isoformat()}; relation/version "
@@ -184,6 +189,7 @@ def compile_context_pack(
             "query attribute unless an explicit publication-date phrase made "
             "it a hard filter."
         )
+    assumptions.extend(additional_assumptions)
 
     return ContextPack(
         schema_version="1.0",
@@ -203,7 +209,9 @@ def compile_context_pack(
             exact_model_tokens=False,
         ),
         reranker_applied=False,
-        temporal_relation_resolution_applied=False,
+        temporal_relation_resolution_applied=(
+            temporal_relation_resolution_applied
+        ),
         answer_generation_allowed=False,
     )
 

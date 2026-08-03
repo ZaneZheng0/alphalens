@@ -23,6 +23,8 @@ from alphalens_core.retrieval import (
 from alphalens_core.temporal import (
     TemporalCorpusBatchReport,
     TemporalCorpusManifest,
+    TemporalDocumentDescriptor,
+    TemporalRelationEvidenceLocator,
     load_temporal_batch_report,
     load_temporal_corpus,
     validate_temporal_batch_report,
@@ -41,6 +43,8 @@ class OnlineCorpusSnapshot:
     children: Mapping[str, ChildChunk]
     parents: Mapping[str, ParentChunk]
     chunk_set_hashes: Mapping[str, str]
+    temporal_documents: Mapping[str, TemporalDocumentDescriptor]
+    relation_evidence: Mapping[str, TemporalRelationEvidenceLocator]
 
     def eligible_document_ids(
         self,
@@ -139,6 +143,7 @@ class ArtifactOnlineCorpusProvider:
         }
         documents: dict[str, RetrievalDocumentMetadata] = {}
         children: dict[str, ChildChunk] = {}
+        child_document_ids: dict[str, str] = {}
         parents: dict[str, ParentChunk] = {}
         chunk_set_hashes: dict[str, str] = {}
         for corpus_document in corpus.documents:
@@ -208,6 +213,7 @@ class ArtifactOnlineCorpusProvider:
                         f"Duplicate Child ID {child.chunk_id!r}."
                     )
                 children[child.chunk_id] = child
+                child_document_ids[child.chunk_id] = source.document_id
 
         if set(documents) != {
             document.document_id for document in corpus.documents
@@ -215,6 +221,21 @@ class ArtifactOnlineCorpusProvider:
             raise OnlineCorpusError(
                 "Loaded online corpus does not contain every M7 document."
             )
+        temporal_documents = {
+            document.document_id: TemporalDocumentDescriptor(
+                document_id=document.document_id,
+                company_code=document.company_code,
+                document_type=document.document_type,
+                report_period=document.report_period,
+                published_date=document.published_date,
+            )
+            for document in documents.values()
+        }
+        relation_evidence = _build_relation_evidence(
+            corpus,
+            children=children,
+            child_document_ids=child_document_ids,
+        )
         return OnlineCorpusSnapshot(
             corpus=corpus,
             batch_report=batch,
@@ -222,4 +243,58 @@ class ArtifactOnlineCorpusProvider:
             children=children,
             parents=parents,
             chunk_set_hashes=chunk_set_hashes,
+            temporal_documents=temporal_documents,
+            relation_evidence=relation_evidence,
         )
+
+
+def _build_relation_evidence(
+    corpus: TemporalCorpusManifest,
+    *,
+    children: Mapping[str, ChildChunk],
+    child_document_ids: Mapping[str, str],
+) -> Mapping[str, TemporalRelationEvidenceLocator]:
+    locators: dict[str, TemporalRelationEvidenceLocator] = {}
+    for relation in corpus.relations:
+        matches = tuple(
+            child
+            for child in children.values()
+            if child_document_ids.get(child.chunk_id)
+            == relation.source_document_id
+            and relation.evidence_block_id in child.source_block_ids
+        )
+        if not matches:
+            raise OnlineCorpusError(
+                "A relation Evidence Block is not covered by an immutable "
+                f"Child: {relation.evidence_block_id!r}."
+            )
+        pages = {
+            span.page_number
+            for child in matches
+            for span in child.source_spans
+            if span.block_id == relation.evidence_block_id
+        }
+        if len(pages) != 1:
+            raise OnlineCorpusError(
+                "A relation Evidence Block does not resolve to one source page: "
+                f"{relation.evidence_block_id!r}."
+            )
+        ordered = tuple(
+            child.chunk_id
+            for child in sorted(
+                matches,
+                key=lambda item: (
+                    item.page_number,
+                    item.ordinal,
+                    item.chunk_id,
+                ),
+            )
+        )
+        locators[relation.evidence_block_id] = (
+            TemporalRelationEvidenceLocator(
+                block_id=relation.evidence_block_id,
+                page_number=next(iter(pages)),
+                chunk_ids=ordered,
+            )
+        )
+    return locators

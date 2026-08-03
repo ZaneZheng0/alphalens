@@ -589,11 +589,8 @@ export interface components {
              * @constant
              */
             rerankerApplied: false;
-            /**
-             * Temporalrelationresolutionapplied
-             * @constant
-             */
-            temporalRelationResolutionApplied: false;
+            /** Temporalrelationresolutionapplied */
+            temporalRelationResolutionApplied: boolean;
             /**
              * Answergenerationallowed
              * @constant
@@ -629,11 +626,8 @@ export interface components {
             rerankerExecuted: false;
             /** Contextpackcompiled */
             contextPackCompiled: boolean;
-            /**
-             * Temporalrelationresolutionexecuted
-             * @constant
-             */
-            temporalRelationResolutionExecuted: false;
+            /** Temporalrelationresolutionexecuted */
+            temporalRelationResolutionExecuted: boolean;
             /**
              * Agenttoolsexecuted
              * @constant
@@ -753,10 +747,18 @@ export interface components {
             configVersion: "controlled-online-retrieval-v1";
             /** Configfingerprint */
             configFingerprint: string;
+            /**
+             * Temporalconfigversion
+             * @constant
+             */
+            temporalConfigVersion: "temporal-as-of-resolution-v1";
+            /** Temporalconfigfingerprint */
+            temporalConfigFingerprint: string;
             /** Indexalias */
             indexAlias: string;
             query: components["schemas"]["ControlledQueryDetail"];
             filters: components["schemas"]["ControlledFilterDetail"];
+            temporalResolution: components["schemas"]["TemporalAsOfResolutionDetail"] | null;
             runtime: components["schemas"]["ControlledRuntimeDetail"];
             /** Lanes */
             lanes: components["schemas"]["OnlineLaneDetail"][];
@@ -815,6 +817,8 @@ export interface components {
             routerMilliseconds: number;
             /** Corpusmilliseconds */
             corpusMilliseconds: number;
+            /** Temporalresolutionmilliseconds */
+            temporalResolutionMilliseconds: number;
             /** Queryembeddingmilliseconds */
             queryEmbeddingMilliseconds: number;
             /** Bm25Wallmilliseconds */
@@ -3192,6 +3196,89 @@ export interface components {
             /** Contentavailable */
             contentAvailable: boolean;
         };
+        /** TemporalAsOfResolutionDetail */
+        TemporalAsOfResolutionDetail: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "temporal-as-of-resolution-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "STATE_AS_OF" | "LATEST_STATE" | "PROGRESSION_COMPARE";
+            /** Companycode */
+            companyCode: string;
+            /** Eventid */
+            eventId: string;
+            /**
+             * Eventstatus
+             * @enum {string}
+             */
+            eventStatus: "IN_PROGRESS" | "COMPLETED" | "UNKNOWN";
+            /** Requestedasof */
+            requestedAsOf: string | null;
+            /**
+             * Effectiveasof
+             * Format: date
+             */
+            effectiveAsOf: string;
+            /**
+             * Asofsource
+             * @enum {string}
+             */
+            asOfSource: "EXPLICIT_AS_OF" | "PUBLISHED_TO" | "REFERENCE_DATE";
+            /** Availabledocumentids */
+            availableDocumentIds: string[];
+            /** Eligibledocumentids */
+            eligibleDocumentIds: string[];
+            /** Excludedfuturedocumentids */
+            excludedFutureDocumentIds: string[];
+            /** Currentdocumentid */
+            currentDocumentId: string;
+            /** Priordocumentid */
+            priorDocumentId: string | null;
+            /** Retrievaldocumentids */
+            retrievalDocumentIds: string[];
+            /** Documentstates */
+            documentStates: components["schemas"]["TemporalDocumentStateDetail"][];
+            /** Progressionedges */
+            progressionEdges: components["schemas"]["TemporalProgressionEdgeDetail"][];
+            /** Relationtypesapplied */
+            relationTypesApplied: "PROGRESSES"[];
+            /**
+             * Correctionresolutionapplied
+             * @constant
+             */
+            correctionResolutionApplied: false;
+            /**
+             * Supersessionresolutionapplied
+             * @constant
+             */
+            supersessionResolutionApplied: false;
+            /**
+             * Cancellationresolutionapplied
+             * @constant
+             */
+            cancellationResolutionApplied: false;
+            /**
+             * Conflictresolutionapplied
+             * @constant
+             */
+            conflictResolutionApplied: false;
+            /** Assumptions */
+            assumptions: string[];
+        };
         /**
          * TemporalCapabilityBoundaryDetail
          * @description Explicitly disclose what M7 does and does not provide.
@@ -3353,6 +3440,34 @@ export interface components {
              */
             productionCandidateSelectionEligible: false;
         };
+        /** TemporalDocumentStateDetail */
+        TemporalDocumentStateDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string | null;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "AVAILABLE" | "NOT_YET_AVAILABLE";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "CURRENT" | "PRIOR" | "HISTORICAL" | "FILTERED_OUT" | "FUTURE";
+            /** Eligibleforquery */
+            eligibleForQuery: boolean;
+            /** Selectedforretrieval */
+            selectedForRetrieval: boolean;
+        };
         /**
          * TemporalDocumentTimelineDetail
          * @description One immutable filing and its verified artifact state.
@@ -3493,6 +3608,43 @@ export interface components {
              * @constant
              */
             relationEvidenceBlocksVerified: true;
+        };
+        /** TemporalProgressionEdgeDetail */
+        TemporalProgressionEdgeDetail: {
+            /** Relationid */
+            relationId: string;
+            /**
+             * Relationtype
+             * @constant
+             */
+            relationType: "PROGRESSES";
+            /** Sourcedocumentid */
+            sourceDocumentId: string;
+            /** Targetdocumentid */
+            targetDocumentId: string;
+            /**
+             * Sourcepublisheddate
+             * Format: date
+             */
+            sourcePublishedDate: string;
+            /**
+             * Targetpublisheddate
+             * Format: date
+             */
+            targetPublishedDate: string;
+            /**
+             * Effectiveat
+             * Format: date-time
+             */
+            effectiveAt: string;
+            /** Evidenceblockid */
+            evidenceBlockId: string;
+            /** Evidencepagenumber */
+            evidencePageNumber: number;
+            /** Evidencechunkids */
+            evidenceChunkIds: string[];
+            /** Rationale */
+            rationale: string;
         };
         /**
          * TemporalRelationTimelineDetail

@@ -1,17 +1,20 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M12 Controlled Online Retrieval**：在不修改 M7-M11 冻结身份的前提下，
-为 AAPL/NVDA 十份公开 Filing 提供受控任意查询、确定性 Query Router、
-统一硬过滤、真实 SmartCN BM25、固定 Qwen Dense、应用层 RRF，以及
-Parent/Neighbor ContextPack。
+**M13 Temporal / As-Of Resolution**：在不修改 M7-M12 冻结身份的前提下，
+为 AAPL/NVDA 两条股票回购事件链提供确定性 As-Of、current/prior 选择、
+未来 Filing 隔离、Evidence-backed `PROGRESSES` 路径，以及基于解析结果的
+Elasticsearch 硬过滤。通过边界后继续复用真实 SmartCN BM25、固定 Qwen
+Dense、应用层 RRF 和 Parent/Neighbor ContextPack。
 
-当前研究答案仍是固定问题 Fixture；M12 在线链路只返回可审计
-ContextPack，不生成答案。**M11 的正式结论仍是
+当前研究答案仍是固定问题 Fixture；M13 在线链路返回 Temporal Resolution
+与可审计 ContextPack，但不生成任意问题答案。**M11 的正式结论仍是
 `NO_RERANKER_PASSED`：BGE 仅比 RRF NDCG@10 低 `0.000177` 仍按冻结门禁被
-拒绝，Qwen 明显回退，因此 M12 不加载两款 Cross-Encoder 并继续保留
-RRF。项目尚未实现关系级 Temporal RAG、生成式 ResearchAnswer、最终测试
-或生产批准**。
+拒绝，Qwen 明显回退，因此在线链路不加载两款 Cross-Encoder 并继续保留
+RRF。M13 只应用 M7 已验证的 `PROGRESSES`，不把它包装成
+`SUPERSEDED`。项目尚未实现 Correction/Supersession 语料、生成式
+ResearchAnswer、Typed Agent Tools、PDF.js 证据高亮、选择性多模态、最终
+测试或生产批准**。
 
 ## Source of truth
 
@@ -87,6 +90,12 @@ React Research Workbench
   → immutable hit revalidation and RRF contribution provenance
   → Parent/neighbor Context Compiler with Evidence IDs and budget
   → clarification / refusal / deferred / 500 / 503 failure states
+  → frozen temporal-as-of-resolution-v1 policy
+  → explicit As-Of / publishedTo / reference-date cutoff
+  → current / prior / historical / filtered-out / future timeline roles
+  → adjacent evidence-backed PROGRESSES path validation
+  → current-only or current-plus-prior Elasticsearch hard scope
+  → 14-Case deterministic Temporal Eval with zero future leakage
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
   candidate-comparison, index-publication, hybrid-retrieval, reranker, and
   controlled-online-retrieval cards
@@ -816,7 +825,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M12 workbench
+## Run the M13 workbench
 
 API:
 
@@ -838,10 +847,12 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-The first card runs a real bounded NVIDIA query through Query Router, Qwen,
-BM25/Dense/RRF, and Context Compiler. Try `Apple · As-Of`, `Clarification`, and
-`Safety boundary` to inspect the temporal hard filter and stopped execution
-states. The same page retains the M1-M11 audit surfaces below it.
+The first card runs a real bounded NVIDIA query through Query Router, optional
+Temporal / As-Of resolution, Qwen, BM25/Dense/RRF, and Context Compiler. Try
+`Apple · As-Of`, `Clarification`, and `Safety boundary` to inspect current/prior
+selection, excluded future filings, relation Evidence, hard retrieval scope,
+and stopped execution states. The same page retains the M1-M11 audit surfaces
+below it.
 
 Run the fixed research question, select the `E1 / PDF 22` citation, and inspect the
 server-resolved evidence folio. When local acquisition, parsing, and chunking have
@@ -865,7 +876,10 @@ pre-registered gate failures, and per-result rank movement while keeping RRF as 
 explicit fallback. The M12 Controlled Retrieval card then executes arbitrary bounded
 AAPL/NVDA questions and exposes the Router ledger, identical hard filters, three live
 lanes, RRF contributions, Parent/neighbor expansion, Context budget, and server-owned
-Evidence IDs without generating an answer.
+Evidence IDs without generating an answer. M13 adds a Temporal Inspector with the
+effective cutoff/source, current/prior observations, complete availability timeline,
+excluded future filings, Evidence-backed `PROGRESSES` path, and the explicit
+`PROGRESSES != SUPERSEDED` boundary.
 
 ## Docker Compose and MinIO
 
@@ -953,6 +967,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 uv run python scripts/validate_m10_hybrid_retrieval.py
 uv run python scripts/validate_m11_reranker_selection.py
 uv run python scripts/validate_m12_controlled_retrieval.py
+uv run python scripts/validate_m13_temporal_asof.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -966,19 +981,20 @@ Or:
 
 ## Next milestone
 
-The next milestone turns M12's publication-date cutoff into a bounded,
-evidence-backed Temporal / As-Of resolver:
+The next milestone adds one bounded Agent runtime rather than a multi-agent
+system:
 
 ```text
-preserve M7-M12 identities
-→ resolve the event chain available at one As-Of cutoff
-→ traverse only evidence-backed PROGRESSES relations
-→ keep later filings outside the answerable evidence window
-→ expose prior/current observations and unsupported relation semantics
-→ compile the resolved temporal evidence into the existing ContextPack
+preserve M7-M13 identities
+→ Single Agent planner with a strict step budget
+→ server-owned typed Tool Registry
+→ deterministic document/market-data/calculation tool contracts
+→ idempotent task events and SSE replay
+→ no arbitrary SQL, Python, shell, browser, or network execution
+→ still separate answer-generation and validator gate
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Generated answers, typed Agent tools, PDF.js evidence
-interaction, selective multimodal analysis, and production approval remain
-separate later milestones.
+adversarial split. Generated answers, PDF.js evidence interaction, selective
+multimodal analysis, final-test claims, and production approval remain separate
+later milestones.

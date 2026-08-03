@@ -27,6 +27,10 @@ Current configuration:
   policy, M7-M11 upstream identities, shared BM25/Dense filters, application
   RRF, Parent/Neighbor ContextPack budget, and explicit no-answer/no-Agent
   boundaries.
+- `temporal/temporal-as-of-resolution-v1.json`: frozen M13 event-chain
+  availability policy, current/prior selection, adjacent evidence-backed
+  `PROGRESSES` traversal, and explicit no-correction/no-supersession
+  boundaries.
 - `eval/reranker-selection-onnx-int8-v1.json`: frozen M11 BGE/Qwen
   Cross-Encoder revisions, ONNX CPU dynamic-QInt8 Runtime, M10 RRF Top-30
   candidate pool, score contracts, tie breakers, and non-regression gate.

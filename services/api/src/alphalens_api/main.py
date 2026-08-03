@@ -28,6 +28,7 @@ from alphalens_core.indexing import (
     load_index_config,
 )
 from alphalens_core.retrieval import load_controlled_retrieval_config
+from alphalens_core.temporal import load_temporal_as_of_config
 from fastapi import APIRouter, FastAPI
 
 from alphalens_api.corpora.router import create_corpus_router
@@ -290,9 +291,13 @@ def build_controlled_online_retrieval_service(
     config = load_controlled_retrieval_config(
         settings.controlled_retrieval_config_path
     )
+    temporal_config = load_temporal_as_of_config(
+        settings.temporal_as_of_config_path
+    )
     index_config = load_index_config(settings.foundation_index_config_path)
     return ControlledOnlineRetrievalService(
         config=config,
+        temporal_config=temporal_config,
         corpus_provider=ArtifactOnlineCorpusProvider(
             config=config,
             corpus_path=settings.temporal_corpus_path,

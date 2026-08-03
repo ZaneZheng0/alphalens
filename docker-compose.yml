@@ -38,6 +38,7 @@ services:
       ALPHALENS_TEMPORAL_BATCH_REPORT_PATH: "/app/data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
       ALPHALENS_TEMPORAL_EVAL_DATASET_PATH: "/app/data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
       ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
+      ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
       ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
       ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"

@@ -1,0 +1,46 @@
+{
+  "boundaries": {
+    "answer_generation_enabled": false,
+    "cancellation_resolution_enabled": false,
+    "conflict_resolution_enabled": false,
+    "correction_items_available": false,
+    "production_approved": false,
+    "supersession_resolution_enabled": false
+  },
+  "config_version": "temporal-as-of-resolution-v1",
+  "purpose": "TEMPORAL_AS_OF_RESOLUTION",
+  "query_policy": {
+    "comparison_terms": [
+      "compare",
+      "progress",
+      "change",
+      "progression",
+      "对比",
+      "比较",
+      "变化",
+      "进展",
+      "利用进度"
+    ]
+  },
+  "resolution": {
+    "comparison_document_limit": 2,
+    "current_document_policy": "latest_eligible_published_on_or_before_cutoff",
+    "relation_effective_granularity": "calendar_date",
+    "require_linear_adjacent_progression_path": true,
+    "require_relation_evidence_locator": true,
+    "supported_event_type": "share_repurchase",
+    "supported_relation_types": [
+      "PROGRESSES"
+    ]
+  },
+  "schema_version": "1.0",
+  "upstream": {
+    "batch_report_fingerprint": "bc9f07c66edf15a3c350d02e25ee42b1c3cb5dae5e79b531455cfdea28d8007f",
+    "batch_report_version": "temporal_repurchase_foundation_batch_v1",
+    "controlled_retrieval_config_fingerprint": "3eae80327f9674bb15232eb8d4966c886924aeaef7e9ce3b7b5d99ca187ed7c4",
+    "controlled_retrieval_config_version": "controlled-online-retrieval-v1",
+    "corpus_fingerprint": "2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4",
+    "corpus_id": "temporal_repurchase_foundation",
+    "corpus_version": "temporal_repurchase_foundation_v1"
+  }
+}

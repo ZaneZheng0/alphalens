@@ -413,7 +413,7 @@ class ContextPack(ControlledRetrievalModel):
     allowed_citation_ids: tuple[str, ...]
     budget: ContextBudget
     reranker_applied: Literal[False]
-    temporal_relation_resolution_applied: Literal[False]
+    temporal_relation_resolution_applied: bool
     answer_generation_allowed: Literal[False]
 
     @model_validator(mode="after")

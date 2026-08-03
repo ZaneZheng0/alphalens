@@ -1,3 +1,4 @@
+import re
 from collections.abc import Mapping, Sequence
 from datetime import date
 from pathlib import Path
@@ -30,7 +31,10 @@ from alphalens_core.chunks import (
     ParentChunk,
     text_sha256,
 )
-from alphalens_core.documents import NormalizedRect
+from alphalens_core.documents import (
+    DocumentManifestCatalog,
+    NormalizedRect,
+)
 from alphalens_core.indexing import (
     IndexDocument,
     IndexInspection,
@@ -45,6 +49,9 @@ from alphalens_core.retrieval import (
     load_controlled_retrieval_config,
 )
 from alphalens_core.temporal import (
+    TemporalDocumentDescriptor,
+    TemporalRelationEvidenceLocator,
+    load_temporal_as_of_config,
     load_temporal_batch_report,
     load_temporal_corpus,
 )
@@ -278,6 +285,11 @@ def test_online_query_executes_three_lanes_and_compiles_parent_context() -> None
     detail = response.json()
     assert detail["status"] == "ONLINE_RETRIEVAL_COMPLETED"
     assert detail["query"]["route"] == "text_rag"
+    assert detail["temporalResolution"] is None
+    assert (
+        detail["temporalConfigVersion"]
+        == "temporal-as-of-resolution-v1"
+    )
     assert detail["filters"]["companyCodes"] == ["AAPL"]
     assert detail["filters"]["documentIds"] == [
         "document_apple_2024_10k"
@@ -355,10 +367,61 @@ def test_as_of_without_an_eligible_document_clarifies_before_embedding() -> None
     assert response.status_code == 200
     detail = response.json()
     assert detail["status"] == "CLARIFICATION_REQUIRED"
-    assert "NO_APPLICABLE_DOCUMENT" in detail["query"]["reasonCodes"]
+    assert (
+        "NO_TEMPORAL_DOCUMENT_AT_CUTOFF"
+        in detail["query"]["reasonCodes"]
+    )
     assert fixture.corpus.calls == 1
     assert fixture.embedder.calls == 0
     assert fixture.search.bm25_calls == 0
+
+
+def test_temporal_query_resolves_as_of_path_before_live_retrieval() -> None:
+    fixture = _fixture(temporal_case=True)
+    response = fixture.client.post(
+        "/api/v1/retrieval/query",
+        json={
+            "query": (
+                "As of 2025-05-02, compare Apple share repurchase progress."
+            ),
+        },
+    )
+
+    assert response.status_code == 200
+    detail = response.json()
+    assert detail["status"] == "ONLINE_RETRIEVAL_COMPLETED"
+    assert detail["query"]["route"] == "temporal_rag"
+    temporal = detail["temporalResolution"]
+    assert temporal["mode"] == "PROGRESSION_COMPARE"
+    assert temporal["effectiveAsOf"] == "2025-05-02"
+    assert (
+        temporal["currentDocumentId"]
+        == "document_apple_2025_q2_10q"
+    )
+    assert (
+        temporal["priorDocumentId"]
+        == "document_apple_2025_q1_10q"
+    )
+    assert temporal["retrievalDocumentIds"] == [
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q1_10q",
+    ]
+    assert len(temporal["progressionEdges"]) == 3
+    assert detail["filters"]["documentIds"] == (
+        temporal["retrievalDocumentIds"]
+    )
+    assert (
+        detail["contextPack"]["temporalRelationResolutionApplied"]
+        is True
+    )
+    assert (
+        detail["capabilityBoundary"]["temporalRelationResolutionExecuted"]
+        is True
+    )
+    assert "TEMPORAL_AS_OF_RESOLVED" in {
+        step["code"] for step in detail["trace"]
+    }
+    assert fixture.search.filters[0] == fixture.search.filters[1]
 
 
 def test_missing_qwen_runtime_returns_503() -> None:
@@ -455,6 +518,7 @@ def _fixture(
     search_unavailable: bool = False,
     search_drift: bool = False,
     reranker_selected: bool = False,
+    temporal_case: bool = False,
 ) -> _Fixture:
     config = load_controlled_retrieval_config(
         _root()
@@ -462,7 +526,11 @@ def _fixture(
         / "retrieval"
         / "controlled-online-retrieval-v1.json"
     )
-    snapshot, hit = _snapshot_and_hit()
+    snapshot, hit = (
+        _temporal_snapshot_and_hit()
+        if temporal_case
+        else _snapshot_and_hit()
+    )
     embedder = _FakeEmbedder(unavailable=embedding_unavailable)
     search = _FakeSearchBackend(
         hit=hit,
@@ -474,6 +542,12 @@ def _fixture(
     reranker = _FakeRerankerVerifier(selected=reranker_selected)
     service = ControlledOnlineRetrievalService(
         config=config,
+        temporal_config=load_temporal_as_of_config(
+            _root()
+            / "configs"
+            / "temporal"
+            / "temporal-as-of-resolution-v1.json"
+        ),
         corpus_provider=corpus,
         embedder=embedder,
         search_backend=search,
@@ -516,6 +590,8 @@ def _snapshot_and_hit() -> tuple[OnlineCorpusSnapshot, SearchHit]:
         children={child.chunk_id: child},
         parents={parent.parent_chunk_id: parent},
         chunk_set_hashes={document.document_id: "4" * 64},
+        temporal_documents=_temporal_documents(),
+        relation_evidence={},
     )
     hit = SearchHit(
         score=1,
@@ -543,7 +619,55 @@ def _snapshot_and_hit() -> tuple[OnlineCorpusSnapshot, SearchHit]:
     return snapshot, hit
 
 
-def _context_nodes() -> tuple[
+def _temporal_snapshot_and_hit() -> tuple[OnlineCorpusSnapshot, SearchHit]:
+    child, parent, document = _context_nodes(
+        document_id="document_apple_2025_q2_10q",
+        title="Apple Inc. FY2025 Q2 Form 10-Q",
+        document_type="10-Q",
+        report_period="2025-Q2",
+        published_date=date(2025, 5, 2),
+        page_number=25,
+        block_id="block_document_apple_2025_q2_10q_p0025_b0023",
+    )
+    snapshot = OnlineCorpusSnapshot(
+        corpus=load_temporal_corpus(
+            _root()
+            / "data"
+            / "corpora"
+            / "temporal-repurchase-foundation-v1.json"
+        ),
+        batch_report=load_temporal_batch_report(
+            _root()
+            / "data"
+            / "corpora"
+            / "reports"
+            / "temporal-repurchase-foundation-v1.batch.json"
+        ),
+        documents={document.document_id: document},
+        children={child.chunk_id: child},
+        parents={parent.parent_chunk_id: parent},
+        chunk_set_hashes={document.document_id: "4" * 64},
+        temporal_documents=_temporal_documents(),
+        relation_evidence=_relation_evidence(),
+    )
+    hit = _search_hit(
+        child=child,
+        document=document,
+        chunk_set_hash="4" * 64,
+    )
+    return snapshot, hit
+
+
+def _context_nodes(
+    *,
+    document_id: str = "document_apple_2024_10k",
+    title: str = "Apple Inc. 2024 Form 10-K",
+    document_type: str = "10-K",
+    report_period: str = "2024-FY",
+    published_date: date = date(2024, 11, 1),
+    page_number: int = 22,
+    block_id: str = "block_document_apple_2024_10k_p0022_b0027",
+) -> tuple[
     ChildChunk,
     ParentChunk,
     RetrievalDocumentMetadata,
@@ -556,9 +680,9 @@ def _context_nodes() -> tuple[
         "发布日期: 2024-11-01\n章节: PART II / Buybacks\n内容:"
     )
     span = ChunkSourceSpan(
-        block_id="block_document_apple_2024_10k_p0022_b0027",
-        page_index=21,
-        page_number=22,
+        block_id=block_id,
+        page_index=page_number - 1,
+        page_number=page_number,
         start_char=0,
         end_char=len(content),
         bbox=NormalizedRect(x0=0.1, y0=0.2, x1=0.9, y1=0.3),
@@ -568,8 +692,8 @@ def _context_nodes() -> tuple[
         ordinal=0,
         parent_chunk_id=parent_id,
         section_path=("PART II", "Buybacks"),
-        page_index=21,
-        page_number=22,
+        page_index=page_number - 1,
+        page_number=page_number,
         content=content,
         content_hash=text_sha256(content),
         context_prefix=prefix,
@@ -591,22 +715,102 @@ def _context_nodes() -> tuple[
         content=content,
         content_hash=text_sha256(content),
         token_count=120,
-        page_start=22,
-        page_end=22,
+        page_start=page_number,
+        page_end=page_number,
         source_spans=(span,),
         child_chunk_ids=(child_id,),
     )
     document = RetrievalDocumentMetadata(
-        document_id="document_apple_2024_10k",
+        document_id=document_id,
         company_code="AAPL",
         company_name="Apple Inc.",
-        title="Apple Inc. 2024 Form 10-K",
-        document_type="10-K",
-        report_period="2024-FY",
-        published_date=date(2024, 11, 1),
+        title=title,
+        document_type=document_type,
+        report_period=report_period,
+        published_date=published_date,
         source_hash="3" * 64,
     )
     return child, parent, document
+
+
+def _search_hit(
+    *,
+    child: ChildChunk,
+    document: RetrievalDocumentMetadata,
+    chunk_set_hash: str,
+) -> SearchHit:
+    return SearchHit(
+        score=1,
+        chunk_id=child.chunk_id,
+        parent_chunk_id=child.parent_chunk_id,
+        document_id=document.document_id,
+        company_code=document.company_code,
+        document_type=document.document_type,
+        published_date=document.published_date.isoformat(),
+        section_path=child.section_path,
+        page_number=child.page_number,
+        content=child.content,
+        contextualized_content=f"{child.context_prefix}\n{child.content}",
+        content_hash=child.content_hash,
+        contextualized_content_hash=child.contextualized_content_hash,
+        source_block_ids=child.source_block_ids,
+        chunk_set_hash=chunk_set_hash,
+        embedding_config_fingerprint=(
+            "c3e8bdaf00939e6aa68532374c4012948abe2c51aff12bb61ed102558dc9c37d"
+        ),
+        index_config_fingerprint=(
+            "1beea3d8936231a709d62274a7d6bb48a65bfd45c7e47d33bb38352e8a9c271b"
+        ),
+    )
+
+
+def _temporal_documents() -> dict[str, TemporalDocumentDescriptor]:
+    corpus = load_temporal_corpus(
+        _root()
+        / "data"
+        / "corpora"
+        / "temporal-repurchase-foundation-v1.json"
+    )
+    catalog = DocumentManifestCatalog(_root() / "data" / "manifests")
+    return {
+        corpus_document.document_id: TemporalDocumentDescriptor(
+            document_id=manifest.document.document_id,
+            company_code=manifest.document.company_code,
+            document_type=manifest.document.document_type,
+            report_period=manifest.document.report_period,
+            published_date=manifest.document.published_date,
+        )
+        for corpus_document in corpus.documents
+        for manifest in (
+            catalog.load_manifest(corpus_document.manifest_file_name),
+        )
+    }
+
+
+def _relation_evidence() -> dict[str, TemporalRelationEvidenceLocator]:
+    return {
+        relation.evidence_block_id: TemporalRelationEvidenceLocator(
+            block_id=relation.evidence_block_id,
+            page_number=_page_number(relation.evidence_block_id),
+            chunk_ids=(f"chunk_relation_{index:02d}",),
+        )
+        for index, relation in enumerate(
+            load_temporal_corpus(
+                _root()
+                / "data"
+                / "corpora"
+                / "temporal-repurchase-foundation-v1.json"
+            ).relations,
+            start=1,
+        )
+    }
+
+
+def _page_number(block_id: str) -> int:
+    match = re.search(r"_p(?P<page>[0-9]{4})_", block_id)
+    if match is None:
+        raise AssertionError(block_id)
+    return int(match.group("page"))
 
 
 def _root() -> Path:

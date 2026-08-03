@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M10 Hybrid Retrieval Foundation — complete locally
+> Current milestone: M10 Hybrid Retrieval Foundation — complete; Draft PR #10 open
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend

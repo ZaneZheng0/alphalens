@@ -1,5 +1,6 @@
 """Official Elasticsearch 8.x adapter behind the AlphaLens index protocol."""
 
+import math
 from collections.abc import Mapping, Sequence
 from typing import Protocol, cast
 
@@ -15,9 +16,12 @@ from alphalens_core.indexing.models import (
     IndexDocument,
     IndexInspection,
     MappingScalar,
+    SearchHit,
     SearchIndexError,
     SearchIndexIntegrityError,
     SearchIndexUnavailableError,
+    SearchQueryFilters,
+    SearchResultPage,
     SearchRuntimeInfo,
 )
 
@@ -264,6 +268,105 @@ class ElasticsearchSearchIndexBackend:
                 f"Elasticsearch could not switch alias {alias_name!r}."
             ) from error
 
+    def search_bm25(
+        self,
+        *,
+        index_name: str,
+        query: str,
+        filters: SearchQueryFilters,
+        fields: Sequence[str],
+        top_k: int,
+    ) -> SearchResultPage:
+        """Run one filtered SmartCN BM25 query."""
+
+        if not query.strip():
+            raise ValueError("BM25 query cannot be empty")
+        if not fields:
+            raise ValueError("BM25 fields cannot be empty")
+        if top_k < 1:
+            raise ValueError("BM25 top_k must be positive")
+        try:
+            response = _response_mapping(
+                self._client.search(
+                    index=index_name,
+                    query={
+                        "bool": {
+                            "must": [
+                                {
+                                    "multi_match": {
+                                        "query": query,
+                                        "fields": list(fields),
+                                        "type": "best_fields",
+                                        "operator": "or",
+                                    }
+                                }
+                            ],
+                            "filter": _search_filter_clauses(filters),
+                        }
+                    },
+                    size=top_k,
+                    source_excludes=("dense_vector",),
+                    track_total_hits=False,
+                )
+            )
+        except (ElasticsearchConnectionError, TransportError) as error:
+            raise SearchIndexUnavailableError(
+                "Elasticsearch is unavailable during BM25 retrieval."
+            ) from error
+        except ApiError as error:
+            raise SearchIndexError(
+                f"Elasticsearch BM25 retrieval failed for {index_name!r}."
+            ) from error
+        return _parse_search_result_page(response, top_k=top_k)
+
+    def search_dense(
+        self,
+        *,
+        index_name: str,
+        query_vector: Sequence[float],
+        filters: SearchQueryFilters,
+        vector_field: str,
+        top_k: int,
+        num_candidates: int,
+    ) -> SearchResultPage:
+        """Run one filtered approximate nearest-neighbor query."""
+
+        if len(query_vector) != 1_024:
+            raise ValueError("Dense query vector must contain 1,024 dimensions")
+        if not all(math.isfinite(value) for value in query_vector):
+            raise ValueError("Dense query vector must contain finite values")
+        if not vector_field:
+            raise ValueError("Dense vector field cannot be empty")
+        if top_k < 1 or num_candidates < top_k:
+            raise ValueError(
+                "Dense num_candidates must be greater than or equal to top_k"
+            )
+        try:
+            response = _response_mapping(
+                self._client.search(
+                    index=index_name,
+                    knn={
+                        "field": vector_field,
+                        "query_vector": list(query_vector),
+                        "k": top_k,
+                        "num_candidates": num_candidates,
+                        "filter": _search_filter_clauses(filters),
+                    },
+                    size=top_k,
+                    source_excludes=("dense_vector",),
+                    track_total_hits=False,
+                )
+            )
+        except (ElasticsearchConnectionError, TransportError) as error:
+            raise SearchIndexUnavailableError(
+                "Elasticsearch is unavailable during Dense retrieval."
+            ) from error
+        except ApiError as error:
+            raise SearchIndexError(
+                f"Elasticsearch Dense retrieval failed for {index_name!r}."
+            ) from error
+        return _parse_search_result_page(response, top_k=top_k)
+
     def _alias_targets(self, alias_name: str) -> tuple[str, ...]:
         try:
             response = _response_mapping(
@@ -336,3 +439,94 @@ def _bulk_failed_ids(response: Mapping[str, object]) -> list[str]:
             identifier = operation.get("_id")
             failed.append(identifier if isinstance(identifier, str) else "unknown")
     return failed
+
+
+def _search_filter_clauses(
+    filters: SearchQueryFilters,
+) -> list[Mapping[str, object]]:
+    clauses: list[Mapping[str, object]] = [
+        {"terms": {"company_code": list(filters.company_codes)}}
+    ]
+    if filters.document_ids:
+        clauses.append(
+            {"terms": {"document_id": list(filters.document_ids)}}
+        )
+    if filters.document_types:
+        clauses.append(
+            {"terms": {"document_type": list(filters.document_types)}}
+        )
+    if filters.published_from or filters.published_to:
+        bounds: dict[str, str] = {}
+        if filters.published_from:
+            bounds["gte"] = filters.published_from
+        if filters.published_to:
+            bounds["lte"] = filters.published_to
+        clauses.append({"range": {"published_date": bounds}})
+    return clauses
+
+
+def _parse_search_result_page(
+    response: Mapping[str, object],
+    *,
+    top_k: int,
+) -> SearchResultPage:
+    timed_out = response.get("timed_out")
+    if timed_out is not False:
+        raise SearchIndexIntegrityError(
+            "Elasticsearch retrieval timed out or omitted timed_out=false."
+        )
+    took = response.get("took")
+    if not isinstance(took, int) or isinstance(took, bool) or took < 0:
+        raise SearchIndexIntegrityError(
+            "Elasticsearch retrieval returned an invalid took value."
+        )
+    hits_container = _response_mapping_value(response, "hits")
+    hits_value = hits_container.get("hits")
+    if not isinstance(hits_value, Sequence) or isinstance(
+        hits_value,
+        (str, bytes),
+    ):
+        raise SearchIndexIntegrityError(
+            "Elasticsearch retrieval hits payload is invalid."
+        )
+    hits: list[SearchHit] = []
+    for item_value in cast(Sequence[object], hits_value):
+        item = _required_mapping(item_value, "Elasticsearch search hit")
+        score_value = item.get("_score")
+        if (
+            not isinstance(score_value, (int, float))
+            or isinstance(score_value, bool)
+            or not math.isfinite(float(score_value))
+        ):
+            raise SearchIndexIntegrityError(
+                "Elasticsearch search hit has an invalid score."
+            )
+        source = _required_mapping(
+            item.get("_source"),
+            "Elasticsearch search hit _source",
+        )
+        payload = dict(source)
+        payload["score"] = float(score_value)
+        try:
+            hit = SearchHit.model_validate(payload)
+        except ValueError as error:
+            raise SearchIndexIntegrityError(
+                "Elasticsearch search hit violates the AlphaLens schema."
+            ) from error
+        identifier = item.get("_id")
+        if identifier != hit.chunk_id:
+            raise SearchIndexIntegrityError(
+                "Elasticsearch search hit _id conflicts with chunk_id."
+            )
+        hits.append(hit)
+    ordered = tuple(
+        sorted(
+            hits,
+            key=lambda hit: (-hit.score, hit.chunk_id),
+        )[:top_k]
+    )
+    return SearchResultPage(
+        took_milliseconds=took,
+        timed_out=False,
+        hits=ordered,
+    )

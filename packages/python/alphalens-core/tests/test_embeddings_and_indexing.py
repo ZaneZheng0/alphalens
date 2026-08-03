@@ -17,8 +17,11 @@ from alphalens_core.embeddings import (
     parse_embedding_set_bytes,
 )
 from alphalens_core.indexing import (
+    ElasticsearchSearchIndexBackend,
     IndexInspection,
     IndexManifest,
+    SearchIndexIntegrityError,
+    SearchQueryFilters,
     build_elasticsearch_index_definition,
     build_index_identity,
     build_physical_index_name,
@@ -269,6 +272,61 @@ def test_index_inspection_and_manifest_require_complete_identity() -> None:
     )
 
 
+def test_elasticsearch_adapter_exposes_filtered_bm25_and_dense_hits() -> None:
+    client = _FakeSearchClient()
+    backend = object.__new__(ElasticsearchSearchIndexBackend)
+    backend._client = client
+    filters = SearchQueryFilters(
+        company_codes=("AAPL",),
+        document_types=("10-K",),
+        published_to="2024-12-31",
+    )
+
+    bm25 = backend.search_bm25(
+        index_name="alphalens_filings_foundation_current",
+        query="share repurchase authorization",
+        filters=filters,
+        fields=("contextualized_content^2", "content"),
+        top_k=30,
+    )
+    dense = backend.search_dense(
+        index_name="alphalens_filings_foundation_current",
+        query_vector=(1.0,) + (0.0,) * 1_023,
+        filters=filters,
+        vector_field="dense_vector",
+        top_k=30,
+        num_candidates=100,
+    )
+
+    assert bm25.took_milliseconds == 7
+    assert dense.hits[0].chunk_id == CHUNK_ID
+    bm25_request = client.requests[0]
+    dense_request = client.requests[1]
+    assert bm25_request["query"]["bool"]["filter"] == [
+        {"terms": {"company_code": ["AAPL"]}},
+        {"terms": {"document_type": ["10-K"]}},
+        {"range": {"published_date": {"lte": "2024-12-31"}}},
+    ]
+    assert dense_request["knn"]["k"] == 30
+    assert dense_request["knn"]["num_candidates"] == 100
+    assert dense_request["source_excludes"] == ("dense_vector",)
+
+
+def test_elasticsearch_adapter_fails_closed_on_timed_out_search() -> None:
+    client = _FakeSearchClient(timed_out=True)
+    backend = object.__new__(ElasticsearchSearchIndexBackend)
+    backend._client = client
+
+    with pytest.raises(SearchIndexIntegrityError, match="timed out"):
+        backend.search_bm25(
+            index_name="alphalens_filings_foundation_current",
+            query="share repurchase",
+            filters=SearchQueryFilters(company_codes=("AAPL",)),
+            fields=("contextualized_content^2", "content"),
+            top_k=30,
+        )
+
+
 def _embedding_config():
     repository_root = Path(__file__).resolve().parents[4]
     return load_embedding_config(
@@ -330,3 +388,55 @@ def _embedding_set(*, axis: int) -> EmbeddingSet:
             semantic_quality_evaluated=False,
         ),
     )
+
+
+class _FakeApiResponse:
+    def __init__(self, body: dict[str, object]) -> None:
+        self.body = body
+
+
+class _FakeSearchClient:
+    def __init__(self, *, timed_out: bool = False) -> None:
+        self.timed_out = timed_out
+        self.requests: list[dict[str, object]] = []
+
+    def search(self, **kwargs: object) -> _FakeApiResponse:
+        self.requests.append(dict(kwargs))
+        return _FakeApiResponse(
+            {
+                "took": 7,
+                "timed_out": self.timed_out,
+                "hits": {
+                    "hits": [
+                        {
+                            "_id": CHUNK_ID,
+                            "_score": 3.5,
+                            "_source": {
+                                "chunk_id": CHUNK_ID,
+                                "parent_chunk_id": PARENT_ID,
+                                "document_id": DOCUMENT_ID,
+                                "company_code": "AAPL",
+                                "document_type": "10-K",
+                                "published_date": "2024-11-01",
+                                "section_path": ["Share repurchase"],
+                                "page_number": 22,
+                                "content": "Authorized up to $110 billion.",
+                                "contextualized_content": (
+                                    "Company: Apple\n"
+                                    "Authorized up to $110 billion."
+                                ),
+                                "content_hash": "e" * 64,
+                                "contextualized_content_hash": "f" * 64,
+                                "source_block_ids": (
+                                    "block_document_embedding_fixture_"
+                                    "p0022_b0027",
+                                ),
+                                "chunk_set_hash": CHUNK_SET_SHA256,
+                                "embedding_config_fingerprint": "1" * 64,
+                                "index_config_fingerprint": "2" * 64,
+                            },
+                        }
+                    ]
+                },
+            }
+        )

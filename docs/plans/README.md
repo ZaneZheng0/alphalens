@@ -22,3 +22,6 @@ Use this directory for multi-step implementation plans that outlive one developm
   ONNX CPU runtime, full-corpus dense Eval, and a non-production selection gate.
 - `M9-qwen-index-foundation.md`: promote the selected Qwen vector artifacts into a
   verified corpus-wide Elasticsearch index while keeping product retrieval disabled.
+- `M10-hybrid-retrieval-foundation.md`: run real SmartCN BM25 and selected-Qwen
+  Dense retrieval against the M9 Alias, fuse them with application-layer RRF, and
+  expose a validated frozen Debug replay.

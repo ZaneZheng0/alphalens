@@ -72,6 +72,12 @@ class WorkerSettings(BaseSettings):
     foundation_index_report_path: Path = Path(
         "data/corpora/reports/qwen-corpus-index-foundation-v1.json"
     )
+    hybrid_retrieval_config_path: Path = Path(
+        "configs/retrieval/hybrid-retrieval-foundation-v1.json"
+    )
+    hybrid_retrieval_report_path: Path = Path(
+        "data/eval/runs/hybrid-retrieval-foundation-v1.json"
+    )
     embedding_candidate_registry_path: Path = Path(
         "configs/embedding/candidates-v1.json"
     )

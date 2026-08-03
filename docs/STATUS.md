@@ -261,6 +261,7 @@
 | Frozen Debug API | ✅ | `GET /api/v1/reranker/debug/cases/{case_id}` returns RRF/BGE/Qwen ranks and movement |
 | Reranker Audit frontend | ✅ | Baseline/candidate gate rails, exact deltas, runtime, selectable Cases, three lanes, loading/error/empty/selected states |
 | Unit verification | ✅ | Frontend 9 tests; full Python suite 181 tests |
+| GitHub Actions | ✅ | Draft PR #11 run `30850376422` passed Frontend, Python, Contract drift, and Docker Compose |
 | Product retrieval | ⬜ | Arbitrary query execution remains disabled |
 | Production approval | ⬜ | Final test and third-company adversarial split remain unavailable |
 
@@ -827,6 +828,7 @@ Verified locally on 2026-08-03:
 | Browser interaction | Reranker Case changed from NVIDIA to Apple and refreshed all three frozen lanes |
 | Browser overflow | No horizontal overflow at inspected 591px and 390px viewports |
 | Browser console warnings/errors | None |
+| GitHub Actions run `30850376422` | Passed Frontend, Python, Contract drift, and Docker Compose |
 
 Known M11 boundaries:
 

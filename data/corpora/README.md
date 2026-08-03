@@ -59,3 +59,33 @@ M7 explicitly reports:
 MODEL_SELECTION_NOT_RUN
 ADVERSARIAL_SPLIT_DEFERRED
 ```
+
+## M9 selected-Qwen index foundation
+
+```text
+reports/qwen-embedding-corpus-foundation-v1.json
+  Compact identity for ten verified selected-Qwen vector artifacts.
+
+reports/qwen-corpus-index-foundation-v1.json
+  Canonical Elasticsearch publication result and capability boundary.
+```
+
+Published identity:
+
+```text
+Embedding Manifest:
+82c1edabf78dd508bc977ee7629423214e4c51112e7acc626b89ffeb5478393b
+
+Physical index:
+alphalens_filings_v002_ca866c030b4e
+
+Alias:
+alphalens_filings_foundation_current
+
+Indexed Children:
+2610
+```
+
+The large Qwen Runtime and vector arrays remain ignored under `data/raw/`. M9 does
+not enable a product query endpoint, Hybrid Retrieval, RRF, reranking, answer
+generation, or production approval.

@@ -19,3 +19,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - lexical reference plus Apple development and NVIDIA held-out metrics;
   - pre-registered gate and Qwen foundation-selection decision;
   - explicit non-production and no-final-test boundaries.
+- `M9-qwen-index-foundation.md`
+  - selected Qwen vector-artifact revalidation;
+  - corpus embedding Manifest and immutable Elasticsearch identity;
+  - 2,610-Child Mapping, count, complete-ID, and Alias publication checks;
+  - explicit no-product-retrieval and no-production-approval boundary.

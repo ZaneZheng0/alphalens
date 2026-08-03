@@ -20,3 +20,5 @@ Use this directory for multi-step implementation plans that outlive one Codex ta
   company-held-out split, relation contracts, and batch acquisition/parse/chunk.
 - `M8-embedding-model-selection.md`: pinned BGE-M3/Qwen3 candidate comparison,
   ONNX CPU runtime, full-corpus dense Eval, and a non-production selection gate.
+- `M9-qwen-index-foundation.md`: promote the selected Qwen vector artifacts into a
+  verified corpus-wide Elasticsearch index while keeping product retrieval disabled.

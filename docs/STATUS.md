@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M8 Pinned Embedding Candidate Selection — complete; Draft PR #8 open
+> Current milestone: M9 Selected Qwen Corpus Index Foundation — complete locally
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -191,16 +191,35 @@
 | Candidate comparison frontend | ✅ | BGE/Qwen held-out metrics, 75% gate rail, failure reasons, runtime observation, lexical reference, selected foundation, loading/error/empty states, and capability disclosures |
 | Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
 
+## M9 Selected Qwen Corpus Index Foundation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Immutable M8 ownership | ✅ | M8 Config, Report, Run ID, metrics, gate, and freeze result remain unchanged |
+| Foundation EmbeddingConfig | ✅ | `qwen3-embedding-0.6b-foundation-v1`; fingerprint `c3e8bdaf…c37d` |
+| Selected runtime verification | ✅ | Exact Qwen Runtime fingerprint `cc00e3ed…d67` and ONNX/tokenizer file identities |
+| Ten vector artifacts | ✅ | Runtime, ChunkSet, ordered Child IDs, file Hash/size, float32 shape, finite values, and L2 normalization revalidated |
+| Corpus embedding Manifest | ✅ | `qwen_embedding_corpus_foundation_v1`; fingerprint `82c1edab…393b` |
+| Separate IndexConfig | ✅ | `elasticsearch-filings-foundation-v1`; does not modify the M5 Fixture Alias |
+| Corpus-wide physical index | ✅ | `alphalens_filings_v002_ca866c030b4e`; 10 filings and 2,610 Children |
+| Publication integrity | ✅ | SmartCN plugin, Mapping `_meta`, exact count, complete Child IDs, exact-ID smoke, and Alias target |
+| Atomic foundation Alias | ✅ | `alphalens_filings_foundation_current` points only to the verified M9 physical index |
+| Idempotent publication | ✅ | Immediate rerun returned `ALREADY_PRESENT` and `ALREADY_CURRENT` |
+| Foundation index API | ✅ | `GET /api/v1/indexes/foundation` cross-validates M7/M8/M9 artifacts and live Elasticsearch state |
+| Index Docket frontend | ✅ | Qwen Runtime, Corpus, HNSW chain, checks, Alias, loading/error states, and capability boundary |
+| Product retrieval | ⬜ | No BM25/Dense query endpoint, Hybrid Retrieval, RRF, reranker, or answer path |
+| Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
+
 ## Product capabilities
 
-The following PRD capabilities are intentionally incomplete during M8:
+The following PRD capabilities are intentionally incomplete during M9:
 
 | Capability | Status |
 |---|---|
 | Public-data ingestion | 🧪 Ten allowlisted documents through an explicit bounded CLI; no queue/job service |
 | DocumentIR and PDF parsing | ✅ Deterministic PyMuPDF fast path only; no OCR/parser router |
 | Deterministic Parent-Child Chunking | ✅ Text-only 10-K/10-Q filing profiles |
-| Embedding and vector indexing | 🧪 Qwen is selected only as the next indexing foundation; product indexing still uses the deterministic Fixture foundation |
+| Embedding and vector indexing | 🧪 Selected Qwen vectors are published in a verified corpus index; no product query path exists |
 | Elasticsearch retrieval | ⬜ |
 | Temporal/version RAG | 🧪 Corpus, event chains, relations, and held-out labels only; no As-Of query path |
 | Agent state machine and tools | ⬜ |
@@ -208,7 +227,7 @@ The following PRD capabilities are intentionally incomplete during M8:
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M8 has one measured company-held-out selection observation; no adversarial or final test |
+| Gold Dataset and RAG Eval | 🧪 M8 has one measured company-held-out selection observation; M9 adds no new retrieval metric, adversarial split, or final test |
 
 ## M0 verification snapshot
 
@@ -630,20 +649,65 @@ Known M8 boundaries:
 - Elasticsearch emitted its existing non-fatal default S3-region/inference startup
   warnings while reaching healthy status; API/Web/Worker behavior was unaffected.
 
+## M9 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 6 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 155 tests passed |
+| M9 API failure paths | 4 tests passed: verified projection, missing report, live count drift, and unavailable Elasticsearch |
+| M9 Worker tests | Verified idempotent publication, partial-corpus rejection, and existing-vector-only loading |
+| `uv run python scripts/validate_m9_index_foundation.py` | Passed; M7/M8/M9 compact identities cross-validated |
+| OpenAPI and TypeScript generation | Passed; `GET /api/v1/indexes/foundation` is present in generated contracts |
+| Local M9 publication | `CREATED` / `SWITCHED`; 10 documents and 2,610 Children |
+| Local M9 rerun | `ALREADY_PRESENT` / `ALREADY_CURRENT` with identical identities |
+| Embedding Manifest | `82c1edabf78dd508…eb5478393b` |
+| Index Report | `03fc8ac3955d4cc…0a88a608cc4` |
+| Physical index | `alphalens_filings_v002_ca866c030b4e` |
+| Alias | `alphalens_filings_foundation_current`; exactly one target |
+| Elasticsearch count | Exactly 2,610 |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 420` | Passed; all six services healthy/running |
+| Compose M9 API | `FOUNDATION_INDEX_PUBLISHED`; Qwen selected model indexed |
+| Compose Nginx API proxy | Returned the same M9 status and Alias |
+| Desktop browser | M8 Selection Docket and M9 Index Docket rendered; no horizontal overflow |
+| Browser console warnings/errors | None |
+| Frontend capability disclosure | Index available; product retrieval/Hybrid/RRF/production approval unavailable |
+
+Known M9 boundaries:
+
+- The M9 Alias is a verified index foundation, not a product retrieval endpoint.
+- The fixed ResearchAnswer still performs no retrieval or model call.
+- No BM25/Dense candidate API, Hybrid Retrieval, RRF, reranker, online query
+  latency, or retrieval quality result was added.
+- The complete Child ID proof is generated by the bounded Worker publication;
+  the API revalidates committed reports plus live Mapping, count, plugin, and Alias.
+- M8 still contains only one held-out company and eight held-out cases.
+- A third isolated company/event chain remains required for an adversarial split.
+
 ## Next milestone
 
-M9 should consume the M8 result without mutating the formal experiment:
+M10 should measure the first real retrieval path against the immutable M9 index:
 
 ```text
-preserve the immutable machine reports and freeze commit
-→ define a separate Qwen foundation EmbeddingConfig
-→ build immutable Qwen EmbeddingSets for the frozen corpus
-→ publish a new identity-derived Elasticsearch physical index
-→ verify Mapping, counts, complete Child IDs, and Alias publication
-→ keep product retrieval disabled until a query API and retrieval Eval exist
+preserve M7/M8/M9 identities and the current Alias
+→ define a deterministic QueryBundle and Metadata Filter contract
+→ expose BM25 Top-30 and Qwen Dense Top-30 candidate lists
+→ implement application-layer RRF with committed parameters
+→ evaluate BM25 / Dense / RRF on the frozen temporal Dataset
+→ publish a retrieval-debug API only after deterministic report validation
+→ keep answer generation and production approval disabled
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
-Hybrid Retrieval, RRF, reranking, Temporal RAG, and retrieval-quality claims should
-follow the measured model-selection result rather than using Fixture vectors,
-runtime readiness, or corpus readiness as a proxy.
+Reranking, Temporal RAG, and retrieval-quality claims should follow measured M10
+results rather than using index publication, runtime readiness, or corpus readiness
+as a proxy.

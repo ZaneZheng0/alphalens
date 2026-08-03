@@ -102,6 +102,49 @@ def test_vector_cache_is_strict_idempotent_and_canonical(
     np.testing.assert_array_equal(first.vectors, second.vectors)
 
 
+def test_vector_cache_can_require_an_existing_artifact(
+    tmp_path: Path,
+) -> None:
+    config = _config()
+    candidate = config.candidates[0]
+    runtime_manifest = _runtime_manifest(config, candidate_index=0)
+    cache = DocumentVectorCache(tmp_path / "vectors")
+
+    with pytest.raises(ModelRuntimeIntegrityError):
+        cache.load_existing(
+            candidate=candidate,
+            runtime_manifest=runtime_manifest,
+            document_id=DOCUMENT_ID,
+            chunk_set_hash=CHUNK_SET_HASH,
+            chunk_config_fingerprint=CHUNK_CONFIG_FINGERPRINT,
+            chunk_ids=CHUNK_IDS,
+        )
+
+    created = cache.load_or_create(
+        candidate=candidate,
+        runtime_manifest=runtime_manifest,
+        document_id=DOCUMENT_ID,
+        chunk_set_hash=CHUNK_SET_HASH,
+        chunk_config_fingerprint=CHUNK_CONFIG_FINGERPRINT,
+        chunk_ids=CHUNK_IDS,
+        texts=TEXTS,
+        encoder=lambda texts: (_unit_vectors(len(texts)), (8, 12)),
+    )
+    loaded = cache.load_existing(
+        candidate=candidate,
+        runtime_manifest=runtime_manifest,
+        document_id=DOCUMENT_ID,
+        chunk_set_hash=CHUNK_SET_HASH,
+        chunk_config_fingerprint=CHUNK_CONFIG_FINGERPRINT,
+        chunk_ids=CHUNK_IDS,
+    )
+
+    assert created.status == "STORED"
+    assert loaded.status == "ALREADY_PRESENT"
+    assert loaded.manifest == created.manifest
+    np.testing.assert_array_equal(loaded.vectors, created.vectors)
+
+
 def test_vector_cache_rejects_vector_bytes_and_chunk_order_drift(
     tmp_path: Path,
 ) -> None:

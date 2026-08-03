@@ -60,6 +60,18 @@ class WorkerSettings(BaseSettings):
         "data/eval/runs/embedding-model-selection-foundation-v1.json"
     )
     embedding_selection_repository_root: Path = Path(".")
+    foundation_embedding_config_path: Path = Path(
+        "configs/embedding/qwen3-embedding-0.6b-foundation-v1.json"
+    )
+    foundation_embedding_manifest_path: Path = Path(
+        "data/corpora/reports/qwen-embedding-corpus-foundation-v1.json"
+    )
+    foundation_index_config_path: Path = Path(
+        "configs/indexing/elasticsearch-filings-foundation-v1.json"
+    )
+    foundation_index_report_path: Path = Path(
+        "data/corpora/reports/qwen-corpus-index-foundation-v1.json"
+    )
     embedding_candidate_registry_path: Path = Path(
         "configs/embedding/candidates-v1.json"
     )

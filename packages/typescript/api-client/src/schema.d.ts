@@ -234,6 +234,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/indexes/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Index Foundation */
+        get: operations["get_index_foundation_api_v1_indexes_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1049,6 +1066,239 @@ export interface components {
             service: "api";
             /** Environment */
             environment: string;
+        };
+        /** IndexFoundationArtifactDetail */
+        IndexFoundationArtifactDetail: {
+            /** Embeddingmanifestversion */
+            embeddingManifestVersion: string;
+            /** Embeddingmanifestfingerprint */
+            embeddingManifestFingerprint: string;
+            /**
+             * Embeddingmanifestgeneratedon
+             * Format: date
+             */
+            embeddingManifestGeneratedOn: string;
+            /** Indexreportversion */
+            indexReportVersion: string;
+            /** Indexreportfingerprint */
+            indexReportFingerprint: string;
+            /**
+             * Indexpublishedon
+             * Format: date
+             */
+            indexPublishedOn: string;
+        };
+        /** IndexFoundationCapabilityBoundaryDetail */
+        IndexFoundationCapabilityBoundaryDetail: {
+            /**
+             * Selectedmodelindexed
+             * @constant
+             */
+            selectedModelIndexed: true;
+            /**
+             * Productretrievalavailable
+             * @constant
+             */
+            productRetrievalAvailable: false;
+            /**
+             * Hybridretrievalavailable
+             * @constant
+             */
+            hybridRetrievalAvailable: false;
+            /**
+             * Rrfavailable
+             * @constant
+             */
+            rrfAvailable: false;
+            /**
+             * Rerankerevaluated
+             * @constant
+             */
+            rerankerEvaluated: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /**
+             * Retrievalqualityclaimable
+             * @constant
+             */
+            retrievalQualityClaimable: false;
+            /**
+             * Answergenerationavailable
+             * @constant
+             */
+            answerGenerationAvailable: false;
+        };
+        /** IndexFoundationDetail */
+        IndexFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "FOUNDATION_INDEX_PUBLISHED";
+            artifact: components["schemas"]["IndexFoundationArtifactDetail"];
+            model: components["schemas"]["IndexFoundationModelDetail"];
+            source: components["schemas"]["IndexFoundationSourceDetail"];
+            runtime: components["schemas"]["IndexFoundationRuntimeDetail"];
+            verification: components["schemas"]["IndexFoundationVerificationDetail"];
+            capabilityBoundary: components["schemas"]["IndexFoundationCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /** IndexFoundationModelDetail */
+        IndexFoundationModelDetail: {
+            /**
+             * Candidateid
+             * @constant
+             */
+            candidateId: "qwen3-embedding-0.6b";
+            /**
+             * Modelid
+             * @constant
+             */
+            modelId: "Qwen/Qwen3-Embedding-0.6B";
+            /** Modelrevision */
+            modelRevision: string;
+            /** Tokenizerrevision */
+            tokenizerRevision: string;
+            /** Runtimefingerprint */
+            runtimeFingerprint: string;
+            /**
+             * Provider
+             * @constant
+             */
+            provider: "onnxruntime";
+            /**
+             * Executionprovider
+             * @constant
+             */
+            executionProvider: "CPUExecutionProvider";
+            /**
+             * Quantization
+             * @constant
+             */
+            quantization: "dynamic_qint8";
+            /**
+             * Pooling
+             * @constant
+             */
+            pooling: "last_token";
+            /**
+             * Dimensions
+             * @constant
+             */
+            dimensions: 1024;
+            /**
+             * Normalized
+             * @constant
+             */
+            normalized: true;
+            /**
+             * Selectedforindexing
+             * @constant
+             */
+            selectedForIndexing: true;
+        };
+        /** IndexFoundationRuntimeDetail */
+        IndexFoundationRuntimeDetail: {
+            /**
+             * Engine
+             * @constant
+             */
+            engine: "elasticsearch";
+            /** Engineversion */
+            engineVersion: string;
+            /** Indexname */
+            indexName: string;
+            /** Aliasname */
+            aliasName: string;
+            /** Indexidentity */
+            indexIdentity: string;
+            /**
+             * Analyzer
+             * @constant
+             */
+            analyzer: "smartcn";
+            /**
+             * Similarity
+             * @constant
+             */
+            similarity: "cosine";
+            /**
+             * Vectordimensions
+             * @constant
+             */
+            vectorDimensions: 1024;
+            /** Hnswm */
+            hnswM: number;
+            /** Hnswefconstruction */
+            hnswEfConstruction: number;
+            /** Requiredplugins */
+            requiredPlugins: string[];
+        };
+        /** IndexFoundationSourceDetail */
+        IndexFoundationSourceDetail: {
+            /** Corpusid */
+            corpusId: string;
+            /** Corpusversion */
+            corpusVersion: string;
+            /** Corpusfingerprint */
+            corpusFingerprint: string;
+            /** Companycount */
+            companyCount: number;
+            /** Sourcedocumentcount */
+            sourceDocumentCount: number;
+            /** Indexedchildcount */
+            indexedChildCount: number;
+            /** Developmentdocumentcount */
+            developmentDocumentCount: number;
+            /** Heldoutdocumentcount */
+            heldOutDocumentCount: number;
+        };
+        /** IndexFoundationVerificationDetail */
+        IndexFoundationVerificationDetail: {
+            /**
+             * Runtimepluginverified
+             * @constant
+             */
+            runtimePluginVerified: true;
+            /**
+             * Reportmappingmetaverified
+             * @constant
+             */
+            reportMappingMetaVerified: true;
+            /**
+             * Reportdocumentcountverified
+             * @constant
+             */
+            reportDocumentCountVerified: true;
+            /**
+             * Reportcompletechunkidsetverified
+             * @constant
+             */
+            reportCompleteChunkIdSetVerified: true;
+            /**
+             * Reportexactidsmokeverified
+             * @constant
+             */
+            reportExactIdSmokeVerified: true;
+            /**
+             * Livemappingmetaverified
+             * @constant
+             */
+            liveMappingMetaVerified: true;
+            /**
+             * Livedocumentcountverified
+             * @constant
+             */
+            liveDocumentCountVerified: true;
+            /**
+             * Livealiastargetverified
+             * @constant
+             */
+            liveAliasTargetVerified: true;
         };
         /**
          * IndexingIdentityDetail
@@ -2316,6 +2566,44 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_index_foundation_api_v1_indexes_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndexFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

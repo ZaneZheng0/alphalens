@@ -1,15 +1,15 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M8 Pinned Embedding Candidate Selection**：在不修改 M7 语料、Dataset、
-Prompt、阈值和 Tie Breaker 的前提下，用固定 Revision 的 BGE-M3 与
-Qwen3-Embedding-0.6B、dynamic-QInt8 ONNX CPU Profile 和完整 2,610 个
-Child 运行一次公司级 held-out 对比。Qwen 是唯一通过预注册门禁的候选，因此被
-记录为下一版索引的 Foundation Candidate。
+**M9 Selected-Model Corpus Index Foundation**：保持 M8 Config、Report、
+Run ID 和冻结实验不变，重新验证 10 份 Filing 的 Qwen QInt8 Vector
+Artifact，并将 2,610 个 Child 发布到独立、身份派生的 Elasticsearch
+物理索引 `alphalens_filings_v002_ca866c030b4e`，由
+`alphalens_filings_foundation_current` Alias 原子指向。
 
-当前研究答案仍是固定问题 Fixture。**M8 只完成可复算的候选模型选择，不代表
-当前 Elasticsearch Fixture Index 已切换到 Qwen，也不宣称已经实现产品检索、
-Temporal RAG、Reranker、最终测试、生产批准、模型生成或完整 RAG**。
+当前研究答案仍是固定问题 Fixture。**M9 证明所选模型已经拥有可验证的语料索引，
+但尚未实现产品 BM25/Dense/Hybrid 查询、RRF、Reranker、Temporal RAG、
+生成式 ResearchAnswer、最终测试、生产批准或完整 RAG**。
 
 ## Source of truth
 
@@ -58,10 +58,16 @@ React Research Workbench
 → 16-case multi-document stable-evidence Dataset with company held-out cases
 → GET compact temporal corpus foundation state
 → pinned BGE-M3 / Qwen3 dynamic-QInt8 ONNX CPU evaluation
-→ pre-registered gate and deterministic foundation decision
-→ GET cross-validated embedding selection foundation state
-→ selected evidence folio with source, parse, chunk, index, Eval, timeline,
-  and candidate-comparison cards
+  → pre-registered gate and deterministic foundation decision
+  → GET cross-validated embedding selection foundation state
+  → committed selected-Qwen foundation EmbeddingConfig
+  → revalidated ten-document Qwen vector artifacts
+  → canonical corpus embedding Manifest
+  → immutable 2,610-Child Qwen Elasticsearch index
+  → Mapping / Count / complete Child IDs / Alias publication gates
+  → GET live selected-model index foundation state
+  → selected evidence folio with source, parse, chunk, index, Eval, timeline,
+  candidate-comparison, and index-publication cards
 ```
 
 已经实现：
@@ -128,6 +134,22 @@ React Research Workbench
 - 所有 M7 标签均通过真实 DocumentIR、当前 v2 Child coverage 和
   Hard-Negative 可独立排序校验；
 - Temporal Corpus Foundation API；
+- M8 正式选择结果保持只读，M9 使用独立
+  `qwen3-embedding-0.6b-foundation-v1` 配置；
+- 10 个 selected-Qwen `.npy` Artifact 的 Runtime、ChunkSet、Child 顺序、
+  Hash、Shape、dtype、有限值和归一化复核；
+- Canonical `qwen_embedding_corpus_foundation_v1` Manifest，绑定 10 份
+  Filing、2,610 个 Child、M8 Report 与 Qwen Runtime；
+- 独立 `elasticsearch-filings-foundation-v1` IndexConfig，避免覆盖历史
+  M5 Fixture Alias；
+- `alphalens_filings_v002_ca866c030b4e` 不可变物理索引和
+  `alphalens_filings_foundation_current` 原子 Alias；
+- M9 Mapping `_meta`、2,610 Count、完整 Child ID、精确 ID Smoke 和 Alias
+  发布门禁；
+- `GET /api/v1/indexes/foundation` 对 M8、M7、M9 报告和实时 Elasticsearch
+  状态进行交叉验证；
+- 前端 M9 Index Docket 展示 Qwen Runtime、Corpus、HNSW、发布链、检查项和
+  `product retrieval = disabled` 边界；
 - 固定 BGE-M3 / Qwen3-Embedding-0.6B 模型与 Tokenizer Revision；
 - ONNX Runtime `1.28.0`、CPUExecutionProvider、dynamic QInt8、AVX2、
   1,024 维、batch 4 的预注册 Runtime Profile；
@@ -346,13 +368,40 @@ concurrency, GPU, or SLA evidence. The NVIDIA held-out set contains one company 
 eight cases, so this is one foundation-selection observation rather than an unbiased
 final test.
 
-## Explicit M8 boundary
+## M9 selected-model corpus index
+
+M9 consumes the selected Qwen candidate without changing the formal M8
+experiment:
+
+```text
+M8 Config fingerprint:       bf96c431ddfd15b9…3986bc
+M8 Report fingerprint:       42a1b87ea10be603…24fe6
+Qwen Runtime fingerprint:    cc00e3edc93849cde…501d67
+M9 EmbeddingConfig:          qwen3-embedding-0.6b-foundation-v1
+Embedding Manifest:          82c1edabf78dd508…78393b
+Index identity:              ca866c030b4ea595…738a37
+Physical index:              alphalens_filings_v002_ca866c030b4e
+Alias:                       alphalens_filings_foundation_current
+Source documents / Children: 10 / 2,610
+```
+
+The bounded Worker command requires every selected Qwen vector cache to match its
+exact Runtime Manifest, ChunkSet Hash, ordered Child IDs, float32 shape, file Hash,
+and normalization contract. It then creates or re-verifies one immutable physical
+index, checks Mapping `_meta`, Count, complete Child IDs, exact-ID access, and only
+then publishes the Alias.
+
+The read-only `GET /api/v1/indexes/foundation` endpoint cross-validates the M7
+Corpus/Batch, M8 Config/Report, M9 EmbeddingConfig/Manifest/Index Report, and the
+live Elasticsearch Mapping, Count, plugin, and Alias target.
+
+## Explicit M9 boundary
 
 当前没有实现：
 
 - MinerU、OCR、Docling、VLM、Parser Router 或表格重建；
 - 页图、表格/图片 Artifact 物化；
-- 生产批准的 EmbeddingConfig 或由 Qwen 构建并发布的产品索引；
+- 生产批准的 EmbeddingConfig 或产品检索索引；
 - GPU/CUDA Profile，或 FP32/GPU 与 dynamic-QInt8 CPU 的等价性结论；
 - 第三家隔离公司或 Adversarial Dataset；
 - 真实 correction filing，以及 `CORRECTS`、`SUPERSEDES`、`CANCELS` 关系；
@@ -578,7 +627,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M8 workbench
+## Run the M9 workbench
 
 API:
 
@@ -607,10 +656,13 @@ exact DocumentIR parser contract, Parent-Child Context Units, gated Fixture Embe
 SmartCN/HNSW Mapping, indexed Child count, Alias state, stable Gold Dataset, lexical
 smoke metrics, and language calibration. The M7 Temporal Corpus card exposes the
 Apple/NVIDIA company-isolated split, filing timeline, `PROGRESSES` edges, relation
-Evidence markers, and its frozen pre-M8 boundary. The M8 Selection Docket compares
+ Evidence markers, and its frozen pre-M8 boundary. The M8 Selection Docket compares
 BGE and Qwen against the same held-out gate, including Recall/MRR/NDCG, Zero-Hit,
 Hard Negative, Chinese Recall, pinned revisions, runtime throughput, the selected
 foundation candidate, and explicit no-production/no-product-retrieval disclosures.
+The M9 Index Docket separately verifies that the selected Qwen vectors now own the
+10-Filing / 2,610-Child immutable HNSW index and current Alias, while keeping the
+fixed answer path and product retrieval disabled.
 
 ## Docker Compose and MinIO
 
@@ -636,6 +688,9 @@ docker compose exec -T worker `
 docker compose exec -T worker `
   uv run --no-sync python -m alphalens_worker.corpus `
   --corpus temporal-repurchase-foundation-v1.json
+docker compose exec -T worker `
+  uv run --no-sync python -m alphalens_worker.foundation_index `
+  --published-on 2026-08-03
 ```
 
 Downloaded objects remain runtime data and are not baked into the image.
@@ -653,6 +708,7 @@ GET  /api/v1/documents/{document_id}/index
 GET  /api/v1/evaluations/retrieval/foundation
 GET  /api/v1/evaluations/embedding-selection/foundation
 GET  /api/v1/corpora/temporal/foundation
+GET  /api/v1/indexes/foundation
 POST /api/v1/research/tasks
 GET  /api/v1/research/tasks/{task_id}
 GET  /api/v1/citations/{citation_id}
@@ -699,19 +755,19 @@ Or:
 
 ## Next milestone
 
-The next slice must consume the measured M8 decision without rewriting the held-out
-experiment:
+The next slice must evaluate a real query path against the immutable M9 index:
 
 ```text
-preserve the M8 Config, Report, Run ID, and freeze commit
-→ define a new Qwen foundation EmbeddingConfig and immutable index identity
-→ build versioned EmbeddingSets without mutating Fixture artifacts
-→ publish a separate Elasticsearch physical index behind verification gates
-→ keep product retrieval disabled until a retrieval API and its evaluation exist
+preserve M7/M8/M9 artifact and index identities
+→ define a deterministic QueryBundle and Hard Metadata Filters
+→ expose BM25 and Qwen Dense candidate lists separately
+→ implement application-layer RRF with versioned parameters
+→ evaluate BM25 / Dense / RRF on the frozen temporal Dataset
+→ enable only a retrieval-debug API after the measured gate passes
 → add a third isolated company before adversarial or final-test claims
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Product BM25/Dense/Hybrid Retrieval, RRF, reranking, Temporal RAG,
-and generated answers remain later milestones; foundation selection alone does not
-authorize them.
+adversarial split. Reranking, Temporal RAG, generated answers, and production
+approval remain later milestones; publishing vectors alone does not establish
+retrieval quality.

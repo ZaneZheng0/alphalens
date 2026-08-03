@@ -685,6 +685,84 @@ const embeddingSelectionFoundation = {
   ],
 } as const
 
+const indexFoundation = {
+  status: 'FOUNDATION_INDEX_PUBLISHED',
+  artifact: {
+    embeddingManifestVersion: 'qwen_embedding_corpus_foundation_v1',
+    embeddingManifestFingerprint:
+      '82c1edabf78dd508bc977ee7629423214e4c51112e7acc626b89ffeb5478393b',
+    embeddingManifestGeneratedOn: '2026-08-03',
+    indexReportVersion: 'qwen_corpus_index_foundation_v1',
+    indexReportFingerprint:
+      '03fc8ac3955d4ccf6f3cd7d19728c3379a7a5970e2f4055e21db20a88a608cc4',
+    indexPublishedOn: '2026-08-03',
+  },
+  model: {
+    candidateId: 'qwen3-embedding-0.6b',
+    modelId: 'Qwen/Qwen3-Embedding-0.6B',
+    modelRevision: '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3',
+    tokenizerRevision:
+      '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3',
+    runtimeFingerprint:
+      'cc00e3edc93849cde26ca89cab39dea0166b1ef1a18eafdb28cb79d4ad501d67',
+    provider: 'onnxruntime',
+    executionProvider: 'CPUExecutionProvider',
+    quantization: 'dynamic_qint8',
+    pooling: 'last_token',
+    dimensions: 1024,
+    normalized: true,
+    selectedForIndexing: true,
+  },
+  source: {
+    corpusId: 'temporal_repurchase_foundation',
+    corpusVersion: 'temporal_repurchase_foundation_v1',
+    corpusFingerprint:
+      '2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4',
+    companyCount: 2,
+    sourceDocumentCount: 10,
+    indexedChildCount: 2610,
+    developmentDocumentCount: 6,
+    heldOutDocumentCount: 4,
+  },
+  runtime: {
+    engine: 'elasticsearch',
+    engineVersion: '8.19.0',
+    indexName: 'alphalens_filings_v002_ca866c030b4e',
+    aliasName: 'alphalens_filings_foundation_current',
+    indexIdentity:
+      'ca866c030b4ea595b1e09537f6d3ad47d8f76183123ee6ddf0d03be81d738a37',
+    analyzer: 'smartcn',
+    similarity: 'cosine',
+    vectorDimensions: 1024,
+    hnswM: 16,
+    hnswEfConstruction: 100,
+    requiredPlugins: ['analysis-smartcn'],
+  },
+  verification: {
+    runtimePluginVerified: true,
+    reportMappingMetaVerified: true,
+    reportDocumentCountVerified: true,
+    reportCompleteChunkIdSetVerified: true,
+    reportExactIdSmokeVerified: true,
+    liveMappingMetaVerified: true,
+    liveDocumentCountVerified: true,
+    liveAliasTargetVerified: true,
+  },
+  capabilityBoundary: {
+    selectedModelIndexed: true,
+    productRetrievalAvailable: false,
+    hybridRetrievalAvailable: false,
+    rrfAvailable: false,
+    rerankerEvaluated: false,
+    productionApproved: false,
+    retrievalQualityClaimable: false,
+    answerGenerationAvailable: false,
+  },
+  limitations: [
+    'The selected Qwen vectors are indexed, but no product query API or Hybrid Retrieval path is enabled in M9.',
+  ],
+} as const
+
 const document = {
   documentId: 'document_apple_2024_10k',
   companyCode: 'AAPL',
@@ -769,17 +847,19 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M8 research workbench', () => {
+describe('AlphaLens M9 research workbench', () => {
   let rejectResearchRequest = false
   let rejectRetrievalEvalRequest = false
   let rejectTemporalCorpusRequest = false
   let rejectEmbeddingSelectionRequest = false
+  let rejectIndexFoundationRequest = false
 
   beforeEach(() => {
     rejectResearchRequest = false
     rejectRetrievalEvalRequest = false
     rejectTemporalCorpusRequest = false
     rejectEmbeddingSelectionRequest = false
+    rejectIndexFoundationRequest = false
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -925,6 +1005,24 @@ describe('AlphaLens M8 research workbench', () => {
             )
           }
 
+          if (request.pathname === '/api/v1/indexes/foundation') {
+            if (rejectIndexFoundationRequest) {
+              return Promise.resolve(
+                jsonResponse(
+                  {
+                    detail: {
+                      code: 'foundation_index_live_state_drift',
+                      message:
+                        'M9 物理索引、文档数或 Alias 与发布报告不一致。',
+                    },
+                  },
+                  500,
+                ),
+              )
+            }
+            return Promise.resolve(jsonResponse(indexFoundation))
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -989,7 +1087,7 @@ describe('AlphaLens M8 research workbench', () => {
       screen.getByText('FOUNDATION_DEVELOPMENT_ONLY'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Current index predates M8/),
+      screen.getByText(/historical M5 single-document Fixture index/),
     ).toBeInTheDocument()
     expect(await screen.findByText('FOUNDATION_READY')).toBeInTheDocument()
     expect(screen.getByText('20 hard negatives')).toBeInTheDocument()
@@ -1035,11 +1133,18 @@ describe('AlphaLens M8 research workbench', () => {
       screen.getByText('product retrieval unavailable'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Current index predates M8/),
+      screen.getByText(/historical M5 single-document Fixture index/),
     ).toBeInTheDocument()
     expect(
       screen.getByText(/one local CPU cache-build observation/),
     ).toBeInTheDocument()
+    expect(await screen.findByText('QWEN INDEXED')).toBeInTheDocument()
+    expect(
+      screen.getByText('alphalens_filings_foundation_current'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('2,610 exact count')).toBeInTheDocument()
+    expect(screen.getByText('Product retrieval')).toBeInTheDocument()
+    expect(screen.getByText('DISABLED')).toBeInTheDocument()
   })
 
   it('explains the fixture boundary and restores the supported question', async () => {
@@ -1081,7 +1186,7 @@ describe('AlphaLens M8 research workbench', () => {
       screen.getByText('FOUNDATION_DEVELOPMENT_ONLY'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Current index predates M8/),
+      screen.getByText(/historical M5 single-document Fixture index/),
     ).toBeInTheDocument()
     expect(screen.queryByText('FOUNDATION_READY')).not.toBeInTheDocument()
   })
@@ -1126,6 +1231,26 @@ describe('AlphaLens M8 research workbench', () => {
     ).not.toBeInTheDocument()
     expect(
       await screen.findByText('TEMPORAL_CORPUS_READY'),
+    ).toBeInTheDocument()
+  })
+
+  it('fails closed when the live M9 index cannot be verified', async () => {
+    rejectIndexFoundationRequest = true
+    render(<App />)
+
+    const queryForm = screen.getByLabelText('研究问题').closest('form')
+    expect(queryForm).not.toBeNull()
+    fireEvent.submit(queryForm)
+
+    expect(
+      await screen.findByText('Foundation index unavailable'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/不会把模型选型\s*结果显示为已发布索引/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('QWEN INDEXED')).not.toBeInTheDocument()
+    expect(
+      await screen.findByText('FOUNDATION_SELECTED_FOR_INDEXING'),
     ).toBeInTheDocument()
   })
 })

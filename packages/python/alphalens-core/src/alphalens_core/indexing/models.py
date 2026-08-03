@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -110,6 +111,105 @@ class SearchRuntimeInfo(IndexModel):
     version: str = Field(min_length=1, max_length=40)
     major_version: int = Field(ge=1)
     installed_plugins: tuple[str, ...]
+
+
+class SearchQueryFilters(IndexModel):
+    """Hard filters applied identically to every retrieval lane."""
+
+    company_codes: tuple[str, ...] = Field(min_length=1)
+    document_ids: tuple[str, ...] = ()
+    document_types: tuple[str, ...] = ()
+    published_from: str | None = Field(
+        default=None,
+        pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+    )
+    published_to: str | None = Field(
+        default=None,
+        pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+    )
+
+    @model_validator(mode="after")
+    def validate_filters(self) -> "SearchQueryFilters":
+        if self.company_codes != tuple(
+            code.strip().upper() for code in self.company_codes
+        ):
+            raise ValueError("search company codes must be uppercase and trimmed")
+        for label, values in (
+            ("company codes", self.company_codes),
+            ("document IDs", self.document_ids),
+            ("document types", self.document_types),
+        ):
+            if len(values) != len(set(values)):
+                raise ValueError(f"search {label} must be unique")
+        if (
+            self.published_from
+            and self.published_to
+            and self.published_from > self.published_to
+        ):
+            raise ValueError(
+                "search published_from cannot be after published_to"
+            )
+        return self
+
+
+class SearchHit(IndexModel):
+    """One strict Elasticsearch hit without the stored dense vector."""
+
+    score: float
+    chunk_id: str = Field(pattern=CHILD_CHUNK_ID_PATTERN)
+    parent_chunk_id: str = Field(pattern=PARENT_CHUNK_ID_PATTERN)
+    document_id: str = Field(pattern=DOCUMENT_ID_PATTERN)
+    company_code: str = Field(min_length=1, max_length=32)
+    document_type: str = Field(min_length=1, max_length=64)
+    published_date: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+    section_path: tuple[str, ...] = Field(min_length=1)
+    page_number: int = Field(ge=1)
+    content: str = Field(min_length=1)
+    contextualized_content: str = Field(min_length=1)
+    content_hash: str = Field(pattern=SHA256_PATTERN)
+    contextualized_content_hash: str = Field(pattern=SHA256_PATTERN)
+    source_block_ids: tuple[str, ...] = Field(min_length=1)
+    chunk_set_hash: str = Field(pattern=SHA256_PATTERN)
+    embedding_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
+    index_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
+
+    @model_validator(mode="after")
+    def validate_hit(self) -> "SearchHit":
+        if not math.isfinite(self.score):
+            raise ValueError("search hit score must be finite")
+        if self.company_code != self.company_code.strip().upper():
+            raise ValueError("search hit company_code must be uppercase")
+        if (
+            self.contextualized_content != self.content
+            and not self.contextualized_content.endswith(f"\n{self.content}")
+        ):
+            raise ValueError(
+                "search hit contextualized content must end with exact content"
+            )
+        return self
+
+
+class SearchResultPage(IndexModel):
+    """One provider-neutral ranked page plus engine timing."""
+
+    took_milliseconds: int = Field(ge=0)
+    timed_out: Literal[False]
+    hits: tuple[SearchHit, ...]
+
+    @model_validator(mode="after")
+    def validate_page(self) -> "SearchResultPage":
+        chunk_ids = [hit.chunk_id for hit in self.hits]
+        if len(chunk_ids) != len(set(chunk_ids)):
+            raise ValueError("search result page cannot contain duplicate Child IDs")
+        expected = sorted(
+            self.hits,
+            key=lambda hit: (-hit.score, hit.chunk_id),
+        )
+        if list(self.hits) != expected:
+            raise ValueError(
+                "search hits must use deterministic score and Child-ID ordering"
+            )
+        return self
 
 
 class IndexDocument(IndexModel):
@@ -272,6 +372,33 @@ class SearchIndexBackend(Protocol):
 
     def switch_alias(self, *, alias_name: str, index_name: str) -> None:
         """Atomically point one alias at exactly one physical index."""
+
+        ...
+
+    def search_bm25(
+        self,
+        *,
+        index_name: str,
+        query: str,
+        filters: SearchQueryFilters,
+        fields: Sequence[str],
+        top_k: int,
+    ) -> SearchResultPage:
+        """Run one filtered lexical search without returning dense vectors."""
+
+        ...
+
+    def search_dense(
+        self,
+        *,
+        index_name: str,
+        query_vector: Sequence[float],
+        filters: SearchQueryFilters,
+        vector_field: str,
+        top_k: int,
+        num_candidates: int,
+    ) -> SearchResultPage:
+        """Run one filtered HNSW search without returning dense vectors."""
 
         ...
 

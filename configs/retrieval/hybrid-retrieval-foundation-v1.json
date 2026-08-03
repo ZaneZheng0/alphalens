@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "config_version": "hybrid-retrieval-foundation-v1",
+  "purpose": "FOUNDATION_RETRIEVAL_EVAL",
+  "dataset": {
+    "dataset_id": "temporal_repurchase_heldout_foundation",
+    "dataset_version": "temporal_repurchase_heldout_foundation_v1",
+    "dataset_fingerprint": "3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d"
+  },
+  "corpus": {
+    "corpus_id": "temporal_repurchase_foundation",
+    "corpus_version": "temporal_repurchase_foundation_v1",
+    "corpus_fingerprint": "2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4"
+  },
+  "selection": {
+    "config_version": "embedding-model-selection-onnx-int8-v1",
+    "config_fingerprint": "bf96c431ddfd15b9feb0f5ed78b63595db66c4f28cf5248ae205b688123986bc",
+    "report_version": "embedding_model_selection_foundation_v1",
+    "report_fingerprint": "42a1b87ea10be603511215d5babfc18a61effcdb2239a37ffb011af70e724fe6",
+    "run_id": "3b817b3ed195c135b1ed54ee6f48499518dcafe5e14abdc148b4bcb35a853f23"
+  },
+  "embedding": {
+    "config_version": "qwen3-embedding-0.6b-foundation-v1",
+    "config_fingerprint": "c3e8bdaf00939e6aa68532374c4012948abe2c51aff12bb61ed102558dc9c37d",
+    "candidate_id": "qwen3-embedding-0.6b",
+    "runtime_fingerprint": "cc00e3edc93849cde26ca89cab39dea0166b1ef1a18eafdb28cb79d4ad501d67"
+  },
+  "index": {
+    "report_version": "qwen_corpus_index_foundation_v1",
+    "report_fingerprint": "03fc8ac3955d4ccf6f3cd7d19728c3379a7a5970e2f4055e21db20a88a608cc4",
+    "index_config_version": "elasticsearch-filings-foundation-v1",
+    "index_config_fingerprint": "1beea3d8936231a709d62274a7d6bb48a65bfd45c7e47d33bb38352e8a9c271b",
+    "index_identity": "ca866c030b4ea595b1e09537f6d3ad47d8f76183123ee6ddf0d03be81d738a37",
+    "index_name": "alphalens_filings_v002_ca866c030b4e",
+    "alias_name": "alphalens_filings_foundation_current"
+  },
+  "query_normalization": "nfkc_trim_collapse_whitespace_v1",
+  "route": "hybrid_retrieval_foundation",
+  "bm25": {
+    "adapter": "elasticsearch_bm25",
+    "analyzer": "smartcn",
+    "fields": [
+      "contextualized_content^2",
+      "content"
+    ],
+    "top_k": 30,
+    "score_precision_decimals": 12
+  },
+  "dense": {
+    "adapter": "elasticsearch_hnsw",
+    "vector_field": "dense_vector",
+    "similarity": "cosine",
+    "dimensions": 1024,
+    "top_k": 30,
+    "num_candidates": 100,
+    "score_precision_decimals": 12
+  },
+  "rrf": {
+    "adapter": "application_rrf",
+    "rank_constant": 60,
+    "bm25_weight": 1.0,
+    "dense_weight": 1.0,
+    "top_k": 30,
+    "score_precision_decimals": 12,
+    "tie_breaker": "score_desc_chunk_id_asc"
+  },
+  "gate": {
+    "minimum_held_out_recall_at_10": 0.75,
+    "maximum_held_out_zero_hit_case_count": 2,
+    "maximum_held_out_hard_negative_outrank_rate": 0.5,
+    "minimum_held_out_zh_recall_at_10": 0.5,
+    "require_rrf_recall_at_10_gte_best_single_lane": true
+  },
+  "boundaries": {
+    "frozen_dataset_replay_only": true,
+    "arbitrary_query_api_available": false,
+    "product_retrieval_available": false,
+    "answer_path_enabled": false,
+    "reranker_evaluated": false,
+    "temporal_resolution_applied": false,
+    "production_approved": false,
+    "retrieval_quality_claimable": false
+  }
+}

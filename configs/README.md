@@ -20,6 +20,9 @@ Current configuration:
   index naming, and structural publication checks.
 - `indexing/elasticsearch-filings-foundation-v1.json`: separate corpus-wide M9
   Qwen index and Alias identity; product retrieval remains disabled.
+- `retrieval/hybrid-retrieval-foundation-v1.json`: frozen M10 SmartCN BM25,
+  selected-Qwen HNSW, application-layer RRF, held-out gate, and Debug-replay
+  boundaries.
 
 Changing parser, chunking, embedding, or indexing behavior requires a new version;
 do not silently edit a configuration while retaining the same cache or index

@@ -38,8 +38,14 @@ from alphalens_api.documents.parsing import (
 )
 from alphalens_api.documents.router import create_document_router
 from alphalens_api.documents.service import DocumentService
-from alphalens_api.evaluations.router import create_evaluation_router
-from alphalens_api.evaluations.service import RetrievalEvalFoundationService
+from alphalens_api.evaluations.router import (
+    create_embedding_selection_router,
+    create_evaluation_router,
+)
+from alphalens_api.evaluations.service import (
+    EmbeddingSelectionFoundationService,
+    RetrievalEvalFoundationService,
+)
 from alphalens_api.research.fixture import FixtureResearchService
 from alphalens_api.research.router import create_research_router
 from alphalens_api.schemas import HealthResponse
@@ -162,6 +168,20 @@ def build_retrieval_eval_service(
     )
 
 
+def build_embedding_selection_service(
+    settings: Settings,
+) -> EmbeddingSelectionFoundationService:
+    return EmbeddingSelectionFoundationService(
+        config_path=settings.embedding_selection_config_path,
+        report_path=settings.embedding_selection_report_path,
+        lexical_reference_path=(
+            settings.embedding_selection_lexical_reference_path
+        ),
+        dataset_path=settings.temporal_eval_dataset_path,
+        corpus_path=settings.temporal_corpus_path,
+    )
+
+
 def build_temporal_corpus_service(
     settings: Settings,
 ) -> TemporalCorpusFoundationService:
@@ -217,6 +237,9 @@ def create_app(
     document_chunk_service: DocumentChunkService | None = None,
     document_index_service: DocumentIndexService | None = None,
     retrieval_eval_service: RetrievalEvalFoundationService | None = None,
+    embedding_selection_service: (
+        EmbeddingSelectionFoundationService | None
+    ) = None,
     temporal_corpus_service: TemporalCorpusFoundationService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
@@ -239,6 +262,10 @@ def create_app(
     resolved_retrieval_eval_service = (
         retrieval_eval_service
         or build_retrieval_eval_service(resolved_settings)
+    )
+    resolved_embedding_selection_service = (
+        embedding_selection_service
+        or build_embedding_selection_service(resolved_settings)
     )
     resolved_temporal_corpus_service = (
         temporal_corpus_service
@@ -269,6 +296,12 @@ def create_app(
     )
     application.include_router(
         create_evaluation_router(resolved_retrieval_eval_service),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_embedding_selection_router(
+            resolved_embedding_selection_service
+        ),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(

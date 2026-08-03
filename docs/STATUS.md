@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-03
-> Current milestone: M8 Pinned Embedding Candidate Selection — integration
+> Current milestone: M8 Pinned Embedding Candidate Selection — local verification complete
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -141,7 +141,7 @@
 | Candidate Dataset gate | ✅ | Dataset available but `FOUNDATION_DEVELOPMENT_ONLY`; models not evaluated |
 | Eval audit API | ✅ | `GET /api/v1/evaluations/retrieval/foundation` |
 | Eval audit frontend | 🧪 | Dataset, metrics, bilingual calibration, and capability disclosure card |
-| Production candidate Eval | ⬜ | BGE-M3 and Qwen3-Embedding remain unrun and unselected |
+| Production candidate Eval | ↗ M8 | M6 did not run candidates; M8 later completed a separate company-held-out foundation selection |
 | GitHub Actions | ✅ | Draft PR run `30758972025` passed Frontend, Python, Contract drift, and Docker Compose |
 
 ## M7 Multi-Document Temporal Corpus Foundation
@@ -164,7 +164,7 @@
 | Temporal corpus API | ✅ | `GET /api/v1/corpora/temporal/foundation` returns cross-verified audit state |
 | Temporal timeline frontend | 🧪 | AAPL/NVDA switch, filing nodes, Evidence markers, and relation counts |
 | Capability disclosure | ✅ | `MODEL_SELECTION_NOT_RUN`; `ADVERSARIAL_SPLIT_DEFERRED`; no retrieval or Temporal RAG |
-| Production model selection | ⬜ | Large runtime remains unapproved; BGE-M3 and Qwen3-Embedding remain unrun |
+| Production model selection | ↗ M8 | M7 froze the pre-selection boundary; M8 later selected only an indexing foundation candidate |
 | GitHub Actions | ✅ | Draft PR run `30792942009` passed Frontend, Python, Contract drift, and Docker Compose |
 
 ## M8 Pinned Embedding Candidate Selection
@@ -187,7 +187,8 @@
 | BGE held-out gate | ✅ | Failed: Recall@10 `0.625`; 3 zero-hit cases |
 | Qwen held-out gate | ✅ | Passed: Recall@10 `0.875`; MRR `0.625`; NDCG@10 `0.677109`; 1 zero-hit |
 | Foundation decision | ✅ | `qwen3-embedding-0.6b`; `FOUNDATION_SELECTED_FOR_INDEXING` |
-| Selection API and frontend | 🚧 | Measured report exists; compact audit projection is next |
+| Selection API | ✅ | `GET /api/v1/evaluations/embedding-selection/foundation` cross-validates Config, Report, Lexical Reference, Dataset, Corpus, per-Case metrics, company filters, gates, and decision |
+| Candidate comparison frontend | ✅ | BGE/Qwen held-out metrics, 75% gate rail, failure reasons, runtime observation, lexical reference, selected foundation, loading/error/empty states, and capability disclosures |
 | Production approval | ⬜ | `production_approved=false`; `retrieval_quality_claimable=false` |
 
 ## Product capabilities
@@ -586,17 +587,59 @@ Known M7 boundaries:
 - Corpus execution is an explicit bounded CLI. PostgreSQL job state, queues,
   persisted retries, and operational scheduling remain later work.
 
+## M8 verification snapshot
+
+Verified locally on 2026-08-03:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 5 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 144 tests passed |
+| M8 API failure paths | 7 tests passed: missing/corrupt report, config drift, Dataset drift, gate drift, company-filter drift, and verified projection |
+| OpenAPI and TypeScript regeneration | Passed; both generated artifacts remained byte-stable |
+| `uv run python scripts/validate_m7_temporal_foundation.py` | Passed; immutable M7 Corpus/Dataset boundary unchanged |
+| `docker compose config --quiet` | Passed |
+| `docker compose build web api worker` | Passed |
+| `docker compose up -d --wait --wait-timeout 420` | Passed; all six services healthy/running |
+| Compose M8 API | `EMBEDDING_SELECTION_RECORDED`; Qwen `PASSED` at held-out Recall@10 `0.875`; BGE `FAILED` at `0.625` |
+| Compose Nginx API proxy | Returned the same M8 status and decision |
+| Container runtime imports | ONNX Runtime `1.28.0`; Transformers `4.57.6` |
+| Desktop browser | 1280px; candidates side by side; no horizontal overflow |
+| Mobile browser | 390px; candidates stacked; document width `375` within viewport |
+| Frontend capability disclosure | `production approved: false`; final test/product retrieval unavailable; reranker not evaluated |
+| Timeline regression | AAPL/NVDA switch passed |
+| Browser console warnings/errors | None |
+
+Known M8 boundaries:
+
+- Qwen is selected only as the foundation candidate for a future immutable index.
+  The current product-facing index audit still describes deterministic Fixture
+  vectors and must not be relabeled as Qwen.
+- The held-out observation contains one company and eight cases; there is no
+  adversarial or unbiased final-test split.
+- The local CPU cache-build throughput is not online latency, concurrency, GPU, or
+  SLA evidence.
+- Product BM25/Dense/Hybrid Retrieval, RRF, reranking, Temporal RAG, answer
+  generation, and Citation quality evaluation remain unimplemented.
+- Elasticsearch emitted its existing non-fatal default S3-region/inference startup
+  warnings while reaching healthy status; API/Web/Worker behavior was unaffected.
+
 ## Next milestone
 
-M8 has completed its one formal model-selection run without retuning the frozen
-configuration:
+M9 should consume the M8 result without mutating the formal experiment:
 
 ```text
 preserve the immutable machine reports and freeze commit
-→ expose a compact cross-validated API projection
-→ add the frontend candidate-comparison and capability-boundary card
-→ run full local, Docker, browser, and CI verification
-→ use Qwen only for the next versioned indexing experiment
+→ define a separate Qwen foundation EmbeddingConfig
+→ build immutable Qwen EmbeddingSets for the frozen corpus
+→ publish a new identity-derived Elasticsearch physical index
+→ verify Mapping, counts, complete Child IDs, and Alias publication
+→ keep product retrieval disabled until a query API and retrieval Eval exist
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.

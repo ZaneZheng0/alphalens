@@ -144,6 +144,60 @@ latency, concurrency, GPU, or service-SLA measurements.
   variance is a reason for stronger future evaluation, not a reason to retune
   against NVIDIA labels.
 
+## Read-only audit projection
+
+The committed result is exposed at:
+
+```text
+GET /api/v1/evaluations/embedding-selection/foundation
+```
+
+The service does not return the report blindly. On every request it:
+
+1. loads canonical Config, M8 Report, Lexical Reference, Dataset, and Corpus;
+2. verifies Config/Report fingerprints, exact revisions, Runtime identities,
+   capability flags, and report decision;
+3. recomputes the pre-registered gate for both candidates;
+4. validates Dataset/Corpus company and event-chain split isolation;
+5. recomputes every lexical, development, and held-out Case against stable
+   Evidence labels;
+6. rejects ranked results that cross their committed company filter;
+7. returns dedicated 500 error codes for artifact, source, metric, runtime, or
+   gate drift.
+
+The frontend renders a compact Selection Docket with:
+
+- side-by-side BGE and Qwen held-out Recall@10, MRR, NDCG@10, Recall@5,
+  Zero-Hit, Hard Negative, and Chinese Recall;
+- the 75% Recall@10 gate marker and each candidate's failure reasons;
+- pinned Revision and one local CPU cache-build throughput observation;
+- the lexical reference as a non-gating comparison;
+- `Selected for indexing foundation` for Qwen;
+- explicit `production approved: false`, `final test unavailable`,
+  `product retrieval unavailable`, and `reranker not evaluated` disclosures.
+
+The M5 Fixture Index and M7 Temporal Corpus cards remain immutable historical
+snapshots. Their pre-M8 `PENDING_HARD_NEGATIVE_EVAL` and
+`MODEL_SELECTION_NOT_RUN` values are labeled as such instead of being rewritten.
+
+## Integration verification
+
+Verified locally on 2026-08-03:
+
+```text
+Frontend:  lint / typecheck / 5 tests / production build passed
+Python:    Ruff / Pyright / 144 tests passed
+Contract:  OpenAPI and TypeScript regeneration byte-stable
+M7 guard:  temporal foundation validator passed unchanged
+Docker:    Web/API/Worker build and six-service healthy startup passed
+API:       direct and Nginx-proxied M8 projection returned the frozen decision
+Browser:   1280px and 390px no-overflow checks passed; console clean
+```
+
+The browser showed candidates side by side at 1280px and stacked at 390px. It
+also verified the selected-foundation label, all four non-production disclosures,
+and the existing AAPL/NVDA timeline switch.
+
 ## Boundaries
 
 - The held-out set contains one company and eight cases.

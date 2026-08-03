@@ -469,6 +469,222 @@ const temporalCorpusFoundation = {
   ],
 } as const
 
+const embeddingSelectionFoundation = {
+  status: 'EMBEDDING_SELECTION_RECORDED',
+  artifact: {
+    reportId: 'embedding_model_selection_foundation',
+    reportVersion: 'embedding_model_selection_foundation_v1',
+    runId:
+      '3b817b3ed195c135b1ed54ee6f48499518dcafe5e14abdc148b4bcb35a853f23',
+    reportFingerprint:
+      '42a1b87ea10be603511215d5babfc18a61effcdb2239a37ffb011af70e724fe6',
+    executedOn: '2026-08-03',
+    experimentCommit: '391236f3a6de19a1f118e7258745bd0471723a85',
+    configVersion: 'embedding-model-selection-onnx-int8-v1',
+    configFingerprint:
+      'bf96c431ddfd15b9feb0f5ed78b63595db66c4f28cf5248ae205b688123986bc',
+    lexicalReferenceRunId:
+      '5936cfcf2badb5e9561a75f38b014b9027dc90a31306dc9cd81602602e96129b',
+  },
+  source: {
+    corpusId: 'temporal_repurchase_foundation',
+    corpusVersion: 'temporal_repurchase_foundation_v1',
+    corpusFingerprint:
+      '2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4',
+    datasetId: 'temporal_repurchase_heldout_foundation',
+    datasetVersion: 'temporal_repurchase_heldout_foundation_v1',
+    datasetFingerprint:
+      '3a63732407b1dac30cd16cb4b6a71af2e00dbe6e3b4823570c25b2046487421d',
+    splitPolicy: 'company_event_chain_isolated_v1',
+    documentCount: 10,
+    childCount: 2610,
+    caseCount: 16,
+    developmentCaseCount: 8,
+    heldOutCaseCount: 8,
+  },
+  runtimeProfile: {
+    backend: 'onnxruntime',
+    executionProvider: 'CPUExecutionProvider',
+    quantization: 'dynamic_qint8',
+    targetIsaProfile: 'avx2',
+    dimensions: 1024,
+    maximumInputTokens: 1024,
+    batchSize: 4,
+    topK: 10,
+    normalized: true,
+  },
+  lexicalReference: {
+    runId:
+      '5936cfcf2badb5e9561a75f38b014b9027dc90a31306dc9cd81602602e96129b',
+    adapter: 'lexical_bm25',
+    metrics: {
+      caseCount: 16,
+      recallAt5: 0.625,
+      recallAt10: 0.71875,
+      mrr: 0.396875,
+      ndcgAt10: 0.459543,
+      hardNegativeCaseCount: 16,
+      hardNegativeOutrankRate: 0,
+      zeroHitCaseCount: 4,
+      failureCaseCount: 7,
+    },
+    productionRetriever: false,
+    semanticModelUsed: false,
+    candidateGateParticipant: false,
+  },
+  candidates: [
+    {
+      candidateId: 'bge-m3',
+      modelId: 'BAAI/bge-m3',
+      modelRevision: '5617a9f61b028005a4858fdac845db406aefb181',
+      tokenizerRevision:
+        '5617a9f61b028005a4858fdac845db406aefb181',
+      candidateConfigFingerprint:
+        '99d0ad2c21f351c0f95cd76abba0b99afe83608a2089030f1b575fc2ecdef585',
+      runtimeFingerprint:
+        '600c10878d4f7c4af7f01b7e93dea25d17f28658ed16f5e080c51f1fed88f336',
+      pooling: 'sentence_embedding',
+      queryInstructionApplied: false,
+      runtimeIdentityVerified: true,
+      development: {
+        caseCount: 8,
+        recallAt5: 0.75,
+        recallAt10: 0.9375,
+        mrr: 0.590774,
+        ndcgAt10: 0.671377,
+        hardNegativeCaseCount: 8,
+        hardNegativeOutrankRate: 0,
+        zeroHitCaseCount: 0,
+        failureCaseCount: 3,
+      },
+      heldOut: {
+        caseCount: 8,
+        recallAt5: 0.5,
+        recallAt10: 0.625,
+        mrr: 0.179167,
+        ndcgAt10: 0.281817,
+        hardNegativeCaseCount: 8,
+        hardNegativeOutrankRate: 0,
+        zeroHitCaseCount: 3,
+        failureCaseCount: 4,
+      },
+      heldOutChineseRecallAt10: 1,
+      gateStatus: 'FAILED',
+      gatePassed: false,
+      gateFailureReasons: [
+        'HELD_OUT_RECALL_AT_10_BELOW_MINIMUM',
+        'HELD_OUT_ZERO_HIT_CASES_ABOVE_MAXIMUM',
+      ],
+      selectedForIndexing: false,
+      observation: {
+        documentCount: 10,
+        childCount: 2610,
+        maximumDocumentTokens: 727,
+        maximumQueryTokens: 41,
+        truncatedInputCount: 0,
+        embeddingSeconds: 1604.092655,
+        queryEmbeddingSeconds: 0.744408,
+        retrievalSeconds: 0.134078,
+        contextsPerSecond: 1.627088,
+        cacheCreatedDocumentCount: 10,
+        cacheReusedDocumentCount: 0,
+      },
+    },
+    {
+      candidateId: 'qwen3-embedding-0.6b',
+      modelId: 'Qwen/Qwen3-Embedding-0.6B',
+      modelRevision: '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3',
+      tokenizerRevision:
+        '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3',
+      candidateConfigFingerprint:
+        'ca130e6aaaef0a573f0195fbc4cbb0ef873dffe7153fc5ea768fa8edea8517a9',
+      runtimeFingerprint:
+        'cc00e3edc93849cde26ca89cab39dea0166b1ef1a18eafdb28cb79d4ad501d67',
+      pooling: 'last_token',
+      queryInstructionApplied: true,
+      runtimeIdentityVerified: true,
+      development: {
+        caseCount: 8,
+        recallAt5: 0.6875,
+        recallAt10: 0.75,
+        mrr: 0.427083,
+        ndcgAt10: 0.476574,
+        hardNegativeCaseCount: 8,
+        hardNegativeOutrankRate: 0.125,
+        zeroHitCaseCount: 2,
+        failureCaseCount: 4,
+      },
+      heldOut: {
+        caseCount: 8,
+        recallAt5: 0.875,
+        recallAt10: 0.875,
+        mrr: 0.625,
+        ndcgAt10: 0.677109,
+        hardNegativeCaseCount: 8,
+        hardNegativeOutrankRate: 0.125,
+        zeroHitCaseCount: 1,
+        failureCaseCount: 2,
+      },
+      heldOutChineseRecallAt10: 0.5,
+      gateStatus: 'PASSED',
+      gatePassed: true,
+      gateFailureReasons: [],
+      selectedForIndexing: true,
+      observation: {
+        documentCount: 10,
+        childCount: 2610,
+        maximumDocumentTokens: 958,
+        maximumQueryTokens: 67,
+        truncatedInputCount: 0,
+        embeddingSeconds: 3076.980904,
+        queryEmbeddingSeconds: 1.965702,
+        retrievalSeconds: 0.123986,
+        contextsPerSecond: 0.848234,
+        cacheCreatedDocumentCount: 10,
+        cacheReusedDocumentCount: 0,
+      },
+    },
+  ],
+  selectionPolicy: {
+    primaryMetric: 'held_out_recall_at_10',
+    tieBreakers: [
+      'held_out_ndcg_at_10',
+      'held_out_mrr',
+      'held_out_recall_at_5',
+      'held_out_hard_negative_outrank_rate_ascending',
+    ],
+    minimumHeldOutRecallAt10: 0.75,
+    maximumHeldOutZeroHitCaseCount: 2,
+    maximumHeldOutHardNegativeOutrankRate: 0.5,
+    minimumHeldOutZhRecallAt10: 0.5,
+    exactTieResult: 'TIED_NO_SELECTION',
+  },
+  decision: {
+    status: 'FOUNDATION_SELECTED_FOR_INDEXING',
+    selectedCandidateId: 'qwen3-embedding-0.6b',
+    passingCandidateIds: ['qwen3-embedding-0.6b'],
+    productionApproved: false,
+    retrievalQualityClaimable: false,
+    rationale:
+      'The selected foundation candidate passed every held-out gate.',
+  },
+  capabilityBoundary: {
+    foundationModelSelectionCompleted: true,
+    foundationIndexingCandidateSelected: true,
+    productionApproved: false,
+    retrievalQualityClaimable: false,
+    finalTestAvailable: false,
+    adversarialSplitAvailable: false,
+    productRetrievalAvailable: false,
+    rerankerEvaluated: false,
+    onlineLatencyMeasured: false,
+    runtimeObservationScope: 'single_local_cpu_cache_build',
+  },
+  limitations: [
+    'One company-held-out selection observation; no unbiased final test.',
+  ],
+} as const
+
 const document = {
   documentId: 'document_apple_2024_10k',
   companyCode: 'AAPL',
@@ -553,15 +769,17 @@ function getRequestDetails(
   }
 }
 
-describe('AlphaLens M7 research workbench', () => {
+describe('AlphaLens M8 research workbench', () => {
   let rejectResearchRequest = false
   let rejectRetrievalEvalRequest = false
   let rejectTemporalCorpusRequest = false
+  let rejectEmbeddingSelectionRequest = false
 
   beforeEach(() => {
     rejectResearchRequest = false
     rejectRetrievalEvalRequest = false
     rejectTemporalCorpusRequest = false
+    rejectEmbeddingSelectionRequest = false
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -684,6 +902,29 @@ describe('AlphaLens M7 research workbench', () => {
             return Promise.resolve(jsonResponse(temporalCorpusFoundation))
           }
 
+          if (
+            request.pathname ===
+            '/api/v1/evaluations/embedding-selection/foundation'
+          ) {
+            if (rejectEmbeddingSelectionRequest) {
+              return Promise.resolve(
+                jsonResponse(
+                  {
+                    detail: {
+                      code: 'embedding_selection_report_artifact_error',
+                      message:
+                        'M8 候选模型评测报告缺失、损坏或身份无效。',
+                    },
+                  },
+                  500,
+                ),
+              )
+            }
+            return Promise.resolve(
+              jsonResponse(embeddingSelectionFoundation),
+            )
+          }
+
           return Promise.resolve(jsonResponse({ detail: 'not found' }, 404))
         },
       ),
@@ -703,7 +944,7 @@ describe('AlphaLens M7 research workbench', () => {
     expect(
       screen.getByRole('heading', { name: /一条结论/ }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/No retrieval/)).toBeInTheDocument()
+    expect(screen.getByText(/No product retrieval/)).toBeInTheDocument()
     expect(await screen.findByText(/API 已连接/)).toBeInTheDocument()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
@@ -748,7 +989,7 @@ describe('AlphaLens M7 research workbench', () => {
       screen.getByText('FOUNDATION_DEVELOPMENT_ONLY'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Gold foundation available/),
+      screen.getByText(/Current index predates M8/),
     ).toBeInTheDocument()
     expect(await screen.findByText('FOUNDATION_READY')).toBeInTheDocument()
     expect(screen.getByText('20 hard negatives')).toBeInTheDocument()
@@ -759,7 +1000,7 @@ describe('AlphaLens M7 research workbench', () => {
     expect(
       await screen.findByText('TEMPORAL_CORPUS_READY'),
     ).toBeInTheDocument()
-    expect(screen.getByText('10 filings')).toBeInTheDocument()
+    expect(screen.getAllByText('10 filings')).toHaveLength(2)
     expect(screen.getAllByText('2 companies')).toHaveLength(2)
     expect(screen.getByText('8 edges')).toBeInTheDocument()
     expect(screen.getByText('MODEL_SELECTION_NOT_RUN')).toBeInTheDocument()
@@ -769,6 +1010,35 @@ describe('AlphaLens M7 research workbench', () => {
     expect(screen.getByText('FY2025-Q1')).toBeInTheDocument()
     expect(
       screen.getByText(/Temporal RAG unavailable/),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('FOUNDATION_SELECTED_FOR_INDEXING'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('article', { name: 'BGE-M3 FAILED' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('article', {
+        name: 'Qwen3 Embedding 0.6B PASSED',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('62.5%')).toBeInTheDocument()
+    expect(screen.getByText('87.5%')).toBeInTheDocument()
+    expect(
+      screen.getByText('Selected for indexing foundation'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('production approved: false'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('final test unavailable')).toBeInTheDocument()
+    expect(
+      screen.getByText('product retrieval unavailable'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Current index predates M8/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/one local CPU cache-build observation/),
     ).toBeInTheDocument()
   })
 
@@ -811,7 +1081,7 @@ describe('AlphaLens M7 research workbench', () => {
       screen.getByText('FOUNDATION_DEVELOPMENT_ONLY'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Gold foundation available/),
+      screen.getByText(/Current index predates M8/),
     ).toBeInTheDocument()
     expect(screen.queryByText('FOUNDATION_READY')).not.toBeInTheDocument()
   })
@@ -834,6 +1104,28 @@ describe('AlphaLens M7 research workbench', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.getByText('FOUNDATION_READY'),
+    ).toBeInTheDocument()
+  })
+
+  it('fails closed when embedding selection identities cannot be verified', async () => {
+    rejectEmbeddingSelectionRequest = true
+    render(<App />)
+
+    const queryForm = screen.getByLabelText('研究问题').closest('form')
+    expect(queryForm).not.toBeNull()
+    fireEvent.submit(queryForm)
+
+    expect(
+      await screen.findByText('Selection report unavailable'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/不会展示候选胜负/),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('Selected for indexing foundation'),
+    ).not.toBeInTheDocument()
+    expect(
+      await screen.findByText('TEMPORAL_CORPUS_READY'),
     ).toBeInTheDocument()
   })
 })

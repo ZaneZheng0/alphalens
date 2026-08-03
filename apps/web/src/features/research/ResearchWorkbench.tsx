@@ -14,6 +14,7 @@ import {
   type ResearchTaskSnapshot,
 } from './researchApi'
 import { useResearchWorkspaceStore } from './researchStore'
+import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
 
 function TraceLedger({ snapshot }: { snapshot: ResearchTaskSnapshot }) {
   return (
@@ -561,8 +562,8 @@ function EvidencePanel() {
                   </span>
                 </div>
                 <p className="index-record__disclosure">
-                  Gold foundation available · candidate models not run ·
-                  Fixture vectors remain non-semantic
+                  Current index predates M8 · Fixture vectors remain
+                  non-semantic · selected foundation model is not indexed
                 </p>
               </>
             ) : null}
@@ -578,7 +579,7 @@ function EvidencePanel() {
           >
             <div className="eval-record__heading">
               <div>
-                <span>Eval foundation</span>
+                <span>M6 Eval snapshot</span>
                 <strong>
                   {retrievalEvalQuery.isPending
                     ? 'VERIFYING'
@@ -692,7 +693,7 @@ function EvidencePanel() {
                 </div>
                 <p className="eval-record__disclosure">
                   Lexical BM25 pipeline smoke · English source · Chinese
-                  failures retained · no candidate model quality claim
+                  failures retained · historical pre-selection boundary
                 </p>
               </>
             ) : null}
@@ -708,7 +709,7 @@ function EvidencePanel() {
           >
             <div className="temporal-record__heading">
               <div>
-                <span>Temporal corpus</span>
+                <span>M7 temporal snapshot</span>
                 <strong>
                   {temporalCorpusQuery.isPending
                     ? 'VERIFYING'
@@ -867,8 +868,9 @@ function EvidencePanel() {
                   </span>
                 </div>
                 <p className="temporal-record__disclosure">
-                  Corpus ready · Temporal RAG unavailable · adversarial
-                  split deferred · held-out labels are not tuning inputs
+                  Frozen before M8 · Temporal RAG unavailable ·
+                  adversarial split deferred · held-out labels are not
+                  tuning inputs
                 </p>
               </>
             ) : null}
@@ -903,9 +905,10 @@ function EvidencePanel() {
           </div>
 
           <p className="folio-disclaimer">
-            M7 已固定 10 份 filing、两条回购事件链、公司级 held-out
-            Split 与稳定 Evidence Dataset；BGE-M3、Qwen3-Embedding、
-            Hybrid Retrieval、Reranker、PDF.js 页面渲染和交互高亮仍未启用。
+            M8 已在冻结的 10 份 filing、公司级 held-out Split 与稳定
+            Evidence Dataset 上完成一次候选选择，Qwen 仅被选为下一版索引
+            Foundation；Hybrid Retrieval、Reranker、产品检索、PDF.js
+            页面渲染和交互高亮仍未启用。
           </p>
         </div>
       ) : null}
@@ -916,15 +919,16 @@ function EvidencePanel() {
 function EmptyWorkbench() {
   return (
     <section className="workbench-empty" aria-label="尚未运行研究问题">
-      <span className="empty-index">M7</span>
+      <span className="empty-index">M8</span>
       <div>
-        <h2>先固定评测边界，再讨论模型胜负。</h2>
+        <h2>模型胜负必须能从冻结证据重新算出来。</h2>
         <p>
           运行上方固定问题后，页面会展示确定性 Trace、结构化 Claim、
           服务端 Citation、来源快照、DocumentIR 与 Parent-Child
           ChunkSet、Fixture Index、稳定 Evidence/Hard Negative、Lexical
-          Baseline，以及 Apple / NVIDIA 公司隔离的 filing 时间线。不会执行
-          产品检索或模型调用。
+          Reference、Apple / NVIDIA 公司隔离的 filing 时间线，以及
+          BGE-M3 / Qwen3-Embedding 的 pinned ONNX held-out
+          对比。不会执行产品检索或答案模型调用。
         </p>
       </div>
     </section>
@@ -973,7 +977,7 @@ export function ResearchWorkbench() {
     <>
       <section className="query-console" aria-labelledby="research-title">
         <div className="query-intro">
-          <p className="eyebrow">M7 / temporal corpus foundation</p>
+          <p className="eyebrow">M8 / pinned embedding selection</p>
           <h1 id="research-title">
             一条结论，
             <span>一条可检查的证据链。</span>
@@ -981,9 +985,10 @@ export function ResearchWorkbench() {
           <p>
             当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
             Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
-            固定证据链；另有 10 份 Apple / NVIDIA filing、8 条
-            PROGRESSES 关系与公司级 held-out Dataset 用于验证时序语料
-            边界，但候选 Embedding 尚未运行。
+            固定证据链；候选选择则使用独立冻结的 10 份 Apple / NVIDIA
+            filing、公司级 held-out Dataset 与 dynamic-QInt8 ONNX CPU
+            Profile。Qwen 只被选为下一版索引 Foundation，当前页面仍不执行
+            产品检索。
           </p>
         </div>
 
@@ -1011,9 +1016,11 @@ export function ResearchWorkbench() {
               <span>Fixture vectors</span>
               <span>Versioned ES index</span>
               <span>16-case temporal Eval</span>
-              <span>Lexical smoke</span>
-              <span>No retrieval</span>
-              <span>No model</span>
+              <span>Pinned BGE / Qwen</span>
+              <span>QInt8 ONNX CPU</span>
+              <span>Qwen foundation selected</span>
+              <span>No product retrieval</span>
+              <span>No answer model</span>
             </div>
             <button
               className="run-button"
@@ -1066,6 +1073,8 @@ export function ResearchWorkbench() {
             </span>
             <code>{researchMutation.data.route}</code>
           </div>
+
+          <EmbeddingSelectionCard enabled />
 
           <div className="workbench-grid">
             <TraceLedger snapshot={researchMutation.data} />

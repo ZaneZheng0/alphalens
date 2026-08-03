@@ -545,6 +545,37 @@
         }
       }
     },
+    "/api/v1/evaluations/embedding-selection/foundation": {
+      "get": {
+        "tags": [
+          "evaluations"
+        ],
+        "summary": "Get Embedding Selection Foundation",
+        "operationId": "get_embedding_selection_foundation_api_v1_evaluations_embedding_selection_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingSelectionFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/corpora/temporal/foundation": {
       "get": {
         "tags": [
@@ -1663,6 +1694,683 @@
         ],
         "title": "EmbeddingIdentityDetail",
         "description": "Expected non-production fixture embedding identity."
+      },
+      "EmbeddingSelectionArtifactDetail": {
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "title": "Reportid"
+          },
+          "reportVersion": {
+            "type": "string",
+            "title": "Reportversion"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "executedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Executedon"
+          },
+          "experimentCommit": {
+            "type": "string",
+            "title": "Experimentcommit"
+          },
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "lexicalReferenceRunId": {
+            "type": "string",
+            "title": "Lexicalreferencerunid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reportId",
+          "reportVersion",
+          "runId",
+          "reportFingerprint",
+          "executedOn",
+          "experimentCommit",
+          "configVersion",
+          "configFingerprint",
+          "lexicalReferenceRunId"
+        ],
+        "title": "EmbeddingSelectionArtifactDetail",
+        "description": "Canonical M8 report and frozen experiment identities."
+      },
+      "EmbeddingSelectionCandidateDetail": {
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "enum": [
+              "bge-m3",
+              "qwen3-embedding-0.6b"
+            ],
+            "title": "Candidateid"
+          },
+          "modelId": {
+            "type": "string",
+            "title": "Modelid"
+          },
+          "modelRevision": {
+            "type": "string",
+            "title": "Modelrevision"
+          },
+          "tokenizerRevision": {
+            "type": "string",
+            "title": "Tokenizerrevision"
+          },
+          "candidateConfigFingerprint": {
+            "type": "string",
+            "title": "Candidateconfigfingerprint"
+          },
+          "runtimeFingerprint": {
+            "type": "string",
+            "title": "Runtimefingerprint"
+          },
+          "pooling": {
+            "type": "string",
+            "enum": [
+              "sentence_embedding",
+              "last_token"
+            ],
+            "title": "Pooling"
+          },
+          "queryInstructionApplied": {
+            "type": "boolean",
+            "title": "Queryinstructionapplied"
+          },
+          "runtimeIdentityVerified": {
+            "type": "boolean",
+            "const": true,
+            "title": "Runtimeidentityverified"
+          },
+          "development": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "heldOut": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "heldOutChineseRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Heldoutchineserecallat10"
+          },
+          "gateStatus": {
+            "type": "string",
+            "enum": [
+              "PASSED",
+              "FAILED"
+            ],
+            "title": "Gatestatus"
+          },
+          "gatePassed": {
+            "type": "boolean",
+            "title": "Gatepassed"
+          },
+          "gateFailureReasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "HELD_OUT_RECALL_AT_10_BELOW_MINIMUM",
+                "HELD_OUT_ZERO_HIT_CASES_ABOVE_MAXIMUM",
+                "HELD_OUT_HARD_NEGATIVE_OUTRANK_RATE_ABOVE_MAXIMUM",
+                "HELD_OUT_CHINESE_RECALL_AT_10_BELOW_MINIMUM",
+                "RUNTIME_IDENTITY_NOT_VERIFIED",
+                "INPUT_TRUNCATION_DETECTED"
+              ]
+            },
+            "type": "array",
+            "title": "Gatefailurereasons"
+          },
+          "selectedForIndexing": {
+            "type": "boolean",
+            "title": "Selectedforindexing"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/EmbeddingSelectionObservationDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidateId",
+          "modelId",
+          "modelRevision",
+          "tokenizerRevision",
+          "candidateConfigFingerprint",
+          "runtimeFingerprint",
+          "pooling",
+          "queryInstructionApplied",
+          "runtimeIdentityVerified",
+          "development",
+          "heldOut",
+          "heldOutChineseRecallAt10",
+          "gateStatus",
+          "gatePassed",
+          "gateFailureReasons",
+          "selectedForIndexing",
+          "observation"
+        ],
+        "title": "EmbeddingSelectionCandidateDetail",
+        "description": "Verified identity, metrics, gate, and runtime for one candidate."
+      },
+      "EmbeddingSelectionCapabilityBoundaryDetail": {
+        "properties": {
+          "foundationModelSelectionCompleted": {
+            "type": "boolean",
+            "const": true,
+            "title": "Foundationmodelselectioncompleted"
+          },
+          "foundationIndexingCandidateSelected": {
+            "type": "boolean",
+            "title": "Foundationindexingcandidateselected"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          },
+          "finalTestAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Finaltestavailable"
+          },
+          "adversarialSplitAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Adversarialsplitavailable"
+          },
+          "productRetrievalAvailable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productretrievalavailable"
+          },
+          "rerankerEvaluated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Rerankerevaluated"
+          },
+          "onlineLatencyMeasured": {
+            "type": "boolean",
+            "const": false,
+            "title": "Onlinelatencymeasured"
+          },
+          "runtimeObservationScope": {
+            "type": "string",
+            "const": "single_local_cpu_cache_build",
+            "title": "Runtimeobservationscope"
+          }
+        },
+        "type": "object",
+        "required": [
+          "foundationModelSelectionCompleted",
+          "foundationIndexingCandidateSelected",
+          "productionApproved",
+          "retrievalQualityClaimable",
+          "finalTestAvailable",
+          "adversarialSplitAvailable",
+          "productRetrievalAvailable",
+          "rerankerEvaluated",
+          "onlineLatencyMeasured",
+          "runtimeObservationScope"
+        ],
+        "title": "EmbeddingSelectionCapabilityBoundaryDetail",
+        "description": "Machine-readable boundary between M8 evidence and product capability."
+      },
+      "EmbeddingSelectionDecisionDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "FOUNDATION_SELECTED_FOR_INDEXING",
+              "NO_CANDIDATE_PASSED",
+              "TIED_NO_SELECTION"
+            ],
+            "title": "Status"
+          },
+          "selectedCandidateId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedcandidateid"
+          },
+          "passingCandidateIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Passingcandidateids"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "retrievalQualityClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Retrievalqualityclaimable"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "selectedCandidateId",
+          "passingCandidateIds",
+          "productionApproved",
+          "retrievalQualityClaimable",
+          "rationale"
+        ],
+        "title": "EmbeddingSelectionDecisionDetail",
+        "description": "Derived foundation selection without a production approval claim."
+      },
+      "EmbeddingSelectionFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "EMBEDDING_SELECTION_RECORDED",
+            "title": "Status"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/EmbeddingSelectionArtifactDetail"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EmbeddingSelectionSourceDetail"
+          },
+          "runtimeProfile": {
+            "$ref": "#/components/schemas/EmbeddingSelectionRuntimeProfileDetail"
+          },
+          "lexicalReference": {
+            "$ref": "#/components/schemas/EmbeddingSelectionLexicalReferenceDetail"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/EmbeddingSelectionCandidateDetail"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Candidates"
+          },
+          "selectionPolicy": {
+            "$ref": "#/components/schemas/EmbeddingSelectionPolicyDetail"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/EmbeddingSelectionDecisionDetail"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/EmbeddingSelectionCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "artifact",
+          "source",
+          "runtimeProfile",
+          "lexicalReference",
+          "candidates",
+          "selectionPolicy",
+          "decision",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "EmbeddingSelectionFoundationDetail",
+        "description": "Compact cross-validated projection of the immutable M8 result."
+      },
+      "EmbeddingSelectionLexicalReferenceDetail": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "adapter": {
+            "type": "string",
+            "const": "lexical_bm25",
+            "title": "Adapter"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RetrievalMetricDetail"
+          },
+          "productionRetriever": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionretriever"
+          },
+          "semanticModelUsed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Semanticmodelused"
+          },
+          "candidateGateParticipant": {
+            "type": "boolean",
+            "const": false,
+            "title": "Candidategateparticipant"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runId",
+          "adapter",
+          "metrics",
+          "productionRetriever",
+          "semanticModelUsed",
+          "candidateGateParticipant"
+        ],
+        "title": "EmbeddingSelectionLexicalReferenceDetail",
+        "description": "Same-corpus lexical reference that did not participate in selection."
+      },
+      "EmbeddingSelectionObservationDetail": {
+        "properties": {
+          "documentCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Documentcount"
+          },
+          "childCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Childcount"
+          },
+          "maximumDocumentTokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Maximumdocumenttokens"
+          },
+          "maximumQueryTokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Maximumquerytokens"
+          },
+          "truncatedInputCount": {
+            "type": "integer",
+            "const": 0,
+            "title": "Truncatedinputcount"
+          },
+          "embeddingSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Embeddingseconds"
+          },
+          "queryEmbeddingSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Queryembeddingseconds"
+          },
+          "retrievalSeconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Retrievalseconds"
+          },
+          "contextsPerSecond": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Contextspersecond"
+          },
+          "cacheCreatedDocumentCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cachecreateddocumentcount"
+          },
+          "cacheReusedDocumentCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cachereuseddocumentcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentCount",
+          "childCount",
+          "maximumDocumentTokens",
+          "maximumQueryTokens",
+          "truncatedInputCount",
+          "embeddingSeconds",
+          "queryEmbeddingSeconds",
+          "retrievalSeconds",
+          "contextsPerSecond",
+          "cacheCreatedDocumentCount",
+          "cacheReusedDocumentCount"
+        ],
+        "title": "EmbeddingSelectionObservationDetail",
+        "description": "One local CPU cache-build observation, not an online SLA."
+      },
+      "EmbeddingSelectionPolicyDetail": {
+        "properties": {
+          "primaryMetric": {
+            "type": "string",
+            "const": "held_out_recall_at_10",
+            "title": "Primarymetric"
+          },
+          "tieBreakers": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "held_out_ndcg_at_10",
+                "held_out_mrr",
+                "held_out_recall_at_5",
+                "held_out_hard_negative_outrank_rate_ascending"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Tiebreakers"
+          },
+          "minimumHeldOutRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Minimumheldoutrecallat10"
+          },
+          "maximumHeldOutZeroHitCaseCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Maximumheldoutzerohitcasecount"
+          },
+          "maximumHeldOutHardNegativeOutrankRate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Maximumheldouthardnegativeoutrankrate"
+          },
+          "minimumHeldOutZhRecallAt10": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Minimumheldoutzhrecallat10"
+          },
+          "exactTieResult": {
+            "type": "string",
+            "const": "TIED_NO_SELECTION",
+            "title": "Exacttieresult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "primaryMetric",
+          "tieBreakers",
+          "minimumHeldOutRecallAt10",
+          "maximumHeldOutZeroHitCaseCount",
+          "maximumHeldOutHardNegativeOutrankRate",
+          "minimumHeldOutZhRecallAt10",
+          "exactTieResult"
+        ],
+        "title": "EmbeddingSelectionPolicyDetail",
+        "description": "Pre-registered held-out gate and deterministic tie breakers."
+      },
+      "EmbeddingSelectionRuntimeProfileDetail": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "const": "onnxruntime",
+            "title": "Backend"
+          },
+          "executionProvider": {
+            "type": "string",
+            "const": "CPUExecutionProvider",
+            "title": "Executionprovider"
+          },
+          "quantization": {
+            "type": "string",
+            "const": "dynamic_qint8",
+            "title": "Quantization"
+          },
+          "targetIsaProfile": {
+            "type": "string",
+            "const": "avx2",
+            "title": "Targetisaprofile"
+          },
+          "dimensions": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Dimensions"
+          },
+          "maximumInputTokens": {
+            "type": "integer",
+            "const": 1024,
+            "title": "Maximuminputtokens"
+          },
+          "batchSize": {
+            "type": "integer",
+            "const": 4,
+            "title": "Batchsize"
+          },
+          "topK": {
+            "type": "integer",
+            "const": 10,
+            "title": "Topk"
+          },
+          "normalized": {
+            "type": "boolean",
+            "const": true,
+            "title": "Normalized"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backend",
+          "executionProvider",
+          "quantization",
+          "targetIsaProfile",
+          "dimensions",
+          "maximumInputTokens",
+          "batchSize",
+          "topK",
+          "normalized"
+        ],
+        "title": "EmbeddingSelectionRuntimeProfileDetail",
+        "description": "Pre-registered deployment profile shared by both candidates."
+      },
+      "EmbeddingSelectionSourceDetail": {
+        "properties": {
+          "corpusId": {
+            "type": "string",
+            "title": "Corpusid"
+          },
+          "corpusVersion": {
+            "type": "string",
+            "title": "Corpusversion"
+          },
+          "corpusFingerprint": {
+            "type": "string",
+            "title": "Corpusfingerprint"
+          },
+          "datasetId": {
+            "type": "string",
+            "title": "Datasetid"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "datasetFingerprint": {
+            "type": "string",
+            "title": "Datasetfingerprint"
+          },
+          "splitPolicy": {
+            "type": "string",
+            "const": "company_event_chain_isolated_v1",
+            "title": "Splitpolicy"
+          },
+          "documentCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Documentcount"
+          },
+          "childCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Childcount"
+          },
+          "caseCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Casecount"
+          },
+          "developmentCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentcasecount"
+          },
+          "heldOutCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutcasecount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "corpusId",
+          "corpusVersion",
+          "corpusFingerprint",
+          "datasetId",
+          "datasetVersion",
+          "datasetFingerprint",
+          "splitPolicy",
+          "documentCount",
+          "childCount",
+          "caseCount",
+          "developmentCaseCount",
+          "heldOutCaseCount"
+        ],
+        "title": "EmbeddingSelectionSourceDetail",
+        "description": "Frozen corpus and stable-Evidence Dataset boundary."
       },
       "EvaluationCountDetail": {
         "properties": {

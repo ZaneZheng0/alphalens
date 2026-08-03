@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     temporal_eval_dataset_path: Path = Path(
         "data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
     )
+    embedding_selection_config_path: Path = Path(
+        "configs/eval/embedding-model-selection-onnx-int8-v1.json"
+    )
+    embedding_selection_report_path: Path = Path(
+        "data/eval/runs/embedding-model-selection-foundation-v1.json"
+    )
+    embedding_selection_lexical_reference_path: Path = Path(
+        "data/eval/runs/temporal-repurchase-lexical-reference-v1.json"
+    )
     elasticsearch_url: str = "http://127.0.0.1:9200"
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

@@ -20,6 +20,8 @@ export type RetrievalEvalFoundationDetail =
   AlphaLensApiComponents['schemas']['RetrievalEvalFoundationDetail']
 export type TemporalCorpusFoundationDetail =
   AlphaLensApiComponents['schemas']['TemporalCorpusFoundationDetail']
+export type EmbeddingSelectionFoundationDetail =
+  AlphaLensApiComponents['schemas']['EmbeddingSelectionFoundationDetail']
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
@@ -177,6 +179,19 @@ export async function fetchTemporalCorpusFoundation(): Promise<TemporalCorpusFou
 
   if (!result.data) {
     throw new ResearchApiError('时序语料、批处理报告与 held-out 数据集状态无法验证。')
+  }
+
+  return result.data
+}
+
+export async function fetchEmbeddingSelectionFoundation(): Promise<EmbeddingSelectionFoundationDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET(
+    '/api/v1/evaluations/embedding-selection/foundation',
+  )
+
+  if (!result.data) {
+    throw new ResearchApiError('Embedding 候选模型评测与门禁结果无法验证。')
   }
 
   return result.data

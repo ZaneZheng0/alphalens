@@ -19,6 +19,8 @@ export type ResolvedAnswerCitation = AgentTaskSnapshot['citations'][number]
 export type AnswerValidationReport = NonNullable<
   AgentTaskSnapshot['validation']
 >
+export type DocumentDetail =
+  AlphaLensApiComponents['schemas']['DocumentDetail']
 
 export const DEFAULT_AGENT_QUERY =
   '截至 2024-08-28，NVIDIA 在 FY2025 Q2 10-Q 披露回购后，未来两个交易日相对 SPY 的超额收益是多少？'
@@ -68,6 +70,23 @@ export async function fetchAgentTask(
     throw new ResearchApiError('无法读取 Agent Task Snapshot。')
   }
 
+  return result.data
+}
+
+export async function fetchDocumentDetail(
+  documentId: string,
+): Promise<DocumentDetail> {
+  const apiClient = createAlphaLensApiClient(window.location.origin)
+  const result = await apiClient.GET('/api/v1/documents/{document_id}', {
+    params: {
+      path: {
+        document_id: documentId,
+      },
+    },
+  })
+  if (!result.data) {
+    throw new ResearchApiError('无法读取 Citation 对应的文档身份。')
+  }
   return result.data
 }
 

@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-04
-> Current milestone: M15 Structured Answer Generation + Validation — completed; M16 PDF Citation Navigator next
+> Current milestone: M16 PDF Citation Navigator — completed; M17 durable Task/Job execution next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1134,21 +1134,76 @@ Known M15 boundaries:
 - Multimodal Evidence, a third-company final split, concurrency/SLA evidence,
   and production approval remain unavailable.
 
+## M16 PDF Citation Navigator
+
+| Capability | Status | Evidence |
+|---|---|---|
+| URL-owned Citation selection | ✅ | `?citation=<id>` accepts only IDs in the validated Task Snapshot and safely replaces missing/unknown IDs |
+| Strict PDF locator | ✅ | Exact same-origin content path, page/index parity, non-empty valid normalized BBoxes, no provider calculation metadata |
+| Document identity gate | ✅ | Metadata content availability and `contentUrl` equality are required before PDF.js loads |
+| Lazy PDF.js runtime | ✅ | Initial JS `440.38 KB`; independent PDF runtime `468.42 KB`; Worker emitted separately |
+| Nginx Worker delivery | ✅ | `.mjs` served as `application/javascript`; real Worker and PDF load accepted through Compose |
+| Single-page rendering | ✅ | NVIDIA FY2025 Q2 Form 10-Q PDF `20 / 80` rendered from immutable content API |
+| BBox projection | ✅ | Six M3 top-left normalized rectangles rendered as percentage overlays |
+| Page and zoom navigation | ✅ | 75/100/125/150%; page 21 hides overlays; return to PDF 20 restores them |
+| Calculation Evidence | ✅ | `C1` uses a separate deterministic ledger and does not load PDF.js |
+| Failure states | ✅ | Invalid locator, metadata mismatch, unavailable content, load/render failure, and no-Citation states fail closed |
+| Lifecycle ownership | ✅ | Loading/render cancellation and one loaded-document destruction path are covered by tests |
+| Responsive acceptance | ✅ | 1280px and 390px root widths matched scroll widths; rail/Viewer overflow stayed internal |
+| Browser acceptance | ✅ | Route refresh restored Citation/page; console warning/error lists were empty |
+| Full quality gates | ✅ | 42 frontend tests, 237 Python tests, all M7/M10-M15 Validators, build, and Compose config passed |
+| Contract stability | ✅ | OpenAPI JSON and generated TypeScript were byte-stable after regeneration |
+| Human-readable acceptance | ✅ | `docs/eval/M16-pdf-citation-navigation.md` |
+| Multimodal analysis | ⬜ | OCR/VLM/page-image Artifact fallback remains a later milestone |
+| Restart durability | ⬜ | Task/Event/Job state remains process-local until M17 |
+| Production approval | ⬜ | No third-company final split, concurrency/SLA gate, or production approval |
+
+## M16 verification snapshot
+
+Verified locally on 2026-08-04:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 42 tests passed |
+| `pnpm build` | Passed; lazy application/PDF chunks emitted |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 237 tests passed; one known TestClient deprecation warning |
+| Frozen M7/M10-M15 Validators | Passed; all upstream identities unchanged |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| Rebuilt Compose stack | All six services reached healthy/running acceptance state |
+| PDF runtime | NVIDIA PDF 20/80, six overlays, real Worker, immutable content API |
+| Desktop | 1280px viewport / 1265px root; no page-level overflow at 100% or 150% zoom |
+| Mobile | 390px viewport / 375px root; Citation rail and PDF scroll remained internal |
+| Route and mode | Refresh restored PDF Citation; `C1` switched to Calculation ledger |
+| Browser console warnings/errors | None |
+
+Known M16 boundaries:
+
+- The Answer Provider remains deterministic and offline; no arbitrary LLM
+  faithfulness claim is introduced.
+- PDF.js validates an already-resolved locator visually; it is not a new OCR,
+  parser, table reconstruction, or multimodal extraction pipeline.
+- The task/event repository remains process-local, so an API restart still
+  removes Task Snapshots and SSE history.
+- Correction/supersession comparison, third-company final testing,
+  concurrency/SLA evidence, and production approval remain unavailable.
+
 ## Next milestone
 
-M16 connects the server-owned M15 document Citation locator to a safe PDF.js
-evidence navigator:
+M17 makes Agent Task/Event/Tool Call and background Job execution durable:
 
 ```text
-preserve M2/M3 source and coordinate identities
-→ fetch immutable PDF through the ranged content API
-→ render the cited PDF page with PDF.js
-→ transform normalized top-left BBoxes into viewport overlays
-→ Claim/Citation selection drives page and highlight state
-→ URL/task refresh restores the same selected Citation
-→ calculation Citations remain a non-PDF ledger
-→ loading, unavailable, invalid-locator, and mobile states fail safely
+PostgreSQL Task / Event / Tool Call / Job records
+→ independent Worker lease with expiration
+→ idempotency keys and bounded retries
+→ API / Worker restart recovery
+→ durable ordered SSE replay without duplicate execution
+→ explicit retrying / failed / recovered audit states
 ```
 
-Selective multimodal fallback, restart-durable persistence, a third-company
-final split, and production-quality claims remain separate later gates.
+Document-management UI, correction/conflict examples, selective multimodal
+fallback, a third-company final split, and production-quality gates remain
+subsequent milestones.

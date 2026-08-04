@@ -39,3 +39,6 @@ Use this directory for multi-step implementation plans that outlive one developm
   calculation Evidence into a structured ResearchAnswer through a
   provider-neutral Adapter, fail-closed Citation/Numeric/Temporal Validators,
   server-owned source resolution, and one atomic answer event.
+- `M16-pdf-citation-navigator.md`: connect validated document Citations to a
+  route-restorable PDF.js page viewer with normalized BBox overlays and a
+  separate calculation-Evidence ledger.

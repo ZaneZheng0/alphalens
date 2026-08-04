@@ -1,11 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { AgentExecutionWorkbench } from './AgentExecutionWorkbench'
@@ -95,6 +102,43 @@ it('renders the validated ResearchAnswer, Claim citations, and validation ledger
   expect(screen.getByText('answer delta: false')).toBeInTheDocument()
 })
 
+it('sanitizes Citation route state and restores calculation selection', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(validatedAnswerSnapshot), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    ),
+  )
+  renderWorkbench(
+    `/tasks/${validatedAnswerSnapshot.taskId}?citation=citation_unknown`,
+  )
+
+  await waitFor(() => {
+    expect(screen.getByTestId('route-search')).toHaveTextContent(
+      `?citation=${answerCitations[0].citationId}`,
+    )
+  })
+  const citationRail = screen.getByLabelText('Validated Citations')
+  fireEvent.click(
+    within(citationRail).getByRole('button', {
+      name: '02C1Calculation',
+    }),
+  )
+  await waitFor(() => {
+    expect(screen.getByTestId('route-search')).toHaveTextContent(
+      `?citation=${answerCitations[1].citationId}`,
+    )
+  })
+  expect(
+    screen.getByLabelText('Calculation evidence navigator'),
+  ).toBeInTheDocument()
+})
+
 it.each([
   {
     label: 'clarification',
@@ -163,17 +207,32 @@ function renderWorkbench(path: string) {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route
-            element={<AgentExecutionWorkbench />}
+            element={
+              <>
+                <AgentExecutionWorkbench />
+                <LocationProbe />
+              </>
+            }
             path="/research"
           />
           <Route
-            element={<AgentExecutionWorkbench />}
+            element={
+              <>
+                <AgentExecutionWorkbench />
+                <LocationProbe />
+              </>
+            }
             path="/tasks/:taskId"
           />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+function LocationProbe() {
+  const location = useLocation()
+  return <output data-testid="route-search">{location.search}</output>
 }
 
 const taskId = `task_${'1'.repeat(32)}`

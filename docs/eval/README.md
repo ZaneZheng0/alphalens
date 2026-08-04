@@ -54,3 +54,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - ten valid/adversarial Cases across Apple development and NVIDIA held-out;
   - fail-closed Citation, Numeric, Temporal, and locator-injection validation;
   - atomic answer completion with explicit no-model/no-production boundaries.
+- `M16-pdf-citation-navigation.md`
+  - URL-owned allowlisted Citation selection and refresh restoration;
+  - lazy PDF.js cited-page rendering through the immutable content API;
+  - normalized top-left BBox overlays, page/zoom controls, and calculation ledger;
+  - rebuilt Compose, 1280px/390px, Worker MIME, and no-console-error acceptance.

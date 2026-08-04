@@ -1,11 +1,16 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   type FormEvent,
+  useCallback,
   useEffect,
   useMemo,
   useState,
 } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import {
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 
 import {
   type AgentTaskEvent,
@@ -29,6 +34,10 @@ import {
   reduceAgentEvent,
   setAgentConnection,
 } from './agentReducer'
+import {
+  selectCitationForRoute,
+} from './citationLocator'
+import { PdfCitationNavigator } from './PdfCitationNavigator'
 
 const AGENT_QUERY_SAMPLES = [
   {
@@ -106,6 +115,7 @@ export function AgentExecutionWorkbench() {
   )
   const navigate = useNavigate()
   const { taskId: routeTaskId } = useParams<{ taskId?: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
   const taskId = routeTaskId ?? null
 
   const snapshotQuery = useQuery({
@@ -120,6 +130,52 @@ export function AgentExecutionWorkbench() {
   })
   const snapshot = snapshotQuery.data
   const refetchSnapshot = snapshotQuery.refetch
+  const requestedCitationId = searchParams.get('citation')
+  const citationSelection = useMemo(
+    () =>
+      selectCitationForRoute(
+        snapshot?.citations ?? [],
+        requestedCitationId,
+      ),
+    [requestedCitationId, snapshot?.citations],
+  )
+  const searchParamsValue = searchParams.toString()
+
+  useEffect(() => {
+    if (
+      !snapshot ||
+      snapshot.citations.length === 0 ||
+      !citationSelection.routeWasSanitized ||
+      !citationSelection.citationId
+    ) {
+      return
+    }
+    const next = new URLSearchParams(searchParamsValue)
+    next.set('citation', citationSelection.citationId)
+    setSearchParams(next, { replace: true })
+  }, [
+    citationSelection.citationId,
+    citationSelection.routeWasSanitized,
+    searchParamsValue,
+    setSearchParams,
+    snapshot,
+  ])
+
+  const selectAnswerCitation = useCallback(
+    (citationId: string) => {
+      if (
+        !snapshot?.citations.some(
+          (citation) => citation.citationId === citationId,
+        )
+      ) {
+        return
+      }
+      const next = new URLSearchParams(searchParamsValue)
+      next.set('citation', citationId)
+      setSearchParams(next, { replace: true })
+    },
+    [searchParamsValue, setSearchParams, snapshot?.citations],
+  )
 
   const createMutation = useMutation({
     mutationFn: createAgentTask,
@@ -527,7 +583,11 @@ export function AgentExecutionWorkbench() {
           </div>
 
           {snapshot.result ? (
-            <AgentResultPanel snapshot={snapshot} />
+            <AgentResultPanel
+              onSelectCitation={selectAnswerCitation}
+              selectedCitationId={citationSelection.citationId}
+              snapshot={snapshot}
+            />
           ) : null}
         </div>
       ) : null}
@@ -644,8 +704,12 @@ function ToolResultSummary({ call }: { call: AgentToolCall }) {
 }
 
 function AgentResultPanel({
+  onSelectCitation,
+  selectedCitationId,
   snapshot,
 }: {
+  onSelectCitation: (citationId: string) => void
+  selectedCitationId: string | null
   snapshot: AgentTaskSnapshot
 }) {
   const result = snapshot.result
@@ -723,7 +787,9 @@ function AgentResultPanel({
         <ValidatedResearchAnswerPanel
           answer={snapshot.answer}
           citations={snapshot.citations}
+          onSelectCitation={onSelectCitation}
           runtime={snapshot.answerRuntime}
+          selectedCitationId={selectedCitationId}
           validation={snapshot.validation}
         />
       ) : snapshot.validation?.status === 'FAIL' ? (
@@ -736,12 +802,16 @@ function AgentResultPanel({
 function ValidatedResearchAnswerPanel({
   answer,
   citations,
+  onSelectCitation,
   runtime,
+  selectedCitationId,
   validation,
 }: {
   answer: ResearchAnswer
   citations: ResolvedAnswerCitation[]
+  onSelectCitation: (citationId: string) => void
   runtime: NonNullable<AgentTaskSnapshot['answerRuntime']>
+  selectedCitationId: string | null
   validation: AnswerValidationReport
 }) {
   const sections = [
@@ -821,6 +891,10 @@ function ValidatedResearchAnswerPanel({
                     <CitationDisclosure
                       citation={citation}
                       key={citation.citationId}
+                      onSelectCitation={onSelectCitation}
+                      selected={
+                        citation.citationId === selectedCitationId
+                      }
                     />
                   ))}
               </div>
@@ -829,6 +903,12 @@ function ValidatedResearchAnswerPanel({
         </div>
       </section>
 
+      <PdfCitationNavigator
+        citations={citations}
+        onSelectCitation={onSelectCitation}
+        selectedCitationId={selectedCitationId}
+      />
+
       <ValidationLedger validation={validation} />
     </div>
   )
@@ -836,23 +916,36 @@ function ValidatedResearchAnswerPanel({
 
 function CitationDisclosure({
   citation,
+  onSelectCitation,
+  selected,
 }: {
   citation: ResolvedAnswerCitation
+  onSelectCitation: (citationId: string) => void
+  selected: boolean
 }) {
   const locator =
     citation.locatorType === 'pdf_source'
       ? `${citation.evidenceId} · PDF ${citation.pageNumber}`
       : `${citation.evidenceId} · calculation`
   return (
-    <details className="citation-disclosure">
-      <summary>{locator}</summary>
+    <div className="citation-disclosure" data-selected={selected}>
+      <button
+        aria-pressed={selected}
+        onClick={() => {
+          onSelectCitation(citation.citationId)
+        }}
+        type="button"
+      >
+        <span>{locator}</span>
+        <strong>{selected ? 'OPEN IN EVIDENCE DESK' : 'INSPECT'}</strong>
+      </button>
       <blockquote>{citation.quote}</blockquote>
       <code>
         {citation.locatorType === 'pdf_source'
           ? `${citation.blockId} · ${citation.bbox.length} bbox`
           : citation.calculationMethod}
       </code>
-    </details>
+    </div>
   )
 }
 

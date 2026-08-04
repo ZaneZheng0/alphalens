@@ -372,13 +372,28 @@
           "research"
         ],
         "summary": "Create Research Task",
-        "description": "Execute the only supported M1 public-document fixture.",
+        "description": "Create a fixture result or one bounded asynchronous Agent task.",
         "operationId": "create_research_task_api_v1_research_tasks_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResearchTaskCreateRequest"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ResearchTaskCreateRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AgentTaskCreateRequest"
+                  }
+                ],
+                "title": "Request",
+                "discriminator": {
+                  "propertyName": "mode",
+                  "mapping": {
+                    "fixture": "#/components/schemas/ResearchTaskCreateRequest",
+                    "user": "#/components/schemas/AgentTaskCreateRequest"
+                  }
+                }
               }
             }
           },
@@ -390,7 +405,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResearchTaskCreatedResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResearchTaskCreatedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AgentTaskCreatedResponse"
+                    }
+                  ],
+                  "title": "Response Create Research Task Api V1 Research Tasks Post"
                 }
               }
             }
@@ -414,7 +437,7 @@
           "research"
         ],
         "summary": "Get Research Task",
-        "description": "Return the completed fixture task snapshot.",
+        "description": "Return the fixture or Agent task snapshot.",
         "operationId": "get_research_task_api_v1_research_tasks__task_id__get",
         "parameters": [
           {
@@ -433,7 +456,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResearchTaskSnapshot"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResearchTaskSnapshot"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AgentTaskSnapshot"
+                    }
+                  ],
+                  "title": "Response Get Research Task Api V1 Research Tasks  Task Id  Get"
                 }
               }
             }
@@ -447,6 +478,152 @@
               }
             },
             "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/tasks/{task_id}/events": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Stream Research Task Events",
+        "description": "Replay stored events and then follow the process-local task.",
+        "operationId": "stream_research_task_events_api_v1_research_tasks__task_id__events_get",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "after_sequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After Sequence"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/research/tasks/{task_id}/cancel": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Cancel Research Task",
+        "description": "Request cooperative cancellation for an Agent task.",
+        "operationId": "cancel_research_task_api_v1_research_tasks__task_id__cancel_post",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentCancelResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "description": "Validation Error",
@@ -938,6 +1115,928 @@
   },
   "components": {
     "schemas": {
+      "AgentCancelResponse": {
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "PLANNING",
+              "RETRIEVING",
+              "TOOL_RUNNING",
+              "ASSEMBLING_CONTEXT",
+              "COMPLETED",
+              "PARTIAL",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "cancellationRequested": {
+            "type": "boolean",
+            "title": "Cancellationrequested"
+          },
+          "snapshotUrl": {
+            "type": "string",
+            "title": "Snapshoturl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "taskId",
+          "status",
+          "cancellationRequested",
+          "snapshotUrl"
+        ],
+        "title": "AgentCancelResponse"
+      },
+      "AgentCapabilityBoundaryDetail": {
+        "properties": {
+          "singleAgentStateMachineExecuted": {
+            "type": "boolean",
+            "title": "Singleagentstatemachineexecuted"
+          },
+          "typedToolRegistryExecuted": {
+            "type": "boolean",
+            "title": "Typedtoolregistryexecuted"
+          },
+          "controlledRetrievalExecuted": {
+            "type": "boolean",
+            "title": "Controlledretrievalexecuted"
+          },
+          "documentArtifactInspected": {
+            "type": "boolean",
+            "title": "Documentartifactinspected"
+          },
+          "localMarketSnapshotQueried": {
+            "type": "boolean",
+            "title": "Localmarketsnapshotqueried"
+          },
+          "deterministicCalculationExecuted": {
+            "type": "boolean",
+            "title": "Deterministiccalculationexecuted"
+          },
+          "runtimeNetworkExecuted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Runtimenetworkexecuted"
+          },
+          "arbitraryCodeExecutionEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Arbitrarycodeexecutionenabled"
+          },
+          "answerGenerated": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answergenerated"
+          },
+          "durableRestartRecovery": {
+            "type": "boolean",
+            "const": false,
+            "title": "Durablerestartrecovery"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "singleAgentStateMachineExecuted",
+          "typedToolRegistryExecuted",
+          "controlledRetrievalExecuted",
+          "documentArtifactInspected",
+          "localMarketSnapshotQueried",
+          "deterministicCalculationExecuted",
+          "runtimeNetworkExecuted",
+          "arbitraryCodeExecutionEnabled",
+          "answerGenerated",
+          "durableRestartRecovery",
+          "productionApproved"
+        ],
+        "title": "AgentCapabilityBoundaryDetail"
+      },
+      "AgentPlanDetail": {
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "EXECUTE",
+              "CLARIFICATION_REQUIRED",
+              "REFUSED",
+              "DIRECT_RETRIEVAL",
+              "ROUTE_DEFERRED"
+            ],
+            "title": "Status"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "text_rag",
+              "temporal_rag",
+              "agentic_mixed",
+              "multimodal"
+            ],
+            "title": "Route"
+          },
+          "companyCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AAPL",
+                  "NVDA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companycode"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-Q"
+              ]
+            },
+            "type": "array",
+            "title": "Documenttypes"
+          },
+          "eventAsOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventasof"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "SPY"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark"
+          },
+          "windowSessions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowsessions"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "filing_event_return"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasoncodes"
+          },
+          "userMessage": {
+            "type": "string",
+            "title": "Usermessage"
+          },
+          "searchQuery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Searchquery"
+          },
+          "toolCalls": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedAgentToolCallDetail"
+            },
+            "type": "array",
+            "title": "Toolcalls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fingerprint",
+          "status",
+          "route",
+          "companyCode",
+          "documentTypes",
+          "eventAsOf",
+          "benchmark",
+          "windowSessions",
+          "intent",
+          "reasonCodes",
+          "userMessage",
+          "searchQuery",
+          "toolCalls"
+        ],
+        "title": "AgentPlanDetail"
+      },
+      "AgentTaskCreateRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ResearchFilters"
+          },
+          "mode": {
+            "type": "string",
+            "const": "user",
+            "title": "Mode",
+            "default": "user"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "AgentTaskCreateRequest",
+        "description": "Create one bounded M14 task."
+      },
+      "AgentTaskCreatedResponse": {
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "status": {
+            "type": "string",
+            "const": "QUEUED",
+            "title": "Status"
+          },
+          "snapshotUrl": {
+            "type": "string",
+            "title": "Snapshoturl"
+          },
+          "eventsUrl": {
+            "type": "string",
+            "title": "Eventsurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "taskId",
+          "status",
+          "snapshotUrl",
+          "eventsUrl"
+        ],
+        "title": "AgentTaskCreatedResponse",
+        "description": "Stable task handle returned before background execution completes."
+      },
+      "AgentTaskErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "AgentTaskErrorDetail"
+      },
+      "AgentTaskEventDetail": {
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "task.created",
+              "task.started",
+              "route.selected",
+              "retrieval.started",
+              "tool.started",
+              "tool.completed",
+              "tool.failed",
+              "retrieval.completed",
+              "context.assembled",
+              "task.completed",
+              "task.failed",
+              "task.cancelled"
+            ],
+            "title": "Type"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "payload": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Payload"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eventId",
+          "traceId",
+          "taskId",
+          "sequence",
+          "schemaVersion",
+          "type",
+          "timestamp",
+          "payload",
+          "fingerprint"
+        ],
+        "title": "AgentTaskEventDetail"
+      },
+      "AgentTaskResultDetail": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "TOOLCHAIN_COMPLETED",
+              "CLARIFICATION_REQUIRED",
+              "REFUSED",
+              "DIRECT_RETRIEVAL_REQUIRED",
+              "ROUTE_DEFERRED",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Outcome"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "companyCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AAPL",
+                  "NVDA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companycode"
+          },
+          "documentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentid"
+          },
+          "documentPublishedDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentpublisheddate"
+          },
+          "evidenceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidenceid"
+          },
+          "evidencePageNumber": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidencepagenumber"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AAPL",
+                  "NVDA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "SPY"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark"
+          },
+          "windowSessions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowsessions"
+          },
+          "baselineDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baselinedate"
+          },
+          "eventSessionDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventsessiondate"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "symbolReturn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbolreturn"
+          },
+          "benchmarkReturn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmarkreturn"
+          },
+          "excessReturn": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excessreturn"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions",
+            "default": []
+          },
+          "answerGenerationAllowed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answergenerationallowed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "summary"
+        ],
+        "title": "AgentTaskResultDetail",
+        "description": "Structured M14 tool result; this is not a generated ResearchAnswer."
+      },
+      "AgentTaskSnapshot": {
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "single-agent-tools-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "mode": {
+            "type": "string",
+            "const": "user",
+            "title": "Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "PLANNING",
+              "RETRIEVING",
+              "TOOL_RUNNING",
+              "ASSEMBLING_CONTEXT",
+              "COMPLETED",
+              "PARTIAL",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentPlanDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toolCalls": {
+            "items": {
+              "$ref": "#/components/schemas/AgentToolCallDetail"
+            },
+            "type": "array",
+            "title": "Toolcalls"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTaskEventDetail"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "latestSequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Latestsequence"
+          },
+          "cancellationRequested": {
+            "type": "boolean",
+            "title": "Cancellationrequested"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentTaskResultDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentTaskErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/AgentCapabilityBoundaryDetail"
+          },
+          "taskStore": {
+            "type": "string",
+            "const": "process_memory_replay_v1",
+            "title": "Taskstore"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "taskId",
+          "traceId",
+          "schemaVersion",
+          "configVersion",
+          "configFingerprint",
+          "query",
+          "mode",
+          "status",
+          "createdAt",
+          "startedAt",
+          "completedAt",
+          "plan",
+          "toolCalls",
+          "events",
+          "latestSequence",
+          "cancellationRequested",
+          "result",
+          "error",
+          "capabilityBoundary",
+          "taskStore",
+          "limitations"
+        ],
+        "title": "AgentTaskSnapshot",
+        "description": "Task snapshot used for refresh, recovery, and final rendering."
+      },
+      "AgentToolCallDetail": {
+        "properties": {
+          "callId": {
+            "type": "string",
+            "title": "Callid"
+          },
+          "sequence": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "toolName": {
+            "type": "string",
+            "enum": [
+              "search_documents",
+              "inspect_document_artifact",
+              "query_market_data",
+              "calculate_event_return"
+            ],
+            "title": "Toolname"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "RUNNING",
+              "COMPLETED",
+              "FAILED",
+              "TIMED_OUT",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "arguments": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Arguments"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "durationMilliseconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationmilliseconds"
+          },
+          "retryCount": {
+            "type": "integer",
+            "const": 0,
+            "title": "Retrycount"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errorcode"
+          },
+          "errorMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errormessage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "callId",
+          "sequence",
+          "toolName",
+          "status",
+          "arguments",
+          "result",
+          "startedAt",
+          "completedAt",
+          "durationMilliseconds",
+          "retryCount",
+          "errorCode",
+          "errorMessage"
+        ],
+        "title": "AgentToolCallDetail"
+      },
       "ApiErrorDetail": {
         "properties": {
           "code": {
@@ -4986,6 +6085,7 @@
         "title": "IndexingIdentityDetail",
         "description": "Expected SmartCN and dense-vector Elasticsearch identity."
       },
+      "JsonValue": {},
       "OnlineContributionDetail": {
         "properties": {
           "source": {
@@ -5278,6 +6378,58 @@
         ],
         "title": "ParserIdentityDetail",
         "description": "Expected exact parser identity for one derived artifact."
+      },
+      "PlannedAgentToolCallDetail": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "callId": {
+            "type": "string",
+            "title": "Callid"
+          },
+          "toolName": {
+            "type": "string",
+            "enum": [
+              "search_documents",
+              "inspect_document_artifact",
+              "query_market_data",
+              "calculate_event_return"
+            ],
+            "title": "Toolname"
+          },
+          "dependsOn": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dependson"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "argumentPreview": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Argumentpreview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "callId",
+          "toolName",
+          "dependsOn",
+          "purpose",
+          "argumentPreview"
+        ],
+        "title": "PlannedAgentToolCallDetail"
       },
       "RerankerArtifactDetail": {
         "properties": {

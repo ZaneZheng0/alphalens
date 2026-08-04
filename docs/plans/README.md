@@ -28,3 +28,10 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M11-cross-encoder-reranker-foundation.md`: compare pinned BGE/Qwen
   Cross-Encoders on the immutable M10 RRF Top-30 pool and select only through a
   pre-registered non-regression gate.
+- `M12-controlled-online-retrieval.md`: execute bounded arbitrary AAPL/NVDA
+  SmartCN BM25, selected-Qwen Dense, application RRF, and ContextPack online.
+- `M13-temporal-as-of-resolution.md`: resolve current/prior Filing scope and
+  source-backed `PROGRESSES` paths before retrieval.
+- `M14-single-agent-typed-tools-sse.md`: run one bounded explicit Agent state
+  machine with four typed tools, deterministic event returns, cancellation,
+  replayable SSE, and frontend flight-recorder state.

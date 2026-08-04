@@ -83,6 +83,9 @@ export async function runFixtureResearch(
   if (!snapshotResult.data) {
     throw new ResearchApiError('研究任务已创建，但无法读取结构化结果。')
   }
+  if (!('answer' in snapshotResult.data)) {
+    throw new ResearchApiError('任务已创建，但返回的不是固定研究切片。')
+  }
 
   return snapshotResult.data
 }

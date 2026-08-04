@@ -11,4 +11,8 @@ export const router = createBrowserRouter([
     path: '/research',
     element: <ResearchPage />,
   },
+  {
+    path: '/tasks/:taskId',
+    element: <ResearchPage />,
+  },
 ])

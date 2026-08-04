@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-08-03
-> Current milestone: M13 Temporal / As-Of Resolution — completed; Single Agent + Typed Tools + SSE next
+> Last updated: 2026-08-04
+> Current milestone: M14 Single Agent + Typed Tools + replayable SSE — completed; M15 Answer Generation + Validation next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -329,12 +329,35 @@ The following PRD capabilities remain intentionally incomplete after M13:
 | Embedding and vector indexing | ✅ Selected Qwen vectors are published in a verified corpus index |
 | Elasticsearch retrieval | ✅ Bounded AAPL/NVDA online BM25/Dense/RRF with server-owned provenance; no general-company or production approval |
 | Temporal/version RAG | ✅ Source-backed `PROGRESSES` chronology, current/prior scope, and future exclusion for the two frozen event chains; correction/supersession semantics remain unavailable |
-| Agent state machine and tools | ⬜ |
+| Agent state machine and tools | ✅ M14 bounded four-tool state machine, deterministic event-return calculation, cancellation, and replayable SSE |
 | Context Compiler | ✅ Deterministic text Parent/neighbor ContextPack with Temporal assumptions; no answer-model token budget |
 | ResearchAnswer production generation and validation | ⬜ |
 | PDF.js page navigation and Bounding Box highlighting | ⬜ |
 | Selective multimodal analysis | ⬜ |
-| Gold Dataset and RAG Eval | 🧪 M13 adds a 14-Case deterministic Temporal contract Eval; no third-company adversarial or final-test split |
+| Gold Dataset and RAG Eval | 🧪 M13 Temporal plus M14 Agent contract Evals; no third-company adversarial or final-test split |
+
+## M14 Single Agent + Typed Tools + replayable SSE
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen M14 Config | ✅ | `single-agent-tools-v1`; fingerprint `9a8c3734…41ce` |
+| Frozen market snapshot | ✅ | Two public AAPL/NVDA filing-event windows; fingerprint `b832a073…2187` |
+| Upstream identity gate | ✅ | M12 Controlled Retrieval, M13 Temporal Config, M7 Corpus, Agent Config, and market snapshot are cross-validated |
+| Deterministic planner | ✅ | Explicit As-Of, company, benchmark, window, route, and intent boundary |
+| Typed Tool Registry | ✅ | Exactly `search_documents`, `inspect_document_artifact`, `query_market_data`, and `calculate_event_return` |
+| Evidence selection guard | ✅ | Current-Filing ranked Evidence plus share-repurchase lexical guard; fail-closed when unsupported |
+| Deterministic event return | ✅ | Adjusted-close close-to-close calculation against SPY; no runtime market network |
+| Tool budget and timeouts | ✅ | Four calls, two retrieval rounds, one rewrite, 60-second task cap, independent tool timeouts |
+| Task Snapshot | ✅ | Strict Pydantic snapshot with plan, calls, events, result, capability boundary, and limitations |
+| Replayable SSE | ✅ | Sequence cursor, `Last-Event-ID`, heartbeat, terminal close, duplicate/gap frontend reducer |
+| Cancellation | ✅ | Cooperative cancellation preserves completed tools and stops subsequent calls |
+| Agent Eval Dataset | ✅ | 12 Cases: 6 Apple development, 6 NVIDIA held-out; exact planner/tool arguments |
+| Agent Eval result | ✅ | 12/12 passed; route/tool/argument/task metrics `1.0`; cancellation recovery `1.0` |
+| Browser Agent workbench | ✅ | Tool Cards, state rail, SSE event tape, result ledger, failure/refusal/cancel states |
+| Real local runtime acceptance | ✅ | NVIDIA and Apple tasks completed through rebuilt Compose API; no console errors |
+| Full quality gates | ✅ | Frontend 23 tests/build; Python 228 tests; Ruff/Pyright; M13/M14 validators |
+| Answer generation | ⬜ | M14 intentionally returns a validated tool result, not `ResearchAnswer` |
+| Production approval | ⬜ | No third-company final test, restart durability, concurrency, or SLA evidence |
 
 ## M0 verification snapshot
 
@@ -997,21 +1020,67 @@ Known M13 boundaries:
 - A third isolated company/event chain and untouched final-test split remain
   required before unbiased claims.
 
+## M14 verification snapshot
+
+Verified locally on 2026-08-04:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 23 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 228 tests passed; one known TestClient deprecation warning |
+| `uv run python scripts/validate_m13_temporal_asof.py` | Passed; frozen M13 identities unchanged |
+| `uv run python scripts/validate_m14_single_agent.py` | Passed; Config, market snapshot, Dataset, Report, Run ID, exact plans/tools/arguments, cancellation and replay validated |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| M14 Agent Config fingerprint | `9a8c373ae47e9466…8085c00941ce` |
+| M14 market snapshot fingerprint | `b832a073887247db…13966a92187` |
+| M14 Dataset fingerprint | `f6f582defca6013d…ed5a5433efb11baafe4d0a9e` |
+| M14 Report fingerprint | `ef06cb83d3ab7c3d…84d67052e6b8f0e` |
+| M14 Run ID | `c39f363547f15aba…4405f0276b3ef82` |
+| Deterministic Agent Eval | 12/12 passed; route/tool/argument/task metrics `1.0`; over-limit and invalid-call rates `0.0`; cancellation recovery `1.0` |
+| NVIDIA Compose task | Four tools completed; NVDA `-4.97%`, SPY `0.96%`, excess `-5.93%`, 2024-08-28 through 2024-08-30, Evidence `E1` / PDF 20 |
+| Apple Compose task | Four tools completed; AAPL `-3.33%`, SPY `-1.40%`, excess `-1.93%`, 2025-05-02 through 2025-05-06, Evidence `E1` / PDF 25 |
+| Cancellation acceptance | Search result preserved; remaining three tools stayed pending; terminal Snapshot and replay contained no duplicate execution |
+| Snapshot/SSE refresh acceptance | 15 events after refresh; duplicate count `0`; no sequence gap |
+| Browser desktop | 1280px; completed, clarification, refusal, failure and cancellation states accepted; no page-level overflow |
+| Browser mobile | 390px viewport / 375px document; no page-level horizontal overflow |
+| Browser console warnings/errors | None |
+| `docker compose config --quiet` | Passed |
+| Rebuilt Compose stack | Web, API, Worker, PostgreSQL, Elasticsearch and MinIO healthy |
+
+Known M14 boundaries:
+
+- The planner and CI/demo Answer behavior remain deterministic rather than a
+  live cloud-model claim.
+- The task/event repository is process-local; browser refresh and SSE reconnect
+  work, but API restart durability is not implemented.
+- Runtime market data is limited to the committed AAPL/NVDA snapshot and is not
+  a general market-data service.
+- The Agent returns a validated tool result, not a generated ResearchAnswer.
+- Four tools and twelve acceptance Cases prove the frozen contract only, not
+  generalized autonomous-Agent quality.
+- No third-company final split, concurrency/SLA evidence, investment advice, or
+  production approval exists.
+
 ## Next milestone
 
-After M13 acceptance, the next milestone adds one bounded Agent runtime without
-mutating M7-M13 identities:
+After M14 acceptance, M15 consumes its validated ContextPack and adds a
+validation-gated structured answer path without changing M7-M14 identities:
 
 ```text
-preserve M7-M13 identities
-→ one Single Agent planner with a strict step budget
-→ server-owned typed Tool Registry
-→ deterministic document, market-data, and calculation contracts
-→ idempotent task events and reconnectable SSE
-→ no arbitrary SQL, Python, shell, browser, or network execution
-→ keep answer generation behind a later validator gate
+preserve M7-M14 identities
+→ ContextPack-to-answer input contract
+→ provider-neutral Answer Model Adapter
+→ deterministic offline answer provider for CI/demo
+→ citation, numeric, temporal, quote, and status validators
+→ one atomic answer.completed snapshot
+→ no unvalidated token stream
 ```
 
 A third isolated company/event chain is still needed for an adversarial split.
-Generated answers, PDF rendering, multimodal analysis, and production-quality
-claims remain separate later gates.
+PDF rendering, selective multimodal analysis, and production-quality claims
+remain separate later gates.

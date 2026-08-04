@@ -44,3 +44,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - 14 Apple/NVIDIA Cases with exact event-chain expectations;
   - evidence-backed adjacent `PROGRESSES` path and relation locator checks;
   - explicit no-correction/no-supersession/no-generalization boundary.
+- `M14-single-agent-tools-sse.md`
+  - 12 deterministic planner and exact typed-argument Cases;
+  - Apple development and NVIDIA company-held-out coverage;
+  - cancellation, Snapshot recovery, and replay-without-reexecution probe;
+  - explicit no-answer/no-multimodal/no-production boundary.

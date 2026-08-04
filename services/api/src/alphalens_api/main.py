@@ -1,5 +1,10 @@
 """FastAPI application factory."""
 
+from alphalens_core.agent import (
+    TypedToolRegistry,
+    load_market_data_snapshot,
+    load_single_agent_config,
+)
 from alphalens_core.chunks import (
     ChunkSetStore,
     LocalChunkSetStore,
@@ -31,6 +36,13 @@ from alphalens_core.retrieval import load_controlled_retrieval_config
 from alphalens_core.temporal import load_temporal_as_of_config
 from fastapi import APIRouter, FastAPI
 
+from alphalens_api.agent.service import AgentTaskService
+from alphalens_api.agent.tools import (
+    CalculateEventReturnToolAdapter,
+    InspectDocumentArtifactToolAdapter,
+    QueryMarketDataToolAdapter,
+    SearchDocumentsToolAdapter,
+)
 from alphalens_api.corpora.router import create_corpus_router
 from alphalens_api.corpora.service import TemporalCorpusFoundationService
 from alphalens_api.documents.chunking import DocumentChunkService
@@ -324,6 +336,59 @@ def build_controlled_online_retrieval_service(
     )
 
 
+def build_agent_task_service(
+    settings: Settings,
+    *,
+    controlled_retrieval_service: ControlledOnlineRetrievalService,
+) -> AgentTaskService:
+    config = load_single_agent_config(settings.single_agent_config_path)
+    retrieval_config = load_controlled_retrieval_config(
+        settings.controlled_retrieval_config_path
+    )
+    temporal_config = load_temporal_as_of_config(
+        settings.temporal_as_of_config_path
+    )
+    snapshot = load_market_data_snapshot(settings.market_data_snapshot_path)
+    if (
+        config.upstream.temporal_as_of_config_version
+        != temporal_config.config_version
+        or config.upstream.temporal_as_of_config_fingerprint
+        != temporal_config.fingerprint
+        or config.upstream.corpus_id != retrieval_config.upstream.corpus_id
+        or config.upstream.corpus_version
+        != retrieval_config.upstream.corpus_version
+        or config.upstream.corpus_fingerprint
+        != retrieval_config.upstream.corpus_fingerprint
+        or config.market_data.dataset_id != snapshot.dataset_id
+        or config.market_data.dataset_version != snapshot.dataset_version
+    ):
+        raise ValueError(
+            "M14 Agent Config, M12/M13 identities, or market snapshot drifted"
+        )
+    registry = TypedToolRegistry(
+        config=config,
+        adapters=(
+            SearchDocumentsToolAdapter(
+                controlled_retrieval_service,
+                evidence_selection=config.evidence_selection,
+            ),
+            InspectDocumentArtifactToolAdapter(),
+            QueryMarketDataToolAdapter(
+                snapshot=snapshot,
+                maximum_calendar_span_days=(
+                    config.market_data.maximum_calendar_span_days
+                ),
+            ),
+            CalculateEventReturnToolAdapter(),
+        ),
+    )
+    return AgentTaskService(
+        config=config,
+        retrieval_config=retrieval_config,
+        tool_registry=registry,
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -378,6 +443,7 @@ def create_app(
     controlled_online_retrieval_service: (
         ControlledOnlineRetrievalService | None
     ) = None,
+    agent_task_service: AgentTaskService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -431,6 +497,15 @@ def create_app(
             reranker_verifier=resolved_reranker_selection_service,
         )
     )
+    resolved_agent_task_service = (
+        agent_task_service
+        or build_agent_task_service(
+            resolved_settings,
+            controlled_retrieval_service=(
+                resolved_controlled_online_retrieval_service
+            ),
+        )
+    )
     application = FastAPI(
         title=resolved_settings.app_name,
         version="0.1.0",
@@ -451,7 +526,10 @@ def create_app(
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_research_router(FixtureResearchService(resolved_document_service)),
+        create_research_router(
+            FixtureResearchService(resolved_document_service),
+            resolved_agent_task_service,
+        ),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
@@ -491,6 +569,10 @@ def create_app(
             resolved_controlled_online_retrieval_service
         ),
         prefix=resolved_settings.api_prefix,
+    )
+    application.router.add_event_handler(
+        "shutdown",
+        resolved_agent_task_service.close,
     )
     return application
 

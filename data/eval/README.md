@@ -15,6 +15,12 @@ gold/temporal-repurchase-heldout-foundation-v1.json
 
 runs/lexical-bm25-smoke-v1.json
   Canonical non-production lexical BM25 smoke report.
+
+gold/single-agent-tools-foundation-v1.json
+  Canonical 12-case M14 planner and typed-tool contract Dataset.
+
+runs/single-agent-tools-foundation-v1.json
+  Canonical M14 Agent Eval and cancellation/replay acceptance report.
 ```
 
 ## Dataset boundary
@@ -111,3 +117,27 @@ uv run python scripts/validate_m7_temporal_foundation.py
 
 Held-out NVIDIA labels must not be used to tune prompts, Chunk parameters,
 retrieval weights, thresholds, or model-selection policy.
+
+## M14 Single Agent Dataset and report
+
+The M14 acceptance set:
+
+- contains 6 Apple development and 6 NVIDIA held-out Cases;
+- covers execute, direct-retrieval, clarification, refusal, and deferred-route
+  outcomes;
+- freezes exact tool names and exact argument previews for five executable
+  event-return Cases;
+- checks one-, two-, and three-session windows;
+- rejects unsupported benchmarks and over-limit windows;
+- verifies cancellation after search starts, immutable completed tool calls,
+  Snapshot recovery, ordered replay, and no duplicate tool execution;
+- evaluates no LLM, live market provider, multimodal model, or arbitrary tool.
+
+Revalidate:
+
+```powershell
+uv run python scripts/validate_m14_single_agent.py
+```
+
+The `--write` flag is reserved for deliberate artifact regeneration before
+freezing new identities.

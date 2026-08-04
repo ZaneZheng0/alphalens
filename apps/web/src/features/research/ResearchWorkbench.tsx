@@ -14,6 +14,7 @@ import {
   type ResearchTaskSnapshot,
 } from './researchApi'
 import { useResearchWorkspaceStore } from './researchStore'
+import { AgentExecutionWorkbench } from './AgentExecutionWorkbench'
 import { ControlledRetrievalWorkbench } from './ControlledRetrievalWorkbench'
 import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
 import { FoundationIndexCard } from './FoundationIndexCard'
@@ -983,6 +984,8 @@ export function ResearchWorkbench() {
 
   return (
     <>
+      <AgentExecutionWorkbench />
+
       <ControlledRetrievalWorkbench />
 
       <section className="query-console" aria-labelledby="research-title">

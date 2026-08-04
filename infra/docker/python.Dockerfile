@@ -19,6 +19,7 @@ COPY configs ./configs
 COPY data/manifests ./data/manifests
 COPY data/corpora ./data/corpora
 COPY data/eval ./data/eval
+COPY data/market ./data/market
 
 RUN uv sync --all-packages --frozen --no-dev
 

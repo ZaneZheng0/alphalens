@@ -1,20 +1,20 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M13 Temporal / As-Of Resolution**：在不修改 M7-M12 冻结身份的前提下，
-为 AAPL/NVDA 两条股票回购事件链提供确定性 As-Of、current/prior 选择、
-未来 Filing 隔离、Evidence-backed `PROGRESSES` 路径，以及基于解析结果的
-Elasticsearch 硬过滤。通过边界后继续复用真实 SmartCN BM25、固定 Qwen
-Dense、应用层 RRF 和 Parent/Neighbor ContextPack。
+**M14 Single Agent + Typed Tools + Replayable SSE**：在 M13 Temporal /
+As-Of Resolution 与受控混合检索之上，为 AAPL/NVDA 股票回购事件问题提供
+一个显式、有限步骤的单 Agent 状态机。Agent 只允许调用四个服务端只读
+Typed Tools，依次完成 Filing 检索、证据页检查、版本化行情读取和确定性事件
+收益计算，并通过 Task Snapshot 与可重放 SSE 暴露完整操作记录。
 
-当前研究答案仍是固定问题 Fixture；M13 在线链路返回 Temporal Resolution
-与可审计 ContextPack，但不生成任意问题答案。**M11 的正式结论仍是
-`NO_RERANKER_PASSED`：BGE 仅比 RRF NDCG@10 低 `0.000177` 仍按冻结门禁被
-拒绝，Qwen 明显回退，因此在线链路不加载两款 Cross-Encoder 并继续保留
-RRF。M13 只应用 M7 已验证的 `PROGRESSES`，不把它包装成
-`SUPERSEDED`。项目尚未实现 Correction/Supersession 语料、生成式
-ResearchAnswer、Typed Agent Tools、PDF.js 证据高亮、选择性多模态、最终
-测试或生产批准**。
+M14 返回经过契约校验的 Evidence 和 Calculation 结果，但仍不生成最终
+ResearchAnswer。**M11 的正式结论仍是 `NO_RERANKER_PASSED`：BGE 仅比 RRF
+NDCG@10 低 `0.000177` 仍按冻结门禁被拒绝，Qwen 明显回退，因此在线链路
+不加载两款 Cross-Encoder 并继续保留 RRF。M13/M14 只应用 M7 已验证的
+`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现真实
+Correction/Supersession 语料、生成式 ResearchAnswer 与答案 Validators、
+PDF.js 证据高亮、选择性多模态、API 重启后的 Task 持久化恢复、最终测试或
+生产批准**。
 
 ## Source of truth
 
@@ -825,7 +825,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M13 workbench
+## Run the M14 workbench
 
 API:
 
@@ -847,7 +847,15 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-The first card runs a real bounded NVIDIA query through Query Router, optional
+The first card runs a bounded NVIDIA filing-event query through the M14 single
+Agent. It creates a Task Snapshot, executes exactly four server-owned Typed
+Tools, records immutable SSE events, and returns a deterministic event-return
+result without generating an answer. Try `Apple · Event return`,
+`Need event date`, and `Direct retrieval` to inspect execution, clarification,
+and route boundaries. Refresh `/tasks/:taskId` to verify Snapshot recovery and
+SSE replay without duplicate tool execution.
+
+The second card runs a real bounded NVIDIA query through Query Router, optional
 Temporal / As-Of resolution, Qwen, BM25/Dense/RRF, and Context Compiler. Try
 `Apple · As-Of`, `Clarification`, and `Safety boundary` to inspect current/prior
 selection, excluded future filings, relation Evidence, hard retrieval scope,
@@ -879,7 +887,9 @@ lanes, RRF contributions, Parent/neighbor expansion, Context budget, and server-
 Evidence IDs without generating an answer. M13 adds a Temporal Inspector with the
 effective cutoff/source, current/prior observations, complete availability timeline,
 excluded future filings, Evidence-backed `PROGRESSES` path, and the explicit
-`PROGRESSES != SUPERSEDED` boundary.
+`PROGRESSES != SUPERSEDED` boundary. M14 adds the bounded Agent flight recorder,
+four Typed Tool cards, cancellation states, replayable SSE event tape, and the
+validated document-plus-market calculation ledger.
 
 ## Docker Compose and MinIO
 
@@ -968,6 +978,7 @@ uv run python scripts/validate_m10_hybrid_retrieval.py
 uv run python scripts/validate_m11_reranker_selection.py
 uv run python scripts/validate_m12_controlled_retrieval.py
 uv run python scripts/validate_m13_temporal_asof.py
+uv run python scripts/validate_m14_single_agent.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -981,20 +992,22 @@ Or:
 
 ## Next milestone
 
-The next milestone adds one bounded Agent runtime rather than a multi-agent
-system:
+M15 consumes the validated M12/M13 ContextPack or M14 tool result and adds a
+validation-gated structured answer path:
 
 ```text
-preserve M7-M13 identities
-→ Single Agent planner with a strict step budget
-→ server-owned typed Tool Registry
-→ deterministic document/market-data/calculation tool contracts
-→ idempotent task events and SSE replay
-→ no arbitrary SQL, Python, shell, browser, or network execution
-→ still separate answer-generation and validator gate
+preserve M7-M14 identities
+→ provider-neutral Answer Model Adapter
+→ deterministic offline Answer Provider for CI and Compose
+→ structured ResearchAnswer candidate
+→ Citation ID allowlist and claim-citation completeness
+→ Numeric and Temporal validation
+→ server-owned page, block, quote, and BBox resolution
+→ one atomic answer.completed event after all validators pass
+→ no unvalidated token stream
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Generated answers, PDF.js evidence interaction, selective
-multimodal analysis, final-test claims, and production approval remain separate
-later milestones.
+adversarial split. PDF.js evidence interaction, selective multimodal analysis,
+restart-durable Job/Task persistence, final-test claims, and production approval
+remain separate later milestones.

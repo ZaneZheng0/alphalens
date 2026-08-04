@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "filing_event_market_snapshot",
+  "dataset_version": "filing_event_market_snapshot_v1",
+  "frozen_on": "2026-08-03",
+  "provider": {
+    "name": "Yahoo Finance Chart API",
+    "normalization": "utc_session_date_and_adjusted_close_rounded_6dp_v1",
+    "raw_responses_committed": false
+  },
+  "series_segments": [
+    {
+      "segment_id": "nvda_2024_q2_event_window",
+      "symbol": "NVDA",
+      "currency": "USD",
+      "start_date": "2024-08-26",
+      "end_date": "2024-09-05",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1724630400&period2=1725580800&interval=1d&events=history&includeAdjustedClose=true",
+      "source_response_sha256": "64407502190e2b08df39fdcc4768c8b09bc314ac59cfbb9e047f72bac60df0f8",
+      "points": [
+        {
+          "date": "2024-08-26",
+          "adjusted_close": 126.251907
+        },
+        {
+          "date": "2024-08-27",
+          "adjusted_close": 128.088913
+        },
+        {
+          "date": "2024-08-28",
+          "adjusted_close": 125.403313
+        },
+        {
+          "date": "2024-08-29",
+          "adjusted_close": 117.3965
+        },
+        {
+          "date": "2024-08-30",
+          "adjusted_close": 119.173584
+        },
+        {
+          "date": "2024-09-03",
+          "adjusted_close": 107.822296
+        },
+        {
+          "date": "2024-09-04",
+          "adjusted_close": 106.035233
+        },
+        {
+          "date": "2024-09-05",
+          "adjusted_close": 107.033592
+        }
+      ]
+    },
+    {
+      "segment_id": "spy_2024_q2_event_window",
+      "symbol": "SPY",
+      "currency": "USD",
+      "start_date": "2024-08-26",
+      "end_date": "2024-09-05",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1724630400&period2=1725580800&interval=1d&events=history&includeAdjustedClose=true",
+      "source_response_sha256": "ff135bb1c0b492dfbf101525627914923853e04dbab20046fcc808527ad92fc4",
+      "points": [
+        {
+          "date": "2024-08-26",
+          "adjusted_close": 547.821167
+        },
+        {
+          "date": "2024-08-27",
+          "adjusted_close": 548.573364
+        },
+        {
+          "date": "2024-08-28",
+          "adjusted_close": 545.388733
+        },
+        {
+          "date": "2024-08-29",
+          "adjusted_close": 545.437622
+        },
+        {
+          "date": "2024-08-30",
+          "adjusted_close": 550.644348
+        },
+        {
+          "date": "2024-09-03",
+          "adjusted_close": 539.312683
+        },
+        {
+          "date": "2024-09-04",
+          "adjusted_close": 538.208801
+        },
+        {
+          "date": "2024-09-05",
+          "adjusted_close": 536.89978
+        }
+      ]
+    },
+    {
+      "segment_id": "aapl_2025_q2_event_window",
+      "symbol": "AAPL",
+      "currency": "USD",
+      "start_date": "2025-04-29",
+      "end_date": "2025-05-09",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1745884800&period2=1746835200&interval=1d&events=history&includeAdjustedClose=true",
+      "source_response_sha256": "c9cf692d74b102113b7006632bb967b2693c21717de191c39f0cecb1dca5c9bd",
+      "points": [
+        {
+          "date": "2025-04-29",
+          "adjusted_close": 210.099884
+        },
+        {
+          "date": "2025-04-30",
+          "adjusted_close": 211.383102
+        },
+        {
+          "date": "2025-05-01",
+          "adjusted_close": 212.198792
+        },
+        {
+          "date": "2025-05-02",
+          "adjusted_close": 204.270706
+        },
+        {
+          "date": "2025-05-05",
+          "adjusted_close": 197.84465
+        },
+        {
+          "date": "2025-05-06",
+          "adjusted_close": 197.466629
+        },
+        {
+          "date": "2025-05-07",
+          "adjusted_close": 195.218521
+        },
+        {
+          "date": "2025-05-08",
+          "adjusted_close": 196.451996
+        },
+        {
+          "date": "2025-05-09",
+          "adjusted_close": 197.486542
+        }
+      ]
+    },
+    {
+      "segment_id": "spy_2025_q2_event_window",
+      "symbol": "SPY",
+      "currency": "USD",
+      "start_date": "2025-04-29",
+      "end_date": "2025-05-09",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1745884800&period2=1746835200&interval=1d&events=history&includeAdjustedClose=true",
+      "source_response_sha256": "4b80d4de58074155b7ae719aadb3bd89da0322e33d10f0e1d1c7105f7f4a8fcc",
+      "points": [
+        {
+          "date": "2025-04-29",
+          "adjusted_close": 546.629272
+        },
+        {
+          "date": "2025-04-30",
+          "adjusted_close": 546.846191
+        },
+        {
+          "date": "2025-05-01",
+          "adjusted_close": 550.721741
+        },
+        {
+          "date": "2025-05-02",
+          "adjusted_close": 558.896667
+        },
+        {
+          "date": "2025-05-05",
+          "adjusted_close": 555.691772
+        },
+        {
+          "date": "2025-05-06",
+          "adjusted_close": 551.04718
+        },
+        {
+          "date": "2025-05-07",
+          "adjusted_close": 553.364563
+        },
+        {
+          "date": "2025-05-08",
+          "adjusted_close": 557.220276
+        },
+        {
+          "date": "2025-05-09",
+          "adjusted_close": 556.510376
+        }
+      ]
+    }
+  ],
+  "supported_event_documents": [
+    {
+      "document_id": "document_nvidia_fy2025_q2_10q",
+      "company_code": "NVDA",
+      "published_date": "2024-08-28",
+      "benchmark": "SPY"
+    },
+    {
+      "document_id": "document_apple_2025_q2_10q",
+      "company_code": "AAPL",
+      "published_date": "2025-05-02",
+      "benchmark": "SPY"
+    }
+  ],
+  "boundaries": {
+    "runtime_network_access": false,
+    "price_field": "adjusted_close",
+    "event_return_method": "close_to_close_after_publication_v1",
+    "intraday_publication_timestamp_available": false,
+    "production_market_data": false,
+    "investment_advice": false
+  },
+  "limitations": [
+    "This is a small frozen market-data snapshot for two filing-event demonstrations, not a complete market database.",
+    "Raw provider responses are not committed; the recorded SHA-256 values document the acquisition observation but cannot be independently recomputed from this repository alone.",
+    "The corpus has publication dates but no intraday timestamps, so calculations use a conservative close-to-close policy beginning after the publication date.",
+    "Values and calculations are research demonstrations, not investment advice or production-grade corporate-action-adjusted analytics."
+  ]
+}

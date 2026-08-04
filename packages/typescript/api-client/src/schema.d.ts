@@ -134,7 +134,7 @@ export interface paths {
         put?: never;
         /**
          * Create Research Task
-         * @description Execute the only supported M1 public-document fixture.
+         * @description Create a fixture result or one bounded asynchronous Agent task.
          */
         post: operations["create_research_task_api_v1_research_tasks_post"];
         delete?: never;
@@ -152,11 +152,51 @@ export interface paths {
         };
         /**
          * Get Research Task
-         * @description Return the completed fixture task snapshot.
+         * @description Return the fixture or Agent task snapshot.
          */
         get: operations["get_research_task_api_v1_research_tasks__task_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/tasks/{task_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream Research Task Events
+         * @description Replay stored events and then follow the process-local task.
+         */
+        get: operations["stream_research_task_events_api_v1_research_tasks__task_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/tasks/{task_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Research Task
+         * @description Request cooperative cancellation for an Agent task.
+         */
+        post: operations["cancel_research_task_api_v1_research_tasks__task_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -340,6 +380,319 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentCancelResponse */
+        AgentCancelResponse: {
+            /** Taskid */
+            taskId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
+            /** Cancellationrequested */
+            cancellationRequested: boolean;
+            /** Snapshoturl */
+            snapshotUrl: string;
+        };
+        /** AgentCapabilityBoundaryDetail */
+        AgentCapabilityBoundaryDetail: {
+            /** Singleagentstatemachineexecuted */
+            singleAgentStateMachineExecuted: boolean;
+            /** Typedtoolregistryexecuted */
+            typedToolRegistryExecuted: boolean;
+            /** Controlledretrievalexecuted */
+            controlledRetrievalExecuted: boolean;
+            /** Documentartifactinspected */
+            documentArtifactInspected: boolean;
+            /** Localmarketsnapshotqueried */
+            localMarketSnapshotQueried: boolean;
+            /** Deterministiccalculationexecuted */
+            deterministicCalculationExecuted: boolean;
+            /**
+             * Runtimenetworkexecuted
+             * @constant
+             */
+            runtimeNetworkExecuted: false;
+            /**
+             * Arbitrarycodeexecutionenabled
+             * @constant
+             */
+            arbitraryCodeExecutionEnabled: false;
+            /**
+             * Answergenerated
+             * @constant
+             */
+            answerGenerated: false;
+            /**
+             * Durablerestartrecovery
+             * @constant
+             */
+            durableRestartRecovery: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+        };
+        /** AgentPlanDetail */
+        AgentPlanDetail: {
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "EXECUTE" | "CLARIFICATION_REQUIRED" | "REFUSED" | "DIRECT_RETRIEVAL" | "ROUTE_DEFERRED";
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "text_rag" | "temporal_rag" | "agentic_mixed" | "multimodal";
+            /** Companycode */
+            companyCode: ("AAPL" | "NVDA") | null;
+            /** Documenttypes */
+            documentTypes: ("10-K" | "10-Q")[];
+            /** Eventasof */
+            eventAsOf: string | null;
+            /** Benchmark */
+            benchmark: "SPY" | null;
+            /** Windowsessions */
+            windowSessions: number | null;
+            /** Intent */
+            intent: "filing_event_return" | null;
+            /** Reasoncodes */
+            reasonCodes: string[];
+            /** Usermessage */
+            userMessage: string;
+            /** Searchquery */
+            searchQuery: string | null;
+            /** Toolcalls */
+            toolCalls: components["schemas"]["PlannedAgentToolCallDetail"][];
+        };
+        /**
+         * AgentTaskCreateRequest
+         * @description Create one bounded M14 task.
+         */
+        AgentTaskCreateRequest: {
+            /** Query */
+            query: string;
+            filters?: components["schemas"]["ResearchFilters"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            mode: "user";
+        };
+        /**
+         * AgentTaskCreatedResponse
+         * @description Stable task handle returned before background execution completes.
+         */
+        AgentTaskCreatedResponse: {
+            /** Taskid */
+            taskId: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "QUEUED";
+            /** Snapshoturl */
+            snapshotUrl: string;
+            /** Eventsurl */
+            eventsUrl: string;
+        };
+        /** AgentTaskErrorDetail */
+        AgentTaskErrorDetail: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** AgentTaskEventDetail */
+        AgentTaskEventDetail: {
+            /** Eventid */
+            eventId: string;
+            /** Traceid */
+            traceId: string;
+            /** Taskid */
+            taskId: string;
+            /** Sequence */
+            sequence: number;
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "task.created" | "task.started" | "route.selected" | "retrieval.started" | "tool.started" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "task.completed" | "task.failed" | "task.cancelled";
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+            /** Payload */
+            payload: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Fingerprint */
+            fingerprint: string;
+        };
+        /**
+         * AgentTaskResultDetail
+         * @description Structured M14 tool result; this is not a generated ResearchAnswer.
+         */
+        AgentTaskResultDetail: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "TOOLCHAIN_COMPLETED" | "CLARIFICATION_REQUIRED" | "REFUSED" | "DIRECT_RETRIEVAL_REQUIRED" | "ROUTE_DEFERRED" | "FAILED" | "CANCELLED";
+            /** Summary */
+            summary: string;
+            /** Companycode */
+            companyCode?: ("AAPL" | "NVDA") | null;
+            /** Documentid */
+            documentId?: string | null;
+            /** Documentpublisheddate */
+            documentPublishedDate?: string | null;
+            /** Evidenceid */
+            evidenceId?: string | null;
+            /** Evidencepagenumber */
+            evidencePageNumber?: number | null;
+            /** Symbol */
+            symbol?: ("AAPL" | "NVDA") | null;
+            /** Benchmark */
+            benchmark?: "SPY" | null;
+            /** Windowsessions */
+            windowSessions?: number | null;
+            /** Baselinedate */
+            baselineDate?: string | null;
+            /** Eventsessiondate */
+            eventSessionDate?: string | null;
+            /** Enddate */
+            endDate?: string | null;
+            /** Symbolreturn */
+            symbolReturn?: number | null;
+            /** Benchmarkreturn */
+            benchmarkReturn?: number | null;
+            /** Excessreturn */
+            excessReturn?: number | null;
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: string[];
+            /**
+             * Answergenerationallowed
+             * @default false
+             * @constant
+             */
+            answerGenerationAllowed: false;
+        };
+        /**
+         * AgentTaskSnapshot
+         * @description Task snapshot used for refresh, recovery, and final rendering.
+         */
+        AgentTaskSnapshot: {
+            /** Taskid */
+            taskId: string;
+            /** Traceid */
+            traceId: string;
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "single-agent-tools-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Query */
+            query: string;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "user";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Startedat */
+            startedAt: string | null;
+            /** Completedat */
+            completedAt: string | null;
+            plan: components["schemas"]["AgentPlanDetail"] | null;
+            /** Toolcalls */
+            toolCalls: components["schemas"]["AgentToolCallDetail"][];
+            /** Events */
+            events: components["schemas"]["AgentTaskEventDetail"][];
+            /** Latestsequence */
+            latestSequence: number;
+            /** Cancellationrequested */
+            cancellationRequested: boolean;
+            result: components["schemas"]["AgentTaskResultDetail"] | null;
+            error: components["schemas"]["AgentTaskErrorDetail"] | null;
+            capabilityBoundary: components["schemas"]["AgentCapabilityBoundaryDetail"];
+            /**
+             * Taskstore
+             * @constant
+             */
+            taskStore: "process_memory_replay_v1";
+            /** Limitations */
+            limitations: string[];
+        };
+        /** AgentToolCallDetail */
+        AgentToolCallDetail: {
+            /** Callid */
+            callId: string;
+            /** Sequence */
+            sequence: number;
+            /**
+             * Toolname
+             * @enum {string}
+             */
+            toolName: "search_documents" | "inspect_document_artifact" | "query_market_data" | "calculate_event_return";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "TIMED_OUT" | "CANCELLED";
+            /** Arguments */
+            arguments: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Result */
+            result: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
+            /** Startedat */
+            startedAt: string | null;
+            /** Completedat */
+            completedAt: string | null;
+            /** Durationmilliseconds */
+            durationMilliseconds: number | null;
+            /**
+             * Retrycount
+             * @constant
+             */
+            retryCount: 0;
+            /** Errorcode */
+            errorCode: string | null;
+            /** Errormessage */
+            errorMessage: string | null;
+        };
         /**
          * ApiErrorDetail
          * @description Actionable domain error returned inside FastAPI's detail envelope.
@@ -2105,6 +2458,7 @@ export interface components {
              */
             retrievalQualityEvaluated: false;
         };
+        JsonValue: unknown;
         /** OnlineContributionDetail */
         OnlineContributionDetail: {
             /**
@@ -2214,6 +2568,26 @@ export interface components {
             configVersion: string;
             /** Fingerprint */
             fingerprint: string;
+        };
+        /** PlannedAgentToolCallDetail */
+        PlannedAgentToolCallDetail: {
+            /** Sequence */
+            sequence: number;
+            /** Callid */
+            callId: string;
+            /**
+             * Toolname
+             * @enum {string}
+             */
+            toolName: "search_documents" | "inspect_document_artifact" | "query_market_data" | "calculate_event_return";
+            /** Dependson */
+            dependsOn: string[];
+            /** Purpose */
+            purpose: string;
+            /** Argumentpreview */
+            argumentPreview: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
         };
         /** RerankerArtifactDetail */
         RerankerArtifactDetail: {
@@ -2739,9 +3113,8 @@ export interface components {
             query: string;
             filters?: components["schemas"]["ResearchFilters"];
             /**
-             * Mode
-             * @default fixture
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
             mode: "fixture";
         };
@@ -4009,7 +4382,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResearchTaskCreateRequest"];
+                "application/json": components["schemas"]["ResearchTaskCreateRequest"] | components["schemas"]["AgentTaskCreateRequest"];
             };
         };
         responses: {
@@ -4019,7 +4392,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ResearchTaskCreatedResponse"];
+                    "application/json": components["schemas"]["ResearchTaskCreatedResponse"] | components["schemas"]["AgentTaskCreatedResponse"];
                 };
             };
             /** @description Unprocessable Content */
@@ -4050,11 +4423,111 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ResearchTaskSnapshot"];
+                    "application/json": components["schemas"]["ResearchTaskSnapshot"] | components["schemas"]["AgentTaskSnapshot"];
                 };
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_research_task_events_api_v1_research_tasks__task_id__events_get: {
+        parameters: {
+            query?: {
+                after_sequence?: number;
+            };
+            header?: {
+                "Last-Event-ID"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_research_task_api_v1_research_tasks__task_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentCancelResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

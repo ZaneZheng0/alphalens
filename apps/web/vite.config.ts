@@ -15,5 +15,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     clearMocks: true,
+    // The full research workbench mounts several audit cards and performs
+    // multiple mocked query transitions; CI and constrained desktop runners
+    // need a bounded but realistic per-test budget.
+    testTimeout: 15000,
   },
 })

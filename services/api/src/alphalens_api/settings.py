@@ -79,6 +79,12 @@ class Settings(BaseSettings):
     temporal_as_of_config_path: Path = Path(
         "configs/temporal/temporal-as-of-resolution-v1.json"
     )
+    single_agent_config_path: Path = Path(
+        "configs/agent/single-agent-tools-v1.json"
+    )
+    market_data_snapshot_path: Path = Path(
+        "data/market/filing-event-market-snapshot-v1.json"
+    )
     reranker_selection_config_path: Path = Path(
         "configs/eval/reranker-selection-onnx-int8-v1.json"
     )

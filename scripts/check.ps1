@@ -17,6 +17,8 @@ uv run python scripts/validate_m10_hybrid_retrieval.py
 uv run python scripts/validate_m11_reranker_selection.py
 uv run python scripts/validate_m12_controlled_retrieval.py
 uv run python scripts/validate_m13_temporal_asof.py
+uv run python scripts/validate_m14_single_agent.py
+uv run python scripts/validate_m15_answer_validation.py
 
 Write-Host "== Docker Compose validation ==" -ForegroundColor Cyan
 docker compose config --quiet

@@ -14,6 +14,11 @@ export type AgentTaskEvent =
 export type AgentToolCall =
   AlphaLensApiComponents['schemas']['AgentToolCallDetail']
 export type AgentTaskStatus = AgentTaskSnapshot['status']
+export type ResearchAnswer = NonNullable<AgentTaskSnapshot['answer']>
+export type ResolvedAnswerCitation = AgentTaskSnapshot['citations'][number]
+export type AnswerValidationReport = NonNullable<
+  AgentTaskSnapshot['validation']
+>
 
 export const DEFAULT_AGENT_QUERY =
   '截至 2024-08-28，NVIDIA 在 FY2025 Q2 10-Q 披露回购后，未来两个交易日相对 SPY 的超额收益是多少？'

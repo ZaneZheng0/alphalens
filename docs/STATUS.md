@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-04
-> Current milestone: M14 Single Agent + Typed Tools + replayable SSE — completed; M15 Answer Generation + Validation next
+> Current milestone: M15 Structured Answer Generation + Validation — completed; M16 PDF Citation Navigator next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -358,6 +358,31 @@ The following PRD capabilities remain intentionally incomplete after M13:
 | Full quality gates | ✅ | Frontend 23 tests/build; Python 228 tests; Ruff/Pyright; M13/M14 validators |
 | Answer generation | ⬜ | M14 intentionally returns a validated tool result, not `ResearchAnswer` |
 | Production approval | ⬜ | No third-company final test, restart durability, concurrency, or SLA evidence |
+
+## M15 Structured Answer Generation + Validation
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Frozen Answer Config | ✅ | `structured-answer-validation-v1`; fingerprint `dd7dfee6…324c` |
+| Provider-neutral boundary | ✅ | `AnswerProviderAdapter` receives only a structured `AnswerInputPack` |
+| Honest offline provider | ✅ | `deterministic-offline-template-v1`; no model process, weights, cloud call, or runtime network |
+| Structured ResearchAnswer | ✅ | Six required sections and six Claim-Level supported Claims |
+| Provider locator restriction | ✅ | Provider cannot emit URL, page, Block, Quote, BBox, or calculation formula |
+| Citation validation | ✅ | Claim completeness, duplicate rejection, and Evidence-ID allowlist |
+| Numeric validation | ✅ | Percentage, currency, and standalone-number checks against cited Evidence |
+| Temporal validation | ✅ | Supported ISO dates, As-Of future-document exclusion, and calculation-window ordering |
+| Server-owned Citation resolution | ✅ | Deterministic document/calculation Citations resolved only after validation |
+| Fail-closed result | ✅ | Rejected candidate never enters Snapshot `answer` or `citations` |
+| Atomic SSE answer | ✅ | `generation.started`, `validation.completed`, six `citation.resolved`, then one `answer.completed`; no `answer.delta` |
+| Snapshot and replay | ✅ | Refresh and SSE replay return identical answer/Citations without rerunning tools or provider |
+| Answer Eval Dataset | ✅ | 10 Cases: 5 Apple development and 5 NVIDIA held-out; valid and adversarial mutations |
+| Answer Eval result | ✅ | 10/10 passed; acceptance/rejection/resolution/detection metrics `1.0`; delta rate `0.0` |
+| Frontend answer workbench | ✅ | Six sections, Claim cards, Citation disclosures, provider ledger, Validation ledger, and failure state |
+| Real Compose acceptance | ✅ | Apple and NVIDIA tasks completed with 23 events, six Citations, and 60/60 checks |
+| Responsive browser acceptance | ✅ | Explicit 1280px and 390px views had no page-level overflow; console clean |
+| Full quality gates | ✅ | Frontend 24 tests/build; Python 237 tests; Ruff/Pyright; M14/M15 validators |
+| Semantic/model-quality claim | ⬜ | Deterministic contract acceptance only; no generative-model or entailment evaluation |
+| Production approval | ⬜ | No third-company final test, restart durability, concurrency, SLA, or production approval |
 
 ## M0 verification snapshot
 
@@ -1066,21 +1091,64 @@ Known M14 boundaries:
 - No third-company final split, concurrency/SLA evidence, investment advice, or
   production approval exists.
 
+## M15 verification snapshot
+
+Verified locally on 2026-08-04:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | Passed |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 24 tests passed |
+| `pnpm build` | Passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 237 tests passed; one known TestClient deprecation warning |
+| `uv run python scripts/validate_m14_single_agent.py` | Passed; all M14 identities and acceptance results unchanged |
+| `uv run python scripts/validate_m15_answer_validation.py` | Passed; Config, Dataset, Report, Run ID, ten Cases, and aggregate metrics validated |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| M15 Answer Config fingerprint | `dd7dfee670b659b…04ca4a6e7324` |
+| M15 Dataset fingerprint | `72067fd920003298…8fb9869776187` |
+| M15 Report fingerprint | `896e45a96108ab6b…fe37f0adff3e6` |
+| M15 Run ID | `6dc235830b80ab9f…2293b3160219f` |
+| Deterministic Answer Eval | 10/10 passed; valid acceptance, invalid rejection, Citation resolution, numeric/temporal detection, and locator rejection `1.0`; answer-delta rate `0.0` |
+| NVIDIA Compose task | 23 events; 6 Claims; 6 Citations; 60/60 checks; excess `-5.93%`; final `answer.completed` |
+| Apple Compose task | 23 events; 6 Claims; 6 Citations; 60/60 checks; excess `-1.93%`; final `answer.completed` |
+| Snapshot/SSE replay | Identical events, answer, and Citations; no tool/provider re-execution and no `answer.delta` |
+| Browser desktop | Explicit 1280px viewport / 1265px document; six Claims and 60 checks; no page-level overflow |
+| Browser mobile | Explicit 390px viewport / 375px document; answer, Claims, Event Tape, and Validation ledger fit without page-level overflow |
+| Browser console warnings/errors | None |
+| `docker compose config --quiet` | Passed |
+| Rebuilt Compose stack | Web, API, Worker, PostgreSQL, Elasticsearch, and MinIO healthy |
+
+Known M15 boundaries:
+
+- The default Answer Provider is deterministic and offline. No cloud or local
+  generative model was evaluated.
+- Validators check supported structured values and locators, not semantic
+  entailment of arbitrary prose.
+- The task/event repository remains process-local; API restart durability is
+  not implemented.
+- PDF.js page navigation and BBox highlighting are not connected to M15
+  Citations yet.
+- Multimodal Evidence, a third-company final split, concurrency/SLA evidence,
+  and production approval remain unavailable.
+
 ## Next milestone
 
-After M14 acceptance, M15 consumes its validated ContextPack and adds a
-validation-gated structured answer path without changing M7-M14 identities:
+M16 connects the server-owned M15 document Citation locator to a safe PDF.js
+evidence navigator:
 
 ```text
-preserve M7-M14 identities
-→ ContextPack-to-answer input contract
-→ provider-neutral Answer Model Adapter
-→ deterministic offline answer provider for CI/demo
-→ citation, numeric, temporal, quote, and status validators
-→ one atomic answer.completed snapshot
-→ no unvalidated token stream
+preserve M2/M3 source and coordinate identities
+→ fetch immutable PDF through the ranged content API
+→ render the cited PDF page with PDF.js
+→ transform normalized top-left BBoxes into viewport overlays
+→ Claim/Citation selection drives page and highlight state
+→ URL/task refresh restores the same selected Citation
+→ calculation Citations remain a non-PDF ledger
+→ loading, unavailable, invalid-locator, and mobile states fail safely
 ```
 
-A third isolated company/event chain is still needed for an adversarial split.
-PDF rendering, selective multimodal analysis, and production-quality claims
-remain separate later gates.
+Selective multimodal fallback, restart-durable persistence, a third-company
+final split, and production-quality claims remain separate later gates.

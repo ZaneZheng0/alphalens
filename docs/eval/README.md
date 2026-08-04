@@ -49,3 +49,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - Apple development and NVIDIA company-held-out coverage;
   - cancellation, Snapshot recovery, and replay-without-reexecution probe;
   - explicit no-answer/no-multimodal/no-production boundary.
+- `M15-structured-answer-validation.md`
+  - provider-neutral structured-answer contract and deterministic offline provider;
+  - ten valid/adversarial Cases across Apple development and NVIDIA held-out;
+  - fail-closed Citation, Numeric, Temporal, and locator-injection validation;
+  - atomic answer completion with explicit no-model/no-production boundaries.

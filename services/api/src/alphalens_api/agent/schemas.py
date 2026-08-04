@@ -9,6 +9,14 @@ from alphalens_core.agent import (
     AgentTaskStatus,
     AgentToolCallSnapshot,
 )
+from alphalens_core.answer import (
+    AnswerPipelineResult,
+    AnswerValidationCheck,
+    AnswerValidationReport,
+    ResearchAnswer,
+    ResolvedAnswerCitation,
+    ValidatedAnswerClaim,
+)
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from pydantic.alias_generators import to_camel
 
@@ -161,6 +169,10 @@ class AgentTaskEventDetail(AgentApiModel):
         "tool.failed",
         "retrieval.completed",
         "context.assembled",
+        "generation.started",
+        "validation.completed",
+        "citation.resolved",
+        "answer.completed",
         "task.completed",
         "task.failed",
         "task.cancelled",
@@ -179,6 +191,8 @@ class AgentTaskResultDetail(AgentApiModel):
 
     outcome: Literal[
         "TOOLCHAIN_COMPLETED",
+        "ANSWER_COMPLETED",
+        "ANSWER_VALIDATION_FAILED",
         "CLARIFICATION_REQUIRED",
         "REFUSED",
         "DIRECT_RETRIEVAL_REQUIRED",
@@ -202,7 +216,172 @@ class AgentTaskResultDetail(AgentApiModel):
     benchmark_return: float | None = None
     excess_return: float | None = None
     assumptions: tuple[str, ...] = ()
-    answer_generation_allowed: Literal[False] = False
+    answer_generation_allowed: bool = False
+
+
+class AnswerRectDetail(AgentApiModel):
+    x0: float = Field(ge=0, le=1)
+    y0: float = Field(ge=0, le=1)
+    x1: float = Field(ge=0, le=1)
+    y1: float = Field(ge=0, le=1)
+
+
+class ResolvedAnswerCitationDetail(AgentApiModel):
+    citation_id: str
+    claim_id: str
+    evidence_id: str
+    evidence_type: Literal["document_text", "calculation"]
+    locator_type: Literal["pdf_source", "calculation_record"]
+    document_id: str | None
+    block_id: str | None
+    page_index: int | None
+    page_number: int | None
+    bbox: tuple[AnswerRectDetail, ...]
+    quote: str
+    content_url: str | None
+    calculation_method: str | None
+
+    @classmethod
+    def from_core(
+        cls,
+        value: ResolvedAnswerCitation,
+    ) -> "ResolvedAnswerCitationDetail":
+        return cls.model_validate(value.model_dump(mode="json"))
+
+
+class ValidatedAnswerClaimDetail(AgentApiModel):
+    claim_id: str
+    section: Literal[
+        "event_summary",
+        "core_conclusion",
+        "announcement_reason",
+        "event_window_performance",
+        "current_effective_version",
+        "risks_and_limitations",
+    ]
+    text: str
+    evidence_ids: tuple[str, ...]
+    citation_ids: tuple[str, ...]
+    support_status: Literal["SUPPORTED"]
+
+    @classmethod
+    def from_core(
+        cls,
+        value: ValidatedAnswerClaim,
+    ) -> "ValidatedAnswerClaimDetail":
+        return cls.model_validate(value.model_dump(mode="json"))
+
+
+class ResearchAnswerDetail(AgentApiModel):
+    schema_version: Literal["1.0"]
+    status: Literal["ANSWERABLE"]
+    event_summary: str
+    core_conclusion: str
+    announcement_reason: str
+    event_window_performance: str
+    current_effective_version: str
+    risks_and_limitations: tuple[str, ...]
+    claims: tuple[ValidatedAnswerClaimDetail, ...]
+    assumptions: tuple[str, ...]
+    conflicts: tuple[str, ...]
+
+    @classmethod
+    def from_core(cls, value: ResearchAnswer) -> "ResearchAnswerDetail":
+        return cls(
+            schema_version=value.schema_version,
+            status=value.status,
+            event_summary=value.event_summary,
+            core_conclusion=value.core_conclusion,
+            announcement_reason=value.announcement_reason,
+            event_window_performance=value.event_window_performance,
+            current_effective_version=value.current_effective_version,
+            risks_and_limitations=value.risks_and_limitations,
+            claims=tuple(
+                ValidatedAnswerClaimDetail.from_core(claim)
+                for claim in value.claims
+            ),
+            assumptions=value.assumptions,
+            conflicts=value.conflicts,
+        )
+
+
+class AnswerValidationCheckDetail(AgentApiModel):
+    validator: Literal["schema", "citation", "numeric", "temporal", "resolver"]
+    code: str
+    status: Literal["PASS", "FAIL"]
+    message: str
+    claim_id: str | None
+    evidence_id: str | None
+
+    @classmethod
+    def from_core(
+        cls,
+        value: AnswerValidationCheck,
+    ) -> "AnswerValidationCheckDetail":
+        return cls.model_validate(value.model_dump(mode="json"))
+
+
+class AnswerValidationReportDetail(AgentApiModel):
+    schema_version: Literal["1.0"]
+    status: Literal["PASS", "FAIL"]
+    config_version: Literal["structured-answer-validation-v1"]
+    config_fingerprint: str
+    input_fingerprint: str
+    candidate_fingerprint: str
+    checks: tuple[AnswerValidationCheckDetail, ...]
+    failed_codes: tuple[str, ...]
+    fingerprint: str
+
+    @classmethod
+    def from_core(
+        cls,
+        value: AnswerValidationReport,
+    ) -> "AnswerValidationReportDetail":
+        return cls(
+            schema_version=value.schema_version,
+            status=value.status,
+            config_version=value.config_version,
+            config_fingerprint=value.config_fingerprint,
+            input_fingerprint=value.input_fingerprint,
+            candidate_fingerprint=value.candidate_fingerprint,
+            checks=tuple(
+                AnswerValidationCheckDetail.from_core(check)
+                for check in value.checks
+            ),
+            failed_codes=value.failed_codes,
+            fingerprint=value.fingerprint,
+        )
+
+
+class AnswerRuntimeDetail(AgentApiModel):
+    config_version: Literal["structured-answer-validation-v1"]
+    config_fingerprint: str
+    provider_id: Literal["deterministic-offline-template-v1"]
+    model_called: Literal[False]
+    runtime_network_access: Literal[False]
+    unvalidated_answer_delta_emitted: Literal[False]
+    input_fingerprint: str
+    candidate_fingerprint: str
+    result_fingerprint: str
+
+    @classmethod
+    def from_core(
+        cls,
+        value: AnswerPipelineResult,
+    ) -> "AnswerRuntimeDetail":
+        return cls(
+            config_version=value.validation_report.config_version,
+            config_fingerprint=value.validation_report.config_fingerprint,
+            provider_id=value.provider_id,
+            model_called=value.model_called,
+            runtime_network_access=value.runtime_network_access,
+            unvalidated_answer_delta_emitted=(
+                value.unvalidated_answer_delta_emitted
+            ),
+            input_fingerprint=value.input_fingerprint,
+            candidate_fingerprint=value.candidate_fingerprint,
+            result_fingerprint=value.fingerprint,
+        )
 
 
 class AgentCapabilityBoundaryDetail(AgentApiModel):
@@ -214,7 +393,12 @@ class AgentCapabilityBoundaryDetail(AgentApiModel):
     deterministic_calculation_executed: bool
     runtime_network_executed: Literal[False]
     arbitrary_code_execution_enabled: Literal[False]
-    answer_generated: Literal[False]
+    answer_provider_executed: bool
+    citation_validation_completed: bool
+    numeric_validation_completed: bool
+    temporal_validation_completed: bool
+    answer_generated: bool
+    unvalidated_answer_delta_emitted: Literal[False]
     durable_restart_recovery: Literal[False]
     production_approved: Literal[False]
 
@@ -244,6 +428,10 @@ class AgentTaskSnapshot(AgentApiModel):
     latest_sequence: int = Field(ge=1)
     cancellation_requested: bool
     result: AgentTaskResultDetail | None
+    answer: ResearchAnswerDetail | None
+    citations: tuple[ResolvedAnswerCitationDetail, ...]
+    validation: AnswerValidationReportDetail | None
+    answer_runtime: AnswerRuntimeDetail | None
     error: AgentTaskErrorDetail | None
     capability_boundary: AgentCapabilityBoundaryDetail
     task_store: Literal["process_memory_replay_v1"]
@@ -268,5 +456,12 @@ __all__ = [
     "AgentTaskResultDetail",
     "AgentTaskSnapshot",
     "AgentToolCallDetail",
+    "AnswerRectDetail",
+    "AnswerRuntimeDetail",
+    "AnswerValidationCheckDetail",
+    "AnswerValidationReportDetail",
     "PlannedAgentToolCallDetail",
+    "ResearchAnswerDetail",
+    "ResolvedAnswerCitationDetail",
+    "ValidatedAnswerClaimDetail",
 ]

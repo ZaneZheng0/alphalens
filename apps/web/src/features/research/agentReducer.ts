@@ -198,6 +198,13 @@ function statusFromEvent(
       return 'TOOL_RUNNING'
     case 'context.assembled':
       return 'ASSEMBLING_CONTEXT'
+    case 'generation.started':
+      return 'GENERATING'
+    case 'validation.completed':
+    case 'citation.resolved':
+      return 'VALIDATING'
+    case 'answer.completed':
+      return 'COMPLETED'
     case 'task.failed':
       return 'FAILED'
     case 'task.cancelled':

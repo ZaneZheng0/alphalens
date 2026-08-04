@@ -64,6 +64,37 @@ it('renders four Tool Cards, replay metadata, and the structured return result',
   expect(screen.getByText('answer generated: false')).toBeInTheDocument()
 })
 
+it('renders the validated ResearchAnswer, Claim citations, and validation ledger', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(validatedAnswerSnapshot), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    ),
+  )
+  renderWorkbench(`/tasks/${validatedAnswerSnapshot.taskId}`)
+
+  const answer = await screen.findByLabelText('Validated ResearchAnswer')
+  expect(
+    within(answer).getAllByText(
+      'NVDA 在公告后 2 个交易日窗口内相对 SPY 的超额收益为 -5.93%。',
+    ),
+  ).toHaveLength(2)
+  expect(within(answer).getByText('6 supported claims')).toBeInTheDocument()
+  expect(
+    within(answer).getByText('6 server-resolved citations'),
+  ).toBeInTheDocument()
+  expect(within(answer).getAllByText('E1 · PDF 20')).toHaveLength(3)
+  expect(within(answer).getAllByText('C1 · calculation')).toHaveLength(3)
+  expect(within(answer).getByText('2/2 passed')).toBeInTheDocument()
+  expect(screen.getByText('answer generated: true')).toBeInTheDocument()
+  expect(screen.getByText('answer delta: false')).toBeInTheDocument()
+})
+
 it.each([
   {
     label: 'clarification',
@@ -241,6 +272,10 @@ const completedSnapshot: AgentTaskSnapshot = {
     assumptions: ['test'],
     answerGenerationAllowed: false,
   },
+  answer: null,
+  citations: [],
+  validation: null,
+  answerRuntime: null,
   error: null,
   capabilityBoundary: {
     singleAgentStateMachineExecuted: true,
@@ -251,12 +286,161 @@ const completedSnapshot: AgentTaskSnapshot = {
     deterministicCalculationExecuted: true,
     runtimeNetworkExecuted: false,
     arbitraryCodeExecutionEnabled: false,
+    answerProviderExecuted: false,
+    citationValidationCompleted: false,
+    numericValidationCompleted: false,
+    temporalValidationCompleted: false,
     answerGenerated: false,
+    unvalidatedAnswerDeltaEmitted: false,
     durableRestartRecovery: false,
     productionApproved: false,
   },
   taskStore: 'process_memory_replay_v1',
   limitations: ['test'],
+}
+
+const answerClaims = [
+  ['claim_event_summary', 'event_summary', '事件摘要。', 'E1'],
+  [
+    'claim_core_conclusion',
+    'core_conclusion',
+    'NVDA 在公告后 2 个交易日窗口内相对 SPY 的超额收益为 -5.93%。',
+    'C1',
+  ],
+  ['claim_announcement_reason', 'announcement_reason', '不扩展因果动机。', 'E1'],
+  [
+    'claim_event_window_performance',
+    'event_window_performance',
+    '从 2024-08-29 到 2024-08-30，NVDA 收益为 -4.97%。',
+    'C1',
+  ],
+  [
+    'claim_current_effective_version',
+    'current_effective_version',
+    'As-Of 2024-08-28 的当前 Filing 发布于 2024-08-28。',
+    'E1',
+  ],
+  [
+    'claim_risk_event_time',
+    'risks_and_limitations',
+    '缺少盘中发布时间，使用对齐收盘价。',
+    'C1',
+  ],
+] as const
+
+const answerCitations = answerClaims.map(
+  ([claimId, , , evidenceId], index) => ({
+    citationId: `citation_${String(index + 1).padStart(24, '0')}`,
+    claimId,
+    evidenceId,
+    evidenceType:
+      evidenceId === 'E1' ? ('document_text' as const) : ('calculation' as const),
+    locatorType:
+      evidenceId === 'E1' ? ('pdf_source' as const) : ('calculation_record' as const),
+    documentId:
+      evidenceId === 'E1' ? 'document_nvidia_fy2025_q2_10q' : null,
+    blockId: evidenceId === 'E1' ? 'block_nvda_q2_p20' : null,
+    pageIndex: evidenceId === 'E1' ? 19 : null,
+    pageNumber: evidenceId === 'E1' ? 20 : null,
+    bbox:
+      evidenceId === 'E1'
+        ? [{ x0: 0.1, y0: 0.2, x1: 0.9, y1: 0.5 }]
+        : [],
+    quote:
+      evidenceId === 'E1'
+        ? 'Share repurchase disclosure.'
+        : 'NVDA -4.97%, SPY 0.96%, excess -5.93%.',
+    contentUrl:
+      evidenceId === 'E1'
+        ? '/api/v1/documents/document_nvidia_fy2025_q2_10q/content'
+        : null,
+    calculationMethod:
+      evidenceId === 'C1'
+        ? 'close_to_close_after_publication_v1'
+        : null,
+  }),
+)
+
+const validatedAnswerSnapshot: AgentTaskSnapshot = {
+  ...completedSnapshot,
+  result: {
+    ...completedSnapshot.result,
+    outcome: 'ANSWER_COMPLETED',
+    summary: '结构化 ResearchAnswer 已通过验证。',
+    answerGenerationAllowed: true,
+  },
+  answer: {
+    schemaVersion: '1.0',
+    status: 'ANSWERABLE',
+    eventSummary: '事件摘要。',
+    coreConclusion:
+      'NVDA 在公告后 2 个交易日窗口内相对 SPY 的超额收益为 -5.93%。',
+    announcementReason: '不扩展因果动机。',
+    eventWindowPerformance:
+      '从 2024-08-29 到 2024-08-30，NVDA 收益为 -4.97%。',
+    currentEffectiveVersion:
+      'As-Of 2024-08-28 的当前 Filing 发布于 2024-08-28。',
+    risksAndLimitations: ['缺少盘中发布时间，使用对齐收盘价。'],
+    claims: answerClaims.map(([claimId, section, text, evidenceId], index) => ({
+      claimId,
+      section,
+      text,
+      evidenceIds: [evidenceId],
+      citationIds: [answerCitations[index].citationId],
+      supportStatus: 'SUPPORTED' as const,
+    })),
+    assumptions: ['test'],
+    conflicts: [],
+  },
+  citations: answerCitations,
+  validation: {
+    schemaVersion: '1.0',
+    status: 'PASS',
+    configVersion: 'structured-answer-validation-v1',
+    configFingerprint: '8'.repeat(64),
+    inputFingerprint: '9'.repeat(64),
+    candidateFingerprint: 'a'.repeat(64),
+    checks: [
+      {
+        validator: 'citation',
+        code: 'citation_id_allowlisted',
+        status: 'PASS',
+        message: 'allowlisted',
+        claimId: null,
+        evidenceId: null,
+      },
+      {
+        validator: 'numeric',
+        code: 'claim_percentages_supported',
+        status: 'PASS',
+        message: 'supported',
+        claimId: 'claim_core_conclusion',
+        evidenceId: 'C1',
+      },
+    ],
+    failedCodes: [],
+    fingerprint: 'b'.repeat(64),
+  },
+  answerRuntime: {
+    configVersion: 'structured-answer-validation-v1',
+    configFingerprint: '8'.repeat(64),
+    providerId: 'deterministic-offline-template-v1',
+    modelCalled: false,
+    runtimeNetworkAccess: false,
+    unvalidatedAnswerDeltaEmitted: false,
+    inputFingerprint: '9'.repeat(64),
+    candidateFingerprint: 'a'.repeat(64),
+    resultFingerprint: 'c'.repeat(64),
+  },
+  events: [event(1, 'task.created'), event(2, 'answer.completed')],
+  capabilityBoundary: {
+    ...completedSnapshot.capabilityBoundary,
+    answerProviderExecuted: true,
+    citationValidationCompleted: true,
+    numericValidationCompleted: true,
+    temporalValidationCompleted: true,
+    answerGenerated: true,
+  },
 }
 
 function terminalSnapshot(

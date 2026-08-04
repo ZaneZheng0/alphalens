@@ -1,20 +1,21 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M14 Single Agent + Typed Tools + Replayable SSE**：在 M13 Temporal /
-As-Of Resolution 与受控混合检索之上，为 AAPL/NVDA 股票回购事件问题提供
-一个显式、有限步骤的单 Agent 状态机。Agent 只允许调用四个服务端只读
-Typed Tools，依次完成 Filing 检索、证据页检查、版本化行情读取和确定性事件
-收益计算，并通过 Task Snapshot 与可重放 SSE 暴露完整操作记录。
+**M15 Structured Answer Generation + Validation**：在 M14 Single Agent、
+Temporal / As-Of Resolution 与受控混合检索之上，为 AAPL/NVDA 股票回购
+事件问题执行四个只读 Typed Tools，并把服务端验证过的文档 Evidence 与
+确定性计算 Evidence 转换为六段结构化 `ResearchAnswer`。
 
-M14 返回经过契约校验的 Evidence 和 Calculation 结果，但仍不生成最终
-ResearchAnswer。**M11 的正式结论仍是 `NO_RERANKER_PASSED`：BGE 仅比 RRF
-NDCG@10 低 `0.000177` 仍按冻结门禁被拒绝，Qwen 明显回退，因此在线链路
-不加载两款 Cross-Encoder 并继续保留 RRF。M13/M14 只应用 M7 已验证的
-`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现真实
-Correction/Supersession 语料、生成式 ResearchAnswer 与答案 Validators、
-PDF.js 证据高亮、选择性多模态、API 重启后的 Task 持久化恢复、最终测试或
-生产批准**。
+M15 的 Provider 只能输出 Section、Claim ID 和 Evidence ID；URL、PDF
+页码、Block、Quote、BBox 和计算公式均由服务端解析。Citation、Numeric 与
+Temporal Validators 全部通过后，答案才通过一个原子的
+`answer.completed` 事件进入 Snapshot；不存在未经验证的
+`answer.delta`。默认 Provider 是明确标注 `model_called = false` 的
+确定性离线实现，因此当前结果证明的是答案契约和失败关闭边界，而不是云端或
+本地生成模型质量。**M11 的正式结论仍是 `NO_RERANKER_PASSED`，在线链路
+继续保留 RRF；M13-M15 只应用已验证的 `PROGRESSES`，不把它包装成
+`SUPERSEDED`。项目尚未实现 PDF.js 引用跳转与 BBox 高亮、选择性多模态、
+API 重启后的 Task 持久化恢复、第三公司最终测试或生产批准**。
 
 ## Source of truth
 
@@ -96,6 +97,13 @@ React Research Workbench
   → adjacent evidence-backed PROGRESSES path validation
   → current-only or current-plus-prior Elasticsearch hard scope
   → 14-Case deterministic Temporal Eval with zero future leakage
+  → bounded four-tool Single Agent state machine
+  → Task Snapshot, cancellation, and replayable SSE
+  → document plus market Calculation Evidence
+  → provider-neutral structured Answer pipeline
+  → Citation, Numeric, and Temporal Validators
+  → server-owned source locator resolution
+  → atomic validated answer completion without answer delta
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
   candidate-comparison, index-publication, hybrid-retrieval, reranker, and
   controlled-online-retrieval cards
@@ -847,13 +855,15 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-The first card runs a bounded NVIDIA filing-event query through the M14 single
-Agent. It creates a Task Snapshot, executes exactly four server-owned Typed
-Tools, records immutable SSE events, and returns a deterministic event-return
-result without generating an answer. Try `Apple · Event return`,
-`Need event date`, and `Direct retrieval` to inspect execution, clarification,
-and route boundaries. Refresh `/tasks/:taskId` to verify Snapshot recovery and
-SSE replay without duplicate tool execution.
+The first card runs a bounded NVIDIA filing-event query through the M15 answer
+pipeline. It creates a Task Snapshot, executes exactly four server-owned Typed
+Tools, records immutable SSE events, constructs six answer sections and Claims,
+validates Citation/Numeric/Temporal support, resolves six server-owned
+Citations, and publishes one atomic `answer.completed` event. Try
+`Apple · Event return`, `Need event date`, and `Direct retrieval` to inspect
+execution, clarification, and route boundaries. Refresh `/tasks/:taskId` to
+verify Snapshot recovery and SSE replay without duplicate tool or provider
+execution.
 
 The second card runs a real bounded NVIDIA query through Query Router, optional
 Temporal / As-Of resolution, Qwen, BM25/Dense/RRF, and Context Compiler. Try
@@ -889,7 +899,10 @@ effective cutoff/source, current/prior observations, complete availability timel
 excluded future filings, Evidence-backed `PROGRESSES` path, and the explicit
 `PROGRESSES != SUPERSEDED` boundary. M14 adds the bounded Agent flight recorder,
 four Typed Tool cards, cancellation states, replayable SSE event tape, and the
-validated document-plus-market calculation ledger.
+validated document-plus-market calculation ledger. M15 adds the six-section
+ResearchAnswer, Claim-Level Citation disclosures, deterministic offline-provider
+ledger, 60-check Validation ledger, server-owned locator boundary, and explicit
+no-answer-delta state.
 
 ## Docker Compose and MinIO
 
@@ -979,6 +992,7 @@ uv run python scripts/validate_m11_reranker_selection.py
 uv run python scripts/validate_m12_controlled_retrieval.py
 uv run python scripts/validate_m13_temporal_asof.py
 uv run python scripts/validate_m14_single_agent.py
+uv run python scripts/validate_m15_answer_validation.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -992,22 +1006,20 @@ Or:
 
 ## Next milestone
 
-M15 consumes the validated M12/M13 ContextPack or M14 tool result and adds a
-validation-gated structured answer path:
+M16 connects validated document Citations to a safe PDF.js evidence navigator:
 
 ```text
-preserve M7-M14 identities
-→ provider-neutral Answer Model Adapter
-→ deterministic offline Answer Provider for CI and Compose
-→ structured ResearchAnswer candidate
-→ Citation ID allowlist and claim-citation completeness
-→ Numeric and Temporal validation
-→ server-owned page, block, quote, and BBox resolution
-→ one atomic answer.completed event after all validators pass
-→ no unvalidated token stream
+preserve M2/M3 source and coordinate identities
+→ load the immutable PDF through the ranged content API
+→ render the cited page with PDF.js
+→ transform normalized top-left BBoxes into viewport overlays
+→ Claim/Citation selection controls page and highlight state
+→ task URL refresh restores the selected Citation
+→ calculation Citations stay in a deterministic non-PDF ledger
+→ unavailable and invalid-locator states fail safely
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. PDF.js evidence interaction, selective multimodal analysis,
-restart-durable Job/Task persistence, final-test claims, and production approval
-remain separate later milestones.
+adversarial split. Selective multimodal analysis, restart-durable Job/Task
+persistence, final-test claims, and production approval remain separate later
+milestones.

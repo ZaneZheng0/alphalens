@@ -21,6 +21,12 @@ gold/single-agent-tools-foundation-v1.json
 
 runs/single-agent-tools-foundation-v1.json
   Canonical M14 Agent Eval and cancellation/replay acceptance report.
+
+gold/structured-answer-validation-foundation-v1.json
+  Canonical ten-case M15 valid/adversarial answer-validation Dataset.
+
+runs/structured-answer-validation-foundation-v1.json
+  Canonical M15 Answer Eval and fail-closed validation report.
 ```
 
 ## Dataset boundary
@@ -141,3 +147,33 @@ uv run python scripts/validate_m14_single_agent.py
 
 The `--write` flag is reserved for deliberate artifact regeneration before
 freezing new identities.
+
+## M15 Structured Answer Dataset and report
+
+The M15 acceptance set:
+
+- contains 5 Apple development and 5 NVIDIA held-out Cases;
+- accepts two deterministic valid answers;
+- rejects unknown Evidence, missing Citation, wrong percentage, unsupported
+  number, wrong currency, future date, and provider-owned locator injection;
+- validates server-owned Citation resolution and zero unvalidated answer deltas;
+- evaluates no cloud/local generative model or semantic-entailment judge;
+- preserves the M14 Agent Config and market snapshot identities;
+- does not claim a third-company final test or production approval.
+
+Frozen identities:
+
+```text
+Dataset 72067fd920003298482dcf56f64083184c5740cc46005a0e4698fb9869776187
+Report  896e45a96108ab6b5ba8efb3b367a3735c1cb50a2243122ce96fe37f0adff3e6
+Run ID  6dc235830b80ab9f13ff69ca09560fdb14d1279711c6fe5f4b82293b3160219f
+```
+
+Revalidate:
+
+```powershell
+uv run python scripts/validate_m15_answer_validation.py
+```
+
+The `--write` flag is reserved for a deliberate reviewed regeneration and must
+not be used as a normal verification command.

@@ -37,6 +37,13 @@ from alphalens_core.agent import (
     build_agent_event,
     plan_agent_task,
 )
+from alphalens_core.answer import (
+    AnswerContractError,
+    AnswerPipeline,
+    AnswerPipelineResult,
+    AnswerProviderExecutionError,
+    build_agent_answer_input,
+)
 from alphalens_core.retrieval import ControlledRetrievalConfig
 from pydantic import JsonValue
 
@@ -51,6 +58,10 @@ from alphalens_api.agent.schemas import (
     AgentTaskResultDetail,
     AgentTaskSnapshot,
     AgentToolCallDetail,
+    AnswerRuntimeDetail,
+    AnswerValidationReportDetail,
+    ResearchAnswerDetail,
+    ResolvedAnswerCitationDetail,
 )
 
 _TERMINAL_STATUSES: frozenset[AgentTaskStatus] = frozenset(
@@ -97,6 +108,7 @@ class _AgentTaskRecord:
         default_factory=lambda: list[AgentTaskEvent]()
     )
     result: AgentTaskResultDetail | None = None
+    answer_result: AnswerPipelineResult | None = None
     error: AgentTaskErrorDetail | None = None
     cancellation_requested: bool = False
     lock: RLock = field(default_factory=RLock)
@@ -145,6 +157,7 @@ class AgentTaskService:
         id_factory: Callable[[], str] | None = None,
         execute_inline: bool = False,
         maximum_concurrent_tasks: int = 2,
+        answer_pipeline: AnswerPipeline | None = None,
     ) -> None:
         if (
             config.upstream.controlled_retrieval_config_version
@@ -162,6 +175,21 @@ class AgentTaskService:
         self._clock = clock or (lambda: datetime.now(UTC))
         self._id_factory = id_factory or (lambda: uuid4().hex)
         self._execute_inline = execute_inline
+        if (
+            answer_pipeline is not None
+            and answer_pipeline.config.upstream.agent_config_version
+            != config.config_version
+        ):
+            raise ValueError("M15 Answer Config does not match M14 Agent version")
+        if (
+            answer_pipeline is not None
+            and answer_pipeline.config.upstream.agent_config_fingerprint
+            != config.fingerprint
+        ):
+            raise ValueError(
+                "M15 Answer Config does not match M14 Agent fingerprint"
+            )
+        self._answer_pipeline = answer_pipeline
         self._executor = ThreadPoolExecutor(
             max_workers=maximum_concurrent_tasks,
             thread_name_prefix="alphalens-agent",
@@ -304,6 +332,8 @@ class AgentTaskService:
 
         self._executor.shutdown(wait=False, cancel_futures=True)
         self._tool_registry.close()
+        if self._answer_pipeline is not None:
+            self._answer_pipeline.close()
 
     def _run_task(self, task_id: str) -> None:
         record = self._repository.get(task_id)
@@ -564,19 +594,193 @@ class AgentTaskService:
                     "benchmark": result.benchmark,
                     "window_sessions": result.window_sessions,
                     "excess_return": result.excess_return,
-                    "answer_generation_allowed": False,
+                    "answer_generation_allowed": (
+                        self._answer_pipeline is not None
+                    ),
                 },
+            )
+            if self._answer_pipeline is None:
+                record.status = "COMPLETED"
+                record.completed_at = self._utc_now()
+                self._append_event_locked(
+                    record,
+                    "task.completed",
+                    {
+                        "status": "COMPLETED",
+                        "outcome": result.outcome,
+                        "tool_call_count": len(record.tool_calls),
+                        "answer_generated": False,
+                    },
+                )
+                return
+            if record.cancellation_requested:
+                self._finish_cancelled_locked(record)
+                return
+            record.status = "GENERATING"
+            self._append_event_locked(
+                record,
+                "generation.started",
+                {
+                    "provider_id": (
+                        self._answer_pipeline.config.provider.provider_id
+                    ),
+                    "config_version": (
+                        self._answer_pipeline.config.config_version
+                    ),
+                    "config_fingerprint": (
+                        self._answer_pipeline.config.fingerprint
+                    ),
+                    "model_called": False,
+                    "runtime_network_access": False,
+                    "unvalidated_answer_delta_emitted": False,
+                },
+            )
+        event_as_of = plan.event_as_of
+        search = results.get("call_01_search_documents")
+        artifact = results.get("call_02_inspect_document_artifact")
+        market = results.get("call_03_query_market_data")
+        calculation = results.get("call_04_calculate_event_return")
+        if (
+            event_as_of is None
+            or not isinstance(search, SearchDocumentsToolOutput)
+            or not isinstance(artifact, InspectDocumentArtifactToolOutput)
+            or not isinstance(market, QueryMarketDataToolOutput)
+            or not isinstance(calculation, CalculateEventReturnToolOutput)
+        ):
+            with record.lock:
+                self._finish_failed_locked(
+                    record,
+                    code="answer_input_assembly_failed",
+                    message="已验证工具结果无法组装为 AnswerInputPack。",
+                )
+            return
+        try:
+            input_pack = build_agent_answer_input(
+                query=record.request.query,
+                as_of=event_as_of,
+                agent_config_fingerprint=self._config.fingerprint,
+                search=search,
+                artifact=artifact,
+                market=market,
+                calculation=calculation,
+            )
+            candidate = self._answer_pipeline.generate(input_pack)
+            with record.lock:
+                if record.cancellation_requested:
+                    self._finish_cancelled_locked(record)
+                    return
+                record.status = "VALIDATING"
+            answer_result = self._answer_pipeline.validate(
+                input_pack,
+                candidate,
+            )
+        except AnswerProviderExecutionError as error:
+            with record.lock:
+                self._finish_failed_locked(
+                    record,
+                    code=error.code,
+                    message=error.message,
+                )
+            return
+        except (AnswerContractError, ValueError) as error:
+            with record.lock:
+                self._finish_failed_locked(
+                    record,
+                    code="answer_contract_failed",
+                    message=str(error),
+                )
+            return
+        with record.lock:
+            if record.cancellation_requested:
+                self._finish_cancelled_locked(record)
+                return
+            record.answer_result = answer_result
+            report = answer_result.validation_report
+            self._append_event_locked(
+                record,
+                "validation.completed",
+                {
+                    "status": report.status,
+                    "report_fingerprint": report.fingerprint,
+                    "check_count": len(report.checks),
+                    "failed_codes": list(report.failed_codes),
+                    "candidate_fingerprint": (
+                        answer_result.candidate_fingerprint
+                    ),
+                },
+            )
+            if not answer_result.accepted or answer_result.answer is None:
+                record.result = result.model_copy(
+                    update={
+                        "outcome": "ANSWER_VALIDATION_FAILED",
+                        "summary": (
+                            "候选 ResearchAnswer 未通过服务端验证，"
+                            "因此未作为答案返回。"
+                        ),
+                        "answer_generation_allowed": True,
+                    }
+                )
+                record.status = "PARTIAL"
+                record.completed_at = self._utc_now()
+                self._append_event_locked(
+                    record,
+                    "task.completed",
+                    {
+                        "status": "PARTIAL",
+                        "outcome": "ANSWER_VALIDATION_FAILED",
+                        "answer_generated": False,
+                        "validation_report_fingerprint": report.fingerprint,
+                    },
+                )
+                return
+            for citation in answer_result.citations:
+                self._append_event_locked(
+                    record,
+                    "citation.resolved",
+                    {
+                        "citation_id": citation.citation_id,
+                        "claim_id": citation.claim_id,
+                        "evidence_id": citation.evidence_id,
+                        "locator_type": citation.locator_type,
+                    },
+                )
+            record.result = result.model_copy(
+                update={
+                    "outcome": "ANSWER_COMPLETED",
+                    "summary": (
+                        "结构化 ResearchAnswer 已通过 Citation、Numeric "
+                        "与 Temporal 验证。"
+                    ),
+                    "answer_generation_allowed": True,
+                }
             )
             record.status = "COMPLETED"
             record.completed_at = self._utc_now()
             self._append_event_locked(
                 record,
-                "task.completed",
+                "answer.completed",
                 {
                     "status": "COMPLETED",
-                    "outcome": result.outcome,
-                    "tool_call_count": len(record.tool_calls),
-                    "answer_generated": False,
+                    "outcome": "ANSWER_COMPLETED",
+                    "answer": ResearchAnswerDetail.from_core(
+                        answer_result.answer
+                    ).model_dump(mode="json", by_alias=True),
+                    "citations": [
+                        ResolvedAnswerCitationDetail.from_core(
+                            citation
+                        ).model_dump(mode="json", by_alias=True)
+                        for citation in answer_result.citations
+                    ],
+                    "validation": (
+                        AnswerValidationReportDetail.from_core(
+                            report
+                        ).model_dump(mode="json", by_alias=True)
+                    ),
+                    "answer_runtime": AnswerRuntimeDetail.from_core(
+                        answer_result
+                    ).model_dump(mode="json", by_alias=True),
+                    "answer_generated": True,
+                    "unvalidated_answer_delta_emitted": False,
                 },
             )
 
@@ -670,8 +874,8 @@ class AgentTaskService:
         return AgentTaskResultDetail(
             outcome="TOOLCHAIN_COMPLETED",
             summary=(
-                "四个受控工具已完成；当前返回结构化证据与计算结果，"
-                "未生成最终 ResearchAnswer。"
+                "四个受控工具已完成；结构化证据与计算结果已通过"
+                "工具契约校验。"
             ),
             company_code=search.company_code,
             document_id=search.current_document_id,
@@ -690,7 +894,7 @@ class AgentTaskService:
             benchmark_return=calculation.benchmark_return,
             excess_return=calculation.excess_return,
             assumptions=calculation.assumptions,
-            answer_generation_allowed=False,
+            answer_generation_allowed=(self._answer_pipeline is not None),
         )
 
     def _finish_stopped_plan_locked(
@@ -801,6 +1005,7 @@ class AgentTaskService:
         self,
         record: _AgentTaskRecord,
     ) -> AgentTaskSnapshot:
+        answer_result = record.answer_result
         return AgentTaskSnapshot(
             task_id=record.task_id,
             trace_id=record.trace_id,
@@ -829,6 +1034,33 @@ class AgentTaskService:
             latest_sequence=record.events[-1].sequence,
             cancellation_requested=record.cancellation_requested,
             result=record.result,
+            answer=(
+                ResearchAnswerDetail.from_core(answer_result.answer)
+                if answer_result is not None
+                and answer_result.accepted
+                and answer_result.answer is not None
+                else None
+            ),
+            citations=(
+                tuple(
+                    ResolvedAnswerCitationDetail.from_core(citation)
+                    for citation in answer_result.citations
+                )
+                if answer_result is not None and answer_result.accepted
+                else ()
+            ),
+            validation=(
+                AnswerValidationReportDetail.from_core(
+                    answer_result.validation_report
+                )
+                if answer_result is not None
+                else None
+            ),
+            answer_runtime=(
+                AnswerRuntimeDetail.from_core(answer_result)
+                if answer_result is not None
+                else None
+            ),
             error=record.error,
             capability_boundary=self._capabilities_locked(record),
             task_store="process_memory_replay_v1",
@@ -839,8 +1071,19 @@ class AgentTaskService:
                 "the runtime makes no provider request.",
                 "Task events survive refresh and SSE reconnect only while this "
                 "API process remains alive.",
-                "M14 does not generate a final ResearchAnswer or execute a "
-                "multimodal model.",
+                (
+                    "M15 uses a deterministic offline Answer Provider; no "
+                    "cloud or local generation model is called."
+                    if self._answer_pipeline is not None
+                    else "M14 does not generate a final ResearchAnswer or "
+                    "execute a multimodal model."
+                ),
+                (
+                    "Citation, Numeric, and Temporal validation do not prove "
+                    "general semantic entailment."
+                    if self._answer_pipeline is not None
+                    else "Answer validation is disabled in the M14-only path."
+                ),
                 "Observed local durations are not concurrency, p95/p99, or "
                 "SLA evidence.",
                 "Production approval and investment advice remain unavailable.",
@@ -856,6 +1099,15 @@ class AgentTaskService:
             for call in record.tool_calls
             if call.status == "COMPLETED"
         }
+        answer_result = record.answer_result
+        validators: set[str] = (
+            {
+                check.validator
+                for check in answer_result.validation_report.checks
+            }
+            if answer_result is not None
+            else set()
+        )
         return AgentCapabilityBoundaryDetail(
             single_agent_state_machine_executed=(
                 record.started_at is not None
@@ -875,7 +1127,16 @@ class AgentTaskService:
             ),
             runtime_network_executed=False,
             arbitrary_code_execution_enabled=False,
-            answer_generated=False,
+            answer_provider_executed=(answer_result is not None),
+            citation_validation_completed=("citation" in validators),
+            numeric_validation_completed=("numeric" in validators),
+            temporal_validation_completed=("temporal" in validators),
+            answer_generated=(
+                answer_result is not None
+                and answer_result.accepted
+                and answer_result.answer is not None
+            ),
+            unvalidated_answer_delta_emitted=False,
             durable_restart_recovery=False,
             production_approved=False,
         )

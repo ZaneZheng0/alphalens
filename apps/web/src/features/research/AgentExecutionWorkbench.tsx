@@ -12,6 +12,9 @@ import {
   type AgentTaskSnapshot,
   type AgentTaskStatus,
   type AgentToolCall,
+  type AnswerValidationReport,
+  type ResearchAnswer,
+  type ResolvedAnswerCitation,
   cancelAgentTask,
   createAgentTask,
   DEFAULT_AGENT_QUERY,
@@ -64,6 +67,10 @@ const EVENT_LABELS: Record<AgentTaskEvent['type'], string> = {
   'tool.failed': '工具失败',
   'retrieval.completed': '检索完成',
   'context.assembled': '结果上下文已组装',
+  'generation.started': '结构化答案生成开始',
+  'validation.completed': '答案验证完成',
+  'citation.resolved': '服务端引用已解析',
+  'answer.completed': '验证后答案已完成',
   'task.completed': '任务完成',
   'task.failed': '任务失败',
   'task.cancelled': '任务取消',
@@ -75,8 +82,19 @@ const STATE_RAIL = [
   'RETRIEVING',
   'TOOL_RUNNING',
   'ASSEMBLING_CONTEXT',
+  'GENERATING',
+  'VALIDATING',
   'COMPLETED',
 ] as const
+
+const ANSWER_SECTION_LABELS = {
+  event_summary: '事件摘要',
+  core_conclusion: '核心结论',
+  announcement_reason: '公告原因',
+  event_window_performance: '事件窗口表现',
+  current_effective_version: '当前有效版本',
+  risks_and_limitations: '风险与限制',
+} as const
 
 export function AgentExecutionWorkbench() {
   const [query, setQuery] = useState(DEFAULT_AGENT_QUERY)
@@ -154,6 +172,7 @@ export function AgentExecutionWorkbench() {
               })
               if (
                 event.type === 'route.selected' ||
+                event.type === 'answer.completed' ||
                 event.type === 'task.completed' ||
                 event.type === 'task.failed' ||
                 event.type === 'task.cancelled'
@@ -267,21 +286,21 @@ export function AgentExecutionWorkbench() {
     <section className="agent-workbench" aria-labelledby="agent-title">
       <header className="agent-workbench__masthead">
         <div className="agent-workbench__thesis">
-          <p>M14 / single Agent flight recorder</p>
+          <p>M15 / validated answer flight recorder</p>
           <h1 id="agent-title">
-            Agent 不该只交付一句话，
-            <span>它应该留下可重放的操作记录。</span>
+            答案不该抢在验证前出现，
+            <span>它应该带着证据和校验记录一起到达。</span>
           </h1>
           <p>
-            一个显式状态机只允许四个服务端 Typed Tools。检索、证据页、
-            行情快照和收益计算分别校验；SSE 只传输任务事件，
-            已完成工具不会因刷新或重连再次执行。
+            四个 Typed Tools 先形成 E/C Evidence；离线 Answer Provider
+            只输出 Claim 和 Evidence ID。页码、Quote、BBox 由服务端解析，
+            Citation、Numeric、Temporal 全部通过后才原子返回答案。
           </p>
           <div className="agent-boundary-stamp" aria-label="Agent 安全边界">
             <span>4 calls max</span>
             <span>read-only tools</span>
-            <span>no arbitrary code</span>
-            <span>no answer model</span>
+            <span>server-owned citations</span>
+            <span>no answer delta</span>
           </div>
         </div>
 
@@ -633,6 +652,10 @@ function AgentResultPanel({
   if (!result) {
     return null
   }
+  const answerReady =
+    snapshot.answer !== null &&
+    snapshot.validation?.status === 'PASS' &&
+    snapshot.answerRuntime !== null
   return (
     <section
       className="agent-result-panel"
@@ -640,10 +663,18 @@ function AgentResultPanel({
     >
       <header>
         <div>
-          <span>Validated tool result · not a generated answer</span>
+          <span>
+            {answerReady
+              ? 'Validated ResearchAnswer · atomic snapshot'
+              : 'Validated tool result · answer not accepted'}
+          </span>
           <strong>{result.outcome}</strong>
         </div>
-        <code>{snapshot.configFingerprint.slice(0, 12)}</code>
+        <code>
+          {(snapshot.answerRuntime?.configFingerprint ??
+            snapshot.configFingerprint
+          ).slice(0, 12)}
+        </code>
       </header>
       {result.excessReturn !== null ? (
         <div className="agent-return-ledger">
@@ -676,11 +707,203 @@ function AgentResultPanel({
               {result.evidenceId} · PDF {result.evidencePageNumber}
             </span>
           ) : null}
-          <span>answer generated: false</span>
+          <span>
+            answer generated: {snapshot.answer ? 'true' : 'false'}
+          </span>
+          <span>
+            answer delta:{' '}
+            {snapshot.answerRuntime?.unvalidatedAnswerDeltaEmitted
+              ? 'true'
+              : 'false'}
+          </span>
           <span>durable restart recovery: false</span>
         </div>
       </div>
+      {answerReady && snapshot.answer && snapshot.validation ? (
+        <ValidatedResearchAnswerPanel
+          answer={snapshot.answer}
+          citations={snapshot.citations}
+          runtime={snapshot.answerRuntime}
+          validation={snapshot.validation}
+        />
+      ) : snapshot.validation?.status === 'FAIL' ? (
+        <AnswerValidationFailure validation={snapshot.validation} />
+      ) : null}
     </section>
+  )
+}
+
+function ValidatedResearchAnswerPanel({
+  answer,
+  citations,
+  runtime,
+  validation,
+}: {
+  answer: ResearchAnswer
+  citations: ResolvedAnswerCitation[]
+  runtime: NonNullable<AgentTaskSnapshot['answerRuntime']>
+  validation: AnswerValidationReport
+}) {
+  const sections = [
+    ['event_summary', answer.eventSummary],
+    ['core_conclusion', answer.coreConclusion],
+    ['announcement_reason', answer.announcementReason],
+    ['event_window_performance', answer.eventWindowPerformance],
+    ['current_effective_version', answer.currentEffectiveVersion],
+    ['risks_and_limitations', answer.risksAndLimitations.join('\n')],
+  ] as const
+
+  return (
+    <div
+      className="validated-answer"
+      aria-label="Validated ResearchAnswer"
+    >
+      <div className="validated-answer__runtime">
+        <div>
+          <span>Answer Provider</span>
+          <strong>{runtime.providerId}</strong>
+        </div>
+        <div>
+          <span>Model called</span>
+          <strong>{runtime.modelCalled ? 'yes' : 'no'}</strong>
+        </div>
+        <div>
+          <span>Validation</span>
+          <strong>{validation.status}</strong>
+        </div>
+        <div>
+          <span>Result</span>
+          <strong>{runtime.resultFingerprint.slice(0, 12)}</strong>
+        </div>
+      </div>
+
+      <div className="validated-answer__sections">
+        {sections.map(([section, text]) => (
+          <article
+            className={
+              section === 'core_conclusion'
+                ? 'validated-answer__section is-featured'
+                : 'validated-answer__section'
+            }
+            key={section}
+          >
+            <span>{ANSWER_SECTION_LABELS[section]}</span>
+            <p>{text}</p>
+          </article>
+        ))}
+      </div>
+
+      <section className="validated-answer__claims" aria-label="Answer Claims">
+        <header>
+          <div>
+            <span>Claim-Level Citation</span>
+            <strong>{answer.claims.length} supported claims</strong>
+          </div>
+          <code>{citations.length} server-resolved citations</code>
+        </header>
+        <div>
+          {answer.claims.map((claim) => (
+            <article className="validated-claim" key={claim.claimId}>
+              <header>
+                <div>
+                  <span>{ANSWER_SECTION_LABELS[claim.section]}</span>
+                  <strong>{claim.claimId}</strong>
+                </div>
+                <em>{claim.supportStatus}</em>
+              </header>
+              <p>{claim.text}</p>
+              <div className="validated-claim__citations">
+                {citations
+                  .filter((citation) =>
+                    claim.citationIds.includes(citation.citationId),
+                  )
+                  .map((citation) => (
+                    <CitationDisclosure
+                      citation={citation}
+                      key={citation.citationId}
+                    />
+                  ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <ValidationLedger validation={validation} />
+    </div>
+  )
+}
+
+function CitationDisclosure({
+  citation,
+}: {
+  citation: ResolvedAnswerCitation
+}) {
+  const locator =
+    citation.locatorType === 'pdf_source'
+      ? `${citation.evidenceId} · PDF ${citation.pageNumber}`
+      : `${citation.evidenceId} · calculation`
+  return (
+    <details className="citation-disclosure">
+      <summary>{locator}</summary>
+      <blockquote>{citation.quote}</blockquote>
+      <code>
+        {citation.locatorType === 'pdf_source'
+          ? `${citation.blockId} · ${citation.bbox.length} bbox`
+          : citation.calculationMethod}
+      </code>
+    </details>
+  )
+}
+
+function ValidationLedger({
+  validation,
+}: {
+  validation: AnswerValidationReport
+}) {
+  const passed = validation.checks.filter(
+    (check) => check.status === 'PASS',
+  ).length
+  return (
+    <details className="answer-validation-ledger" open>
+      <summary>
+        <span>Validation ledger</span>
+        <strong>
+          {passed}/{validation.checks.length} passed
+        </strong>
+        <code>{validation.fingerprint.slice(0, 12)}</code>
+      </summary>
+      <ol>
+        {validation.checks.map((check, index) => (
+          <li data-status={check.status} key={`${check.code}-${index}`}>
+            <i>{String(index + 1).padStart(2, '0')}</i>
+            <div>
+              <strong>{check.code}</strong>
+              <span>{check.message}</span>
+            </div>
+            <em>{check.validator}</em>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
+
+function AnswerValidationFailure({
+  validation,
+}: {
+  validation: AnswerValidationReport
+}) {
+  return (
+    <div className="answer-validation-failure" role="alert">
+      <span>FAIL CLOSED</span>
+      <strong>候选答案未进入 ResearchAnswer</strong>
+      <p>
+        {validation.failedCodes.length > 0
+          ? validation.failedCodes.join(' · ')
+          : '服务端验证未通过。'}
+      </p>
+    </div>
   )
 }
 

@@ -40,6 +40,7 @@ services:
       ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
       ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
       ALPHALENS_SINGLE_AGENT_CONFIG_PATH: "/app/configs/agent/single-agent-tools-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v1.json"
       ALPHALENS_MARKET_DATA_SNAPSHOT_PATH: "/app/data/market/filing-event-market-snapshot-v1.json"
       ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
       ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"

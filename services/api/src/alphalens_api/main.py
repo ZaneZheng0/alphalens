@@ -5,6 +5,11 @@ from alphalens_core.agent import (
     load_market_data_snapshot,
     load_single_agent_config,
 )
+from alphalens_core.answer import (
+    AnswerPipeline,
+    DeterministicOfflineAnswerProvider,
+    load_structured_answer_config,
+)
 from alphalens_core.chunks import (
     ChunkSetStore,
     LocalChunkSetStore,
@@ -349,6 +354,9 @@ def build_agent_task_service(
         settings.temporal_as_of_config_path
     )
     snapshot = load_market_data_snapshot(settings.market_data_snapshot_path)
+    answer_config = load_structured_answer_config(
+        settings.structured_answer_config_path
+    )
     if (
         config.upstream.temporal_as_of_config_version
         != temporal_config.config_version
@@ -361,9 +369,17 @@ def build_agent_task_service(
         != retrieval_config.upstream.corpus_fingerprint
         or config.market_data.dataset_id != snapshot.dataset_id
         or config.market_data.dataset_version != snapshot.dataset_version
+        or answer_config.upstream.agent_config_version
+        != config.config_version
+        or answer_config.upstream.agent_config_fingerprint
+        != config.fingerprint
+        or answer_config.upstream.market_data_dataset_version
+        != snapshot.dataset_version
+        or answer_config.upstream.market_data_fingerprint
+        != snapshot.fingerprint
     ):
         raise ValueError(
-            "M14 Agent Config, M12/M13 identities, or market snapshot drifted"
+            "M14/M15 Config, M12/M13 identities, or market snapshot drifted"
         )
     registry = TypedToolRegistry(
         config=config,
@@ -386,6 +402,10 @@ def build_agent_task_service(
         config=config,
         retrieval_config=retrieval_config,
         tool_registry=registry,
+        answer_pipeline=AnswerPipeline(
+            config=answer_config,
+            provider=DeterministicOfflineAnswerProvider(),
+        ),
     )
 
 

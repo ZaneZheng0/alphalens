@@ -388,7 +388,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
+            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "GENERATING" | "VALIDATING" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
             /** Cancellationrequested */
             cancellationRequested: boolean;
             /** Snapshoturl */
@@ -418,11 +418,21 @@ export interface components {
              * @constant
              */
             arbitraryCodeExecutionEnabled: false;
+            /** Answerproviderexecuted */
+            answerProviderExecuted: boolean;
+            /** Citationvalidationcompleted */
+            citationValidationCompleted: boolean;
+            /** Numericvalidationcompleted */
+            numericValidationCompleted: boolean;
+            /** Temporalvalidationcompleted */
+            temporalValidationCompleted: boolean;
+            /** Answergenerated */
+            answerGenerated: boolean;
             /**
-             * Answergenerated
+             * Unvalidatedanswerdeltaemitted
              * @constant
              */
-            answerGenerated: false;
+            unvalidatedAnswerDeltaEmitted: false;
             /**
              * Durablerestartrecovery
              * @constant
@@ -526,7 +536,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "task.created" | "task.started" | "route.selected" | "retrieval.started" | "tool.started" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "task.completed" | "task.failed" | "task.cancelled";
+            type: "task.created" | "task.started" | "route.selected" | "retrieval.started" | "tool.started" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "generation.started" | "validation.completed" | "citation.resolved" | "answer.completed" | "task.completed" | "task.failed" | "task.cancelled";
             /**
              * Timestamp
              * Format: date-time
@@ -548,7 +558,7 @@ export interface components {
              * Outcome
              * @enum {string}
              */
-            outcome: "TOOLCHAIN_COMPLETED" | "CLARIFICATION_REQUIRED" | "REFUSED" | "DIRECT_RETRIEVAL_REQUIRED" | "ROUTE_DEFERRED" | "FAILED" | "CANCELLED";
+            outcome: "TOOLCHAIN_COMPLETED" | "ANSWER_COMPLETED" | "ANSWER_VALIDATION_FAILED" | "CLARIFICATION_REQUIRED" | "REFUSED" | "DIRECT_RETRIEVAL_REQUIRED" | "ROUTE_DEFERRED" | "FAILED" | "CANCELLED";
             /** Summary */
             summary: string;
             /** Companycode */
@@ -587,9 +597,8 @@ export interface components {
             /**
              * Answergenerationallowed
              * @default false
-             * @constant
              */
-            answerGenerationAllowed: false;
+            answerGenerationAllowed: boolean;
         };
         /**
          * AgentTaskSnapshot
@@ -623,7 +632,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
+            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "GENERATING" | "VALIDATING" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
             /**
              * Createdat
              * Format: date-time
@@ -643,6 +652,11 @@ export interface components {
             /** Cancellationrequested */
             cancellationRequested: boolean;
             result: components["schemas"]["AgentTaskResultDetail"] | null;
+            answer: components["schemas"]["ResearchAnswerDetail"] | null;
+            /** Citations */
+            citations: components["schemas"]["ResolvedAnswerCitationDetail"][];
+            validation: components["schemas"]["AnswerValidationReportDetail"] | null;
+            answerRuntime: components["schemas"]["AnswerRuntimeDetail"] | null;
             error: components["schemas"]["AgentTaskErrorDetail"] | null;
             capabilityBoundary: components["schemas"]["AgentCapabilityBoundaryDetail"];
             /**
@@ -692,6 +706,104 @@ export interface components {
             errorCode: string | null;
             /** Errormessage */
             errorMessage: string | null;
+        };
+        /** AnswerRectDetail */
+        AnswerRectDetail: {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
+        /** AnswerRuntimeDetail */
+        AnswerRuntimeDetail: {
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "structured-answer-validation-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+            /**
+             * Providerid
+             * @constant
+             */
+            providerId: "deterministic-offline-template-v1";
+            /**
+             * Modelcalled
+             * @constant
+             */
+            modelCalled: false;
+            /**
+             * Runtimenetworkaccess
+             * @constant
+             */
+            runtimeNetworkAccess: false;
+            /**
+             * Unvalidatedanswerdeltaemitted
+             * @constant
+             */
+            unvalidatedAnswerDeltaEmitted: false;
+            /** Inputfingerprint */
+            inputFingerprint: string;
+            /** Candidatefingerprint */
+            candidateFingerprint: string;
+            /** Resultfingerprint */
+            resultFingerprint: string;
+        };
+        /** AnswerValidationCheckDetail */
+        AnswerValidationCheckDetail: {
+            /**
+             * Validator
+             * @enum {string}
+             */
+            validator: "schema" | "citation" | "numeric" | "temporal" | "resolver";
+            /** Code */
+            code: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PASS" | "FAIL";
+            /** Message */
+            message: string;
+            /** Claimid */
+            claimId: string | null;
+            /** Evidenceid */
+            evidenceId: string | null;
+        };
+        /** AnswerValidationReportDetail */
+        AnswerValidationReportDetail: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PASS" | "FAIL";
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "structured-answer-validation-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Inputfingerprint */
+            inputFingerprint: string;
+            /** Candidatefingerprint */
+            candidateFingerprint: string;
+            /** Checks */
+            checks: components["schemas"]["AnswerValidationCheckDetail"][];
+            /** Failedcodes */
+            failedCodes: string[];
+            /** Fingerprint */
+            fingerprint: string;
         };
         /**
          * ApiErrorDetail
@@ -3064,6 +3176,37 @@ export interface components {
             /** Limitations */
             limitations: string[];
         };
+        /** ResearchAnswerDetail */
+        ResearchAnswerDetail: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /**
+             * Status
+             * @constant
+             */
+            status: "ANSWERABLE";
+            /** Eventsummary */
+            eventSummary: string;
+            /** Coreconclusion */
+            coreConclusion: string;
+            /** Announcementreason */
+            announcementReason: string;
+            /** Eventwindowperformance */
+            eventWindowPerformance: string;
+            /** Currenteffectiveversion */
+            currentEffectiveVersion: string;
+            /** Risksandlimitations */
+            risksAndLimitations: string[];
+            /** Claims */
+            claims: components["schemas"]["ValidatedAnswerClaimDetail"][];
+            /** Assumptions */
+            assumptions: string[];
+            /** Conflicts */
+            conflicts: string[];
+        };
         /**
          * ResearchExecution
          * @description Machine-readable disclosure of which M1 capabilities actually ran.
@@ -3169,6 +3312,41 @@ export interface components {
             execution: components["schemas"]["ResearchExecution"];
             /** Trace */
             trace: components["schemas"]["TraceStep"][];
+        };
+        /** ResolvedAnswerCitationDetail */
+        ResolvedAnswerCitationDetail: {
+            /** Citationid */
+            citationId: string;
+            /** Claimid */
+            claimId: string;
+            /** Evidenceid */
+            evidenceId: string;
+            /**
+             * Evidencetype
+             * @enum {string}
+             */
+            evidenceType: "document_text" | "calculation";
+            /**
+             * Locatortype
+             * @enum {string}
+             */
+            locatorType: "pdf_source" | "calculation_record";
+            /** Documentid */
+            documentId: string | null;
+            /** Blockid */
+            blockId: string | null;
+            /** Pageindex */
+            pageIndex: number | null;
+            /** Pagenumber */
+            pageNumber: number | null;
+            /** Bbox */
+            bbox: components["schemas"]["AnswerRectDetail"][];
+            /** Quote */
+            quote: string;
+            /** Contenturl */
+            contentUrl: string | null;
+            /** Calculationmethod */
+            calculationMethod: string | null;
         };
         /** RetrievalDebugCapabilityBoundaryDetail */
         RetrievalDebugCapabilityBoundaryDetail: {
@@ -4065,6 +4243,27 @@ export interface components {
              * @constant
              */
             status: "COMPLETED";
+        };
+        /** ValidatedAnswerClaimDetail */
+        ValidatedAnswerClaimDetail: {
+            /** Claimid */
+            claimId: string;
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "event_summary" | "core_conclusion" | "announcement_reason" | "event_window_performance" | "current_effective_version" | "risks_and_limitations";
+            /** Text */
+            text: string;
+            /** Evidenceids */
+            evidenceIds: string[];
+            /** Citationids */
+            citationIds: string[];
+            /**
+             * Supportstatus
+             * @constant
+             */
+            supportStatus: "SUPPORTED";
         };
         /** ValidationError */
         ValidationError: {

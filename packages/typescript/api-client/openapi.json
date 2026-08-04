@@ -1129,6 +1129,8 @@
               "RETRIEVING",
               "TOOL_RUNNING",
               "ASSEMBLING_CONTEXT",
+              "GENERATING",
+              "VALIDATING",
               "COMPLETED",
               "PARTIAL",
               "FAILED",
@@ -1190,10 +1192,30 @@
             "const": false,
             "title": "Arbitrarycodeexecutionenabled"
           },
+          "answerProviderExecuted": {
+            "type": "boolean",
+            "title": "Answerproviderexecuted"
+          },
+          "citationValidationCompleted": {
+            "type": "boolean",
+            "title": "Citationvalidationcompleted"
+          },
+          "numericValidationCompleted": {
+            "type": "boolean",
+            "title": "Numericvalidationcompleted"
+          },
+          "temporalValidationCompleted": {
+            "type": "boolean",
+            "title": "Temporalvalidationcompleted"
+          },
           "answerGenerated": {
             "type": "boolean",
-            "const": false,
             "title": "Answergenerated"
+          },
+          "unvalidatedAnswerDeltaEmitted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Unvalidatedanswerdeltaemitted"
           },
           "durableRestartRecovery": {
             "type": "boolean",
@@ -1216,7 +1238,12 @@
           "deterministicCalculationExecuted",
           "runtimeNetworkExecuted",
           "arbitraryCodeExecutionEnabled",
+          "answerProviderExecuted",
+          "citationValidationCompleted",
+          "numericValidationCompleted",
+          "temporalValidationCompleted",
           "answerGenerated",
+          "unvalidatedAnswerDeltaEmitted",
           "durableRestartRecovery",
           "productionApproved"
         ],
@@ -1479,6 +1506,10 @@
               "tool.failed",
               "retrieval.completed",
               "context.assembled",
+              "generation.started",
+              "validation.completed",
+              "citation.resolved",
+              "answer.completed",
               "task.completed",
               "task.failed",
               "task.cancelled"
@@ -1522,6 +1553,8 @@
             "type": "string",
             "enum": [
               "TOOLCHAIN_COMPLETED",
+              "ANSWER_COMPLETED",
+              "ANSWER_VALIDATION_FAILED",
               "CLARIFICATION_REQUIRED",
               "REFUSED",
               "DIRECT_RETRIEVAL_REQUIRED",
@@ -1715,7 +1748,6 @@
           },
           "answerGenerationAllowed": {
             "type": "boolean",
-            "const": false,
             "title": "Answergenerationallowed",
             "default": false
           }
@@ -1769,6 +1801,8 @@
               "RETRIEVING",
               "TOOL_RUNNING",
               "ASSEMBLING_CONTEXT",
+              "GENERATING",
+              "VALIDATING",
               "COMPLETED",
               "PARTIAL",
               "FAILED",
@@ -1848,6 +1882,43 @@
               }
             ]
           },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchAnswerDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedAnswerCitationDetail"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerValidationReportDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answerRuntime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerRuntimeDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "error": {
             "anyOf": [
               {
@@ -1894,6 +1965,10 @@
           "latestSequence",
           "cancellationRequested",
           "result",
+          "answer",
+          "citations",
+          "validation",
+          "answerRuntime",
           "error",
           "capabilityBoundary",
           "taskStore",
@@ -2036,6 +2111,228 @@
           "errorMessage"
         ],
         "title": "AgentToolCallDetail"
+      },
+      "AnswerRectDetail": {
+        "properties": {
+          "x0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X0"
+          },
+          "y0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "AnswerRectDetail"
+      },
+      "AnswerRuntimeDetail": {
+        "properties": {
+          "configVersion": {
+            "type": "string",
+            "const": "structured-answer-validation-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "providerId": {
+            "type": "string",
+            "const": "deterministic-offline-template-v1",
+            "title": "Providerid"
+          },
+          "modelCalled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Modelcalled"
+          },
+          "runtimeNetworkAccess": {
+            "type": "boolean",
+            "const": false,
+            "title": "Runtimenetworkaccess"
+          },
+          "unvalidatedAnswerDeltaEmitted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Unvalidatedanswerdeltaemitted"
+          },
+          "inputFingerprint": {
+            "type": "string",
+            "title": "Inputfingerprint"
+          },
+          "candidateFingerprint": {
+            "type": "string",
+            "title": "Candidatefingerprint"
+          },
+          "resultFingerprint": {
+            "type": "string",
+            "title": "Resultfingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configVersion",
+          "configFingerprint",
+          "providerId",
+          "modelCalled",
+          "runtimeNetworkAccess",
+          "unvalidatedAnswerDeltaEmitted",
+          "inputFingerprint",
+          "candidateFingerprint",
+          "resultFingerprint"
+        ],
+        "title": "AnswerRuntimeDetail"
+      },
+      "AnswerValidationCheckDetail": {
+        "properties": {
+          "validator": {
+            "type": "string",
+            "enum": [
+              "schema",
+              "citation",
+              "numeric",
+              "temporal",
+              "resolver"
+            ],
+            "title": "Validator"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "claimId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimid"
+          },
+          "evidenceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidenceid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "validator",
+          "code",
+          "status",
+          "message",
+          "claimId",
+          "evidenceId"
+        ],
+        "title": "AnswerValidationCheckDetail"
+      },
+      "AnswerValidationReportDetail": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL"
+            ],
+            "title": "Status"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "structured-answer-validation-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "inputFingerprint": {
+            "type": "string",
+            "title": "Inputfingerprint"
+          },
+          "candidateFingerprint": {
+            "type": "string",
+            "title": "Candidatefingerprint"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerValidationCheckDetail"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "failedCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failedcodes"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "status",
+          "configVersion",
+          "configFingerprint",
+          "inputFingerprint",
+          "candidateFingerprint",
+          "checks",
+          "failedCodes",
+          "fingerprint"
+        ],
+        "title": "AnswerValidationReportDetail"
       },
       "ApiErrorDetail": {
         "properties": {
@@ -7449,6 +7746,83 @@
         "title": "ResearchAnswer",
         "description": "Validated answer object rendered by the workbench."
       },
+      "ResearchAnswerDetail": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "status": {
+            "type": "string",
+            "const": "ANSWERABLE",
+            "title": "Status"
+          },
+          "eventSummary": {
+            "type": "string",
+            "title": "Eventsummary"
+          },
+          "coreConclusion": {
+            "type": "string",
+            "title": "Coreconclusion"
+          },
+          "announcementReason": {
+            "type": "string",
+            "title": "Announcementreason"
+          },
+          "eventWindowPerformance": {
+            "type": "string",
+            "title": "Eventwindowperformance"
+          },
+          "currentEffectiveVersion": {
+            "type": "string",
+            "title": "Currenteffectiveversion"
+          },
+          "risksAndLimitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risksandlimitations"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ValidatedAnswerClaimDetail"
+            },
+            "type": "array",
+            "title": "Claims"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "status",
+          "eventSummary",
+          "coreConclusion",
+          "announcementReason",
+          "eventWindowPerformance",
+          "currentEffectiveVersion",
+          "risksAndLimitations",
+          "claims",
+          "assumptions",
+          "conflicts"
+        ],
+        "title": "ResearchAnswerDetail"
+      },
       "ResearchExecution": {
         "properties": {
           "mode": {
@@ -7659,6 +8033,132 @@
         ],
         "title": "ResearchTaskSnapshot",
         "description": "Completed task snapshot returned by the fixture service."
+      },
+      "ResolvedAnswerCitationDetail": {
+        "properties": {
+          "citationId": {
+            "type": "string",
+            "title": "Citationid"
+          },
+          "claimId": {
+            "type": "string",
+            "title": "Claimid"
+          },
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "evidenceType": {
+            "type": "string",
+            "enum": [
+              "document_text",
+              "calculation"
+            ],
+            "title": "Evidencetype"
+          },
+          "locatorType": {
+            "type": "string",
+            "enum": [
+              "pdf_source",
+              "calculation_record"
+            ],
+            "title": "Locatortype"
+          },
+          "documentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentid"
+          },
+          "blockId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockid"
+          },
+          "pageIndex": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagenumber"
+          },
+          "bbox": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerRectDetail"
+            },
+            "type": "array",
+            "title": "Bbox"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "contentUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contenturl"
+          },
+          "calculationMethod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculationmethod"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citationId",
+          "claimId",
+          "evidenceId",
+          "evidenceType",
+          "locatorType",
+          "documentId",
+          "blockId",
+          "pageIndex",
+          "pageNumber",
+          "bbox",
+          "quote",
+          "contentUrl",
+          "calculationMethod"
+        ],
+        "title": "ResolvedAnswerCitationDetail"
       },
       "RetrievalDebugCapabilityBoundaryDetail": {
         "properties": {
@@ -9546,6 +10046,59 @@
         ],
         "title": "TraceStep",
         "description": "Deterministic trace entry shown in the M1 workbench."
+      },
+      "ValidatedAnswerClaimDetail": {
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "title": "Claimid"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "event_summary",
+              "core_conclusion",
+              "announcement_reason",
+              "event_window_performance",
+              "current_effective_version",
+              "risks_and_limitations"
+            ],
+            "title": "Section"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceids"
+          },
+          "citationIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citationids"
+          },
+          "supportStatus": {
+            "type": "string",
+            "const": "SUPPORTED",
+            "title": "Supportstatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claimId",
+          "section",
+          "text",
+          "evidenceIds",
+          "citationIds",
+          "supportStatus"
+        ],
+        "title": "ValidatedAnswerClaimDetail"
       },
       "ValidationError": {
         "properties": {

@@ -31,6 +31,13 @@ from alphalens_core.agent import (
     load_market_data_snapshot,
     load_single_agent_config,
 )
+from alphalens_core.answer import (
+    AnswerInputPack,
+    AnswerPipeline,
+    DeterministicOfflineAnswerProvider,
+    ResearchAnswerCandidate,
+    load_structured_answer_config,
+)
 from alphalens_core.retrieval import load_controlled_retrieval_config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -187,10 +194,19 @@ def test_agent_task_executes_four_tools_and_exposes_snapshot() -> None:
         "deterministicCalculationExecuted": True,
         "runtimeNetworkExecuted": False,
         "arbitraryCodeExecutionEnabled": False,
+        "answerProviderExecuted": False,
+        "citationValidationCompleted": False,
+        "numericValidationCompleted": False,
+        "temporalValidationCompleted": False,
         "answerGenerated": False,
+        "unvalidatedAnswerDeltaEmitted": False,
         "durableRestartRecovery": False,
         "productionApproved": False,
     }
+    assert snapshot["answer"] is None
+    assert snapshot["citations"] == []
+    assert snapshot["validation"] is None
+    assert snapshot["answerRuntime"] is None
     sequences = [event["sequence"] for event in snapshot["events"]]
     assert sequences == list(range(1, len(sequences) + 1))
     assert fixture.search.calls == 1
@@ -379,6 +395,100 @@ def test_agent_company_filter_is_single_and_allowlisted() -> None:
     fixture.service.close()
 
 
+def test_m15_answer_is_validated_and_emitted_atomically() -> None:
+    fixture = _fixture(execute_inline=True, answer_enabled=True)
+    task_id = _create_nvda_task(fixture.client)
+    snapshot = fixture.client.get(
+        f"/api/v1/research/tasks/{task_id}"
+    ).json()
+
+    assert snapshot["status"] == "COMPLETED"
+    assert snapshot["result"]["outcome"] == "ANSWER_COMPLETED"
+    assert snapshot["result"]["answerGenerationAllowed"] is True
+    assert snapshot["answer"]["status"] == "ANSWERABLE"
+    assert snapshot["answer"]["coreConclusion"].endswith("-5.93%。")
+    assert len(snapshot["answer"]["claims"]) == 6
+    assert len(snapshot["citations"]) == 6
+    assert snapshot["validation"]["status"] == "PASS"
+    assert snapshot["answerRuntime"]["modelCalled"] is False
+    assert (
+        snapshot["answerRuntime"]["unvalidatedAnswerDeltaEmitted"]
+        is False
+    )
+    event_types = [event["type"] for event in snapshot["events"]]
+    assert "generation.started" in event_types
+    assert "validation.completed" in event_types
+    assert event_types.count("citation.resolved") == 6
+    assert event_types[-1] == "answer.completed"
+    assert "answer.delta" not in event_types
+    assert fixture.answer_provider is not None
+    assert fixture.answer_provider.calls == 1
+
+    fixture.client.get(f"/api/v1/research/tasks/{task_id}")
+    fixture.client.get(
+        f"/api/v1/research/tasks/{task_id}/events",
+        params={"after_sequence": 0},
+    )
+    assert fixture.search.calls == 1
+    assert fixture.answer_provider.calls == 1
+    fixture.service.close()
+
+
+def test_m15_validation_failure_exposes_no_answer_or_citation() -> None:
+    fixture = _fixture(
+        execute_inline=True,
+        answer_enabled=True,
+        tamper_answer=True,
+    )
+    task_id = _create_nvda_task(fixture.client)
+    snapshot = fixture.client.get(
+        f"/api/v1/research/tasks/{task_id}"
+    ).json()
+
+    assert snapshot["status"] == "PARTIAL"
+    assert snapshot["result"]["outcome"] == "ANSWER_VALIDATION_FAILED"
+    assert snapshot["answer"] is None
+    assert snapshot["citations"] == []
+    assert snapshot["validation"]["status"] == "FAIL"
+    assert "claim_percentages_supported" in (
+        snapshot["validation"]["failedCodes"]
+    )
+    event_types = [event["type"] for event in snapshot["events"]]
+    assert event_types[-2:] == ["validation.completed", "task.completed"]
+    assert "citation.resolved" not in event_types
+    assert "answer.completed" not in event_types
+    fixture.service.close()
+
+
+class _CountingAnswerProvider:
+    def __init__(self, *, tamper: bool = False) -> None:
+        self.calls = 0
+        self._tamper = tamper
+        self._delegate = DeterministicOfflineAnswerProvider()
+
+    @property
+    def provider_id(self) -> str:
+        return self._delegate.provider_id
+
+    def generate(self, value: AnswerInputPack) -> ResearchAnswerCandidate:
+        self.calls += 1
+        candidate = self._delegate.generate(value)
+        if not self._tamper:
+            return candidate
+        wrong_text = (
+            "NVDA 在公告后 2 个交易日窗口内相对 SPY 的超额收益为 -1.00%。"
+        )
+        claims = tuple(
+            claim.model_copy(update={"text": wrong_text})
+            if claim.section == "core_conclusion"
+            else claim
+            for claim in candidate.claims
+        )
+        return candidate.model_copy(
+            update={"core_conclusion": wrong_text, "claims": claims}
+        )
+
+
 class _Fixture:
     def __init__(
         self,
@@ -386,10 +496,12 @@ class _Fixture:
         client: TestClient,
         service: AgentTaskService,
         search: _FakeSearchAdapter,
+        answer_provider: _CountingAnswerProvider | None,
     ) -> None:
         self.client = client
         self.service = service
         self.search = search
+        self.answer_provider = answer_provider
 
 
 def _fixture(
@@ -399,6 +511,8 @@ def _fixture(
     release: Event | None = None,
     fail: bool = False,
     search_timeout_seconds: int | None = None,
+    answer_enabled: bool = False,
+    tamper_answer: bool = False,
 ) -> _Fixture:
     root = _root()
     config = load_single_agent_config(
@@ -435,6 +549,24 @@ def _fixture(
             CalculateEventReturnToolAdapter(),
         ),
     )
+    answer_provider = (
+        _CountingAnswerProvider(tamper=tamper_answer)
+        if answer_enabled
+        else None
+    )
+    answer_pipeline = (
+        AnswerPipeline(
+            config=load_structured_answer_config(
+                root
+                / "configs"
+                / "answer"
+                / "structured-answer-validation-v1.json"
+            ),
+            provider=answer_provider,
+        )
+        if answer_provider is not None
+        else None
+    )
     service = AgentTaskService(
         config=config,
         retrieval_config=load_controlled_retrieval_config(
@@ -447,6 +579,7 @@ def _fixture(
         clock=lambda: datetime(2026, 8, 3, 12, 0, tzinfo=UTC),
         id_factory=_id_factory(),
         execute_inline=execute_inline,
+        answer_pipeline=answer_pipeline,
     )
     settings = Settings(
         manifest_directory=root / "data" / "manifests",
@@ -465,6 +598,7 @@ def _fixture(
         client=TestClient(app),
         service=service,
         search=search,
+        answer_provider=answer_provider,
     )
 
 

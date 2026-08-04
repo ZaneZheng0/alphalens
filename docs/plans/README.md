@@ -35,3 +35,7 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M14-single-agent-typed-tools-sse.md`: run one bounded explicit Agent state
   machine with four typed tools, deterministic event returns, cancellation,
   replayable SSE, and frontend flight-recorder state.
+- `M15-answer-generation-validation.md`: convert validated document and
+  calculation Evidence into a structured ResearchAnswer through a
+  provider-neutral Adapter, fail-closed Citation/Numeric/Temporal Validators,
+  server-owned source resolution, and one atomic answer event.

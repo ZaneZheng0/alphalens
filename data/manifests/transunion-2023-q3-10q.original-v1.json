@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "transunion-2023-q3-10q.original-v1",
+  "verified_at": "2026-08-05",
+  "document": {
+    "document_id": "document_transunion_2023_q3_10q_original",
+    "company_code": "TRU",
+    "company_name": "TransUnion",
+    "title": "TransUnion Q3 2023 Form 10-Q (Original)",
+    "document_type": "10-Q",
+    "event_type": "financial_statement_correction",
+    "published_date": "2023-10-24",
+    "report_period": "2023-Q3",
+    "source": {
+      "name": "TransUnion Investor Relations",
+      "url": "https://investors.transunion.com/~/media/Files/T/Transunion-IR-V2/reports-and-presentations/q3-2023-form-10-q.pdf",
+      "allowed_host": "investors.transunion.com",
+      "media_type": "application/pdf",
+      "expected_sha256": "bb3e2924d9fce1cd1d1bc0d0aedddadea455c8aa953aacc76a8a844e050ed596",
+      "expected_size_bytes": 677703,
+      "file_name": "transunion-q3-2023-form-10-q-original.pdf"
+    }
+  },
+  "citation_locator": {
+    "citation_id": "citation_transunion_2023_q3_original_income",
+    "section": "Consolidated Statements of Income",
+    "pdf_page_number": 5,
+    "printed_page_label": "5"
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

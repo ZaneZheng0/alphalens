@@ -436,6 +436,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/temporal/corrections/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Query Correction */
+        post: operations["query_correction_api_v1_temporal_corrections_query_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluations/corrections/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Correction Foundation */
+        get: operations["get_correction_foundation_api_v1_evaluations_corrections_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1592,6 +1626,570 @@ export interface components {
              * @enum {string}
              */
             status: "COMPLETED" | "SKIPPED" | "STOPPED";
+        };
+        /**
+         * CorrectionAcceptedFieldDetail
+         * @description One manually audited field accepted by the deterministic router.
+         */
+        CorrectionAcceptedFieldDetail: {
+            /** Fieldpath */
+            fieldPath: string;
+            /** Fieldlabel */
+            fieldLabel: string;
+            /** Aliases */
+            aliases: string[];
+            /**
+             * Correctionkind
+             * @enum {string}
+             */
+            correctionKind: "CORRECTED" | "UNCHANGED";
+        };
+        /**
+         * CorrectionCapabilityBoundaryDetail
+         * @description Explicitly state the M19 capability and non-claims.
+         */
+        CorrectionCapabilityBoundaryDetail: {
+            /**
+             * Correctionawaretemporalrag
+             * @constant
+             */
+            correctionAwareTemporalRag: true;
+            /**
+             * Deterministicfieldrouter
+             * @constant
+             */
+            deterministicFieldRouter: true;
+            /**
+             * Serverownedevidencelocators
+             * @constant
+             */
+            serverOwnedEvidenceLocators: true;
+            /**
+             * Futuredocumentsexcludedfromevidence
+             * @constant
+             */
+            futureDocumentsExcludedFromEvidence: true;
+            /**
+             * Fieldlevelnotdocumentlevel
+             * @constant
+             */
+            fieldLevelNotDocumentLevel: true;
+            /**
+             * Nosilentmerge
+             * @constant
+             */
+            noSilentMerge: true;
+            /**
+             * Answermodelenabled
+             * @constant
+             */
+            answerModelEnabled: false;
+            /**
+             * Arbitrarytableextraction
+             * @constant
+             */
+            arbitraryTableExtraction: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+        };
+        /**
+         * CorrectionConflictDetail
+         * @description One incompatible candidate retained instead of silently merging.
+         */
+        CorrectionConflictDetail: {
+            /** Correctionid */
+            correctionId: string;
+            /** Value */
+            value: string;
+            /** Documentid */
+            documentId: string;
+            /** Evidenceid */
+            evidenceId: string;
+            /**
+             * Effectiveat
+             * Format: date-time
+             */
+            effectiveAt: string;
+        };
+        /**
+         * CorrectionDocumentTimelineDetail
+         * @description One immutable document and its version state at the requested cutoff.
+         */
+        CorrectionDocumentTimelineDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "ORIGINAL" | "CORRECTION" | "SUPPLEMENT";
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "AVAILABLE" | "NOT_YET_AVAILABLE";
+            /**
+             * Versionstatus
+             * @enum {string}
+             */
+            versionStatus: "APPLICABLE" | "PARTIALLY_CORRECTED" | "SUPERSEDED" | "CORRECTION" | "CONFLICTED" | "UNKNOWN";
+            /** Containsfieldcorrection */
+            containsFieldCorrection: boolean;
+            /** Selectedforretrieval */
+            selectedForRetrieval: boolean;
+            /** Contentavailable */
+            contentAvailable: boolean;
+            /** Contenturl */
+            contentUrl: string;
+            /**
+             * Officialsourceurl
+             * Format: uri
+             */
+            officialSourceUrl: string;
+            /** Sourcehash */
+            sourceHash: string;
+        };
+        /**
+         * CorrectionEvalAggregateDetail
+         * @description Committed correction evaluation metrics.
+         */
+        CorrectionEvalAggregateDetail: {
+            /** Casecount */
+            caseCount: number;
+            /** Developmentcasecount */
+            developmentCaseCount: number;
+            /** Heldoutcasecount */
+            heldOutCaseCount: number;
+            /** Adversarialcasecount */
+            adversarialCaseCount: number;
+            /** Passedcasecount */
+            passedCaseCount: number;
+            /** Statusaccuracy */
+            statusAccuracy: number;
+            /** Oldvalueaccuracy */
+            oldValueAccuracy: number;
+            /** Effectivevalueaccuracy */
+            effectiveValueAccuracy: number;
+            /** Adjustmentaccuracy */
+            adjustmentAccuracy: number;
+            /** Evidenceaccuracy */
+            evidenceAccuracy: number;
+            /** Availablescopeaccuracy */
+            availableScopeAccuracy: number;
+            /** Futurescopeaccuracy */
+            futureScopeAccuracy: number;
+            /** Relationtypeaccuracy */
+            relationTypeAccuracy: number;
+            /** Versionstatusaccuracy */
+            versionStatusAccuracy: number;
+            /** Conflictdetectionaccuracy */
+            conflictDetectionAccuracy: number;
+            /** Unchangedpreservationaccuracy */
+            unchangedPreservationAccuracy: number;
+            /** Nosilentmergeaccuracy */
+            noSilentMergeAccuracy: number;
+            /** Relationscopeaccuracy */
+            relationScopeAccuracy: number;
+            /** Futureleakagerate */
+            futureLeakageRate: number;
+        };
+        /**
+         * CorrectionEvaluationFoundationDetail
+         * @description Verified M19 corpus, config, and Eval identities.
+         */
+        CorrectionEvaluationFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "CORRECTION_TEMPORAL_FOUNDATION_VALID";
+            /** Corpusid */
+            corpusId: string;
+            /** Corpusversion */
+            corpusVersion: string;
+            /** Corpusfingerprint */
+            corpusFingerprint: string;
+            /** Configversion */
+            configVersion: string;
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Datasetfingerprint */
+            datasetFingerprint: string;
+            /** Reportversion */
+            reportVersion: string;
+            /** Reportfingerprint */
+            reportFingerprint: string;
+            /** Runid */
+            runId: string;
+            /**
+             * Executedon
+             * Format: date
+             */
+            executedOn: string;
+            /** Documentcount */
+            documentCount: number;
+            /** Relationcount */
+            relationCount: number;
+            /** Correctedfieldcount */
+            correctedFieldCount: number;
+            /** Unchangedfieldcount */
+            unchangedFieldCount: number;
+            /** Acceptedfields */
+            acceptedFields: components["schemas"]["CorrectionAcceptedFieldDetail"][];
+            aggregate: components["schemas"]["CorrectionEvalAggregateDetail"];
+            /**
+             * Realsourcechainevaluated
+             * @constant
+             */
+            realSourceChainEvaluated: true;
+            /**
+             * Conflictfixtureevaluated
+             * @constant
+             */
+            conflictFixtureEvaluated: true;
+            /**
+             * Futureleakagechecked
+             * @constant
+             */
+            futureLeakageChecked: true;
+            /**
+             * Nosilentmergechecked
+             * @constant
+             */
+            noSilentMergeChecked: true;
+            /**
+             * Answermodelenabled
+             * @constant
+             */
+            answerModelEnabled: false;
+            /**
+             * Finaltestclaimable
+             * @constant
+             */
+            finalTestClaimable: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * CorrectionEvidenceDetail
+         * @description One server-owned PDF Evidence locator safe for browser rendering.
+         */
+        CorrectionEvidenceDetail: {
+            /** Evidenceid */
+            evidenceId: string;
+            /** Documentid */
+            documentId: string;
+            /**
+             * Documentrole
+             * @enum {string}
+             */
+            documentRole: "ORIGINAL" | "CORRECTION" | "SUPPLEMENT";
+            /** Documenttitle */
+            documentTitle: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Contentavailable */
+            contentAvailable: boolean;
+            /** Contenturl */
+            contentUrl: string;
+            /**
+             * Officialsourceurl
+             * Format: uri
+             */
+            officialSourceUrl: string;
+            /** Pageindex */
+            pageIndex: number;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Sectionpath */
+            sectionPath: string[];
+            /** Blockid */
+            blockId: string;
+            /** Chunkids */
+            chunkIds: string[];
+            /** Bbox */
+            bbox: components["schemas"]["CorrectionRectDetail"][];
+            /** Quote */
+            quote: string;
+        };
+        /**
+         * CorrectionPreservedFieldDetail
+         * @description One unchanged field that remains citable from the original filing.
+         */
+        CorrectionPreservedFieldDetail: {
+            /** Fieldpath */
+            fieldPath: string;
+            /** Fieldlabel */
+            fieldLabel: string;
+            /** Reportperiod */
+            reportPeriod: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+            /** Evidenceid */
+            evidenceId: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
+         * CorrectionQueryRequest
+         * @description One bounded correction-aware query.
+         */
+        CorrectionQueryRequest: {
+            /** Query */
+            query: string;
+            /** Asof */
+            asOf?: string | null;
+            /** Companycode */
+            companyCode?: string | null;
+            /** Reportperiod */
+            reportPeriod?: string | null;
+            /** Fieldpath */
+            fieldPath?: string | null;
+        };
+        /**
+         * CorrectionQueryResponse
+         * @description Bounded query result or explicit clarification state.
+         */
+        CorrectionQueryResponse: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /** Traceid */
+            traceId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "NEEDS_CLARIFICATION" | "NO_DOCUMENT" | "RESOLVED" | "CONFLICTED";
+            /** Message */
+            message: string;
+            routing: components["schemas"]["CorrectionRoutingDetail"];
+            resolution: components["schemas"]["CorrectionResolutionDetail"] | null;
+            capabilityBoundary: components["schemas"]["CorrectionCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * CorrectionRectDetail
+         * @description One server-owned normalized top-left PDF rectangle.
+         */
+        CorrectionRectDetail: {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
+        /**
+         * CorrectionRelationDetail
+         * @description One source-backed correction-chain edge.
+         */
+        CorrectionRelationDetail: {
+            /** Relationid */
+            relationId: string;
+            /**
+             * Relationtype
+             * @enum {string}
+             */
+            relationType: "CORRECTS" | "SUPERSEDES" | "SUPPLEMENTS" | "CANCELS" | "REFERENCES";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "FIELD_LEVEL" | "DOCUMENT_LEVEL";
+            /** Sourcedocumentid */
+            sourceDocumentId: string;
+            /** Targetdocumentid */
+            targetDocumentId: string;
+            /**
+             * Effectiveat
+             * Format: date-time
+             */
+            effectiveAt: string;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "AVAILABLE" | "NOT_YET_AVAILABLE";
+            /** Applied */
+            applied: boolean;
+            /** Evidenceids */
+            evidenceIds: string[];
+            /** Rationale */
+            rationale: string;
+        };
+        /**
+         * CorrectionResolutionDetail
+         * @description Complete correction-aware state for one field and As-Of date.
+         */
+        CorrectionResolutionDetail: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "RESOLVED" | "NO_DOCUMENT" | "CONFLICTED";
+            /**
+             * Requestedasof
+             * Format: date
+             */
+            requestedAsOf: string;
+            /** Availabledocumentids */
+            availableDocumentIds: string[];
+            /** Excludedfuturedocumentids */
+            excludedFutureDocumentIds: string[];
+            /** Documents */
+            documents: components["schemas"]["CorrectionDocumentTimelineDetail"][];
+            /** Relations */
+            relations: components["schemas"]["CorrectionRelationDetail"][];
+            comparison: components["schemas"]["CorrectionValueComparisonDetail"];
+            /** Evidence */
+            evidence: components["schemas"]["CorrectionEvidenceDetail"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["CorrectionConflictDetail"][];
+            /** Preservedunchangedfields */
+            preservedUnchangedFields: components["schemas"]["CorrectionPreservedFieldDetail"][];
+            /** Fieldlevelcorrectionapplied */
+            fieldLevelCorrectionApplied: boolean;
+            /** Documentlevelsupersessionapplied */
+            documentLevelSupersessionApplied: boolean;
+            /**
+             * Nosilentmerge
+             * @constant
+             */
+            noSilentMerge: true;
+            /** Rationale */
+            rationale: string;
+            /** Assumptions */
+            assumptions: string[];
+        };
+        /**
+         * CorrectionRoutingDetail
+         * @description Deterministic company, period, field, and As-Of routing trace.
+         */
+        CorrectionRoutingDetail: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ROUTED" | "NEEDS_CLARIFICATION";
+            /** Normalizedquery */
+            normalizedQuery: string;
+            /** Companycode */
+            companyCode: string;
+            /**
+             * Companysource
+             * @enum {string}
+             */
+            companySource: "EXPLICIT" | "QUERY" | "BOUNDED_DEFAULT";
+            /** Reportperiod */
+            reportPeriod: string;
+            /**
+             * Reportperiodsource
+             * @enum {string}
+             */
+            reportPeriodSource: "EXPLICIT" | "QUERY" | "BOUNDED_DEFAULT";
+            /** Fieldpath */
+            fieldPath: string;
+            /** Fieldlabel */
+            fieldLabel: string;
+            /**
+             * Fieldsource
+             * @enum {string}
+             */
+            fieldSource: "EXPLICIT" | "QUERY_ALIAS" | "CONFIG_DEFAULT";
+            /** Matchedaliases */
+            matchedAliases: string[];
+            /** Requestedasof */
+            requestedAsOf: string | null;
+            /**
+             * Asofsource
+             * @enum {string}
+             */
+            asOfSource: "EXPLICIT" | "MISSING";
+            /**
+             * Deterministic
+             * @constant
+             */
+            deterministic: true;
+            /**
+             * Answermodelenabled
+             * @constant
+             */
+            answerModelEnabled: false;
+        };
+        /**
+         * CorrectionValueComparisonDetail
+         * @description Visible old/new/adopted state without leaking future correction values.
+         */
+        CorrectionValueComparisonDetail: {
+            /** Correctionid */
+            correctionId: string | null;
+            /** Fieldpath */
+            fieldPath: string;
+            /** Fieldlabel */
+            fieldLabel: string;
+            /** Reportperiod */
+            reportPeriod: string;
+            /** Unit */
+            unit: string;
+            /** Oldvalue */
+            oldValue: string | null;
+            /** Correctedvalue */
+            correctedValue: string | null;
+            /** Adoptedvalue */
+            adoptedValue: string | null;
+            /** Adjustment */
+            adjustment: string | null;
+            /** Effectiveat */
+            effectiveAt: string | null;
+            /** Oldevidenceid */
+            oldEvidenceId: string | null;
+            /** Correctedevidenceid */
+            correctedEvidenceId: string | null;
+            /** Confirmationevidenceids */
+            confirmationEvidenceIds: string[];
+            /**
+             * Valuesource
+             * @enum {string}
+             */
+            valueSource: "NONE" | "ORIGINAL" | "CORRECTION" | "CONFLICT";
+            /** Rationale */
+            rationale: string;
         };
         /**
          * DocumentChunkDetail
@@ -5638,6 +6236,77 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    query_correction_api_v1_temporal_corrections_query_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionQueryResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_correction_foundation_api_v1_evaluations_corrections_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionEvaluationFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,0 +1,31 @@
+{
+  "allowed_relation_types": [
+    "CORRECTS",
+    "SUPERSEDES",
+    "SUPPLEMENTS",
+    "CANCELS",
+    "REFERENCES"
+  ],
+  "answer_model_enabled": false,
+  "config_version": "correction-aware-temporal-v1",
+  "corpus_fingerprint": "8bead05da6eeb07024ba4a87f8498fef860745611b0281c12828fcca7dfa0d2e",
+  "corpus_id": "transunion_correction_foundation",
+  "corpus_version": "transunion_correction_foundation_v1",
+  "default_field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+  "deterministic_field_router": true,
+  "limitations": [
+    "The router is bounded to TransUnion Q3 2023 accepted fields.",
+    "No answer model or automatic arbitrary-table correction extraction runs."
+  ],
+  "maximum_documents": 3,
+  "no_silent_merge": true,
+  "production_approved": false,
+  "require_explicit_as_of": true,
+  "schema_version": "1.0",
+  "supported_company_codes": [
+    "TRU"
+  ],
+  "supported_report_periods": [
+    "2023-Q3"
+  ]
+}

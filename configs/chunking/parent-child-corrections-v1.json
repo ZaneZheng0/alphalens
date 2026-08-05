@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "config_version": "parent-child-corrections-v1",
+  "strategy": "structure_aware_parent_child",
+  "supported_document_types": [
+    "10-Q",
+    "10-Q/A"
+  ],
+  "tokenizer": {
+    "name": "unicode-budget",
+    "version": "1.0",
+    "exact_model_tokens": false,
+    "ascii_characters_per_unit": 4
+  },
+  "child": {
+    "minimum_units": 180,
+    "target_units": 520,
+    "maximum_units": 700,
+    "forced_split_overlap_units": 48
+  },
+  "parent": {
+    "minimum_units": 600,
+    "target_units": 1600,
+    "maximum_units": 2500
+  },
+  "contextual_prefix": {
+    "version": "v1",
+    "company_label": "公司",
+    "document_label": "文档",
+    "published_date_label": "发布日期",
+    "section_label": "章节",
+    "content_label": "内容"
+  },
+  "structure": {
+    "fallback_root_label": "Front matter",
+    "heading_maximum_units": 40,
+    "heading_maximum_characters": 120,
+    "heading_maximum_lines": 2,
+    "heading_maximum_words": 18,
+    "following_text_minimum_units": 30
+  },
+  "boilerplate": {
+    "top_band_end": 0.035,
+    "bottom_band_start": 0.94,
+    "minimum_repeated_pages": 3,
+    "minimum_normalized_characters": 6,
+    "minimum_alphabetic_characters": 3
+  }
+}

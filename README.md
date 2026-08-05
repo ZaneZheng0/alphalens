@@ -1,11 +1,11 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M18 Research Controls, SQL Market Tool, and Chart**：在 M17 Durable
-Execution、M16 PDF Citation Navigator、M15 Structured Answer、M14 Single
-Agent 与 Temporal / As-Of 检索之上，把结构化研究条件持久化为可审计
-QueryBundle，通过独立 Worker、权限隔离的只读 PostgreSQL Template、确定性
-事件窗口计算和服务端权威 ECharts 序列完成文档加行情研究。
+**M19 Correction-Aware Temporal RAG**：在 M18 Research Controls、只读 SQL
+Market Tool、ECharts、Durable Worker、Structured Answer 与 Temporal / As-Of
+检索之上，新增一条真实 TransUnion 原始 10-Q、10-Q/A 更正和后续确认链，
+以字段级 `CorrectionItem`、确定性有效值解析、冲突拒绝和同步双 PDF Evidence
+完成 AC-02 的受控验收。
 
 M15 的 Provider 只能输出 Section、Claim ID 和 Evidence ID；URL、PDF
 页码、Block、Quote、BBox 和计算公式均由服务端解析。Citation、Numeric 与
@@ -17,11 +17,12 @@ Answer Provider 仍明确标注 `model_called = false`，因此当前结果证�
 答案、引用、恢复和可视核验契约，而不是云端或本地生成模型质量。M17 明确采用
 at-least-once 语义：已完成 Tool checkpoint 不重复执行，未提交的只读 Tool
 可能在 lease 恢复后重试。M18 的 Rerun 和 Failed-Step Retry 都创建新的
-持久 Task；后者只复用重新验证过的已完成 checkpoint。**M11 的正式结论
-仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF；M13-M18 只应用已验证的
-`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现
-Correction/Supersession、选择性多模态、最终 8-12 公司语料、完整安全/性能
-批准或生产批准**。
+持久 Task；后者只复用重新验证过的已完成 checkpoint。M19 保持 M7/M13
+`PROGRESSES` 身份不变，在独立 correction corpus 中解析 `CORRECTS` 与
+`SUPPLEMENTS`；字段未被列入更正时，原始 Evidence 仍然可用。**M11 的正式
+结论仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF。M19 的 Answer Model
+仍为 disabled；项目尚未实现选择性多模态、最终 8-12 公司语料、完整
+安全/性能批准或生产批准**。
 
 ## Source of truth
 
@@ -123,6 +124,12 @@ React Research Workbench
   → deterministic 5 / 10 / 20 / custom 1-20 session calculations
   → server-authoritative Price / Cumulative / Excess chart series
   → Task lineage, rerun, failed-step retry, and reused-checkpoint Events
+  → separate real TransUnion correction corpus and policy
+  → deterministic As-Of old / corrected / adopted field resolution
+  → PARTIALLY_CORRECTED original plus unchanged-field preservation
+  → conflict refusal and no-silent-merge behavior
+  → synchronized original / amendment PDF.js comparison
+  → 12-Case correction Eval and bounded AC-02 acceptance
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
   candidate-comparison, index-publication, hybrid-retrieval, reranker, and
   controlled-online-retrieval cards
@@ -954,6 +961,36 @@ ledger, 60-check Validation ledger, server-owned locator boundary, and explicit
  SQL market queries, 5/10/20/custom windows, server-authoritative ECharts,
  Task lineage, rerun, and safe failed-step checkpoint reuse.
 
+## Run the M19 correction workbench
+
+Open:
+
+```text
+http://127.0.0.1:5173/corrections
+```
+
+The dedicated workbench exposes six bounded examples:
+
+- `Original only`: returns Q3 2023 goodwill impairment `$495.0m` and excludes
+  the future amendment;
+- `Correction adopted`: returns `$414.0m`, old `$495.0m`, adjustment
+  `-$81.0m`, and original status `PARTIALLY_CORRECTED`;
+- `Unchanged revenue`: preserves original revenue `$968.7m` because it is
+  outside explicit correction scope;
+- `Later confirmation`: includes the Q3 2024 supplement while keeping the
+  adopted value stable;
+- `Need As-Of`: returns `NEEDS_CLARIFICATION`;
+- `Before first source`: returns `NO_DOCUMENT` without fabricating a value.
+
+The page renders the As-Of version tape, relation scope, field redline,
+unchanged-field ledger, Evidence selector, and synchronized original/amendment
+PDF.js viewers. Shared zoom and page offset never replace the independent
+server-owned pages, Blocks, quotes, and BBoxes. The route restores question,
+As-Of, and audited field from URL state.
+
+This is one real company chain with five manually reviewed fields. It is not an
+automatic arbitrary-table correction extractor or the M21 final corpus.
+
 ## Docker Compose and MinIO
 
 Compose uses MinIO for document objects by default:
@@ -1012,6 +1049,8 @@ POST /api/v1/research/tasks/{task_id}/cancel
 POST /api/v1/research/tasks/{task_id}/rerun
 POST /api/v1/research/tasks/{task_id}/retry-failed-step
 GET  /api/v1/citations/{citation_id}
+POST /api/v1/temporal/corrections/query
+GET  /api/v1/evaluations/corrections/foundation
 ```
 
 Interactive API documentation:
@@ -1050,6 +1089,7 @@ uv run python scripts/validate_m14_single_agent.py
 uv run python scripts/validate_m15_answer_validation.py
 uv run python scripts/validate_m17_durable_execution.py
 uv run python scripts/validate_m18_research_controls_sql_chart.py
+uv run python scripts/validate_m19_correction_temporal_rag.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -1063,17 +1103,18 @@ Or:
 
 ## Next milestone
 
-M19 adds correction-aware Temporal RAG:
+M20 adds selective multimodal Evidence while retaining the accepted text-first
+path:
 
 ```text
-real original / correction / supplement documents
-→ typed correction/supersession/supplement/cancel relations
-→ field-level CorrectionItem and effective-value resolution
-→ explicit conflict and no-silent-merge policy
-→ old/new Claim Evidence and synchronized PDF comparison
-→ frozen Temporal correction Eval and AC-02 acceptance
+text-first page and Artifact routing
+→ immutable table / chart regions and page renders
+→ explicit trigger and quality/coverage policy
+→ optional VLM Adapter plus deterministic offline acceptance provider
+→ validated numeric extraction and visual Evidence BBoxes
+→ explicit fallback without fabricated values
+→ frozen multimodal Eval and AC-04 acceptance
 ```
 
-A third isolated company/event chain is still required before claiming an
-adversarial split. Selective multimodal analysis, final-test claims,
-performance/security approval, and production approval remain M20-M23 milestones.
+Final corpus scale, unbiased final-test claims, unified Eval/security/performance
+approval, document operations, and production approval remain M21-M23.

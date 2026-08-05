@@ -69,3 +69,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - privilege-separated parameterized PostgreSQL market query and failure gates;
   - bounded event-window Calculation Evidence and server-authoritative ECharts;
   - durable history, rerun, failed-step retry, lineage, and responsive browser acceptance.
+- `M19-correction-aware-temporal-rag.md`
+  - real TransUnion original / amendment / later-confirmation source chain;
+  - deterministic field-level effective-value resolution and no-silent-merge policy;
+  - 12-Case correction Eval with zero future leakage and explicit conflict handling;
+  - synchronized old/new PDF Evidence and bounded AC-02 acceptance.

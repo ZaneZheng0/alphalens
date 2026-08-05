@@ -1,0 +1,384 @@
+{
+  "company_code": "TRU",
+  "conflict_policy": "NO_SILENT_MERGE_LATEST_EXPLICIT_V1",
+  "corpus_id": "transunion_correction_foundation",
+  "corpus_version": "transunion_correction_foundation_v1",
+  "correction_items": [
+    {
+      "adjustment": "-81.0",
+      "correction_id": "correction_tru_goodwill_impairment_q3_2023",
+      "effective_at": "2024-01-22T00:00:00Z",
+      "field_label": "Goodwill impairment",
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "new_evidence_id": "evidence_tru_correction_income_table",
+      "new_value": "414.0",
+      "old_evidence_id": "evidence_tru_original_income_table",
+      "old_value": "495.0",
+      "rationale": "Amendment No. 1 explicitly restates Goodwill impairment from 495.0 to 414.0 USD millions for Q3 2023.",
+      "relation_id": "relation_tru_2024_10qa_corrects_2023_q3_10q",
+      "report_period": "2023-Q3",
+      "unit": "USD millions"
+    },
+    {
+      "adjustment": "-81.0",
+      "correction_id": "correction_tru_total_operating_expenses_q3_2023",
+      "effective_at": "2024-01-22T00:00:00Z",
+      "field_label": "Total operating expenses",
+      "field_path": "financials.total_operating_expenses.three_months_ended_2023_09_30",
+      "new_evidence_id": "evidence_tru_correction_income_table",
+      "new_value": "1205.0",
+      "old_evidence_id": "evidence_tru_original_income_table",
+      "old_value": "1286.0",
+      "rationale": "Amendment No. 1 explicitly restates Total operating expenses from 1286.0 to 1205.0 USD millions for Q3 2023.",
+      "relation_id": "relation_tru_2024_10qa_corrects_2023_q3_10q",
+      "report_period": "2023-Q3",
+      "unit": "USD millions"
+    },
+    {
+      "adjustment": "81.0",
+      "correction_id": "correction_tru_operating_income_loss_q3_2023",
+      "effective_at": "2024-01-22T00:00:00Z",
+      "field_label": "Operating income (loss)",
+      "field_path": "financials.operating_income_loss.three_months_ended_2023_09_30",
+      "new_evidence_id": "evidence_tru_correction_income_table",
+      "new_value": "-236.3",
+      "old_evidence_id": "evidence_tru_original_income_table",
+      "old_value": "-317.3",
+      "rationale": "Amendment No. 1 explicitly restates Operating income (loss) from -317.3 to -236.3 USD millions for Q3 2023.",
+      "relation_id": "relation_tru_2024_10qa_corrects_2023_q3_10q",
+      "report_period": "2023-Q3",
+      "unit": "USD millions"
+    },
+    {
+      "adjustment": "81.0",
+      "correction_id": "correction_tru_net_income_attributable_q3_2023",
+      "effective_at": "2024-01-22T00:00:00Z",
+      "field_label": "Net income (loss) attributable to TransUnion",
+      "field_path": "financials.net_income_loss_attributable_to_transunion.three_months_ended_2023_09_30",
+      "new_evidence_id": "evidence_tru_correction_net_income",
+      "new_value": "-318.8",
+      "old_evidence_id": "evidence_tru_original_net_income",
+      "old_value": "-399.8",
+      "rationale": "Amendment No. 1 explicitly restates Net income (loss) attributable to TransUnion from -399.8 to -318.8 USD millions for Q3 2023.",
+      "relation_id": "relation_tru_2024_10qa_corrects_2023_q3_10q",
+      "report_period": "2023-Q3",
+      "unit": "USD millions"
+    }
+  ],
+  "documents": [
+    {
+      "chunk_set_sha256": "5317d6fd9c7014959e7e46b116d8d301c65dc72b0b4446d1c2241a4769bb5741",
+      "company_code": "TRU",
+      "document_id": "document_transunion_2023_q3_10q_original",
+      "document_ir_sha256": "9e9638385b8001e89715abb4760c231da81a4823ba40a1b198906ed9bea81da1",
+      "document_type": "10-Q",
+      "manifest_file_name": "transunion-2023-q3-10q.original-v1.json",
+      "published_date": "2023-10-24",
+      "report_period": "2023-Q3",
+      "role": "ORIGINAL",
+      "source_sha256": "bb3e2924d9fce1cd1d1bc0d0aedddadea455c8aa953aacc76a8a844e050ed596",
+      "title": "TransUnion Q3 2023 Form 10-Q (Original)"
+    },
+    {
+      "chunk_set_sha256": "ecd1c769a430a77b0296453d884e25d9430dcf8ebc799931b83e9e36821f4f7d",
+      "company_code": "TRU",
+      "document_id": "document_transunion_2023_q3_10qa_correction",
+      "document_ir_sha256": "334bbf2528f81faa4b43534c1f3429518f50f715ec754265aa6298a31e210665",
+      "document_type": "10-Q/A",
+      "manifest_file_name": "transunion-2023-q3-10qa.correction-v1.json",
+      "published_date": "2024-01-22",
+      "report_period": "2023-Q3",
+      "role": "CORRECTION",
+      "source_sha256": "353588461d32e38cba03d6fcd0e52e1eacf94462d07e090d04d20fb4eb7f1fad",
+      "title": "TransUnion Q3 2023 Form 10-Q/A Amendment No. 1"
+    },
+    {
+      "chunk_set_sha256": "14f78a626159ec415227d94d51aa95de4b24cea691130462af9c096f31ba649a",
+      "company_code": "TRU",
+      "document_id": "document_transunion_2024_q3_10q_supplement",
+      "document_ir_sha256": "5481acdd1be6a6f2a8723fb511021d8687bb1bee088b775e1607f7639e6ade92",
+      "document_type": "10-Q",
+      "manifest_file_name": "transunion-2024-q3-10q.supplement-v1.json",
+      "published_date": "2024-10-24",
+      "report_period": "2024-Q3",
+      "role": "SUPPLEMENT",
+      "source_sha256": "d60fed9e26ad22637207e1fbb9ec956e41c11114bb282bb2fced5cb4d5648e69",
+      "title": "TransUnion Q3 2024 Form 10-Q (Correction Confirmation)"
+    }
+  ],
+  "event_id": "event_tru_q3_2023_financial_restatement",
+  "event_type": "financial_statement_correction",
+  "evidence": [
+    {
+      "bbox": [
+        {
+          "x0": 0.08518,
+          "x1": 0.91531,
+          "y0": 0.137549,
+          "y1": 0.18941
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10q_original_p0005_b0002",
+      "chunk_ids": [
+        "chunk_19c389e68686becdff6e430532c69171"
+      ],
+      "document_id": "document_transunion_2023_q3_10q_original",
+      "evidence_id": "evidence_tru_original_revenue",
+      "page_index": 4,
+      "page_number": 5,
+      "quote": "2023\n2022\n2023\n2022\nRevenue\n$\n968.7 $\n938.2 $ 2,876.9 $ 2,807.8\nOperating expenses",
+      "section_path": [
+        "ITEM 1. UNAUDITED CONSOLIDATED FINANCIAL STATEMENTS"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.08518,
+          "x1": 0.91531,
+          "y0": 0.194367,
+          "y1": 0.321986
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10q_original_p0005_b0003",
+      "chunk_ids": [
+        "chunk_19c389e68686becdff6e430532c69171"
+      ],
+      "document_id": "document_transunion_2023_q3_10q_original",
+      "evidence_id": "evidence_tru_original_income_table",
+      "page_index": 4,
+      "page_number": 5,
+      "quote": "Cost of services (exclusive of depreciation and amortization below)\n\n344.8\n338.2  1,073.2\n988.2\nSelling, general and administrative\n\n314.8\n301.0\n931.3\n943.6\nDepreciation and amortization\n\n131.3\n129.6\n391.1\n389.0\nGoodwill impairment\n\n495.0\n—\n495.0\n—\nTotal operating expenses\n 1,286.0\n768.8  2,890.6  2,320.8\nOperating income (loss)\n\n(317.3)\n169.5\n(13.7)\n487.0\nNon-operating income and (expense)",
+      "section_path": [
+        "ITEM 1. UNAUDITED CONSOLIDATED FINANCIAL STATEMENTS"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.08518,
+          "x1": 0.920752,
+          "y0": 0.345882,
+          "y1": 0.549259
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10q_original_p0005_b0005",
+      "chunk_ids": [
+        "chunk_19c389e68686becdff6e430532c69171"
+      ],
+      "document_id": "document_transunion_2023_q3_10q_original",
+      "evidence_id": "evidence_tru_original_net_income",
+      "page_index": 4,
+      "page_number": 5,
+      "quote": "Interest income\n\n5.0\n1.1\n15.1\n3.1\nEarnings from equity method investments\n\n3.7\n3.5\n11.7\n9.7\nOther income and (expense), net\n\n8.7\n(2.0)\n(16.3)\n(20.2)\nTotal non-operating income and (expense)\n\n(55.4)\n(58.7)\n(206.8)\n(170.9)\nIncome (loss) from continuing operations before income taxes\n\n(372.7)\n110.8\n(220.5)\n316.1\nProvision for income taxes\n\n(22.2)\n(30.6)\n(60.1)\n(84.1)\nIncome (loss) from continuing operations\n\n(394.9)\n80.3\n(280.6)\n232.0\nDiscontinued operations, net of tax\n\n(0.5)\n2.4\n(0.7)\n2.3\nNet income (loss)\n\n(395.4)\n82.7\n(281.3)\n234.3\nLess: net income attributable to the noncontrolling interests\n\n(4.3)\n(3.5)\n(11.9)\n(11.3)\nNet income (loss) attributable to TransUnion\n$ (399.8) $\n79.2 $ (293.2) $ 223.0",
+      "section_path": [
+        "ITEM 1. UNAUDITED CONSOLIDATED FINANCIAL STATEMENTS"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.080882,
+          "x1": 0.923153,
+          "y0": 0.237435,
+          "y1": 0.342327
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10qa_correction_p0003_b0003",
+      "chunk_ids": [
+        "chunk_49287a4590587cc8ed8829a0c3b6799d"
+      ],
+      "document_id": "document_transunion_2023_q3_10qa_correction",
+      "evidence_id": "evidence_tru_correction_error",
+      "page_index": 2,
+      "page_number": 3,
+      "quote": "The error identified within the Q3 2023 Interim Financial Statements involved an overstatement of $81.0 million to the non-\ncash goodwill impairment that was reported within our consolidated statements of income and balance sheet. The overstatement\nof the goodwill impairment was associated with our United Kingdom reporting unit and resulted primarily from a\ncomputational error in the manual translation of the U.S. Dollar equivalent value of revenue in the base year forecast upon\nwhich revenue growth rates are applied in the valuation model to calculate the reporting unit fair value. Refer to Note 1,\n“Significant Accounting and Reporting Policies” and Note 5, “Goodwill” in the Notes to the unaudited Consolidated Financial\nStatements on this Form 10-Q/A for additional information including a summary of the impacts of these adjustments.",
+      "section_path": [
+        "EXPLANATORY NOTE"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.080882,
+          "x1": 0.923202,
+          "y0": 0.404102,
+          "y1": 0.478691
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10qa_correction_p0003_b0005",
+      "chunk_ids": [
+        "chunk_6fde882c434af02adbf0e4edcd67d559"
+      ],
+      "document_id": "document_transunion_2023_q3_10qa_correction",
+      "evidence_id": "evidence_tru_correction_scope",
+      "page_index": 2,
+      "page_number": 3,
+      "quote": "This Form 10-Q/A is presented as of the filing date of the Original Q3 2023 10-Q and does not reflect events occurring after\nthat date. Except as required to reflect the restated amounts, related disclosures, and updates to our assessment of internal\ncontrol over financial reporting and disclosure controls and procedures, this Form 10-Q/A neither updates nor modifies the\ninformation contained in the Original Q3 2023 10-Q. Accordingly, this Form 10-Q/A should be read in conjunction with the\nCompany’s filings with the SEC subsequent to the filing of the Original Q3 10-Q.",
+      "section_path": [
+        "EXPLANATORY NOTE"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.08518,
+          "x1": 0.921977,
+          "y0": 0.079784,
+          "y1": 0.313463
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10qa_correction_p0012_b0001",
+      "chunk_ids": [
+        "chunk_300bbdd513544a41c7cb4823eaccf232"
+      ],
+      "document_id": "document_transunion_2023_q3_10qa_correction",
+      "evidence_id": "evidence_tru_correction_income_table",
+      "page_index": 11,
+      "page_number": 12,
+      "quote": "Three Months Ended September 30, 2023\nNine Months Ended September 30, 2023\n(in millions)\nAs Reported\nAdjustment\nAs Restated\nAs Reported\nAdjustment\nAs Restated\nGoodwill impairment\n$\n495.0 $\n(81.0) $\n414.0 $\n495.0 $\n(81.0) $\n414.0\nTotal operating expenses\n$\n1,286.0 $\n(81.0) $\n1,205.0 $\n2,890.6 $\n(81.0) $\n2,809.6\nOperating income (loss)\n$\n(317.3) $\n81.0 $\n(236.3) $\n(13.7) $\n81.0 $\n67.3\nIncome (loss) from continuing\noperations before income taxes\n$\n(372.7) $\n81.0 $\n(291.7) $\n(220.5) $\n81.0 $\n(139.5)\nIncome (loss) from continuing\noperations\n$\n(394.9) $\n81.0 $\n(313.9) $\n(280.6) $\n81.0 $\n(199.6)\nNet income (loss)\n$\n(395.4) $\n81.0 $\n(314.4) $\n(281.3) $\n81.0 $\n(200.3)\nNet income (loss) attributable to\nTransUnion\n$\n(399.8) $\n81.0 $\n(318.8) $\n(293.2) $\n81.0 $\n(212.2)\nIncome (loss) from continuing\noperations\n$\n(394.9) $\n81.0 $\n(313.9) $\n(280.6) $\n81.0 $\n(199.6)",
+      "section_path": [
+        "ITEM 1. UNAUDITED CONSOLIDATED FINANCIAL STATEMENTS",
+        "Restatement"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.08518,
+          "x1": 0.921977,
+          "y0": 0.318736,
+          "y1": 0.389221
+        }
+      ],
+      "block_id": "block_document_transunion_2023_q3_10qa_correction_p0012_b0002",
+      "chunk_ids": [
+        "chunk_300bbdd513544a41c7cb4823eaccf232"
+      ],
+      "document_id": "document_transunion_2023_q3_10qa_correction",
+      "evidence_id": "evidence_tru_correction_net_income",
+      "page_index": 11,
+      "page_number": 12,
+      "quote": "Income (loss) from continuing\noperations attributable to\nTransUnion\n$\n(399.3) $\n81.0 $\n(318.3) $\n(292.5) $\n81.0 $\n(211.5)\nNet income (loss) attributable to\nTransUnion\n$\n(399.8) $\n81.0 $\n(318.8) $\n(293.2) $\n81.0 $\n(212.2)",
+      "section_path": [
+        "ITEM 1. UNAUDITED CONSOLIDATED FINANCIAL STATEMENTS",
+        "Restatement"
+      ]
+    },
+    {
+      "bbox": [
+        {
+          "x0": 0.08518,
+          "x1": 0.917909,
+          "y0": 0.229405,
+          "y1": 0.350711
+        }
+      ],
+      "block_id": "block_document_transunion_2024_q3_10q_supplement_p0033_b0010",
+      "chunk_ids": [
+        "chunk_66fb2e7ea05a5cbcd8db3aee132afe20"
+      ],
+      "document_id": "document_transunion_2024_q3_10q_supplement",
+      "evidence_id": "evidence_tru_supplement_comparative_table",
+      "page_index": 32,
+      "page_number": 33,
+      "quote": "Cost of services (exclusive of\ndepreciation and amortization below)1\n 448.7  368.8\n79.9\n 21.7 % 1,261.7  1,136.8\n124.9\n 11.0 %\nSelling, general and administrative1\n 305.7  290.8\n14.9\n 5.1 % 922.1  867.7\n54.4\n 6.3 %\nDepreciation and amortization\n 133.6  131.3\n2.3\n 1.8 % 400.5  391.1\n9.4\n 2.4 %\nGoodwill impairment\n\n—  414.0  (414.0)\nnm\n—  414.0\n(414.0)\nnm\nRestructuring\n\n40.5\n—\n40.5\nnm\n66.8\n—\n66.8\nnm\nTotal operating expenses\n 928.6  1,205.0  (276.4)  (22.9) % 2,651.0  2,809.6\n(158.6)\n (5.6) %",
+      "section_path": [
+        "ITEM 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+        "Non-Operating Income and Expense"
+      ]
+    }
+  ],
+  "field_aliases": [
+    {
+      "aliases": [
+        "goodwill impairment",
+        "goodwill write-down",
+        "商誉减值"
+      ],
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30"
+    },
+    {
+      "aliases": [
+        "total operating expenses",
+        "operating expenses",
+        "总营业费用"
+      ],
+      "field_path": "financials.total_operating_expenses.three_months_ended_2023_09_30"
+    },
+    {
+      "aliases": [
+        "operating income",
+        "operating loss",
+        "营业利润",
+        "营业亏损"
+      ],
+      "field_path": "financials.operating_income_loss.three_months_ended_2023_09_30"
+    },
+    {
+      "aliases": [
+        "net income attributable to transunion",
+        "net loss attributable to transunion",
+        "归属于 transunion 的净利润",
+        "归属于 transunion 的净亏损"
+      ],
+      "field_path": "financials.net_income_loss_attributable_to_transunion.three_months_ended_2023_09_30"
+    },
+    {
+      "aliases": [
+        "revenue",
+        "sales",
+        "营收",
+        "收入"
+      ],
+      "field_path": "financials.revenue.three_months_ended_2023_09_30"
+    }
+  ],
+  "frozen_on": "2026-08-05",
+  "limitations": [
+    "Core correction fields are manually labeled against exact public PDF Blocks as permitted by PRD 33.4.",
+    "The corpus contains one real company correction chain and is not the M21 final corpus.",
+    "No generative answer model or arbitrary table-correction extraction is executed."
+  ],
+  "production_approved": false,
+  "relations": [
+    {
+      "effective_at": "2024-01-22T00:00:00Z",
+      "evidence_ids": [
+        "evidence_tru_correction_error",
+        "evidence_tru_correction_scope"
+      ],
+      "rationale": "Amendment No. 1 identifies an $81.0 million goodwill-impairment overstatement and explicitly limits the amendment to specified restated information rather than replacing all original content.",
+      "relation_id": "relation_tru_2024_10qa_corrects_2023_q3_10q",
+      "relation_type": "CORRECTS",
+      "scope": "FIELD_LEVEL",
+      "source_document_id": "document_transunion_2023_q3_10qa_correction",
+      "target_document_id": "document_transunion_2023_q3_10q_original"
+    },
+    {
+      "effective_at": "2024-10-24T00:00:00Z",
+      "evidence_ids": [
+        "evidence_tru_supplement_comparative_table"
+      ],
+      "rationale": "The later Q3 2024 filing presents the Q3 2023 comparative goodwill impairment as $414.0 million, confirming the restated value.",
+      "relation_id": "relation_tru_2024_q3_supplements_2024_10qa",
+      "relation_type": "SUPPLEMENTS",
+      "scope": "FIELD_LEVEL",
+      "source_document_id": "document_transunion_2024_q3_10q_supplement",
+      "target_document_id": "document_transunion_2023_q3_10qa_correction"
+    }
+  ],
+  "report_period": "2023-Q3",
+  "schema_version": "1.0",
+  "unchanged_fields": [
+    {
+      "evidence_id": "evidence_tru_original_revenue",
+      "field_label": "Revenue",
+      "field_path": "financials.revenue.three_months_ended_2023_09_30",
+      "rationale": "The amendment does not list Q3 2023 revenue as a corrected field, so the original revenue Evidence remains citable.",
+      "report_period": "2023-Q3",
+      "unit": "USD millions",
+      "value": "968.7"
+    }
+  ]
+}

@@ -79,6 +79,21 @@ class Settings(BaseSettings):
     temporal_as_of_config_path: Path = Path(
         "configs/temporal/temporal-as-of-resolution-v1.json"
     )
+    correction_corpus_path: Path = Path(
+        "data/corpora/transunion-correction-foundation-v1.json"
+    )
+    correction_config_path: Path = Path(
+        "configs/temporal/correction-aware-temporal-v1.json"
+    )
+    correction_eval_dataset_path: Path = Path(
+        "data/eval/gold/correction-temporal-foundation-v1.json"
+    )
+    correction_eval_report_path: Path = Path(
+        "data/eval/runs/correction-temporal-foundation-v1.json"
+    )
+    correction_chunk_config_path: Path = Path(
+        "configs/chunking/parent-child-corrections-v1.json"
+    )
     single_agent_config_path: Path = Path(
         "configs/agent/single-agent-tools-v1.json"
     )

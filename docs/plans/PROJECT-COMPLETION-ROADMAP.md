@@ -1,8 +1,8 @@
 # AlphaLens Project Completion Roadmap
 
 - Status: Active
-- Audit baseline commit: `a90582a` (M16 PDF Citation Navigator)
-- Current completed milestone: M18 Research Controls, SQL Market Tool, and Chart
+- Audit baseline commit: `aebc4a4` (M18 Research Controls / SQL Market / Chart)
+- Current completed milestone: M19 Correction-Aware Temporal RAG
 - Audited on: 2026-08-05
 - Product source of truth: `AlphaLens_PRD_v2.0.md`
 
@@ -24,9 +24,9 @@ The project is complete only when current repository and runtime evidence prove:
 5. a requirement-by-requirement final acceptance matrix backed by tests,
    immutable artifacts, runtime probes, and browser evidence.
 
-## M18 current foundation
+## M19 current foundation
 
-M0-M18 prove the following foundation:
+M0-M19 prove the following foundation:
 
 - reproducible Manifest acquisition, immutable PDF bytes, PyMuPDF DocumentIR,
   Parent-Child Context Units, selected-Qwen vectors, Elasticsearch, BM25,
@@ -41,7 +41,10 @@ M0-M18 prove the following foundation:
 - persisted research controls and normalized QueryBundle audit, privilege-separated
   read-only SQL market queries, bounded event windows, server-authoritative
   ECharts, Task lineage, rerun, and safe failed-step checkpoint reuse;
-- 52 frontend tests, 278 Python tests, frozen M7/M9-M15/M17/M18 Validators,
+- a separate real TransUnion original/amendment/supplement chain, deterministic
+  field-level effective values, unchanged-field preservation, conflict refusal,
+  and synchronized old/new PDF Evidence;
+- 57 frontend tests, 299 Python tests, frozen M7/M9-M15/M17-M19 Validators,
   and six-service Docker Compose acceptance.
 
 This is a strong vertical slice, not the completed PRD.
@@ -58,7 +61,7 @@ Legend:
 |---|---|---|---|
 | FR-001 Natural-language input | ✅ | Enter/Shift+Enter, submit, cancel, rerun, and failure paths verified | maintained |
 | FR-002 Structured filters | ✅ | company/time/event/document/benchmark/window selectors submitted, persisted, restored, and displayed | maintained |
-| FR-003 Example questions | 🧪 | correction, chart, and cross-year examples | M18/M20 |
+| FR-003 Example questions | ✅ | chart, correction, unchanged-field, later-confirmation, clarification, and no-document examples | maintained |
 | FR-010 Route classification | ✅ | four bounded routes, trace, deterministic fallback | maintained |
 | FR-011 Entity/time recognition | 🧪 | broader aliases, relative year/report period, uncertainty UX | M18/M21 |
 | FR-020 Metadata filter | ✅ | bounded fields and applicable-document hard scope | maintained |
@@ -66,10 +69,10 @@ Legend:
 | FR-022 RRF | ✅ | contribution and pre/post ranking provenance | maintained |
 | FR-023 Reranker | 🧪 | selectable ablation surface; no candidate may be enabled without a passing gate | M22 |
 | FR-024 Parent-Child | 🧪 | table title/unit/Artifact context alongside text parents | M20 |
-| FR-030 Event timeline | 🧪 | correction/supplement/cancel nodes and field-correction summary | M19 |
-| FR-031 Version status | ⬜ | APPLICABLE/PARTIALLY_CORRECTED/SUPERSEDED/CORRECTION/CONFLICTED/UNKNOWN | M19 |
-| FR-032 Correction relation | ⬜ | CORRECTS/SUPERSEDES/SUPPLEMENTS/CANCELS plus CorrectionItem | M19 |
-| FR-033 Conflict disclosure | ⬜ | old/new values, sources, adopted value, and rationale | M19 |
+| FR-030 Event timeline | ✅ | real original/correction/supplement availability timeline plus typed relation summaries | maintained |
+| FR-031 Version status | ✅ | APPLICABLE/PARTIALLY_CORRECTED/SUPERSEDED/CORRECTION/CONFLICTED/UNKNOWN implemented and evaluated | maintained |
+| FR-032 Correction relation | ✅ | typed relation scope and CorrectionItem with stable old/new Evidence | maintained |
+| FR-033 Conflict disclosure | ✅ | old/new/adopted values, adjustment, sources, rationale, and no-silent-merge refusal | maintained |
 | FR-040 Typed Agent tools | ✅ | durable four-tool execution includes privilege-separated SQL market query | maintained |
 | FR-041 Agent bounds | ✅ | four calls, rewrite/retrieval limits, timeouts | maintained |
 | FR-042 Execution timeline | ✅ | state/tool/arguments/output/timing/retry/error without hidden reasoning | maintained |
@@ -86,8 +89,8 @@ Legend:
 | FR-070 Structured answer | ✅ | six required sections plus limitations | maintained |
 | FR-071 Claim Citation | ✅ | claim-level server-resolved Citations | maintained |
 | FR-072 PDF location | ✅ | page, quote, context, version, BBox, refresh | maintained |
-| FR-073 Old/new comparison | ⬜ | synchronized original/correction viewers and differences | M19 |
-| FR-074 Abstention | 🧪 | prediction/refusal/clarification exist; add parse/tool/conflict/multimodal cases | M19/M20/M22 |
+| FR-073 Old/new comparison | ✅ | synchronized original/correction PDF.js viewers, shared controls, independent BBoxes, and field redline | maintained |
+| FR-074 Abstention | 🧪 | prediction/refusal/clarification/no-document/conflict exist; add multimodal and incomplete-year cases | M20/M22 |
 | FR-080 Query debug | ✅ | normalized entity/time/route ledger | maintained |
 | FR-081 Retrieval debug | ✅ | BM25/Dense/RRF/reranker audit/filter/chunk/timing | maintained |
 | FR-082 Strategy comparison | 🧪 | frozen audit cards exist; one interactive ablation comparator remains | M22 |
@@ -104,7 +107,7 @@ Legend:
 | Acceptance | Baseline | Gap | Target |
 |---|---|---|---|
 | AC-01 Basic retrieval | ✅ | maintain through scaled corpus | M21 regression |
-| AC-02 Temporal correction | ⬜ | real correction chain, field-level effective value, old/new comparison | M19 |
+| AC-02 Temporal correction | ✅ | real TransUnion chain, field-level effective value, unchanged-field preservation, conflict refusal, and synchronized PDF comparison | maintained |
 | AC-03 Agent calculation | ✅ | durable SQL-backed calculation, audit, result, and chart accepted | maintained |
 | AC-04 Multimodal | ⬜ | chart/table page, region, reliable number or explicit failure | M20 |
 | AC-05 Citation | ✅ | maintain for document, calculation, and later visual Evidence | M20 regression |
@@ -113,7 +116,8 @@ Legend:
 
 ## Non-functional and scope gaps
 
-- Data scope is 2 companies / 10 filings, below the PRD final scope.
+- The indexed M7 retrieval scope is 2 companies / 10 filings and M19 adds one
+  bounded 3-filing TransUnion correction chain; both remain below final scope.
 - Task/Event/Tool/Job/Attempt state is durable in PostgreSQL and the independent
   Worker executes leased jobs; the accepted architecture remains single-node.
 - Market data is now a privilege-separated PostgreSQL query tool, but the
@@ -124,8 +128,8 @@ Legend:
   boundary exists.
 - Prompt-injection and indirect-document attack cases are not yet a dedicated
   adversarial safety suite.
-- No correction, conflict, table/chart Artifact, VLM fallback, unified Eval
-  Dashboard, Bad Case workflow, or final third-company split exists.
+- No table/chart Artifact, VLM fallback, unified Eval Dashboard, Bad Case
+  workflow, or final company/event-chain-isolated split exists.
 
 ## Frozen remaining milestones
 
@@ -158,13 +162,21 @@ Validators, reader-role DML/DDL/temp privilege probes, 20-session SQL-backed
 Compose execution, timeout/row-cap failures, rerun and failed-step lineage,
 desktop/mobile browser acceptance, and byte-stable OpenAPI generation.
 
-### M19 Correction-Aware Temporal RAG
+### M19 Correction-Aware Temporal RAG — completed 2026-08-05
 
 - real public original/correction/supplement documents;
 - version statuses, `CorrectionItem`, conflict policy, effective-value resolver,
   old/new Claim evidence, and no-silent-merge behavior;
 - synchronized original/correction PDF comparison;
 - frozen Temporal correction Eval and AC-02 acceptance.
+
+Verified by 57 frontend tests, 299 Python tests, all frozen
+M7/M9-M15/M17-M19 Validators, three source/DocumentIR/ChunkSet chains, eight
+exact Evidence locators, 12/12 correction Cases with zero future leakage,
+byte-range PDF probes, desktop/mobile browser acceptance, byte-stable OpenAPI,
+and a clean six-service Compose rebuild. This remains a bounded manually
+audited correction slice, not automatic arbitrary-table extraction or final
+data scale.
 
 ### M20 Selective Multimodal Evidence
 

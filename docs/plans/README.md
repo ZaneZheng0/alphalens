@@ -50,3 +50,6 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M18-research-controls-sql-market-chart.md`: add structured QueryBundle
   controls, a privilege-separated PostgreSQL market Tool, event-window chart,
   Task lineage, rerun, and failed-step retry.
+- `M19-correction-aware-temporal-rag.md`: add a real TransUnion original /
+  amendment / supplement chain, field-level effective-value resolution,
+  conflict disclosure, and synchronized old/new PDF Evidence.

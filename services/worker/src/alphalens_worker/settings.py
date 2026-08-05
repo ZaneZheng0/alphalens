@@ -103,7 +103,8 @@ class WorkerSettings(BaseSettings):
     index_config_path: Path = Path("configs/indexing/elasticsearch-v1.json")
     elasticsearch_url: str = "http://127.0.0.1:9200"
     document_source_allowed_hosts: str = (
-        "s2.q4cdn.com,d18rn0p25nwr6d.cloudfront.net"
+        "s2.q4cdn.com,d18rn0p25nwr6d.cloudfront.net,"
+        "investors.transunion.com"
     )
     document_source_max_bytes: int = 64 * 1024 * 1024
     document_source_timeout_seconds: float = 45.0

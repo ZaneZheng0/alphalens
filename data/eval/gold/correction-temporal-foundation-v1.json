@@ -1,0 +1,545 @@
+{
+  "cases": [
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2023-10-23",
+      "case_id": "tru_before_original_no_document",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": null,
+        "available_document_ids": [],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [],
+        "effective_evidence_id": null,
+        "effective_value": null,
+        "excluded_future_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction",
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": false,
+        "old_evidence_id": null,
+        "old_value": null,
+        "relation_types_applied": [],
+        "status": "NO_DOCUMENT",
+        "unchanged_field_preserved": false
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "截至 2023-10-23，TransUnion Q3 2023 商誉减值是多少？",
+      "split": "development",
+      "tags": [
+        "no_document",
+        "future_exclusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2023-12-31",
+      "case_id": "tru_original_goodwill_before_amendment",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "APPLICABLE"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_original_income_table",
+        "effective_value": "495.0",
+        "excluded_future_document_ids": [
+          "document_transunion_2023_q3_10qa_correction",
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": false,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "As of 2023-12-31, what goodwill impairment did TransUnion report?",
+      "split": "development",
+      "tags": [
+        "original",
+        "as_of",
+        "future_exclusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-01-21",
+      "case_id": "tru_boundary_day_before_amendment",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "APPLICABLE"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_original_income_table",
+        "effective_value": "495.0",
+        "excluded_future_document_ids": [
+          "document_transunion_2023_q3_10qa_correction",
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": false,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "截至 2024-01-21，TransUnion Q3 2023 商誉减值的有效值是多少？",
+      "split": "development",
+      "tags": [
+        "boundary",
+        "future_exclusion"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-01-22",
+      "case_id": "tru_correction_effective_date",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "-81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_income_table",
+        "effective_value": "414.0",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "截至 2024-01-22，更正后的 TransUnion Q3 2023 商誉减值是多少？",
+      "split": "development",
+      "tags": [
+        "boundary",
+        "field_correction",
+        "old_new"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_corrected_goodwill",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "-81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_income_table",
+        "effective_value": "414.0",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "截至 2024-02-01，TransUnion Q3 2023 goodwill impairment 有效值是多少？",
+      "split": "development",
+      "tags": [
+        "field_correction",
+        "bilingual",
+        "old_new"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_corrected_total_operating_expenses",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "-81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_income_table",
+        "effective_value": "1205.0",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "1286.0",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.total_operating_expenses.three_months_ended_2023_09_30",
+      "query": "As of 2024-02-01, what were corrected total operating expenses?",
+      "split": "held_out",
+      "tags": [
+        "held_out_field",
+        "old_new"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_corrected_operating_loss",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_income_table",
+        "effective_value": "-236.3",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "-317.3",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.operating_income_loss.three_months_ended_2023_09_30",
+      "query": "更正后 TransUnion Q3 2023 的 operating loss 是多少？",
+      "split": "held_out",
+      "tags": [
+        "held_out_field",
+        "bilingual"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_corrected_net_income_attributable",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_net_income",
+        "effective_value": "-318.8",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_net_income",
+        "old_value": "-399.8",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.net_income_loss_attributable_to_transunion.three_months_ended_2023_09_30",
+      "query": "What was restated Q3 2023 net loss attributable to TransUnion?",
+      "split": "held_out",
+      "tags": [
+        "held_out_field",
+        "old_new"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_unchanged_revenue_preserved",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_original_revenue",
+        "effective_value": "968.7",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_revenue",
+        "old_value": "968.7",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.revenue.three_months_ended_2023_09_30",
+      "query": "更正发布后，TransUnion Q3 2023 revenue 是否仍可引用原始 10-Q？",
+      "split": "development",
+      "tags": [
+        "unchanged_field",
+        "original_preserved"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-10-25",
+      "case_id": "tru_supplement_confirms_goodwill",
+      "corpus_variant": "BASE",
+      "expected": {
+        "adjustment": "-81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction",
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "PARTIALLY_CORRECTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          },
+          {
+            "document_id": "document_transunion_2024_q3_10q_supplement",
+            "version_status": "APPLICABLE"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_income_table",
+        "effective_value": "414.0",
+        "excluded_future_document_ids": [],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [
+          "CORRECTS",
+          "SUPPLEMENTS"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "截至 2024-10-25，后续财报确认的 Q3 2023 商誉减值是多少？",
+      "split": "held_out",
+      "tags": [
+        "supplement",
+        "confirmation"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_conflicting_equal_corrections",
+      "corpus_variant": "CONFLICT",
+      "expected": {
+        "adjustment": null,
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 2,
+        "document_level_supersession_applied": false,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "CONFLICTED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CONFLICTED"
+          }
+        ],
+        "effective_evidence_id": null,
+        "effective_value": null,
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": true,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [
+          "CORRECTS"
+        ],
+        "status": "CONFLICTED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "If two equally effective corrections disagree, which value is adopted?",
+      "split": "adversarial",
+      "tags": [
+        "conflict",
+        "no_silent_merge"
+      ]
+    },
+    {
+      "annotation_rationale": "Expected values and version states were manually audited against the official original, amendment, and later filing PDFs.",
+      "as_of": "2024-02-01",
+      "case_id": "tru_document_level_replacement_policy",
+      "corpus_variant": "DOCUMENT_SUPERSEDES",
+      "expected": {
+        "adjustment": "-81.0",
+        "available_document_ids": [
+          "document_transunion_2023_q3_10q_original",
+          "document_transunion_2023_q3_10qa_correction"
+        ],
+        "conflict_value_count": 0,
+        "document_level_supersession_applied": true,
+        "document_statuses": [
+          {
+            "document_id": "document_transunion_2023_q3_10q_original",
+            "version_status": "SUPERSEDED"
+          },
+          {
+            "document_id": "document_transunion_2023_q3_10qa_correction",
+            "version_status": "CORRECTION"
+          }
+        ],
+        "effective_evidence_id": "evidence_tru_correction_income_table",
+        "effective_value": "414.0",
+        "excluded_future_document_ids": [
+          "document_transunion_2024_q3_10q_supplement"
+        ],
+        "field_level_correction_applied": false,
+        "old_evidence_id": "evidence_tru_original_income_table",
+        "old_value": "495.0",
+        "relation_types_applied": [
+          "SUPERSEDES"
+        ],
+        "status": "RESOLVED",
+        "unchanged_field_preserved": true
+      },
+      "field_path": "financials.goodwill_impairment.three_months_ended_2023_09_30",
+      "query": "How does a whole-document replacement differ from a field correction?",
+      "split": "adversarial",
+      "tags": [
+        "document_level",
+        "supersedes"
+      ]
+    }
+  ],
+  "config_fingerprint": "6588055ac920fc072a9075be1ef6ee3230d768c5ec1bf77a0bab3611b8bbb153",
+  "config_version": "correction-aware-temporal-v1",
+  "corpus_fingerprint": "8bead05da6eeb07024ba4a87f8498fef860745611b0281c12828fcca7dfa0d2e",
+  "corpus_id": "transunion_correction_foundation",
+  "corpus_version": "transunion_correction_foundation_v1",
+  "dataset_id": "correction_temporal_foundation",
+  "dataset_version": "correction_temporal_foundation_v1",
+  "final_test_claimable": false,
+  "frozen_on": "2026-08-05",
+  "limitations": [
+    "The real-source set contains one TransUnion correction chain.",
+    "Held-out means unseen accepted fields within the same chain, not company isolation.",
+    "Adversarial conflict and supersession variants are deterministic policy fixtures."
+  ],
+  "production_approved": false,
+  "real_company_count": 1,
+  "schema_version": "1.0",
+  "synthetic_adversarial_variants": true
+}

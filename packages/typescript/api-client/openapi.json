@@ -1343,6 +1343,88 @@
           }
         }
       }
+    },
+    "/api/v1/temporal/corrections/query": {
+      "post": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Query Correction",
+        "operationId": "query_correction_api_v1_temporal_corrections_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionQueryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations/corrections/foundation": {
+      "get": {
+        "tags": [
+          "corrections"
+        ],
+        "summary": "Get Correction Foundation",
+        "operationId": "get_correction_foundation_api_v1_evaluations_corrections_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionEvaluationFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4672,6 +4754,1327 @@
           "status"
         ],
         "title": "ControlledTraceStepDetail"
+      },
+      "CorrectionAcceptedFieldDetail": {
+        "properties": {
+          "fieldPath": {
+            "type": "string",
+            "title": "Fieldpath"
+          },
+          "fieldLabel": {
+            "type": "string",
+            "title": "Fieldlabel"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Aliases"
+          },
+          "correctionKind": {
+            "type": "string",
+            "enum": [
+              "CORRECTED",
+              "UNCHANGED"
+            ],
+            "title": "Correctionkind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fieldPath",
+          "fieldLabel",
+          "aliases",
+          "correctionKind"
+        ],
+        "title": "CorrectionAcceptedFieldDetail",
+        "description": "One manually audited field accepted by the deterministic router."
+      },
+      "CorrectionCapabilityBoundaryDetail": {
+        "properties": {
+          "correctionAwareTemporalRag": {
+            "type": "boolean",
+            "const": true,
+            "title": "Correctionawaretemporalrag"
+          },
+          "deterministicFieldRouter": {
+            "type": "boolean",
+            "const": true,
+            "title": "Deterministicfieldrouter"
+          },
+          "serverOwnedEvidenceLocators": {
+            "type": "boolean",
+            "const": true,
+            "title": "Serverownedevidencelocators"
+          },
+          "futureDocumentsExcludedFromEvidence": {
+            "type": "boolean",
+            "const": true,
+            "title": "Futuredocumentsexcludedfromevidence"
+          },
+          "fieldLevelNotDocumentLevel": {
+            "type": "boolean",
+            "const": true,
+            "title": "Fieldlevelnotdocumentlevel"
+          },
+          "noSilentMerge": {
+            "type": "boolean",
+            "const": true,
+            "title": "Nosilentmerge"
+          },
+          "answerModelEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answermodelenabled"
+          },
+          "arbitraryTableExtraction": {
+            "type": "boolean",
+            "const": false,
+            "title": "Arbitrarytableextraction"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correctionAwareTemporalRag",
+          "deterministicFieldRouter",
+          "serverOwnedEvidenceLocators",
+          "futureDocumentsExcludedFromEvidence",
+          "fieldLevelNotDocumentLevel",
+          "noSilentMerge",
+          "answerModelEnabled",
+          "arbitraryTableExtraction",
+          "productionApproved"
+        ],
+        "title": "CorrectionCapabilityBoundaryDetail",
+        "description": "Explicitly state the M19 capability and non-claims."
+      },
+      "CorrectionConflictDetail": {
+        "properties": {
+          "correctionId": {
+            "type": "string",
+            "title": "Correctionid"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Effectiveat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correctionId",
+          "value",
+          "documentId",
+          "evidenceId",
+          "effectiveAt"
+        ],
+        "title": "CorrectionConflictDetail",
+        "description": "One incompatible candidate retained instead of silently merging."
+      },
+      "CorrectionDocumentTimelineDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "type": "string",
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL",
+              "CORRECTION",
+              "SUPPLEMENT"
+            ],
+            "title": "Role"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "NOT_YET_AVAILABLE"
+            ],
+            "title": "Availability"
+          },
+          "versionStatus": {
+            "type": "string",
+            "enum": [
+              "APPLICABLE",
+              "PARTIALLY_CORRECTED",
+              "SUPERSEDED",
+              "CORRECTION",
+              "CONFLICTED",
+              "UNKNOWN"
+            ],
+            "title": "Versionstatus"
+          },
+          "containsFieldCorrection": {
+            "type": "boolean",
+            "title": "Containsfieldcorrection"
+          },
+          "selectedForRetrieval": {
+            "type": "boolean",
+            "title": "Selectedforretrieval"
+          },
+          "contentAvailable": {
+            "type": "boolean",
+            "title": "Contentavailable"
+          },
+          "contentUrl": {
+            "type": "string",
+            "title": "Contenturl"
+          },
+          "officialSourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Officialsourceurl"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "title",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "role",
+          "availability",
+          "versionStatus",
+          "containsFieldCorrection",
+          "selectedForRetrieval",
+          "contentAvailable",
+          "contentUrl",
+          "officialSourceUrl",
+          "sourceHash"
+        ],
+        "title": "CorrectionDocumentTimelineDetail",
+        "description": "One immutable document and its version state at the requested cutoff."
+      },
+      "CorrectionEvalAggregateDetail": {
+        "properties": {
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "developmentCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentcasecount"
+          },
+          "heldOutCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutcasecount"
+          },
+          "adversarialCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Adversarialcasecount"
+          },
+          "passedCaseCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Passedcasecount"
+          },
+          "statusAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Statusaccuracy"
+          },
+          "oldValueAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Oldvalueaccuracy"
+          },
+          "effectiveValueAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Effectivevalueaccuracy"
+          },
+          "adjustmentAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Adjustmentaccuracy"
+          },
+          "evidenceAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Evidenceaccuracy"
+          },
+          "availableScopeAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Availablescopeaccuracy"
+          },
+          "futureScopeAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Futurescopeaccuracy"
+          },
+          "relationTypeAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Relationtypeaccuracy"
+          },
+          "versionStatusAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Versionstatusaccuracy"
+          },
+          "conflictDetectionAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Conflictdetectionaccuracy"
+          },
+          "unchangedPreservationAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Unchangedpreservationaccuracy"
+          },
+          "noSilentMergeAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Nosilentmergeaccuracy"
+          },
+          "relationScopeAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Relationscopeaccuracy"
+          },
+          "futureLeakageRate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Futureleakagerate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caseCount",
+          "developmentCaseCount",
+          "heldOutCaseCount",
+          "adversarialCaseCount",
+          "passedCaseCount",
+          "statusAccuracy",
+          "oldValueAccuracy",
+          "effectiveValueAccuracy",
+          "adjustmentAccuracy",
+          "evidenceAccuracy",
+          "availableScopeAccuracy",
+          "futureScopeAccuracy",
+          "relationTypeAccuracy",
+          "versionStatusAccuracy",
+          "conflictDetectionAccuracy",
+          "unchangedPreservationAccuracy",
+          "noSilentMergeAccuracy",
+          "relationScopeAccuracy",
+          "futureLeakageRate"
+        ],
+        "title": "CorrectionEvalAggregateDetail",
+        "description": "Committed correction evaluation metrics."
+      },
+      "CorrectionEvaluationFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "CORRECTION_TEMPORAL_FOUNDATION_VALID",
+            "title": "Status"
+          },
+          "corpusId": {
+            "type": "string",
+            "title": "Corpusid"
+          },
+          "corpusVersion": {
+            "type": "string",
+            "title": "Corpusversion"
+          },
+          "corpusFingerprint": {
+            "type": "string",
+            "title": "Corpusfingerprint"
+          },
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "datasetFingerprint": {
+            "type": "string",
+            "title": "Datasetfingerprint"
+          },
+          "reportVersion": {
+            "type": "string",
+            "title": "Reportversion"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "executedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Executedon"
+          },
+          "documentCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Documentcount"
+          },
+          "relationCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Relationcount"
+          },
+          "correctedFieldCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Correctedfieldcount"
+          },
+          "unchangedFieldCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Unchangedfieldcount"
+          },
+          "acceptedFields": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionAcceptedFieldDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Acceptedfields"
+          },
+          "aggregate": {
+            "$ref": "#/components/schemas/CorrectionEvalAggregateDetail"
+          },
+          "realSourceChainEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Realsourcechainevaluated"
+          },
+          "conflictFixtureEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Conflictfixtureevaluated"
+          },
+          "futureLeakageChecked": {
+            "type": "boolean",
+            "const": true,
+            "title": "Futureleakagechecked"
+          },
+          "noSilentMergeChecked": {
+            "type": "boolean",
+            "const": true,
+            "title": "Nosilentmergechecked"
+          },
+          "answerModelEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answermodelenabled"
+          },
+          "finalTestClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Finaltestclaimable"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "corpusId",
+          "corpusVersion",
+          "corpusFingerprint",
+          "configVersion",
+          "configFingerprint",
+          "datasetVersion",
+          "datasetFingerprint",
+          "reportVersion",
+          "reportFingerprint",
+          "runId",
+          "executedOn",
+          "documentCount",
+          "relationCount",
+          "correctedFieldCount",
+          "unchangedFieldCount",
+          "acceptedFields",
+          "aggregate",
+          "realSourceChainEvaluated",
+          "conflictFixtureEvaluated",
+          "futureLeakageChecked",
+          "noSilentMergeChecked",
+          "answerModelEnabled",
+          "finalTestClaimable",
+          "productionApproved",
+          "limitations"
+        ],
+        "title": "CorrectionEvaluationFoundationDetail",
+        "description": "Verified M19 corpus, config, and Eval identities."
+      },
+      "CorrectionEvidenceDetail": {
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "documentRole": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL",
+              "CORRECTION",
+              "SUPPLEMENT"
+            ],
+            "title": "Documentrole"
+          },
+          "documentTitle": {
+            "type": "string",
+            "title": "Documenttitle"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "type": "string",
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "contentAvailable": {
+            "type": "boolean",
+            "title": "Contentavailable"
+          },
+          "contentUrl": {
+            "type": "string",
+            "title": "Contenturl"
+          },
+          "officialSourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Officialsourceurl"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sectionpath"
+          },
+          "blockId": {
+            "type": "string",
+            "title": "Blockid"
+          },
+          "chunkIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Chunkids"
+          },
+          "bbox": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionRectDetail"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Bbox"
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 8,
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evidenceId",
+          "documentId",
+          "documentRole",
+          "documentTitle",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "contentAvailable",
+          "contentUrl",
+          "officialSourceUrl",
+          "pageIndex",
+          "pageNumber",
+          "sectionPath",
+          "blockId",
+          "chunkIds",
+          "bbox",
+          "quote"
+        ],
+        "title": "CorrectionEvidenceDetail",
+        "description": "One server-owned PDF Evidence locator safe for browser rendering."
+      },
+      "CorrectionPreservedFieldDetail": {
+        "properties": {
+          "fieldPath": {
+            "type": "string",
+            "title": "Fieldpath"
+          },
+          "fieldLabel": {
+            "type": "string",
+            "title": "Fieldlabel"
+          },
+          "reportPeriod": {
+            "type": "string",
+            "title": "Reportperiod"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fieldPath",
+          "fieldLabel",
+          "reportPeriod",
+          "unit",
+          "value",
+          "evidenceId",
+          "rationale"
+        ],
+        "title": "CorrectionPreservedFieldDetail",
+        "description": "One unchanged field that remains citable from the original filing."
+      },
+      "CorrectionQueryRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 8,
+            "title": "Query"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "companyCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companycode"
+          },
+          "reportPeriod": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportperiod"
+          },
+          "fieldPath": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{2,240}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fieldpath"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "CorrectionQueryRequest",
+        "description": "One bounded correction-aware query."
+      },
+      "CorrectionQueryResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEEDS_CLARIFICATION",
+              "NO_DOCUMENT",
+              "RESOLVED",
+              "CONFLICTED"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/CorrectionRoutingDetail"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrectionResolutionDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/CorrectionCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "traceId",
+          "status",
+          "message",
+          "routing",
+          "resolution",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "CorrectionQueryResponse",
+        "description": "Bounded query result or explicit clarification state."
+      },
+      "CorrectionRectDetail": {
+        "properties": {
+          "x0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X0"
+          },
+          "y0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "CorrectionRectDetail",
+        "description": "One server-owned normalized top-left PDF rectangle."
+      },
+      "CorrectionRelationDetail": {
+        "properties": {
+          "relationId": {
+            "type": "string",
+            "title": "Relationid"
+          },
+          "relationType": {
+            "type": "string",
+            "enum": [
+              "CORRECTS",
+              "SUPERSEDES",
+              "SUPPLEMENTS",
+              "CANCELS",
+              "REFERENCES"
+            ],
+            "title": "Relationtype"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "FIELD_LEVEL",
+              "DOCUMENT_LEVEL"
+            ],
+            "title": "Scope"
+          },
+          "sourceDocumentId": {
+            "type": "string",
+            "title": "Sourcedocumentid"
+          },
+          "targetDocumentId": {
+            "type": "string",
+            "title": "Targetdocumentid"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Effectiveat"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "NOT_YET_AVAILABLE"
+            ],
+            "title": "Availability"
+          },
+          "applied": {
+            "type": "boolean",
+            "title": "Applied"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceids"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "relationId",
+          "relationType",
+          "scope",
+          "sourceDocumentId",
+          "targetDocumentId",
+          "effectiveAt",
+          "availability",
+          "applied",
+          "evidenceIds",
+          "rationale"
+        ],
+        "title": "CorrectionRelationDetail",
+        "description": "One source-backed correction-chain edge."
+      },
+      "CorrectionResolutionDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "RESOLVED",
+              "NO_DOCUMENT",
+              "CONFLICTED"
+            ],
+            "title": "Status"
+          },
+          "requestedAsOf": {
+            "type": "string",
+            "format": "date",
+            "title": "Requestedasof"
+          },
+          "availableDocumentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Availabledocumentids"
+          },
+          "excludedFutureDocumentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excludedfuturedocumentids"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionDocumentTimelineDetail"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionRelationDetail"
+            },
+            "type": "array",
+            "title": "Relations"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/CorrectionValueComparisonDetail"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionEvidenceDetail"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionConflictDetail"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "preservedUnchangedFields": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionPreservedFieldDetail"
+            },
+            "type": "array",
+            "title": "Preservedunchangedfields"
+          },
+          "fieldLevelCorrectionApplied": {
+            "type": "boolean",
+            "title": "Fieldlevelcorrectionapplied"
+          },
+          "documentLevelSupersessionApplied": {
+            "type": "boolean",
+            "title": "Documentlevelsupersessionapplied"
+          },
+          "noSilentMerge": {
+            "type": "boolean",
+            "const": true,
+            "title": "Nosilentmerge"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "requestedAsOf",
+          "availableDocumentIds",
+          "excludedFutureDocumentIds",
+          "documents",
+          "relations",
+          "comparison",
+          "evidence",
+          "conflicts",
+          "preservedUnchangedFields",
+          "fieldLevelCorrectionApplied",
+          "documentLevelSupersessionApplied",
+          "noSilentMerge",
+          "rationale",
+          "assumptions"
+        ],
+        "title": "CorrectionResolutionDetail",
+        "description": "Complete correction-aware state for one field and As-Of date."
+      },
+      "CorrectionRoutingDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ROUTED",
+              "NEEDS_CLARIFICATION"
+            ],
+            "title": "Status"
+          },
+          "normalizedQuery": {
+            "type": "string",
+            "title": "Normalizedquery"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "companySource": {
+            "type": "string",
+            "enum": [
+              "EXPLICIT",
+              "QUERY",
+              "BOUNDED_DEFAULT"
+            ],
+            "title": "Companysource"
+          },
+          "reportPeriod": {
+            "type": "string",
+            "title": "Reportperiod"
+          },
+          "reportPeriodSource": {
+            "type": "string",
+            "enum": [
+              "EXPLICIT",
+              "QUERY",
+              "BOUNDED_DEFAULT"
+            ],
+            "title": "Reportperiodsource"
+          },
+          "fieldPath": {
+            "type": "string",
+            "title": "Fieldpath"
+          },
+          "fieldLabel": {
+            "type": "string",
+            "title": "Fieldlabel"
+          },
+          "fieldSource": {
+            "type": "string",
+            "enum": [
+              "EXPLICIT",
+              "QUERY_ALIAS",
+              "CONFIG_DEFAULT"
+            ],
+            "title": "Fieldsource"
+          },
+          "matchedAliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matchedaliases"
+          },
+          "requestedAsOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedasof"
+          },
+          "asOfSource": {
+            "type": "string",
+            "enum": [
+              "EXPLICIT",
+              "MISSING"
+            ],
+            "title": "Asofsource"
+          },
+          "deterministic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Deterministic"
+          },
+          "answerModelEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answermodelenabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "normalizedQuery",
+          "companyCode",
+          "companySource",
+          "reportPeriod",
+          "reportPeriodSource",
+          "fieldPath",
+          "fieldLabel",
+          "fieldSource",
+          "matchedAliases",
+          "requestedAsOf",
+          "asOfSource",
+          "deterministic",
+          "answerModelEnabled"
+        ],
+        "title": "CorrectionRoutingDetail",
+        "description": "Deterministic company, period, field, and As-Of routing trace."
+      },
+      "CorrectionValueComparisonDetail": {
+        "properties": {
+          "correctionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correctionid"
+          },
+          "fieldPath": {
+            "type": "string",
+            "title": "Fieldpath"
+          },
+          "fieldLabel": {
+            "type": "string",
+            "title": "Fieldlabel"
+          },
+          "reportPeriod": {
+            "type": "string",
+            "title": "Reportperiod"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "oldValue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldvalue"
+          },
+          "correctedValue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correctedvalue"
+          },
+          "adoptedValue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoptedvalue"
+          },
+          "adjustment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustment"
+          },
+          "effectiveAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectiveat"
+          },
+          "oldEvidenceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldevidenceid"
+          },
+          "correctedEvidenceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correctedevidenceid"
+          },
+          "confirmationEvidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Confirmationevidenceids"
+          },
+          "valueSource": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "ORIGINAL",
+              "CORRECTION",
+              "CONFLICT"
+            ],
+            "title": "Valuesource"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correctionId",
+          "fieldPath",
+          "fieldLabel",
+          "reportPeriod",
+          "unit",
+          "oldValue",
+          "correctedValue",
+          "adoptedValue",
+          "adjustment",
+          "effectiveAt",
+          "oldEvidenceId",
+          "correctedEvidenceId",
+          "confirmationEvidenceIds",
+          "valueSource",
+          "rationale"
+        ],
+        "title": "CorrectionValueComparisonDetail",
+        "description": "Visible old/new/adopted state without leaking future correction values."
       },
       "DocumentChunkDetail": {
         "properties": {

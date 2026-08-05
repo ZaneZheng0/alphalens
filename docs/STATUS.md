@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-05
-> Current milestone: M18 Research Controls / SQL Market / ECharts — completed; M19 Correction-Aware Temporal RAG next
+> Current milestone: M19 Correction-Aware Temporal RAG — completed; M20 Selective Multimodal Evidence next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1270,7 +1270,7 @@ Known M17 boundaries:
 | Full quality gates | ✅ | 52 frontend tests, 278 Python tests, M7/M9-M15/M17/M18 Validators, builds, Ruff, Pyright, Compose config |
 | Contract stability | ✅ | OpenAPI JSON and generated TypeScript byte-stable after regeneration |
 | Human-readable acceptance | ✅ | `docs/eval/M18-research-controls-sql-market-chart.md` |
-| Correction-aware resolution | ⬜ | M19 owns real correction/supplement chains and effective-value resolution |
+| Correction-aware resolution | ✅ | M19 completed a separate real TransUnion correction/supplement chain without changing M18 identities |
 | Production approval | ⬜ | Final corpus, security/performance gates, and production approval remain M21-M23 |
 
 ## M18 verification snapshot
@@ -1309,22 +1309,80 @@ Known M18 boundaries:
   return calculation.
 - The accepted corpus remains two companies and ten filings, below the PRD final
   data scope.
-- Correction/conflict resolution, selective multimodal Evidence, final corpus,
-  performance/security approval, and document operations remain M19-M23.
+- Selective multimodal Evidence, final corpus, performance/security approval,
+  and document operations remain M20-M23.
+
+## M19 Correction-Aware Temporal RAG
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Real correction chain | ✅ | Official TransUnion Q3 2023 10-Q, 10-Q/A Amendment No. 1, and Q3 2024 confirmation |
+| Immutable artifacts | ✅ | Three strict Manifests, verified PDFs, DocumentIR, `parent-child-corrections-v1` ChunkSets, and MinIO content |
+| Separate compatibility boundary | ✅ | Frozen M7/M13 corpus/resolver unchanged; correction corpus and policy have independent identities |
+| Version statuses | ✅ | `APPLICABLE`, `PARTIALLY_CORRECTED`, `SUPERSEDED`, `CORRECTION`, `CONFLICTED`, `UNKNOWN` |
+| Relation semantics | ✅ | `CORRECTS`, `SUPERSEDES`, `SUPPLEMENTS`, `CANCELS`, `REFERENCES`; field/document scope |
+| Effective-value resolver | ✅ | Documents frozen by As-Of before deterministic old/new/adopted resolution |
+| Field-level preservation | ✅ | Original revenue `$968.7m` remains citable because it is outside explicit correction scope |
+| Conflict policy | ✅ | Equal-precedence incompatible values return `CONFLICTED`; no adopted value or array-order merge |
+| Stable Evidence validation | ✅ | Eight locators cross-check Manifest, DocumentIR, page, Block, quote, BBox, Child coverage, and values |
+| Correction API | ✅ | Bounded query plus frozen Eval foundation endpoints; unsupported scope fails closed |
+| Timeline and field redline | ✅ | `$495.0m → $414.0m → $414.0m`, `-$81.0m`, status and relation rationale |
+| Dual PDF comparison | ✅ | Shared zoom/page offset, independent server-owned BBoxes, source actions, and mobile internal scroll |
+| Failure paths | ✅ | Missing As-Of clarification, before-source no-document, unsupported company, conflict, and render/load states |
+| Frozen Eval | ✅ | 12/12 Cases; all listed accuracies `1.0`; future leakage `0.0` |
+| AC-02 | ✅ | Human-readable acceptance in `docs/eval/M19-correction-aware-temporal-rag.md` |
+| Answer-model boundary | ✅ | `answer_model_enabled=false`; correction query is deterministic and bounded |
+| Production approval | ⬜ | One real company chain and manual core-field labels do not satisfy final scale or production approval |
+
+## M19 verification snapshot
+
+Verified locally on 2026-08-05:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` / `typecheck` / `build` | Passed |
+| `pnpm test` | 14 files / 57 tests passed |
+| `uv run ruff check .` | Passed after one import-order fix |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 299 tests passed; one known TestClient deprecation warning |
+| M19 corpus/config builder | Deterministic corpus `8bead05d…fa0d2e`; config `6588055a…bbb153` |
+| M19 Eval builder | Dataset `e670a286…bb3ced`; report `3e0dc5a2…39ad99f`; 12/12 passed |
+| Frozen M7/M9-M15/M17/M18 Validators | Passed; upstream identities and decisions unchanged |
+| M19 Validator | `M19_CORRECTION_TEMPORAL_RAG_VALID`; three PDF range probes returned `206` |
+| OpenAPI and TypeScript generation | Byte-stable across two consecutive generations |
+| Desktop browser | `1280 x 900`; root/body `1265 / 1265`; corrected/original/revenue/later routes verified |
+| Mobile browser | `390 x 844`; root/body `375 / 375`; no page-level horizontal overflow |
+| Browser console warnings/errors | None |
+| Full Compose | Rebuilt Web/API/Worker/Elasticsearch; all six services healthy/running |
+
+Known M19 boundaries:
+
+- the source boundary is one company, one report period, three filings, and
+  five audited fields;
+- `CorrectionItem` is a manually reviewed core-field annotation, not arbitrary
+  financial-table extraction;
+- document-level supersession and conflict are deterministic policy fixtures,
+  not additional real-source chains;
+- the Answer Provider remains `deterministic-offline-template-v1`, and the
+  correction query does not call an answer LLM;
+- 12/12 bounded Cases do not establish final-test or production quality;
+- selective multimodal Evidence, final corpus scale, security/performance
+  approval, and document operations remain M20-M23.
 
 ## Next milestone
 
-M19 adds correction-aware Temporal RAG without weakening the frozen M13
-As-Of/future-exclusion boundary:
+M20 adds selective multimodal Evidence without replacing the accepted text
+path or enabling an unverified visual model:
 
 ```text
-real original / correction / supplement documents
-→ CORRECTS / SUPERSEDES / SUPPLEMENTS / CANCELS relations
-→ field-level CorrectionItem and effective-value resolver
-→ explicit conflict and no-silent-merge policy
-→ old/new Claim Evidence and synchronized PDF comparison
-→ frozen correction Eval and AC-02 acceptance
+text-first page and Artifact routing
+→ deterministic table/chart Artifact identities and immutable renders
+→ explicit trigger and quality/coverage policy
+→ optional VLM Adapter plus deterministic offline acceptance provider
+→ validated numeric extraction and server-owned visual BBoxes
+→ table/chart Evidence cards and explicit visual failure fallback
+→ frozen multimodal Eval and AC-04 acceptance
 ```
 
-Selective multimodal fallback, final corpus/split, production-quality
-Eval/security/performance gates, and document operations remain M20-M23.
+Final corpus/split, unified Eval/security/performance gates, and document
+operations remain M21-M23.

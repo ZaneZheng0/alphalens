@@ -35,6 +35,8 @@ from alphalens_api.agent.runtime import build_agent_task_service
 from alphalens_api.agent.service import AgentTaskService
 from alphalens_api.corpora.router import create_corpus_router
 from alphalens_api.corpora.service import TemporalCorpusFoundationService
+from alphalens_api.corrections.router import create_correction_router
+from alphalens_api.corrections.service import CorrectionTemporalService
 from alphalens_api.documents.chunking import DocumentChunkService
 from alphalens_api.documents.indexing import DocumentIndexService
 from alphalens_api.documents.parsing import (
@@ -326,6 +328,19 @@ def build_controlled_online_retrieval_service(
     )
 
 
+def build_correction_temporal_service(
+    settings: Settings,
+    document_service: DocumentService,
+) -> CorrectionTemporalService:
+    return CorrectionTemporalService(
+        corpus_path=settings.correction_corpus_path,
+        config_path=settings.correction_config_path,
+        eval_dataset_path=settings.correction_eval_dataset_path,
+        eval_report_path=settings.correction_eval_report_path,
+        document_service=document_service,
+    )
+
+
 def create_health_router(settings: Settings) -> APIRouter:
     router = APIRouter()
 
@@ -380,6 +395,7 @@ def create_app(
     controlled_online_retrieval_service: (
         ControlledOnlineRetrievalService | None
     ) = None,
+    correction_temporal_service: CorrectionTemporalService | None = None,
     agent_task_service: AgentTaskService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
@@ -432,6 +448,13 @@ def create_app(
             resolved_settings,
             hybrid_verifier=resolved_hybrid_retrieval_service,
             reranker_verifier=resolved_reranker_selection_service,
+        )
+    )
+    resolved_correction_temporal_service = (
+        correction_temporal_service
+        or build_correction_temporal_service(
+            resolved_settings,
+            resolved_document_service,
         )
     )
     resolved_agent_task_service = (
@@ -505,6 +528,10 @@ def create_app(
         create_controlled_retrieval_router(
             resolved_controlled_online_retrieval_service
         ),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_correction_router(resolved_correction_temporal_service),
         prefix=resolved_settings.api_prefix,
     )
     application.router.add_event_handler(

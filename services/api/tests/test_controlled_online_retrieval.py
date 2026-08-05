@@ -493,11 +493,23 @@ def test_reranker_decision_drift_fails_closed_before_model_load() -> None:
     assert fixture.embedder.calls == 0
 
 
+def test_worker_prewarm_loads_query_runtime_without_searching() -> None:
+    fixture = _fixture()
+
+    fixture.service.prewarm_query_runtime()
+
+    assert fixture.embedder.calls == 1
+    assert fixture.embedder.model_loaded is True
+    assert fixture.search.bm25_calls == 0
+    assert fixture.search.dense_calls == 0
+
+
 class _Fixture:
     def __init__(
         self,
         *,
         client: TestClient,
+        service: ControlledOnlineRetrievalService,
         embedder: _FakeEmbedder,
         search: _FakeSearchBackend,
         corpus: _FakeCorpusProvider,
@@ -505,6 +517,7 @@ class _Fixture:
         reranker: _FakeRerankerVerifier,
     ) -> None:
         self.client = client
+        self.service = service
         self.embedder = embedder
         self.search = search
         self.corpus = corpus
@@ -562,6 +575,7 @@ def _fixture(
     )
     return _Fixture(
         client=TestClient(app),
+        service=service,
         embedder=embedder,
         search=search,
         corpus=corpus,

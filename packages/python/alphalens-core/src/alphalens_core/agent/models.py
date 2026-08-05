@@ -47,12 +47,15 @@ AgentTaskStatus = Literal[
 ]
 AgentEventType = Literal[
     "task.created",
+    "task.rerun.created",
+    "task.retry.created",
     "task.started",
     "task.recovered",
     "job.retrying",
     "route.selected",
     "retrieval.started",
     "tool.started",
+    "tool.reused",
     "tool.completed",
     "tool.failed",
     "retrieval.completed",
@@ -256,11 +259,38 @@ class AgentPlannerRequest(AgentModel):
     document_types: tuple[Literal["10-K", "10-Q"], ...] = ()
     as_of: date | None = None
     reference_date: date
+    published_from: date | None = Field(default=None, exclude=True)
+    published_to: date | None = Field(default=None, exclude=True)
+    event_type: Literal["share_repurchase"] | None = Field(
+        default=None,
+        exclude=True,
+    )
+    benchmark: Literal["SPY", "XLK", "SOXX"] | None = Field(
+        default=None,
+        exclude=True,
+    )
+    window_sessions: int | None = Field(
+        default=None,
+        ge=1,
+        le=20,
+        exclude=True,
+    )
 
     @model_validator(mode="after")
     def validate_request(self) -> "AgentPlannerRequest":
         if len(self.document_types) != len(set(self.document_types)):
             raise ValueError("Agent document types cannot contain duplicates")
+        if (
+            self.published_from is not None
+            and self.published_to is not None
+            and self.published_from > self.published_to
+        ):
+            raise ValueError("Agent published date range is reversed")
+        if self.as_of is not None:
+            if self.published_from is not None and self.as_of < self.published_from:
+                raise ValueError("Agent As-Of precedes published_from")
+            if self.published_to is not None and self.as_of > self.published_to:
+                raise ValueError("Agent As-Of follows published_to")
         return self
 
 
@@ -298,8 +328,8 @@ class AgentPlan(AgentModel):
     company_code: Literal["AAPL", "NVDA"] | None
     document_types: tuple[Literal["10-K", "10-Q"], ...]
     event_as_of: date | None
-    benchmark: Literal["SPY"] | None
-    window_sessions: int | None = Field(default=None, ge=1, le=3)
+    benchmark: Literal["SPY", "XLK", "SOXX"] | None
+    window_sessions: int | None = Field(default=None, ge=1, le=20)
     intent: Literal["filing_event_return"] | None
     reason_codes: tuple[str, ...] = Field(min_length=1)
     user_message: str = Field(min_length=1, max_length=500)
@@ -490,7 +520,7 @@ class InspectDocumentArtifactToolOutput(AgentModel):
 
 class QueryMarketDataToolInput(AgentModel):
     symbol: Literal["AAPL", "NVDA"]
-    benchmark: Literal["SPY"]
+    benchmark: Literal["SPY", "XLK", "SOXX"]
     start_date: date
     end_date: date
     fields: tuple[Literal["adjusted_close"], ...] = ("adjusted_close",)
@@ -519,12 +549,18 @@ class MarketDataObservation(AgentModel):
 
 
 class QueryMarketDataToolOutput(AgentModel):
-    dataset_id: Literal["filing_event_market_snapshot"]
-    dataset_version: Literal["filing_event_market_snapshot_v1"]
+    dataset_id: Literal[
+        "filing_event_market_snapshot",
+        "market_daily_sql_foundation",
+    ]
+    dataset_version: Literal[
+        "filing_event_market_snapshot_v1",
+        "market_daily_sql_foundation_v1",
+    ]
     dataset_fingerprint: str = Field(pattern=SHA256_PATTERN)
     source_name: str
     symbol: Literal["AAPL", "NVDA"]
-    benchmark: Literal["SPY"]
+    benchmark: Literal["SPY", "XLK", "SOXX"]
     requested_start_date: date
     requested_end_date: date
     observations: tuple[MarketDataObservation, ...] = Field(min_length=3)
@@ -546,19 +582,19 @@ class QueryMarketDataToolOutput(AgentModel):
 class CalculateEventReturnToolInput(AgentModel):
     market_data_call_id: str = Field(pattern=TOOL_CALL_ID_PATTERN)
     publication_date: date
-    window_sessions: int = Field(ge=1, le=3)
+    window_sessions: int = Field(ge=1, le=20)
     method: Literal["close_to_close_after_publication_v1"]
 
 
 class CalculateEventReturnToolOutput(AgentModel):
     symbol: Literal["AAPL", "NVDA"]
-    benchmark: Literal["SPY"]
+    benchmark: Literal["SPY", "XLK", "SOXX"]
     method: Literal["close_to_close_after_publication_v1"]
     publication_date: date
     baseline_date: date
     event_session_date: date
     end_date: date
-    window_sessions: int = Field(ge=1, le=3)
+    window_sessions: int = Field(ge=1, le=20)
     symbol_start_price: float = Field(gt=0)
     symbol_end_price: float = Field(gt=0)
     benchmark_start_price: float = Field(gt=0)
@@ -729,7 +765,7 @@ class SupportedEventDocument(AgentModel):
     document_id: str = Field(pattern=DOCUMENT_ID_PATTERN)
     company_code: Literal["AAPL", "NVDA"]
     published_date: date
-    benchmark: Literal["SPY"]
+    benchmark: Literal["SPY", "XLK", "SOXX"]
 
 
 class MarketDataBoundaries(AgentModel):

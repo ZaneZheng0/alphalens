@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from dataclasses import dataclass
+from datetime import date
 from time import perf_counter
 from typing import Protocol
 
@@ -37,6 +38,12 @@ class ToolExecutionContext:
     """Prior validated outputs available to a dependent tool."""
 
     results: Mapping[str, ToolOutput]
+    task_id: str | None = None
+    call_id: str | None = None
+    retry_count: int = 0
+    published_from: date | None = None
+    published_to: date | None = None
+    query_bundle_fingerprint: str | None = None
 
     def require(self, call_id: str) -> ToolOutput:
         try:

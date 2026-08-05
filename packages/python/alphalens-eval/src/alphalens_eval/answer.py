@@ -82,7 +82,10 @@ class AnswerEvalDataset(AnswerEvalModel):
     dataset_id: Literal["structured_answer_validation_foundation"]
     dataset_version: Literal["structured_answer_validation_foundation_v1"]
     frozen_on: date
-    answer_config_version: Literal["structured-answer-validation-v1"]
+    answer_config_version: Literal[
+        "structured-answer-validation-v1",
+        "structured-answer-validation-v2",
+    ]
     answer_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
     agent_config_version: Literal["single-agent-tools-v1"]
     agent_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
@@ -162,7 +165,10 @@ class AnswerEvalReport(AnswerEvalModel):
     dataset_id: Literal["structured_answer_validation_foundation"]
     dataset_version: Literal["structured_answer_validation_foundation_v1"]
     dataset_fingerprint: str = Field(pattern=SHA256_PATTERN)
-    answer_config_version: Literal["structured-answer-validation-v1"]
+    answer_config_version: Literal[
+        "structured-answer-validation-v1",
+        "structured-answer-validation-v2",
+    ]
     answer_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
     cases: tuple[AnswerEvalCaseResult, ...] = Field(min_length=1)
     aggregate: AnswerEvalAggregateMetrics

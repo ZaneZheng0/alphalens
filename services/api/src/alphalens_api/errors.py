@@ -20,6 +20,7 @@ class ApiErrorDetail(ApiErrorModel):
     code: str
     message: str
     supported_query: str | None = None
+    trace_id: str | None = None
 
 
 class ApiErrorResponse(ApiErrorModel):

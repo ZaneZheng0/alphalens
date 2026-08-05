@@ -129,7 +129,10 @@ def calculate_event_return(
             "The event session is the first aligned trading session strictly "
             "after the publication date because intraday publication time is "
             "unavailable.",
-            "Adjusted close is used for both the company and SPY.",
+            (
+                "Adjusted close is used for both the company and "
+                f"{market_data.benchmark}."
+            ),
             "This deterministic research calculation is not investment advice.",
         ),
     )

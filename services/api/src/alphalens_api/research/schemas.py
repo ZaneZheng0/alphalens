@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 from alphalens_api.errors import ApiErrorDetail, ApiErrorResponse
@@ -22,10 +22,35 @@ class ResearchApiModel(BaseModel):
 class ResearchFilters(ResearchApiModel):
     """Filters accepted by the deterministic fixture endpoint."""
 
-    company_codes: list[str] = Field(default_factory=list)
+    company_codes: tuple[str, ...] = ()
     date_from: date | None = None
     date_to: date | None = None
     as_of: date | None = None
+    event_types: tuple[str, ...] = ()
+    document_types: tuple[str, ...] = ()
+    benchmark: str | None = None
+    window_sessions: int | None = Field(default=None, ge=1, le=20)
+
+    @model_validator(mode="after")
+    def validate_filters(self) -> "ResearchFilters":
+        if len(self.company_codes) != len(set(self.company_codes)):
+            raise ValueError("companyCodes cannot contain duplicates")
+        if len(self.event_types) != len(set(self.event_types)):
+            raise ValueError("eventTypes cannot contain duplicates")
+        if len(self.document_types) != len(set(self.document_types)):
+            raise ValueError("documentTypes cannot contain duplicates")
+        if (
+            self.date_from is not None
+            and self.date_to is not None
+            and self.date_from > self.date_to
+        ):
+            raise ValueError("dateFrom cannot be after dateTo")
+        if self.as_of is not None:
+            if self.date_from is not None and self.as_of < self.date_from:
+                raise ValueError("asOf cannot be before dateFrom")
+            if self.date_to is not None and self.as_of > self.date_to:
+                raise ValueError("asOf cannot be after dateTo")
+        return self
 
 
 class ResearchTaskCreateRequest(ResearchApiModel):

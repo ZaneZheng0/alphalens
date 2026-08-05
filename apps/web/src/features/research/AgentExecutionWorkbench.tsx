@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
-  type FormEvent,
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import {
@@ -14,6 +14,7 @@ import {
 
 import {
   type AgentTaskEvent,
+  type AgentResearchFilters,
   type AgentTaskSnapshot,
   type AgentTaskStatus,
   type AgentToolCall,
@@ -21,9 +22,14 @@ import {
   type ResearchAnswer,
   type ResolvedAnswerCitation,
   cancelAgentTask,
+  cloneAgentFilters,
   createAgentTask,
+  DEFAULT_AGENT_FILTERS,
   DEFAULT_AGENT_QUERY,
   fetchAgentTask,
+  fetchAgentTaskHistory,
+  rerunAgentTask,
+  retryAgentTaskFailedStep,
   streamAgentEvents,
 } from './agentApi'
 import {
@@ -37,27 +43,61 @@ import {
 import {
   selectCitationForRoute,
 } from './citationLocator'
+import { MarketEventChart } from './MarketEventChart'
 import { PdfCitationNavigator } from './PdfCitationNavigator'
+import { QueryBundleInspector } from './QueryBundleInspector'
+import {
+  type AgentQuerySample,
+  ResearchControls,
+} from './ResearchControls'
+import { ResearchApiError } from './researchApi'
+import { TaskHistoryPanel } from './TaskHistoryPanel'
 
-const AGENT_QUERY_SAMPLES = [
+const AGENT_QUERY_SAMPLES: readonly AgentQuerySample[] = [
   {
-    label: 'NVIDIA · Event return',
+    label: 'Apple · 20D event',
     query: DEFAULT_AGENT_QUERY,
+    filters: DEFAULT_AGENT_FILTERS,
   },
   {
-    label: 'Apple · Event return',
+    label: 'NVIDIA · SOXX 10D',
     query:
-      '截至 2025-05-02，Apple 在 FY2025 Q2 10-Q 披露回购后，未来两个交易日相对 SPY 的超额收益是多少？',
+      '截至 2024-08-28，NVIDIA 回购披露后十个交易日相对 SOXX 的超额收益是多少？',
+    filters: {
+      companyCodes: ['NVDA'],
+      dateFrom: '2024-08-01',
+      dateTo: '2024-09-30',
+      asOf: '2024-08-28',
+      eventTypes: ['share_repurchase'],
+      documentTypes: ['10-Q'],
+      benchmark: 'SOXX',
+      windowSessions: 10,
+    },
   },
   {
-    label: 'Need event date',
+    label: 'Need As-Of',
     query: 'NVIDIA 股票回购披露后的超额收益是多少？',
+    filters: {
+      companyCodes: ['NVDA'],
+      eventTypes: ['share_repurchase'],
+      documentTypes: [],
+      benchmark: 'SPY',
+      windowSessions: 5,
+    },
   },
   {
     label: 'Direct retrieval',
     query: 'Apple 在 2025 Q2 10-Q 中披露了哪些股票回购活动？',
+    filters: {
+      companyCodes: ['AAPL'],
+      asOf: '2025-05-02',
+      eventTypes: ['share_repurchase'],
+      documentTypes: ['10-Q'],
+      benchmark: 'SPY',
+      windowSessions: 5,
+    },
   },
-] as const
+]
 
 const TOOL_LABELS: Record<AgentToolCall['toolName'], string> = {
   search_documents: '检索 Filing',
@@ -68,12 +108,15 @@ const TOOL_LABELS: Record<AgentToolCall['toolName'], string> = {
 
 const EVENT_LABELS: Record<AgentTaskEvent['type'], string> = {
   'task.created': '任务已创建',
+  'task.rerun.created': '重新运行任务已创建',
+  'task.retry.created': '失败步骤重试已创建',
   'task.started': '状态机启动',
   'task.recovered': 'Worker 已恢复任务',
   'job.retrying': 'Job 已安排有限重试',
   'route.selected': '路由与计划已固定',
   'retrieval.started': '检索开始',
   'tool.started': '工具开始',
+  'tool.reused': '安全 checkpoint 已复用',
   'tool.completed': '工具完成',
   'tool.failed': '工具失败',
   'retrieval.completed': '检索完成',
@@ -109,12 +152,17 @@ const ANSWER_SECTION_LABELS = {
 
 export function AgentExecutionWorkbench() {
   const [query, setQuery] = useState(DEFAULT_AGENT_QUERY)
+  const [filters, setFilters] = useState<AgentResearchFilters>(() =>
+    cloneAgentFilters(DEFAULT_AGENT_FILTERS),
+  )
   const [eventState, setEventState] = useState<AgentEventState | null>(
     null,
   )
   const [streamMessage, setStreamMessage] = useState<string | null>(
     null,
   )
+  const restoredTaskId = useRef<string | null>(null)
+  const terminalHistoryRefreshedTaskId = useRef<string | null>(null)
   const navigate = useNavigate()
   const { taskId: routeTaskId } = useParams<{ taskId?: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -132,6 +180,11 @@ export function AgentExecutionWorkbench() {
   })
   const snapshot = snapshotQuery.data
   const refetchSnapshot = snapshotQuery.refetch
+  const historyQuery = useQuery({
+    queryKey: ['agent-task-history'],
+    queryFn: () => fetchAgentTaskHistory(12),
+  })
+  const refetchHistory = historyQuery.refetch
   const requestedCitationId = searchParams.get('citation')
   const citationSelection = useMemo(
     () =>
@@ -179,19 +232,44 @@ export function AgentExecutionWorkbench() {
     [searchParamsValue, setSearchParams, snapshot?.citations],
   )
 
+  useEffect(() => {
+    if (!snapshot || restoredTaskId.current === snapshot.taskId) {
+      return
+    }
+    restoredTaskId.current = snapshot.taskId
+    setQuery(snapshot.query)
+    setFilters(cloneAgentFilters(snapshot.submittedFilters))
+  }, [snapshot])
+
+  const openCreatedTask = (created: {
+    taskId: string
+  }) => {
+    setEventState(null)
+    setStreamMessage(null)
+    void historyQuery.refetch()
+    void navigate(`/tasks/${created.taskId}`)
+  }
+
   const createMutation = useMutation({
     mutationFn: createAgentTask,
-    onSuccess: (created) => {
-      setEventState(null)
-      setStreamMessage(null)
-      void navigate(`/tasks/${created.taskId}`)
-    },
+    onSuccess: openCreatedTask,
+  })
+
+  const rerunMutation = useMutation({
+    mutationFn: rerunAgentTask,
+    onSuccess: openCreatedTask,
+  })
+
+  const retryMutation = useMutation({
+    mutationFn: retryAgentTaskFailedStep,
+    onSuccess: openCreatedTask,
   })
 
   const cancelMutation = useMutation({
     mutationFn: cancelAgentTask,
     onSuccess: () => {
       void refetchSnapshot()
+      void historyQuery.refetch()
     },
   })
 
@@ -318,6 +396,19 @@ export function AgentExecutionWorkbench() {
   const running = visibleStatus !== null && !isTerminal(visibleStatus)
   const statePosition = stateRailPosition(visibleStatus)
 
+  useEffect(() => {
+    if (
+      !taskId ||
+      !visibleStatus ||
+      !isTerminal(visibleStatus) ||
+      terminalHistoryRefreshedTaskId.current === taskId
+    ) {
+      return
+    }
+    terminalHistoryRefreshedTaskId.current = taskId
+    void refetchHistory()
+  }, [refetchHistory, taskId, visibleStatus])
+
   const eventStats = useMemo(
     () => ({
       count: visibleEvents.length,
@@ -333,80 +424,70 @@ export function AgentExecutionWorkbench() {
     ],
   )
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSubmit = () => {
     if (query.trim()) {
-      createMutation.mutate(query.trim())
+      createMutation.mutate({
+        query: query.trim(),
+        filters: cloneAgentFilters(filters),
+      })
     }
   }
+  const pendingOperation = rerunMutation.isPending
+    ? 'rerun'
+    : retryMutation.isPending
+      ? 'retry'
+      : null
+  const operationError = rerunMutation.isError
+    ? formatApiError(rerunMutation.error)
+    : retryMutation.isError
+      ? formatApiError(retryMutation.error)
+      : null
 
   return (
     <section className="agent-workbench" aria-labelledby="agent-title">
       <header className="agent-workbench__masthead">
         <div className="agent-workbench__thesis">
-          <p>M17 / durable validated answer flight recorder</p>
+          <p>M18 / research controls + SQL market oscilloscope</p>
           <h1 id="agent-title">
-            答案不该抢在验证前出现，
-            <span>它应该带着证据和校验记录一起到达。</span>
+            把研究条件钉在任务上，
+            <span>再让答案、行情和证据沿同一条时间轴到达。</span>
           </h1>
           <p>
-            PostgreSQL Job Table 与独立 Worker 承担执行；四个 Typed Tools
-            先形成 E/C Evidence。服务端在 Citation、Numeric、Temporal
-            全部通过后原子返回答案，并保留可重放的持久化事件。
+            Structured Controls 先形成可审计 QueryBundle；独立 Worker
+            再通过只读 SQL、四个 Typed Tools 与服务端权威行情序列完成研究。
+            浏览器只负责探索，不重新计算最终收益。
           </p>
           <div className="agent-boundary-stamp" aria-label="Agent 安全边界">
             <span>4 calls max</span>
-            <span>read-only tools</span>
+            <span>read-only SQL</span>
             <span>server-owned citations</span>
-            <span>no answer delta</span>
-            <span>lease-fenced worker</span>
-            <span>durable SSE replay</span>
+            <span>1–20 sessions</span>
+            <span>lineage + retry</span>
+            <span>server chart series</span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="agent-query">文档 + 行情联合研究问题</label>
-          <textarea
-            id="agent-query"
-            onChange={(event) => {
-              setQuery(event.target.value)
+        <div className="agent-workbench__control-column">
+          <ResearchControls
+            disabled={false}
+            filters={filters}
+            onChangeFilters={setFilters}
+            onChangeQuery={setQuery}
+            onSelectSample={(sample) => {
+              setQuery(sample.query)
+              setFilters(cloneAgentFilters(sample.filters))
             }}
-            rows={6}
-            value={query}
+            onSubmit={handleSubmit}
+            pending={createMutation.isPending}
+            query={query}
+            samples={AGENT_QUERY_SAMPLES}
           />
-          <div className="agent-query-samples">
-            {AGENT_QUERY_SAMPLES.map((sample) => (
-              <button
-                key={sample.label}
-                onClick={() => {
-                  setQuery(sample.query)
-                }}
-                type="button"
-              >
-                {sample.label}
-              </button>
-            ))}
-          </div>
-          <div className="agent-query-action">
-            <div>
-              <span>Execution contract</span>
-              <strong>REST create → Snapshot → replayable SSE</strong>
-            </div>
-            <button
-              disabled={createMutation.isPending || !query.trim()}
-              type="submit"
-            >
-              {createMutation.isPending
-                ? '正在创建 Task…'
-                : '运行单 Agent 任务'}
-            </button>
-          </div>
           {createMutation.isError ? (
             <p className="agent-inline-error" role="alert">
-              {createMutation.error.message}
+              {formatApiError(createMutation.error)}
             </p>
           ) : null}
-        </form>
+        </div>
       </header>
 
       <div className="agent-tool-chain" aria-label="固定工具执行顺序">
@@ -426,6 +507,32 @@ export function AgentExecutionWorkbench() {
         ))}
       </div>
 
+      <TaskHistoryPanel
+        currentTask={snapshot ?? null}
+        errorMessage={
+          historyQuery.isError
+            ? formatApiError(historyQuery.error)
+            : null
+        }
+        history={historyQuery.data}
+        loading={historyQuery.isPending}
+        onOpenTask={(nextTaskId) => {
+          void navigate(`/tasks/${nextTaskId}`)
+        }}
+        onRefresh={() => {
+          void historyQuery.refetch()
+        }}
+        onRerun={(currentTaskId) => {
+          rerunMutation.mutate(currentTaskId)
+        }}
+        onRetryFailedStep={(currentTaskId) => {
+          retryMutation.mutate(currentTaskId)
+        }}
+        operationError={operationError}
+        pendingOperation={pendingOperation}
+        refreshing={historyQuery.isFetching}
+      />
+
       {!taskId ? (
         <AgentEmptyState />
       ) : snapshotQuery.isPending ? (
@@ -435,7 +542,7 @@ export function AgentExecutionWorkbench() {
       ) : snapshotQuery.isError ? (
         <div className="agent-task-error" role="alert">
           <strong>Task Snapshot 无法读取</strong>
-          <p>{snapshotQuery.error.message}</p>
+          <p>{formatApiError(snapshotQuery.error)}</p>
         </div>
       ) : snapshot ? (
         <div className="agent-task-shell">
@@ -447,6 +554,10 @@ export function AgentExecutionWorkbench() {
               <strong>{snapshot.result?.outcome ?? 'TASK IN FLIGHT'}</strong>
             </div>
             <dl>
+              <div>
+                <dt>Operation</dt>
+                <dd>{snapshot.operation}</dd>
+              </div>
               <div>
                 <dt>Task</dt>
                 <dd>{snapshot.taskId.slice(0, 18)}…</dd>
@@ -517,6 +628,29 @@ export function AgentExecutionWorkbench() {
               </p>
             </div>
           ) : null}
+
+          {cancelMutation.isError ? (
+            <div className="agent-task-error" role="alert">
+              <strong>取消请求未完成</strong>
+              <p>{formatApiError(cancelMutation.error)}</p>
+            </div>
+          ) : null}
+
+          {snapshot.error ? (
+            <div className="agent-task-error" role="alert">
+              <strong>{snapshot.error.code}</strong>
+              <p>{snapshot.error.message}</p>
+              <code>
+                Trace ID: {snapshot.error.traceId ?? snapshot.traceId}
+              </code>
+            </div>
+          ) : null}
+
+          <QueryBundleInspector
+            bundle={snapshot.queryBundle ?? null}
+            query={snapshot.query}
+            submittedFilters={snapshot.submittedFilters}
+          />
 
           <ol className="agent-state-rail" aria-label="Agent 状态机">
             {STATE_RAIL.map((state, index) => (
@@ -761,6 +895,10 @@ function AgentResultPanel({
     snapshot.answer !== null &&
     snapshot.validation?.status === 'PASS' &&
     snapshot.answerRuntime !== null
+  const hasMarketResult =
+    typeof result.excessReturn === 'number' &&
+    typeof result.symbol === 'string' &&
+    typeof result.benchmark === 'string'
   return (
     <section
       className="agent-result-panel"
@@ -781,7 +919,7 @@ function AgentResultPanel({
           ).slice(0, 12)}
         </code>
       </header>
-      {result.excessReturn !== null ? (
+      {hasMarketResult ? (
         <div className="agent-return-ledger">
           <div>
             <span>{result.symbol} return</span>
@@ -793,7 +931,7 @@ function AgentResultPanel({
           </div>
           <div>
             <span>Excess return</span>
-            <strong>{formatPercent(result.excessReturn)}</strong>
+            <strong>{formatPercent(result.excessReturn ?? 0)}</strong>
           </div>
           <div>
             <span>Window</span>
@@ -821,9 +959,53 @@ function AgentResultPanel({
               ? 'true'
               : 'false'}
           </span>
-          <span>durable restart recovery: false</span>
+          <span>
+            durable restart recovery:{' '}
+            {snapshot.capabilityBoundary.durableRestartRecovery
+              ? 'true'
+              : 'false'}
+          </span>
         </div>
       </div>
+      {hasMarketResult ? (
+        <div className="agent-calculation-disclosure">
+          <dl>
+            <div>
+              <dt>{result.symbol} prices</dt>
+              <dd>
+                {formatPrice(result.symbolStartPrice)} →{' '}
+                {formatPrice(result.symbolEndPrice)}
+              </dd>
+            </div>
+            <div>
+              <dt>{result.benchmark} prices</dt>
+              <dd>
+                {formatPrice(result.benchmarkStartPrice)} →{' '}
+                {formatPrice(result.benchmarkEndPrice)}
+              </dd>
+            </div>
+            <div>
+              <dt>Adjustment</dt>
+              <dd>{result.adjustmentType ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Missing sessions</dt>
+              <dd>{result.missingSessionPolicy ?? '—'}</dd>
+            </div>
+          </dl>
+          <code>{result.formula ?? 'Formula unavailable'}</code>
+        </div>
+      ) : null}
+      {hasMarketResult ? (
+        <MarketEventChart
+          benchmark={result.benchmark ?? '—'}
+          endDate={result.endDate}
+          marketQuery={result.marketQuery}
+          marketSeries={result.marketSeries}
+          symbol={result.symbol ?? '—'}
+          windowSessions={result.windowSessions}
+        />
+      ) : null}
       {answerReady && snapshot.answer && snapshot.validation ? (
         <ValidatedResearchAnswerPanel
           answer={snapshot.answer}
@@ -1072,6 +1254,19 @@ function readArray(value: unknown): unknown[] {
 
 function formatPercent(value: number) {
   return `${(value * 100).toFixed(2)}%`
+}
+
+function formatPrice(value: number | null | undefined) {
+  return typeof value === 'number' ? value.toFixed(2) : '—'
+}
+
+function formatApiError(error: unknown) {
+  if (error instanceof ResearchApiError) {
+    return error.traceId
+      ? `${error.message} · Trace ID ${error.traceId}`
+      : error.message
+  }
+  return error instanceof Error ? error.message : '未知任务错误。'
 }
 
 function delay(milliseconds: number) {

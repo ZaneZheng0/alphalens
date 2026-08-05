@@ -2,7 +2,7 @@
 
 from alphalens_core.agent import (
     TypedToolRegistry,
-    load_market_data_snapshot,
+    load_research_controls_config,
     load_single_agent_config,
 )
 from alphalens_core.answer import (
@@ -20,6 +20,7 @@ from alphalens_core.indexing import (
     ElasticsearchSearchIndexBackend,
     load_index_config,
 )
+from alphalens_core.market import load_market_sql_seed
 from alphalens_core.retrieval import load_controlled_retrieval_config
 from alphalens_core.temporal import load_temporal_as_of_config
 
@@ -31,13 +32,14 @@ from alphalens_api.agent.service import (
 from alphalens_api.agent.tools import (
     CalculateEventReturnToolAdapter,
     InspectDocumentArtifactToolAdapter,
-    QueryMarketDataToolAdapter,
     SearchDocumentsToolAdapter,
+    SqlQueryMarketDataToolAdapter,
 )
 from alphalens_api.database import (
     create_database_engine,
     create_session_factory,
 )
+from alphalens_api.market import SqlMarketQueryRepository
 from alphalens_api.rerankers.service import RerankerSelectionAuditService
 from alphalens_api.retrieval.online_corpus import ArtifactOnlineCorpusProvider
 from alphalens_api.retrieval.online_runtime import LazyQwenQueryEmbedder
@@ -62,9 +64,12 @@ def build_agent_task_service(
     temporal_config = load_temporal_as_of_config(
         settings.temporal_as_of_config_path
     )
-    snapshot = load_market_data_snapshot(settings.market_data_snapshot_path)
+    research_controls = load_research_controls_config(
+        settings.research_controls_config_path
+    )
+    market_seed = load_market_sql_seed(settings.market_sql_seed_path)
     answer_config = load_structured_answer_config(
-        settings.structured_answer_config_path
+        settings.structured_answer_v2_config_path
     )
     if (
         config.upstream.temporal_as_of_config_version
@@ -76,20 +81,40 @@ def build_agent_task_service(
         != retrieval_config.upstream.corpus_version
         or config.upstream.corpus_fingerprint
         != retrieval_config.upstream.corpus_fingerprint
-        or config.market_data.dataset_id != snapshot.dataset_id
-        or config.market_data.dataset_version != snapshot.dataset_version
+        or research_controls.upstream.agent_config_version
+        != config.config_version
+        or research_controls.upstream.agent_config_fingerprint
+        != config.fingerprint
+        or research_controls.upstream.controlled_retrieval_config_version
+        != retrieval_config.config_version
+        or research_controls.upstream.controlled_retrieval_config_fingerprint
+        != retrieval_config.fingerprint
+        or research_controls.market_sql.dataset_id != market_seed.dataset_id
+        or research_controls.market_sql.dataset_version
+        != market_seed.dataset_version
+        or research_controls.market_sql.dataset_fingerprint
+        != market_seed.fingerprint
         or answer_config.upstream.agent_config_version
         != config.config_version
         or answer_config.upstream.agent_config_fingerprint
         != config.fingerprint
         or answer_config.upstream.market_data_dataset_version
-        != snapshot.dataset_version
+        != market_seed.dataset_version
         or answer_config.upstream.market_data_fingerprint
-        != snapshot.fingerprint
+        != market_seed.fingerprint
     ):
         raise ValueError(
-            "M14/M15 Config, M12/M13 identities, or market snapshot drifted"
+            "M12-M18 Config or SQL market dataset identity drifted"
         )
+    engine = create_database_engine(settings.database_url)
+    market_reader_engine = create_database_engine(settings.market_database_url)
+    writer_session_factory = create_session_factory(engine)
+    market_repository = SqlMarketQueryRepository(
+        reader_session_factory=create_session_factory(market_reader_engine),
+        writer_session_factory=writer_session_factory,
+        policy=research_controls.market_sql,
+        seed=market_seed,
+    )
     registry = TypedToolRegistry(
         config=config,
         adapters=(
@@ -98,16 +123,15 @@ def build_agent_task_service(
                 evidence_selection=config.evidence_selection,
             ),
             InspectDocumentArtifactToolAdapter(),
-            QueryMarketDataToolAdapter(
-                snapshot=snapshot,
-                maximum_calendar_span_days=(
-                    config.market_data.maximum_calendar_span_days
-                ),
-            ),
+            SqlQueryMarketDataToolAdapter(market_repository),
             CalculateEventReturnToolAdapter(),
         ),
     )
-    engine = create_database_engine(settings.database_url)
+
+    def close_engines() -> None:
+        market_reader_engine.dispose()
+        engine.dispose()
+
     return AgentTaskService(
         config=config,
         retrieval_config=retrieval_config,
@@ -116,12 +140,14 @@ def build_agent_task_service(
             config=answer_config,
             provider=DeterministicOfflineAnswerProvider(),
         ),
+        research_controls=research_controls,
+        market_query_audits=market_repository,
         repository=PostgresAgentTaskRepository(
-            AgentPersistenceStore(create_session_factory(engine)),
+            AgentPersistenceStore(writer_session_factory),
             config_version=config.config_version,
             config_fingerprint=config.fingerprint,
             maximum_job_attempts=settings.agent_job_max_attempts,
-            close_callback=engine.dispose,
+            close_callback=close_engines,
         ),
         external_execution=True,
     )
@@ -144,6 +170,11 @@ def build_worker_agent_task_service(settings: Settings) -> AgentTaskService:
         hybrid_verifier=hybrid,
         reranker_verifier=reranker,
     )
+    # The per-tool 30-second deadline remains frozen. Load the local Qwen
+    # session and execute one bounded readiness embedding before the Worker
+    # starts claiming Jobs so first-request initialization is not charged to
+    # a user Tool call.
+    controlled.prewarm_query_runtime()
     return build_agent_task_service(
         settings,
         controlled_retrieval_service=controlled,

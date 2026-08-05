@@ -5,6 +5,7 @@ import re
 from datetime import timedelta
 from typing import Literal, cast
 
+from alphalens_core.agent.controls import ResearchControlsConfig
 from alphalens_core.agent.models import (
     AgentPlan,
     AgentPlannerRequest,
@@ -25,6 +26,12 @@ _UNSUPPORTED_BENCHMARK_TERMS = (
     "纳指",
     "行业指数",
     "industry index",
+)
+_HARD_UNSUPPORTED_BENCHMARK_TERMS = (
+    "QQQ",
+    "NASDAQ",
+    "纳斯达克",
+    "纳指",
 )
 _WINDOW_PATTERNS = (
     re.compile(r"(?P<count>[1-9][0-9]*)\s*个?交易日"),
@@ -61,6 +68,7 @@ def plan_agent_task(
     *,
     agent_config: SingleAgentConfig,
     retrieval_config: ControlledRetrievalConfig,
+    research_controls: ResearchControlsConfig | None = None,
 ) -> AgentPlan:
     """Resolve one query into a fixed four-tool plan or a stopped outcome."""
 
@@ -174,26 +182,85 @@ def plan_agent_task(
             reason="EVENT_AS_OF_REQUIRED",
             message="请提供 Filing 的明确 As-Of/发布日期，避免猜测事件锚点。",
         )
+    if research_controls is not None and (
+        research_controls.upstream.agent_config_version
+        != agent_config.config_version
+        or research_controls.upstream.agent_config_fingerprint
+        != agent_config.fingerprint
+        or research_controls.upstream.controlled_retrieval_config_version
+        != retrieval_config.config_version
+        or research_controls.upstream.controlled_retrieval_config_fingerprint
+        != retrieval_config.fingerprint
+    ):
+        raise ValueError(
+            "M18 Research Controls do not match frozen upstream Configs"
+        )
     folded = request.raw_query.casefold()
-    if any(term.casefold() in folded for term in _UNSUPPORTED_BENCHMARK_TERMS):
+    if research_controls is None and any(
+        term.casefold() in folded for term in _UNSUPPORTED_BENCHMARK_TERMS
+    ):
         return _clarification(
             agent_config,
             resolution=resolution,
             reason="UNSUPPORTED_BENCHMARK",
             message="当前冻结行情快照只支持 SPY 作为基准。",
         )
-    window_sessions = _window_sessions(
+    query_benchmark = _query_benchmark(request.raw_query)
+    if query_benchmark == "UNSUPPORTED":
+        return _clarification(
+            agent_config,
+            resolution=resolution,
+            reason="UNSUPPORTED_BENCHMARK",
+            message="当前只支持 SPY、XLK 或 SOXX 作为受控基准。",
+        )
+    if (
+        request.benchmark is not None
+        and query_benchmark is not None
+        and query_benchmark != request.benchmark
+    ):
+        return _clarification(
+            agent_config,
+            resolution=resolution,
+            reason="BENCHMARK_FILTER_CONFLICT",
+            message="问题中的基准与结构化筛选不一致，请确认后重新提交。",
+        )
+    benchmark = request.benchmark or query_benchmark or agent_config.planner.default_benchmark
+    if research_controls is None and benchmark != "SPY":
+        return _clarification(
+            agent_config,
+            resolution=resolution,
+            reason="UNSUPPORTED_BENCHMARK",
+            message="当前冻结行情快照只支持 SPY 作为基准。",
+        )
+    if research_controls is not None:
+        benchmark_policy = research_controls.filters.benchmark_policy(company_code)
+        if benchmark not in benchmark_policy.allowed_benchmarks:
+            return _clarification(
+                agent_config,
+                resolution=resolution,
+                reason="UNSUPPORTED_BENCHMARK",
+                message=(
+                    f"{company_code} 当前只支持 "
+                    f"{', '.join(benchmark_policy.allowed_benchmarks)} 作为基准。"
+                ),
+            )
+        default_window = research_controls.filters.default_window_sessions
+        maximum_window = research_controls.filters.custom_window_maximum
+    else:
+        default_window = agent_config.planner.default_window_sessions
+        maximum_window = agent_config.planner.maximum_window_sessions
+    window_sessions = request.window_sessions or _window_sessions(
         request.raw_query,
-        default=agent_config.planner.default_window_sessions,
+        default=default_window,
     )
-    if window_sessions > agent_config.planner.maximum_window_sessions:
+    if window_sessions > maximum_window:
         return _clarification(
             agent_config,
             resolution=resolution,
             reason="EVENT_WINDOW_TOO_LARGE",
             message=(
                 "当前事件窗口最多支持 "
-                f"{agent_config.planner.maximum_window_sessions} 个交易日。"
+                f"{maximum_window} 个交易日。"
             ),
         )
     search_query = _search_query(
@@ -203,8 +270,12 @@ def plan_agent_task(
             agent_config.evidence_selection.search_query_template
         ),
     )
-    market_start = event_as_of - timedelta(days=3)
-    market_end = event_as_of + timedelta(days=10)
+    market_start = event_as_of - timedelta(
+        days=7 if research_controls is not None else 3
+    )
+    market_end = event_as_of + timedelta(
+        days=45 if research_controls is not None else 10
+    )
     calls = (
         PlannedAgentToolCall(
             sequence=1,
@@ -238,7 +309,7 @@ def plan_agent_task(
             purpose="读取事件日前后公司与 SPY 的冻结 adjusted-close 快照。",
             argument_preview={
                 "symbol": company_code,
-                "benchmark": agent_config.planner.default_benchmark,
+                "benchmark": benchmark,
                 "start_date": market_start.isoformat(),
                 "end_date": market_end.isoformat(),
                 "fields": ["adjusted_close"],
@@ -270,7 +341,7 @@ def plan_agent_task(
         company_code=company_code,
         document_types=document_types,
         event_as_of=event_as_of,
-        benchmark=agent_config.planner.default_benchmark,
+        benchmark=benchmark,
         window_sessions=window_sessions,
         intent=agent_config.planner.supported_intent,
         reason_codes=(
@@ -278,9 +349,16 @@ def plan_agent_task(
             "FILING_EVENT_RETURN_PLANNED",
             "EXPLICIT_AS_OF_ANCHORED",
             "FOUR_TOOL_BUDGET",
+            *(
+                ("STRUCTURED_FILTERS_APPLIED", "SQL_MARKET_TEMPLATE_BOUND")
+                if research_controls is not None
+                else ()
+            ),
         ),
         user_message=(
-            "已生成受控 Filing 事件收益计划；最终答案生成仍未启用。"
+            "已生成结构化筛选、SQL 行情与验证答案绑定的受控计划。"
+            if research_controls is not None
+            else "已生成受控 Filing 事件收益计划；最终答案生成仍未启用。"
         ),
         search_query=search_query,
         tool_calls=calls,
@@ -300,6 +378,27 @@ def _window_sessions(query: str, *, default: int) -> int:
         if match is not None:
             return int(match.group("count"))
     return default
+
+
+def _query_benchmark(
+    query: str,
+) -> Literal["SPY", "XLK", "SOXX", "UNSUPPORTED"] | None:
+    folded = query.casefold()
+    mentioned = tuple(
+        symbol
+        for symbol in ("SPY", "XLK", "SOXX")
+        if symbol.casefold() in folded
+    )
+    if len(mentioned) > 1:
+        return "UNSUPPORTED"
+    if mentioned:
+        return cast(Literal["SPY", "XLK", "SOXX"], mentioned[0])
+    if any(
+        term.casefold() in folded
+        for term in _HARD_UNSUPPORTED_BENCHMARK_TERMS
+    ):
+        return "UNSUPPORTED"
+    return None
 
 
 def _looks_agentic(query: str) -> bool:

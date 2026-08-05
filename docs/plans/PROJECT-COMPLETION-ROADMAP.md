@@ -2,7 +2,7 @@
 
 - Status: Active
 - Audit baseline commit: `a90582a` (M16 PDF Citation Navigator)
-- Current completed milestone: M17 Durable Task and Job Execution
+- Current completed milestone: M18 Research Controls, SQL Market Tool, and Chart
 - Audited on: 2026-08-05
 - Product source of truth: `AlphaLens_PRD_v2.0.md`
 
@@ -24,9 +24,9 @@ The project is complete only when current repository and runtime evidence prove:
 5. a requirement-by-requirement final acceptance matrix backed by tests,
    immutable artifacts, runtime probes, and browser evidence.
 
-## M17 current foundation
+## M18 current foundation
 
-M0-M17 prove the following foundation:
+M0-M18 prove the following foundation:
 
 - reproducible Manifest acquisition, immutable PDF bytes, PyMuPDF DocumentIR,
   Parent-Child Context Units, selected-Qwen vectors, Elasticsearch, BM25,
@@ -38,8 +38,11 @@ M0-M17 prove the following foundation:
 - route-restorable PDF.js Citation navigation and normalized BBox overlays;
 - leased independent Worker execution, bounded retry/cancellation, Task history,
   real Worker/API restart recovery, and dual-Worker lease exclusion;
-- 42 frontend tests, 252 Python tests, frozen M7/M10-M15/M17 Validators, and
-  six-service Docker Compose acceptance.
+- persisted research controls and normalized QueryBundle audit, privilege-separated
+  read-only SQL market queries, bounded event windows, server-authoritative
+  ECharts, Task lineage, rerun, and safe failed-step checkpoint reuse;
+- 52 frontend tests, 278 Python tests, frozen M7/M9-M15/M17/M18 Validators,
+  and six-service Docker Compose acceptance.
 
 This is a strong vertical slice, not the completed PRD.
 
@@ -47,14 +50,14 @@ This is a strong vertical slice, not the completed PRD.
 
 Legend:
 
-- ✅ verified by the M17 foundation;
+- ✅ verified by the M18 foundation;
 - 🧪 partially implemented or bounded more narrowly than the PRD;
 - ⬜ missing as a product capability.
 
 | Requirement | Baseline | Remaining proof | Target |
 |---|---|---|---|
-| FR-001 Natural-language input | 🧪 | Enter/Shift+Enter contract, rerun action, complete cancel UX | M18 |
-| FR-002 Structured filters | ⬜ | company/time/event/document selectors submitted and displayed | M18 |
+| FR-001 Natural-language input | ✅ | Enter/Shift+Enter, submit, cancel, rerun, and failure paths verified | maintained |
+| FR-002 Structured filters | ✅ | company/time/event/document/benchmark/window selectors submitted, persisted, restored, and displayed | maintained |
 | FR-003 Example questions | 🧪 | correction, chart, and cross-year examples | M18/M20 |
 | FR-010 Route classification | ✅ | four bounded routes, trace, deterministic fallback | maintained |
 | FR-011 Entity/time recognition | 🧪 | broader aliases, relative year/report period, uncertainty UX | M18/M21 |
@@ -67,14 +70,14 @@ Legend:
 | FR-031 Version status | ⬜ | APPLICABLE/PARTIALLY_CORRECTED/SUPERSEDED/CORRECTION/CONFLICTED/UNKNOWN | M19 |
 | FR-032 Correction relation | ⬜ | CORRECTS/SUPERSEDES/SUPPLEMENTS/CANCELS plus CorrectionItem | M19 |
 | FR-033 Conflict disclosure | ⬜ | old/new values, sources, adopted value, and rationale | M19 |
-| FR-040 Typed Agent tools | 🧪 | durable four-tool execution works; market query must become SQL-backed | M18 |
+| FR-040 Typed Agent tools | ✅ | durable four-tool execution includes privilege-separated SQL market query | maintained |
 | FR-041 Agent bounds | ✅ | four calls, rewrite/retrieval limits, timeouts | maintained |
 | FR-042 Execution timeline | ✅ | state/tool/arguments/output/timing/retry/error without hidden reasoning | maintained |
-| FR-043 Cancel and retry | 🧪 | durable cancellation/recovery works; whole-task rerun and user retry controls remain | M18 |
-| FR-044 SQL safety | ⬜ | read-only DB role, allowlisted parameterized templates, timeout/row cap/logging | M18 |
-| FR-050 Event windows | 🧪 | current two-session fixture; add 5/10/20 and bounded custom window | M18 |
-| FR-051 Market chart | ⬜ | ECharts price/benchmark/event/window/cumulative/excess interactions | M18 |
-| FR-052 Calculation disclosure | 🧪 | add start/end prices, adjustment type, benchmark, missing-data policy | M18 |
+| FR-043 Cancel and retry | ✅ | durable cancellation, whole-task rerun, failed-step retry, lineage, and checkpoint reuse verified | maintained |
+| FR-044 SQL safety | ✅ | read-only DB role, allowlisted parameterized template, timeout/row cap/audit logging | maintained |
+| FR-050 Event windows | ✅ | 5/10/20 and bounded custom 1-20 session windows | maintained |
+| FR-051 Market chart | ✅ | ECharts price/benchmark/event/window/cumulative/excess interactions and failure isolation | maintained |
+| FR-052 Calculation disclosure | ✅ | prices, adjustment, formula, benchmark, audit, and missing-data policy | maintained |
 | FR-060 Selective multimodal trigger | ⬜ | explicit text-first routing and page-quality/coverage triggers | M20 |
 | FR-061 Table Evidence | ⬜ | HTML/Markdown, screenshot, headers, units, page, section, BBox | M20 |
 | FR-062 Chart Evidence card | ⬜ | image, title, legend, extracted result, nearby text, source entry | M20 |
@@ -102,7 +105,7 @@ Legend:
 |---|---|---|---|
 | AC-01 Basic retrieval | ✅ | maintain through scaled corpus | M21 regression |
 | AC-02 Temporal correction | ⬜ | real correction chain, field-level effective value, old/new comparison | M19 |
-| AC-03 Agent calculation | ✅ | execution is durable; market source becomes SQL-backed in M18 | M18 |
+| AC-03 Agent calculation | ✅ | durable SQL-backed calculation, audit, result, and chart accepted | maintained |
 | AC-04 Multimodal | ⬜ | chart/table page, region, reliable number or explicit failure | M20 |
 | AC-05 Citation | ✅ | maintain for document, calculation, and later visual Evidence | M20 regression |
 | AC-06 No-answer | 🧪 | add conflict, parse failure, visual failure, and incomplete-year cases | M22 |
@@ -113,8 +116,8 @@ Legend:
 - Data scope is 2 companies / 10 filings, below the PRD final scope.
 - Task/Event/Tool/Job/Attempt state is durable in PostgreSQL and the independent
   Worker executes leased jobs; the accepted architecture remains single-node.
-- Market data is a committed JSON snapshot rather than a read-only PostgreSQL
-  query tool.
+- Market data is now a privilege-separated PostgreSQL query tool, but the
+  dataset remains a committed immutable offline fixture rather than a live feed.
 - Functional restart-recovery and dual-Worker exclusion are accepted, but no
   measured P50/P95 throughput, SLA, cost, or rate-limit report exists.
 - No Guest/Admin isolation, CSRF/rate-limit layer, or authenticated Debug/Eval
@@ -141,7 +144,7 @@ Verified by 42 frontend tests, 252 Python tests, concurrent Snapshot stress,
 normal execution, Worker kill/recovery, API restart, queued/running cancellation,
 idempotency/history, dual-Worker lease exclusion, and the M17 Compose Validator.
 
-### M18 Research Controls, SQL Market Tool, and Chart
+### M18 Research Controls, SQL Market Tool, and Chart — completed 2026-08-05
 
 - structured filters and normalized QueryBundle UX;
 - PostgreSQL market/calendar/index tables and parameterized read-only templates;
@@ -149,6 +152,11 @@ idempotency/history, dual-Worker lease exclusion, and the M17 Compose Validator.
   Calculation Evidence, and ECharts event-return visualization;
 - whole-task rerun, failed-step retry policy, task history UI, and Trace-ID error
   presentation.
+
+Verified by 52 frontend tests, 278 Python tests, all M7/M9-M15/M17/M18
+Validators, reader-role DML/DDL/temp privilege probes, 20-session SQL-backed
+Compose execution, timeout/row-cap failures, rerun and failed-step lineage,
+desktop/mobile browser acceptance, and byte-stable OpenAPI generation.
 
 ### M19 Correction-Aware Temporal RAG
 

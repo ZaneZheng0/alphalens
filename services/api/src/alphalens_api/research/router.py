@@ -181,6 +181,40 @@ def create_research_router(
         except AgentTaskApiError as error:
             raise _agent_http_error(error) from error
 
+    def rerun_research_task(
+        task_id: str,
+        idempotency_key: Annotated[
+            str | None,
+            Header(alias="Idempotency-Key"),
+        ] = None,
+    ) -> AgentTaskCreatedResponse:
+        """Create a distinct durable Task from a terminal Task request."""
+
+        try:
+            return agent_service.rerun_task(
+                task_id,
+                idempotency_key=idempotency_key,
+            )
+        except AgentTaskApiError as error:
+            raise _agent_http_error(error) from error
+
+    def retry_research_task_step(
+        task_id: str,
+        idempotency_key: Annotated[
+            str | None,
+            Header(alias="Idempotency-Key"),
+        ] = None,
+    ) -> AgentTaskCreatedResponse:
+        """Create a child Task that resumes from one failed Tool step."""
+
+        try:
+            return agent_service.retry_failed_step(
+                task_id,
+                idempotency_key=idempotency_key,
+            )
+        except AgentTaskApiError as error:
+            raise _agent_http_error(error) from error
+
     def get_citation(citation_id: str) -> CitationDetail:
         """Resolve a server-owned fixture citation."""
 
@@ -236,6 +270,28 @@ def create_research_router(
         },
     )
     router.add_api_route(
+        "/research/tasks/{task_id}/rerun",
+        rerun_research_task,
+        methods=["POST"],
+        response_model=AgentTaskCreatedResponse,
+        status_code=201,
+        responses={
+            404: {"model": ApiErrorResponse},
+            409: {"model": ApiErrorResponse},
+        },
+    )
+    router.add_api_route(
+        "/research/tasks/{task_id}/retry-failed-step",
+        retry_research_task_step,
+        methods=["POST"],
+        response_model=AgentTaskCreatedResponse,
+        status_code=201,
+        responses={
+            404: {"model": ApiErrorResponse},
+            409: {"model": ApiErrorResponse},
+        },
+    )
+    router.add_api_route(
         "/citations/{citation_id}",
         get_citation,
         methods=["GET"],
@@ -251,6 +307,7 @@ def _agent_http_error(error: AgentTaskApiError) -> HTTPException:
         detail={
             "code": error.code,
             "message": error.public_message,
+            "traceId": error.trace_id,
         },
     )
 

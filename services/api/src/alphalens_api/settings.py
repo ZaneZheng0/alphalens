@@ -82,8 +82,14 @@ class Settings(BaseSettings):
     single_agent_config_path: Path = Path(
         "configs/agent/single-agent-tools-v1.json"
     )
+    research_controls_config_path: Path = Path(
+        "configs/agent/research-controls-sql-market-v1.json"
+    )
     structured_answer_config_path: Path = Path(
         "configs/answer/structured-answer-validation-v1.json"
+    )
+    structured_answer_v2_config_path: Path = Path(
+        "configs/answer/structured-answer-validation-v2.json"
     )
     database_url: str = (
         "postgresql+psycopg://alphalens:change-me@127.0.0.1:5432/alphalens"
@@ -92,6 +98,14 @@ class Settings(BaseSettings):
     market_data_snapshot_path: Path = Path(
         "data/market/filing-event-market-snapshot-v1.json"
     )
+    market_sql_seed_path: Path = Path(
+        "data/market/market-daily-sql-foundation-v1.json"
+    )
+    market_database_url: str = (
+        "postgresql+psycopg://alphalens_market_reader:change-me-readonly@"
+        "127.0.0.1:5432/alphalens"
+    )
+    market_reader_password: str = "change-me-readonly"
     reranker_selection_config_path: Path = Path(
         "configs/eval/reranker-selection-onnx-int8-v1.json"
     )

@@ -1,6 +1,14 @@
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 
-import { parseSseBlocks } from './agentApi'
+import {
+  createAgentTask,
+  DEFAULT_AGENT_FILTERS,
+  parseSseBlocks,
+} from './agentApi'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 it('parses complete SSE events and retains an incomplete trailing block', () => {
   const first = JSON.stringify({
@@ -32,4 +40,67 @@ it('parses complete SSE events and retains an incomplete trailing block', () => 
   expect(parsed.events).toHaveLength(1)
   expect(parsed.events[0].sequence).toBe(1)
   expect(parsed.remainder).toContain(second.slice(0, 50))
+})
+
+it('submits the query and structured controls in one task request', async () => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const request = input instanceof Request ? input : new Request(input)
+    const body: unknown = await request.clone().json()
+    expect(body).toEqual({
+      query: 'controlled query',
+      filters: DEFAULT_AGENT_FILTERS,
+      mode: 'user',
+    })
+    return new Response(
+      JSON.stringify({
+        taskId: `task_${'1'.repeat(32)}`,
+        status: 'QUEUED',
+        snapshotUrl: '/snapshot',
+        eventsUrl: '/events',
+        idempotencyReused: false,
+        operation: 'CREATE',
+        parentTaskId: null,
+        rootTaskId: `task_${'1'.repeat(32)}`,
+        retryFromCallId: null,
+      }),
+      { status: 201, headers: { 'Content-Type': 'application/json' } },
+    )
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  const created = await createAgentTask({
+    query: 'controlled query',
+    filters: DEFAULT_AGENT_FILTERS,
+  })
+
+  expect(created.operation).toBe('CREATE')
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+})
+
+it('preserves the server Trace ID on task creation errors', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      new Response(
+        JSON.stringify({
+          detail: {
+            code: 'agent_window_filter_out_of_range',
+            message: '事件窗口必须在 1-20 个交易日之间。',
+            traceId: '2'.repeat(64),
+          },
+        }),
+        { status: 422, headers: { 'Content-Type': 'application/json' } },
+      ),
+    ),
+  )
+
+  await expect(
+    createAgentTask({
+      query: 'invalid window',
+      filters: DEFAULT_AGENT_FILTERS,
+    }),
+  ).rejects.toMatchObject({
+    message: '事件窗口必须在 1-20 个交易日之间。',
+    traceId: '2'.repeat(64),
+  })
 })

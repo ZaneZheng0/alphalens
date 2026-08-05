@@ -64,3 +64,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - independent leased Worker, bounded retry, cancellation, and idempotency;
   - real Worker kill, API restart, dual-Worker, history, and SSE recovery probes;
   - concurrent Snapshot consistency regression and explicit at-least-once boundary.
+- `M18-research-controls-sql-market-chart.md`
+  - persisted submitted controls and normalized QueryBundle audit;
+  - privilege-separated parameterized PostgreSQL market query and failure gates;
+  - bounded event-window Calculation Evidence and server-authoritative ECharts;
+  - durable history, rerun, failed-step retry, lineage, and responsive browser acceptance.

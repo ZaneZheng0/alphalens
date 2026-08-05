@@ -80,6 +80,20 @@ class ResearchTaskRow(Base):
         _JSON,
         nullable=False,
     )
+    query_bundle_payload: Mapped[dict[str, JsonValue] | None] = mapped_column(
+        _JSON
+    )
+    operation: Mapped[str] = mapped_column(String(32), nullable=False)
+    parent_task_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("research_tasks.task_id", ondelete="SET NULL"),
+    )
+    root_task_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("research_tasks.task_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    retry_from_call_id: Mapped[str | None] = mapped_column(String(120))
     config_version: Mapped[str] = mapped_column(String(120), nullable=False)
     config_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
@@ -117,6 +131,11 @@ class ResearchTaskRow(Base):
     __table_args__ = (
         CheckConstraint("latest_event_sequence >= 0"),
         CheckConstraint("row_version >= 1"),
+        CheckConstraint(
+            "operation IN ('CREATE', 'RERUN', 'RETRY_FAILED_STEP')"
+        ),
+        Index("ix_research_tasks_parent", "parent_task_id", "created_at"),
+        Index("ix_research_tasks_root", "root_task_id", "created_at"),
     )
 
 
@@ -296,6 +315,11 @@ class PersistedTask:
     task_id: str
     trace_id: str
     request_payload: dict[str, JsonValue]
+    query_bundle_payload: dict[str, JsonValue] | None
+    operation: str
+    parent_task_id: str | None
+    root_task_id: str
+    retry_from_call_id: str | None
     config_version: str
     config_fingerprint: str
     status: str
@@ -338,6 +362,13 @@ class PersistedTaskSummary:
     task_id: str
     trace_id: str
     request_payload: dict[str, JsonValue]
+    query_bundle_payload: dict[str, JsonValue] | None
+    operation: str
+    parent_task_id: str | None
+    root_task_id: str
+    retry_from_call_id: str | None
+    result_payload: dict[str, JsonValue] | None
+    error_payload: dict[str, JsonValue] | None
     status: str
     created_at: datetime
     completed_at: datetime | None
@@ -377,6 +408,10 @@ class AgentPersistenceStore:
         idempotency_key: str,
         max_attempts: int,
         priority: int = 0,
+        operation: Literal["CREATE", "RERUN", "RETRY_FAILED_STEP"] = "CREATE",
+        parent_task_id: str | None = None,
+        root_task_id: str | None = None,
+        retry_from_call_id: str | None = None,
     ) -> None:
         if first_event.task_id != task_id or first_event.sequence != 1:
             raise PersistenceConflictError("first Task Event must belong to the Task at sequence 1")
@@ -389,6 +424,11 @@ class AgentPersistenceStore:
                         task_id=task_id,
                         trace_id=trace_id,
                         request_payload=request_payload,
+                        query_bundle_payload=None,
+                        operation=operation,
+                        parent_task_id=parent_task_id,
+                        root_task_id=root_task_id or task_id,
+                        retry_from_call_id=retry_from_call_id,
                         config_version=config_version,
                         config_fingerprint=config_fingerprint,
                         status="QUEUED",
@@ -524,6 +564,21 @@ class AgentPersistenceStore:
                     task_id=task.task_id,
                     trace_id=task.trace_id,
                     request_payload=dict(task.request_payload),
+                    query_bundle_payload=(
+                        dict(task.query_bundle_payload)
+                        if task.query_bundle_payload
+                        else None
+                    ),
+                    operation=task.operation,
+                    parent_task_id=task.parent_task_id,
+                    root_task_id=task.root_task_id,
+                    retry_from_call_id=task.retry_from_call_id,
+                    result_payload=(
+                        dict(task.result_payload) if task.result_payload else None
+                    ),
+                    error_payload=(
+                        dict(task.error_payload) if task.error_payload else None
+                    ),
                     status=task.status,
                     created_at=_as_utc(task.created_at),
                     completed_at=(
@@ -578,6 +633,7 @@ class AgentPersistenceStore:
         answer_runtime_payload: dict[str, JsonValue] | None,
         error_payload: dict[str, JsonValue] | None,
         capability_payload: dict[str, JsonValue] | None,
+        query_bundle_payload: dict[str, JsonValue] | None = None,
     ) -> int:
         with self._session_factory.begin() as session:
             task = session.scalar(
@@ -589,6 +645,7 @@ class AgentPersistenceStore:
             task.started_at = started_at
             task.completed_at = completed_at
             task.plan_payload = plan_payload
+            task.query_bundle_payload = query_bundle_payload
             task.result_payload = result_payload
             task.answer_payload = answer_payload
             task.citations_payload = citations_payload
@@ -616,6 +673,7 @@ class AgentPersistenceStore:
         capability_payload: dict[str, JsonValue] | None,
         tool_calls: tuple[AgentToolCallSnapshot, ...],
         events: tuple[AgentTaskEvent, ...],
+        query_bundle_payload: dict[str, JsonValue] | None = None,
         lease: JobLease | None = None,
     ) -> int:
         """Commit one complete execution checkpoint in one transaction."""
@@ -671,6 +729,7 @@ class AgentPersistenceStore:
             task.started_at = started_at
             task.completed_at = completed_at
             task.plan_payload = plan_payload
+            task.query_bundle_payload = query_bundle_payload
             task.result_payload = result_payload
             task.answer_payload = answer_payload
             task.citations_payload = citations_payload
@@ -1103,6 +1162,13 @@ def _persisted_task(
         task_id=row.task_id,
         trace_id=row.trace_id,
         request_payload=dict(row.request_payload),
+        query_bundle_payload=(
+            dict(row.query_bundle_payload) if row.query_bundle_payload else None
+        ),
+        operation=row.operation,
+        parent_task_id=row.parent_task_id,
+        root_task_id=row.root_task_id,
+        retry_from_call_id=row.retry_from_call_id,
         config_version=row.config_version,
         config_fingerprint=row.config_fingerprint,
         status=row.status,

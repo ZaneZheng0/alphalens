@@ -58,7 +58,8 @@ class AnswerUpstreamIdentity(AnswerModel):
     agent_config_version: Literal["single-agent-tools-v1"]
     agent_config_fingerprint: str = Field(pattern=SHA256_PATTERN)
     market_data_dataset_version: Literal[
-        "filing_event_market_snapshot_v1"
+        "filing_event_market_snapshot_v1",
+        "market_daily_sql_foundation_v1",
     ]
     market_data_fingerprint: str = Field(pattern=SHA256_PATTERN)
 
@@ -121,7 +122,10 @@ class AnswerBoundaries(AnswerModel):
 
 class StructuredAnswerConfig(AnswerModel):
     schema_version: Literal["1.0"]
-    config_version: Literal["structured-answer-validation-v1"]
+    config_version: Literal[
+        "structured-answer-validation-v1",
+        "structured-answer-validation-v2",
+    ]
     purpose: Literal["VALIDATED_STRUCTURED_RESEARCH_ANSWER"]
     upstream: AnswerUpstreamIdentity
     provider: AnswerProviderPolicy
@@ -194,17 +198,18 @@ class CalculationAnswerEvidence(AnswerModel):
     evidence_id: str = Field(pattern=CALCULATION_EVIDENCE_ID_PATTERN)
     evidence_type: Literal["calculation"] = "calculation"
     symbol: Literal["AAPL", "NVDA"]
-    benchmark: Literal["SPY"]
+    benchmark: Literal["SPY", "XLK", "SOXX"]
     method: Literal["close_to_close_after_publication_v1"]
     market_data_dataset_version: Literal[
-        "filing_event_market_snapshot_v1"
+        "filing_event_market_snapshot_v1",
+        "market_daily_sql_foundation_v1",
     ]
     market_data_fingerprint: str = Field(pattern=SHA256_PATTERN)
     publication_date: date
     baseline_date: date
     event_session_date: date
     end_date: date
-    window_sessions: int = Field(ge=1, le=3)
+    window_sessions: int = Field(ge=1, le=20)
     symbol_return: float
     benchmark_return: float
     excess_return: float
@@ -416,7 +421,10 @@ class AnswerValidationCheck(AnswerModel):
 class AnswerValidationReport(AnswerModel):
     schema_version: Literal["1.0"]
     status: Literal["PASS", "FAIL"]
-    config_version: Literal["structured-answer-validation-v1"]
+    config_version: Literal[
+        "structured-answer-validation-v1",
+        "structured-answer-validation-v2",
+    ]
     config_fingerprint: str = Field(pattern=SHA256_PATTERN)
     input_fingerprint: str = Field(pattern=SHA256_PATTERN)
     candidate_fingerprint: str = Field(pattern=SHA256_PATTERN)

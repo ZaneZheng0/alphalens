@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-05
-> Current milestone: M17 Durable Task and Job Execution — completed; M18 Research Controls / SQL Market / ECharts next
+> Current milestone: M18 Research Controls / SQL Market / ECharts — completed; M19 Correction-Aware Temporal RAG next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1249,19 +1249,82 @@ Known M17 boundaries:
 - The Answer Provider remains deterministic and offline, and the corpus remains
   the two-company foundation rather than the PRD final data scope.
 
+## M18 Research Controls, SQL Market Tool, and Chart
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Structured controls | ✅ | Company, date range, As-Of, event/document type, benchmark, and 5/10/20/custom window jointly submitted |
+| Submitted/normalized audit | ✅ | PostgreSQL Snapshot exposes original `submittedFilters`, normalized QueryBundle, field sources, warnings, and final Metadata Filter |
+| Scope enforcement | ✅ | Company/date/document contradictions and unsupported values fail closed rather than acting as display-only labels |
+| Market schema | ✅ | Alembic `0002_research_sql_market`; datasets, instruments, sessions, prices, event anchors, and query audits |
+| SQL template boundary | ✅ | One server-owned parameterized `aligned_adjusted_close_window_v1` template; no user SQL identifiers/source |
+| Reader-role isolation | ✅ | `alphalens_market_reader`; read-only transaction, no DML/DDL/schema/database/temp privileges |
+| Query guards | ✅ | Local statement timeout, 64-row cap, append-only audit, retry ledger, and redacted public errors |
+| Event windows | ✅ | Presets 5/10/20 plus bounded custom 1-20; deterministic baseline, aligned-session, and missing-data policy |
+| Calculation Evidence | ✅ | Start/end prices, benchmark, adjustment, formula, query audit, missing-session policy, and server series |
+| ECharts | ✅ | Price/cumulative/excess modes, tooltip, DataZoom, event/window markers, keyboard/assistive text, and failure isolation |
+| Task rerun | ✅ | New child Task preserves submitted request, root lineage, and independent durable execution |
+| Failed-step retry | ✅ | New child Task reuses only revalidated completed checkpoints and emits `tool.reused` |
+| History and Trace UX | ✅ | Operation, lineage, attempts, filters, outcome, Trace ID, terminal refresh, and navigation |
+| Responsive acceptance | ✅ | Desktop and 390px Controls/History/QueryBundle/Chart/PDF with no page-level overflow |
+| Full quality gates | ✅ | 52 frontend tests, 278 Python tests, M7/M9-M15/M17/M18 Validators, builds, Ruff, Pyright, Compose config |
+| Contract stability | ✅ | OpenAPI JSON and generated TypeScript byte-stable after regeneration |
+| Human-readable acceptance | ✅ | `docs/eval/M18-research-controls-sql-market-chart.md` |
+| Correction-aware resolution | ⬜ | M19 owns real correction/supplement chains and effective-value resolution |
+| Production approval | ⬜ | Final corpus, security/performance gates, and production approval remain M21-M23 |
+
+## M18 verification snapshot
+
+Verified locally on 2026-08-05:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` / `typecheck` / `build` | Passed |
+| `pnpm test` | 52 tests passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 278 tests passed; one known TestClient deprecation warning |
+| Frozen M7/M9-M15 Validators | Passed; upstream identities unchanged |
+| M17 durability Validator | Passed against Alembic revision `0002_research_sql_market` |
+| M18 SQL/controls Validator | Passed; reader-role restrictions, 20-day Task, timeout, rerun, retry, and two reused checkpoints |
+| M18 Controls Config | `e7c39bafbf328a1e…f1399c783b807b15` |
+| Market seed | `a424ba5ade85954b…9310f929ae8d0c`; 231 price rows |
+| Apple 20-session browser Task | AAPL `-1.65%`, SPY `4.58%`, excess `-6.23%`; 36/64 SQL rows |
+| Rerun browser Task | New `RERUN` child; parent/root restored; History terminal status refreshed |
+| Retry browser Task | New `RETRY_FAILED_STEP` child; target `call_03_query_market_data`; two `tool.reused` Events |
+| Chart modes | Price, Cumulative Return, and Excess Return activated with `aria-pressed=true` |
+| Desktop | `1280 x 900`; root/body `1265 / 1265`; no page-level overflow |
+| Mobile | `390 x 844`; root/body `375 / 375`; Controls, History, QueryBundle, Chart, and PDF fit |
+| Browser console warnings/errors | None |
+| OpenAPI and TypeScript regeneration | Byte-stable after regeneration |
+| `docker compose config --quiet` | Passed |
+
+Known M18 boundaries:
+
+- PostgreSQL market data is a committed immutable offline fixture, not a live
+  data feed or complete benchmark universe.
+- The Answer Provider remains `deterministic-offline-template-v1`; no cloud or
+  local generative model was evaluated.
+- Browser charts consume server-owned series and do not perform authoritative
+  return calculation.
+- The accepted corpus remains two companies and ten filings, below the PRD final
+  data scope.
+- Correction/conflict resolution, selective multimodal Evidence, final corpus,
+  performance/security approval, and document operations remain M19-M23.
+
 ## Next milestone
 
-M18 completes the technical review-facing research controls and market-analysis slice:
+M19 adds correction-aware Temporal RAG without weakening the frozen M13
+As-Of/future-exclusion boundary:
 
 ```text
-structured company / date / document / window filters
-→ PostgreSQL market and calendar tables
-→ allowlisted parameterized read-only SQL tools
-→ 5 / 10 / 20 / bounded custom event windows
-→ richer Calculation Evidence and missing-session policy
-→ ECharts event-return visualization
-→ rerun, failed-step retry, history, and Trace-ID UX
+real original / correction / supplement documents
+→ CORRECTS / SUPERSEDES / SUPPLEMENTS / CANCELS relations
+→ field-level CorrectionItem and effective-value resolver
+→ explicit conflict and no-silent-merge policy
+→ old/new Claim Evidence and synchronized PDF comparison
+→ frozen correction Eval and AC-02 acceptance
 ```
 
-Correction/conflict examples, selective multimodal fallback, final corpus/split,
-and production-quality Eval/security/performance gates remain M19-M23.
+Selective multimodal fallback, final corpus/split, production-quality
+Eval/security/performance gates, and document operations remain M20-M23.

@@ -23,6 +23,8 @@ services:
       ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
       ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_DATABASE_URL: "postgresql+psycopg://alphalens_market_reader:${MARKET_READER_PASSWORD:-change-me-readonly}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_READER_PASSWORD: "${MARKET_READER_PASSWORD:-change-me-readonly}"
       ALPHALENS_AGENT_JOB_MAX_ATTEMPTS: "3"
       ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
       ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
@@ -42,8 +44,11 @@ services:
       ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
       ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
       ALPHALENS_SINGLE_AGENT_CONFIG_PATH: "/app/configs/agent/single-agent-tools-v1.json"
+      ALPHALENS_RESEARCH_CONTROLS_CONFIG_PATH: "/app/configs/agent/research-controls-sql-market-v1.json"
       ALPHALENS_STRUCTURED_ANSWER_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_V2_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v2.json"
       ALPHALENS_MARKET_DATA_SNAPSHOT_PATH: "/app/data/market/filing-event-market-snapshot-v1.json"
+      ALPHALENS_MARKET_SQL_SEED_PATH: "/app/data/market/market-daily-sql-foundation-v1.json"
       ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
       ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
@@ -94,6 +99,8 @@ services:
       ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
       ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_DATABASE_URL: "postgresql+psycopg://alphalens_market_reader:${MARKET_READER_PASSWORD:-change-me-readonly}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_READER_PASSWORD: "${MARKET_READER_PASSWORD:-change-me-readonly}"
       ALPHALENS_AGENT_JOB_MAX_ATTEMPTS: "3"
       ALPHALENS_WORKER_ID: "${ALPHALENS_WORKER_ID:-worker-main}"
       ALPHALENS_WORKER_POLL_INTERVAL_SECONDS: "0.25"
@@ -120,8 +127,11 @@ services:
       ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
       ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
       ALPHALENS_SINGLE_AGENT_CONFIG_PATH: "/app/configs/agent/single-agent-tools-v1.json"
+      ALPHALENS_RESEARCH_CONTROLS_CONFIG_PATH: "/app/configs/agent/research-controls-sql-market-v1.json"
       ALPHALENS_STRUCTURED_ANSWER_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_V2_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v2.json"
       ALPHALENS_MARKET_DATA_SNAPSHOT_PATH: "/app/data/market/filing-event-market-snapshot-v1.json"
+      ALPHALENS_MARKET_SQL_SEED_PATH: "/app/data/market/market-daily-sql-foundation-v1.json"
       ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
       ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
@@ -160,17 +170,15 @@ services:
     image: alphalens-python:local
     command:
       [
-        "uv",
-        "run",
-        "--no-sync",
-        "alembic",
+        "sh",
         "-c",
-        "/app/infra/postgres/alembic.ini",
-        "upgrade",
-        "head",
+        "uv run --no-sync alembic -c /app/infra/postgres/alembic.ini upgrade head && uv run --no-sync python -m alphalens_api.market.bootstrap",
       ]
     environment:
       ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_READER_PASSWORD: "${MARKET_READER_PASSWORD:-change-me-readonly}"
+      ALPHALENS_RESEARCH_CONTROLS_CONFIG_PATH: "/app/configs/agent/research-controls-sql-market-v1.json"
+      ALPHALENS_MARKET_SQL_SEED_PATH: "/app/data/market/market-daily-sql-foundation-v1.json"
     depends_on:
       postgres:
         condition: service_healthy

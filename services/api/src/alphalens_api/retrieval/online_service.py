@@ -81,6 +81,10 @@ from alphalens_api.retrieval.online_schemas import (
 from alphalens_api.retrieval.schemas import HybridRetrievalFoundationDetail
 from alphalens_api.retrieval.service import HybridRetrievalAuditError
 
+_QUERY_RUNTIME_WARMUP_TEXT = (
+    "AlphaLens controlled retrieval runtime readiness check."
+)
+
 
 class ControlledRetrievalApiError(RuntimeError):
     """Stable public API error for fail-closed M12 failures."""
@@ -129,6 +133,18 @@ class ControlledOnlineRetrievalService:
         self._hybrid_verifier = hybrid_verifier
         self._reranker_verifier = reranker_verifier
         self._clock = clock
+
+    def prewarm_query_runtime(self) -> None:
+        """Load and execute the selected local embedder before Worker polling."""
+
+        embedding = self._embedder.embed(_QUERY_RUNTIME_WARMUP_TEXT)
+        if (
+            embedding.runtime_fingerprint
+            != self._config.upstream.embedding_runtime_fingerprint
+        ):
+            raise OnlineEmbeddingIntegrityError(
+                "Prewarmed Qwen Runtime identity conflicts with M12 Config."
+            )
 
     def query(
         self,

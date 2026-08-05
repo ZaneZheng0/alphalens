@@ -712,6 +712,164 @@
         }
       }
     },
+    "/api/v1/research/tasks/{task_id}/rerun": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Rerun Research Task",
+        "description": "Create a distinct durable Task from a terminal Task request.",
+        "operationId": "rerun_research_task_api_v1_research_tasks__task_id__rerun_post",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTaskCreatedResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/research/tasks/{task_id}/retry-failed-step": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Retry Research Task Step",
+        "description": "Create a child Task that resumes from one failed Tool step.",
+        "operationId": "retry_research_task_step_api_v1_research_tasks__task_id__retry_failed_step_post",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTaskCreatedResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/citations/{citation_id}": {
       "get": {
         "tags": [
@@ -1252,6 +1410,26 @@
             "type": "boolean",
             "title": "Localmarketsnapshotqueried"
           },
+          "queryBundleNormalized": {
+            "type": "boolean",
+            "title": "Querybundlenormalized",
+            "default": false
+          },
+          "sqlMarketQueryExecuted": {
+            "type": "boolean",
+            "title": "Sqlmarketqueryexecuted",
+            "default": false
+          },
+          "taskLineageAvailable": {
+            "type": "boolean",
+            "title": "Tasklineageavailable",
+            "default": false
+          },
+          "failedStepCheckpointReuse": {
+            "type": "boolean",
+            "title": "Failedstepcheckpointreuse",
+            "default": false
+          },
           "deterministicCalculationExecuted": {
             "type": "boolean",
             "title": "Deterministiccalculationexecuted"
@@ -1322,6 +1500,93 @@
         ],
         "title": "AgentCapabilityBoundaryDetail"
       },
+      "AgentMetadataFilterDetail": {
+        "properties": {
+          "companyCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "AAPL",
+                "NVDA"
+              ]
+            },
+            "type": "array",
+            "title": "Companycodes"
+          },
+          "publishedFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedfrom"
+          },
+          "publishedTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedto"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "eventTypes": {
+            "items": {
+              "type": "string",
+              "const": "share_repurchase"
+            },
+            "type": "array",
+            "title": "Eventtypes"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-Q"
+              ]
+            },
+            "type": "array",
+            "title": "Documenttypes"
+          },
+          "applicableDocumentScope": {
+            "type": "string",
+            "const": "temporal_service_resolved_before_retrieval",
+            "title": "Applicabledocumentscope"
+          }
+        },
+        "type": "object",
+        "required": [
+          "companyCodes",
+          "publishedFrom",
+          "publishedTo",
+          "asOf",
+          "eventTypes",
+          "documentTypes",
+          "applicableDocumentScope"
+        ],
+        "title": "AgentMetadataFilterDetail",
+        "description": "Typed public projection of the normalized retrieval boundary."
+      },
       "AgentPlanDetail": {
         "properties": {
           "fingerprint": {
@@ -1391,7 +1656,11 @@
             "anyOf": [
               {
                 "type": "string",
-                "const": "SPY"
+                "enum": [
+                  "SPY",
+                  "XLK",
+                  "SOXX"
+                ]
               },
               {
                 "type": "null"
@@ -1470,6 +1739,184 @@
         ],
         "title": "AgentPlanDetail"
       },
+      "AgentQueryBundleDetail": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "configVersion": {
+            "type": "string",
+            "const": "research-controls-sql-market-v1",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "rawQuery": {
+            "type": "string",
+            "title": "Rawquery"
+          },
+          "companyCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AAPL",
+                  "NVDA"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companycode"
+          },
+          "dateFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datefrom"
+          },
+          "dateTo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateto"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "eventTypes": {
+            "items": {
+              "type": "string",
+              "const": "share_repurchase"
+            },
+            "type": "array",
+            "title": "Eventtypes"
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "10-K",
+                "10-Q"
+              ]
+            },
+            "type": "array",
+            "title": "Documenttypes"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "SPY",
+                  "XLK",
+                  "SOXX"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark"
+          },
+          "windowSessions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowsessions"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "text_rag",
+              "temporal_rag",
+              "agentic_mixed",
+              "multimodal"
+            ],
+            "title": "Route"
+          },
+          "metadataFilter": {
+            "$ref": "#/components/schemas/AgentMetadataFilterDetail"
+          },
+          "fieldSources": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "query",
+                "filter",
+                "default",
+                "router"
+              ]
+            },
+            "type": "object",
+            "title": "Fieldsources"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "configVersion",
+          "configFingerprint",
+          "fingerprint",
+          "rawQuery",
+          "companyCode",
+          "dateFrom",
+          "dateTo",
+          "asOf",
+          "eventTypes",
+          "documentTypes",
+          "benchmark",
+          "route",
+          "metadataFilter",
+          "fieldSources",
+          "warnings"
+        ],
+        "title": "AgentQueryBundleDetail"
+      },
       "AgentTaskCreateRequest": {
         "properties": {
           "query": {
@@ -1518,6 +1965,42 @@
             "type": "boolean",
             "title": "Idempotencyreused",
             "default": false
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "RERUN",
+              "RETRY_FAILED_STEP"
+            ],
+            "title": "Operation",
+            "default": "CREATE"
+          },
+          "parentTaskId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parenttaskid"
+          },
+          "rootTaskId": {
+            "type": "string",
+            "title": "Roottaskid"
+          },
+          "retryFromCallId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryfromcallid"
           }
         },
         "type": "object",
@@ -1525,7 +2008,8 @@
           "taskId",
           "status",
           "snapshotUrl",
-          "eventsUrl"
+          "eventsUrl",
+          "rootTaskId"
         ],
         "title": "AgentTaskCreatedResponse",
         "description": "Stable task handle returned before background execution completes."
@@ -1539,6 +2023,17 @@
           "message": {
             "type": "string",
             "title": "Message"
+          },
+          "traceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traceid"
           }
         },
         "type": "object",
@@ -1576,12 +2071,15 @@
             "type": "string",
             "enum": [
               "task.created",
+              "task.rerun.created",
+              "task.retry.created",
               "task.started",
               "task.recovered",
               "job.retrying",
               "route.selected",
               "retrieval.started",
               "tool.started",
+              "tool.reused",
               "tool.completed",
               "tool.failed",
               "retrieval.completed",
@@ -1802,7 +2300,11 @@
             "anyOf": [
               {
                 "type": "string",
-                "const": "SPY"
+                "enum": [
+                  "SPY",
+                  "XLK",
+                  "SOXX"
+                ]
               },
               {
                 "type": "null"
@@ -1814,7 +2316,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "maximum": 3.0,
+                "maximum": 20.0,
                 "minimum": 1.0
               },
               {
@@ -1892,6 +2394,107 @@
             ],
             "title": "Excessreturn"
           },
+          "symbolStartPrice": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbolstartprice"
+          },
+          "symbolEndPrice": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbolendprice"
+          },
+          "benchmarkStartPrice": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmarkstartprice"
+          },
+          "benchmarkEndPrice": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmarkendprice"
+          },
+          "adjustmentType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "adjusted_close"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustmenttype"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula"
+          },
+          "missingSessionPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "inner_join_aligned_sessions_only_v1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missingsessionpolicy"
+          },
+          "marketSeries": {
+            "items": {
+              "$ref": "#/components/schemas/MarketEventPointDetail"
+            },
+            "type": "array",
+            "title": "Marketseries",
+            "default": []
+          },
+          "marketQuery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketQueryAuditDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assumptions": {
             "items": {
               "type": "string"
@@ -1946,6 +2549,55 @@
             "type": "string",
             "const": "user",
             "title": "Mode"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "RERUN",
+              "RETRY_FAILED_STEP"
+            ],
+            "title": "Operation",
+            "default": "CREATE"
+          },
+          "parentTaskId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parenttaskid"
+          },
+          "rootTaskId": {
+            "type": "string",
+            "title": "Roottaskid"
+          },
+          "retryFromCallId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryfromcallid"
+          },
+          "submittedFilters": {
+            "$ref": "#/components/schemas/ResearchFilters"
+          },
+          "queryBundle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentQueryBundleDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "type": "string",
@@ -2122,6 +2774,8 @@
           "configFingerprint",
           "query",
           "mode",
+          "rootTaskId",
+          "submittedFilters",
           "status",
           "createdAt",
           "startedAt",
@@ -2220,6 +2874,77 @@
             "maximum": 3.0,
             "minimum": 1.0,
             "title": "Maxattempts"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "RERUN",
+              "RETRY_FAILED_STEP"
+            ],
+            "title": "Operation",
+            "default": "CREATE"
+          },
+          "parentTaskId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parenttaskid"
+          },
+          "rootTaskId": {
+            "type": "string",
+            "title": "Roottaskid"
+          },
+          "retryFromCallId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryfromcallid"
+          },
+          "submittedFilters": {
+            "$ref": "#/components/schemas/ResearchFilters"
+          },
+          "queryBundle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentQueryBundleDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errorcode"
           }
         },
         "type": "object",
@@ -2233,7 +2958,9 @@
           "latestSequence",
           "jobStatus",
           "attempts",
-          "maxAttempts"
+          "maxAttempts",
+          "rootTaskId",
+          "submittedFilters"
         ],
         "title": "AgentTaskSummaryDetail"
       },
@@ -2413,7 +3140,10 @@
         "properties": {
           "configVersion": {
             "type": "string",
-            "const": "structured-answer-validation-v1",
+            "enum": [
+              "structured-answer-validation-v1",
+              "structured-answer-validation-v2"
+            ],
             "title": "Configversion"
           },
           "configFingerprint": {
@@ -2547,7 +3277,10 @@
           },
           "configVersion": {
             "type": "string",
-            "const": "structured-answer-validation-v1",
+            "enum": [
+              "structured-answer-validation-v1",
+              "structured-answer-validation-v2"
+            ],
             "title": "Configversion"
           },
           "configFingerprint": {
@@ -2615,6 +3348,17 @@
               }
             ],
             "title": "Supportedquery"
+          },
+          "traceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traceid"
           }
         },
         "type": "object",
@@ -6644,6 +7388,134 @@
         "description": "Expected SmartCN and dense-vector Elasticsearch identity."
       },
       "JsonValue": {},
+      "MarketEventPointDetail": {
+        "properties": {
+          "sessionIndex": {
+            "type": "integer",
+            "maximum": 64.0,
+            "minimum": 0.0,
+            "title": "Sessionindex"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "BASELINE",
+              "EVENT_WINDOW",
+              "POST_WINDOW"
+            ],
+            "title": "Phase"
+          },
+          "symbolAdjustedClose": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Symboladjustedclose"
+          },
+          "benchmarkAdjustedClose": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Benchmarkadjustedclose"
+          },
+          "symbolCumulativeReturn": {
+            "type": "number",
+            "title": "Symbolcumulativereturn"
+          },
+          "benchmarkCumulativeReturn": {
+            "type": "number",
+            "title": "Benchmarkcumulativereturn"
+          },
+          "excessReturn": {
+            "type": "number",
+            "title": "Excessreturn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessionIndex",
+          "date",
+          "phase",
+          "symbolAdjustedClose",
+          "benchmarkAdjustedClose",
+          "symbolCumulativeReturn",
+          "benchmarkCumulativeReturn",
+          "excessReturn"
+        ],
+        "title": "MarketEventPointDetail"
+      },
+      "MarketQueryAuditDetail": {
+        "properties": {
+          "auditId": {
+            "type": "string",
+            "title": "Auditid"
+          },
+          "queryTemplateId": {
+            "type": "string",
+            "const": "aligned_adjusted_close_window_v1",
+            "title": "Querytemplateid"
+          },
+          "parameterFingerprint": {
+            "type": "string",
+            "title": "Parameterfingerprint"
+          },
+          "readerRole": {
+            "type": "string",
+            "const": "alphalens_market_reader",
+            "title": "Readerrole"
+          },
+          "transactionReadOnly": {
+            "type": "boolean",
+            "const": true,
+            "title": "Transactionreadonly"
+          },
+          "statementTimeoutMilliseconds": {
+            "type": "integer",
+            "maximum": 5000.0,
+            "minimum": 100.0,
+            "title": "Statementtimeoutmilliseconds"
+          },
+          "rowLimit": {
+            "type": "integer",
+            "maximum": 128.0,
+            "minimum": 25.0,
+            "title": "Rowlimit"
+          },
+          "rowsReturned": {
+            "type": "integer",
+            "maximum": 128.0,
+            "minimum": 3.0,
+            "title": "Rowsreturned"
+          },
+          "durationMilliseconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Durationmilliseconds"
+          },
+          "retryCount": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Retrycount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "auditId",
+          "queryTemplateId",
+          "parameterFingerprint",
+          "readerRole",
+          "transactionReadOnly",
+          "statementTimeoutMilliseconds",
+          "rowLimit",
+          "rowsReturned",
+          "durationMilliseconds",
+          "retryCount"
+        ],
+        "title": "MarketQueryAuditDetail"
+      },
       "OnlineContributionDetail": {
         "properties": {
           "source": {
@@ -8124,7 +8996,8 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Companycodes"
+            "title": "Companycodes",
+            "default": []
           },
           "dateFrom": {
             "anyOf": [
@@ -8161,6 +9034,46 @@
               }
             ],
             "title": "Asof"
+          },
+          "eventTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Eventtypes",
+            "default": []
+          },
+          "documentTypes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documenttypes",
+            "default": []
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark"
+          },
+          "windowSessions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowsessions"
           }
         },
         "type": "object",

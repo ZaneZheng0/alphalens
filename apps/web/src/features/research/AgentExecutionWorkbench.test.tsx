@@ -35,7 +35,7 @@ it('renders the empty flight recorder before a task is created', () => {
   ).toBeInTheDocument()
   expect(screen.getByText('FLIGHT RECORDER ARMED')).toBeInTheDocument()
   expect(
-    screen.getByRole('button', { name: '运行单 Agent 任务' }),
+    screen.getByRole('button', { name: '运行受控研究任务' }),
   ).toBeInTheDocument()
 })
 
@@ -67,8 +67,77 @@ it('renders four Tool Cards, replay metadata, and the structured return result',
   expect(
     within(eventTape).getByText('2 immutable events'),
   ).toBeInTheDocument()
-  expect(screen.getAllByText('-5.93%')).toHaveLength(2)
+  expect(screen.getAllByText('-5.93%').length).toBeGreaterThanOrEqual(2)
   expect(screen.getByText('answer generated: false')).toBeInTheDocument()
+})
+
+it('refreshes durable history once when the selected task reaches a terminal state', async () => {
+  let historyCalls = 0
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: RequestInfo | URL) => {
+      const url =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url
+      if (url.includes('/api/v1/research/tasks/history')) {
+        historyCalls += 1
+        const terminal = historyCalls > 1
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              tasks: [
+                {
+                  taskId: completedSnapshot.taskId,
+                  traceId: completedSnapshot.traceId,
+                  query: completedSnapshot.query,
+                  status: terminal ? 'COMPLETED' : 'QUEUED',
+                  operation: 'CREATE',
+                  parentTaskId: null,
+                  rootTaskId: completedSnapshot.taskId,
+                  retryFromCallId: null,
+                  jobStatus: terminal ? 'COMPLETED' : 'QUEUED',
+                  attemptCount: terminal ? 1 : 0,
+                  maxAttempts: 3,
+                  submittedFilters: completedSnapshot.submittedFilters,
+                  queryBundle: terminal
+                    ? completedSnapshot.queryBundle
+                    : null,
+                  outcome: terminal ? 'TOOLCHAIN_COMPLETED' : null,
+                  createdAt: completedSnapshot.createdAt,
+                  completedAt: terminal
+                    ? completedSnapshot.completedAt
+                    : null,
+                  error: null,
+                },
+              ],
+            }),
+            {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            },
+          ),
+        )
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify(completedSnapshot), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+    }),
+  )
+
+  renderWorkbench(`/tasks/${completedSnapshot.taskId}`)
+
+  await waitFor(() => {
+    expect(historyCalls).toBe(2)
+  })
+  const history = screen.getByLabelText('Recent Agent tasks')
+  expect(within(history).getByText('COMPLETED')).toBeInTheDocument()
+  expect(within(history).queryByText('QUEUED')).not.toBeInTheDocument()
 })
 
 it('renders the validated ResearchAnswer, Claim citations, and validation ledger', async () => {
@@ -281,6 +350,56 @@ const completedSnapshot: AgentTaskSnapshot = {
   configFingerprint: '5'.repeat(64),
   query: 'query',
   mode: 'user',
+  operation: 'CREATE',
+  parentTaskId: null,
+  rootTaskId: taskId,
+  retryFromCallId: null,
+  submittedFilters: {
+    companyCodes: ['NVDA'],
+    dateFrom: '2024-08-01',
+    dateTo: '2024-09-30',
+    asOf: '2024-08-28',
+    eventTypes: ['share_repurchase'],
+    documentTypes: ['10-Q'],
+    benchmark: 'SPY',
+    windowSessions: 2,
+  },
+  queryBundle: {
+    schemaVersion: '1.0',
+    configVersion: 'research-controls-sql-market-v1',
+    configFingerprint: 'd'.repeat(64),
+    fingerprint: 'e'.repeat(64),
+    rawQuery: 'query',
+    companyCode: 'NVDA',
+    dateFrom: '2024-08-01',
+    dateTo: '2024-09-30',
+    asOf: '2024-08-28',
+    eventTypes: ['share_repurchase'],
+    documentTypes: ['10-Q'],
+    benchmark: 'SPY',
+    windowSessions: 2,
+    route: 'agentic_mixed',
+    metadataFilter: {
+      companyCodes: ['NVDA'],
+      publishedFrom: '2024-08-01',
+      publishedTo: '2024-09-30',
+      asOf: '2024-08-28',
+      eventTypes: ['share_repurchase'],
+      documentTypes: ['10-Q'],
+      applicableDocumentScope:
+        'temporal_service_resolved_before_retrieval',
+    },
+    fieldSources: {
+      company_code: 'filter',
+      date_range: 'filter',
+      as_of: 'filter',
+      event_types: 'filter',
+      document_types: 'filter',
+      benchmark: 'filter',
+      window_sessions: 'filter',
+    },
+    warnings: [],
+  },
   status: 'COMPLETED',
   createdAt: '2026-08-03T12:00:00Z',
   startedAt: '2026-08-03T12:00:00Z',
@@ -328,6 +447,57 @@ const completedSnapshot: AgentTaskSnapshot = {
     symbolReturn: -0.0496775472,
     benchmarkReturn: 0.0096364569,
     excessReturn: -0.0593140041,
+    symbolStartPrice: 125.4,
+    symbolEndPrice: 119.17,
+    benchmarkStartPrice: 545.39,
+    benchmarkEndPrice: 550.64,
+    adjustmentType: 'adjusted_close',
+    formula: '(end / baseline) - 1; excess = symbol - benchmark',
+    missingSessionPolicy: 'inner_join_aligned_sessions_only_v1',
+    marketSeries: [
+      {
+        sessionIndex: 0,
+        date: '2024-08-28',
+        phase: 'BASELINE',
+        symbolAdjustedClose: 125.4,
+        benchmarkAdjustedClose: 545.39,
+        symbolCumulativeReturn: 0,
+        benchmarkCumulativeReturn: 0,
+        excessReturn: 0,
+      },
+      {
+        sessionIndex: 1,
+        date: '2024-08-29',
+        phase: 'EVENT_WINDOW',
+        symbolAdjustedClose: 117.4,
+        benchmarkAdjustedClose: 545.44,
+        symbolCumulativeReturn: -0.06385,
+        benchmarkCumulativeReturn: 0.00009,
+        excessReturn: -0.06394,
+      },
+      {
+        sessionIndex: 2,
+        date: '2024-08-30',
+        phase: 'EVENT_WINDOW',
+        symbolAdjustedClose: 119.17,
+        benchmarkAdjustedClose: 550.64,
+        symbolCumulativeReturn: -0.0496775472,
+        benchmarkCumulativeReturn: 0.0096364569,
+        excessReturn: -0.0593140041,
+      },
+    ],
+    marketQuery: {
+      auditId: `mqa_${'1'.repeat(32)}`,
+      queryTemplateId: 'aligned_adjusted_close_window_v1',
+      parameterFingerprint: 'f'.repeat(64),
+      readerRole: 'alphalens_market_reader',
+      transactionReadOnly: true,
+      statementTimeoutMilliseconds: 1500,
+      rowLimit: 64,
+      rowsReturned: 3,
+      durationMilliseconds: 4.5,
+      retryCount: 0,
+    },
     assumptions: ['test'],
     answerGenerationAllowed: false,
   },
@@ -342,6 +512,10 @@ const completedSnapshot: AgentTaskSnapshot = {
     controlledRetrievalExecuted: true,
     documentArtifactInspected: true,
     localMarketSnapshotQueried: true,
+    queryBundleNormalized: true,
+    sqlMarketQueryExecuted: true,
+    taskLineageAvailable: false,
+    failedStepCheckpointReuse: false,
     deterministicCalculationExecuted: true,
     runtimeNetworkExecuted: false,
     arbitraryCodeExecutionEnabled: false,
@@ -566,6 +740,8 @@ function terminalSnapshot(
       symbolReturn: null,
       benchmarkReturn: null,
       excessReturn: null,
+      marketSeries: [],
+      marketQuery: null,
       assumptions: [],
       answerGenerationAllowed: false,
     },
@@ -574,6 +750,7 @@ function terminalSnapshot(
         ? {
             code: 'agent_test_failure',
             message: summary,
+            traceId: '4'.repeat(64),
           }
         : null,
     capabilityBoundary: {
@@ -582,6 +759,10 @@ function terminalSnapshot(
       controlledRetrievalExecuted: false,
       documentArtifactInspected: false,
       localMarketSnapshotQueried: false,
+      queryBundleNormalized: true,
+      sqlMarketQueryExecuted: false,
+      taskLineageAvailable: false,
+      failedStepCheckpointReuse: false,
       deterministicCalculationExecuted: false,
     },
   }

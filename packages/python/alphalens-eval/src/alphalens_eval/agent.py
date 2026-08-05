@@ -64,7 +64,7 @@ class AgentEvalExpectedOutcome(AgentEvalModel):
     ]
     company_code: Literal["AAPL", "NVDA"] | None = None
     event_as_of: date | None = None
-    window_sessions: int | None = Field(default=None, ge=1, le=3)
+    window_sessions: int | None = Field(default=None, ge=1, le=20)
     tool_names: tuple[ToolName, ...] = ()
     argument_previews: tuple[dict[str, JsonValue], ...] = ()
 

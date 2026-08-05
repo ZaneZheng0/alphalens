@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "config_version": "research-controls-sql-market-v1",
+  "upstream": {
+    "agent_config_version": "single-agent-tools-v1",
+    "agent_config_fingerprint": "9a8c373ae47e946612004ccfbd88247a7875a5adf856c2f7f79b8085c00941ce",
+    "controlled_retrieval_config_version": "controlled-online-retrieval-v1",
+    "controlled_retrieval_config_fingerprint": "3eae80327f9674bb15232eb8d4966c886924aeaef7e9ce3b7b5d99ca187ed7c4"
+  },
+  "filters": {
+    "allowed_company_codes": [
+      "AAPL",
+      "NVDA"
+    ],
+    "allowed_event_types": [
+      "share_repurchase"
+    ],
+    "allowed_document_types": [
+      "10-K",
+      "10-Q"
+    ],
+    "minimum_date": "2022-01-01",
+    "maximum_date": "2026-06-30",
+    "maximum_date_span_days": 1641,
+    "default_window_sessions": 5,
+    "preset_window_sessions": [
+      5,
+      10,
+      20
+    ],
+    "custom_window_minimum": 1,
+    "custom_window_maximum": 20,
+    "company_benchmarks": [
+      {
+        "company_code": "AAPL",
+        "allowed_benchmarks": [
+          "SPY",
+          "XLK"
+        ],
+        "default_benchmark": "SPY",
+        "industry_benchmark": "XLK"
+      },
+      {
+        "company_code": "NVDA",
+        "allowed_benchmarks": [
+          "SPY",
+          "SOXX"
+        ],
+        "default_benchmark": "SPY",
+        "industry_benchmark": "SOXX"
+      }
+    ]
+  },
+  "market_sql": {
+    "dataset_id": "market_daily_sql_foundation",
+    "dataset_version": "market_daily_sql_foundation_v1",
+    "dataset_fingerprint": "a424ba5ade85954b2576172186414a2740c07917a579f192189310f929ae8d0c",
+    "query_template_id": "aligned_adjusted_close_window_v1",
+    "reader_role": "alphalens_market_reader",
+    "allowed_tables": [
+      "market_datasets",
+      "market_instruments",
+      "market_sessions",
+      "market_daily_prices",
+      "market_event_documents"
+    ],
+    "allowed_columns": [
+      "dataset_id",
+      "dataset_version",
+      "dataset_fingerprint",
+      "symbol",
+      "display_name",
+      "instrument_type",
+      "company_code",
+      "calendar_code",
+      "session_date",
+      "is_trading_day",
+      "adjusted_close",
+      "source_id",
+      "document_id",
+      "published_date",
+      "default_benchmark",
+      "industry_benchmark"
+    ],
+    "statement_timeout_milliseconds": 1500,
+    "row_limit": 64,
+    "maximum_calendar_span_days": 75,
+    "price_field": "adjusted_close",
+    "missing_session_policy": "inner_join_aligned_sessions_only_v1",
+    "transaction_mode": "read_only"
+  },
+  "chart": {
+    "default_metric": "excess_return",
+    "metrics": [
+      "price",
+      "cumulative_return",
+      "excess_return"
+    ],
+    "server_computed_series": true,
+    "browser_calculation_allowed": false,
+    "data_zoom_enabled": true
+  },
+  "limitations": [
+    "The M18 SQL market seed is an immutable offline research fixture and does not update during a user Task.",
+    "The accepted market universe remains AAPL, NVDA, SPY, XLK, and SOXX until the M21 corpus expansion.",
+    "The browser visualizes server-computed series and does not perform authoritative finance calculations."
+  ]
+}

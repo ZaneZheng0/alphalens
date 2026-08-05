@@ -47,3 +47,6 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M17-durable-task-job-execution.md`: move Task/Event/Tool/Job state to
   PostgreSQL and execute through an independent leased Worker with bounded
   recovery.
+- `M18-research-controls-sql-market-chart.md`: add structured QueryBundle
+  controls, a privilege-separated PostgreSQL market Tool, event-window chart,
+  Task lineage, rerun, and failed-step retry.

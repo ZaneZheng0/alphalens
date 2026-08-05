@@ -39,11 +39,17 @@ export type ControlledRetrievalResponse =
 
 export class ResearchApiError extends Error {
   supportedQuery: string | undefined
+  traceId: string | undefined
 
-  constructor(message: string, supportedQuery?: string) {
+  constructor(
+    message: string,
+    supportedQuery?: string,
+    traceId?: string,
+  ) {
     super(message)
     this.name = 'ResearchApiError'
     this.supportedQuery = supportedQuery
+    this.traceId = traceId
   }
 }
 
@@ -56,6 +62,8 @@ export async function runFixtureResearch(
       query,
       filters: {
         companyCodes: ['AAPL'],
+        eventTypes: [],
+        documentTypes: [],
       },
       mode: 'fixture',
     },

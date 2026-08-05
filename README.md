@@ -1,10 +1,11 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M17 Durable Task and Job Execution**：在 M16 PDF Citation Navigator、
-M15 Structured Answer、M14 Single Agent 与 Temporal / As-Of 检索之上，
-把 Task、Tool Call、Event、Job 和 Attempt 持久化到 PostgreSQL，并由独立
-Worker 通过 lease、heartbeat、有限重试和幂等 checkpoint 执行。
+**M18 Research Controls, SQL Market Tool, and Chart**：在 M17 Durable
+Execution、M16 PDF Citation Navigator、M15 Structured Answer、M14 Single
+Agent 与 Temporal / As-Of 检索之上，把结构化研究条件持久化为可审计
+QueryBundle，通过独立 Worker、权限隔离的只读 PostgreSQL Template、确定性
+事件窗口计算和服务端权威 ECharts 序列完成文档加行情研究。
 
 M15 的 Provider 只能输出 Section、Claim ID 和 Evidence ID；URL、PDF
 页码、Block、Quote、BBox 和计算公式均由服务端解析。Citation、Numeric 与
@@ -15,10 +16,12 @@ Temporal Validators 全部通过后，答案才通过一个原子的
 Answer Provider 仍明确标注 `model_called = false`，因此当前结果证明的是
 答案、引用、恢复和可视核验契约，而不是云端或本地生成模型质量。M17 明确采用
 at-least-once 语义：已完成 Tool checkpoint 不重复执行，未提交的只读 Tool
-可能在 lease 恢复后重试。**M11 的正式结论
-仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF；M13-M16 只应用已验证的
-`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现 SQL 市场工具与
-ECharts、Correction/Supersession、选择性多模态、第三公司最终测试或生产批准**。
+可能在 lease 恢复后重试。M18 的 Rerun 和 Failed-Step Retry 都创建新的
+持久 Task；后者只复用重新验证过的已完成 checkpoint。**M11 的正式结论
+仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF；M13-M18 只应用已验证的
+`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现
+Correction/Supersession、选择性多模态、最终 8-12 公司语料、完整安全/性能
+批准或生产批准**。
 
 ## Source of truth
 
@@ -115,6 +118,11 @@ React Research Workbench
   → independent Worker claim with SKIP LOCKED, lease, and heartbeat
   → bounded at-least-once recovery and immutable completed Tool checkpoints
   → durable Task history and replayable SSE across API/Worker restart
+  → persisted submitted controls and normalized QueryBundle audit
+  → privilege-separated allowlisted PostgreSQL market query
+  → deterministic 5 / 10 / 20 / custom 1-20 session calculations
+  → server-authoritative Price / Cumulative / Excess chart series
+  → Task lineage, rerun, failed-step retry, and reused-checkpoint Events
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
   candidate-comparison, index-publication, hybrid-retrieval, reranker, and
   controlled-online-retrieval cards
@@ -268,6 +276,20 @@ React Research Workbench
   lease-fenced checkpoint；
 - 显式 Idempotency-Key、持久 Task History、API/Worker 重启恢复与 durable SSE；
 - queued/running cancellation、双 Worker 单 lease 与 at-least-once 能力披露；
+- Company、日期范围、As-Of、事件/文档类型、Benchmark 和 Event Window
+  的结构化研究控件；
+- 原始 `submittedFilters`、归一化 QueryBundle、Field Source、Warning 与最终
+  Metadata Filter 的前后端审计；
+- Alembic 市场/交易日/事件锚点/Query Audit 表和独立
+  `alphalens_market_reader` 只读角色；
+- 服务器拥有的参数化 SQL Template、statement timeout、row cap、审计与
+  失败关闭边界；
+- 5/10/20 与自定义 1-20 个交易日窗口、对齐 Session、缺失数据策略和完整
+  Calculation Evidence；
+- ECharts Price/Cumulative/Excess、Tooltip、DataZoom、事件锚点、窗口终点、
+  键盘切换和图表失败隔离；
+- 全任务 Rerun、失败步骤 Retry、Root/Parent lineage、`tool.reused` Event、
+  Trace-ID 错误和终态 History 刷新；
 - 三栏 Research Workbench；
 - Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units、Index
   Publication、Eval Foundation、可切换公司时间线与候选对比审计卡；
@@ -849,7 +871,7 @@ uv run python scripts/validate_m7_temporal_foundation.py
 See `data/corpora/README.md` and
 `docs/eval/M7-temporal-heldout-foundation.md`.
 
-## Run the M14 workbench
+## Run the M18 workbench
 
 API:
 
@@ -871,16 +893,20 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-The first card runs a bounded NVIDIA filing-event query through the M17
+The first card runs a bounded Apple/NVIDIA filing-event query through the M18
 answer-and-evidence workflow. It creates a Task Snapshot, executes exactly four server-owned Typed
 Tools, records immutable SSE events, constructs six answer sections and Claims,
 validates Citation/Numeric/Temporal support, resolves six server-owned
 Citations, and publishes one atomic `answer.completed` event. Try
-`Apple · Event return`, `Need event date`, and `Direct retrieval` to inspect
-execution, clarification, and route boundaries. Refresh `/tasks/:taskId` to
+`Apple · 20D event`, `NVIDIA · SOXX 10D`, `Need As-Of`, and `Direct retrieval`
+to inspect controls, execution, clarification, and route boundaries. Refresh `/tasks/:taskId` to
 verify PostgreSQL Snapshot recovery and SSE replay across API restart. The
 durability strip exposes Job status, attempt/max-attempt, recovery count,
-at-least-once semantics, and lease-fenced execution.
+at-least-once semantics, and lease-fenced execution. Submitted and normalized
+filters are displayed separately; the market card exposes the reader role,
+query audit, missing-session policy, server-computed series, and Price,
+Cumulative Return, and Excess Return modes. History supports navigation,
+rerun, failed-step retry, lineage, and Trace-ID debugging.
 
 The second card runs a real bounded NVIDIA query through Query Router, optional
 Temporal / As-Of resolution, Qwen, BM25/Dense/RRF, and Context Compiler. Try
@@ -923,7 +949,10 @@ ledger, 60-check Validation ledger, server-owned locator boundary, and explicit
  page/zoom controls, normalized BBox overlays, immutable-source metadata, and a
  separate calculation-Evidence ledger. M17 adds PostgreSQL Task/Job state,
  independent Worker execution, durable history/SSE, cancellation, attempts,
- and visible recovery/retry state.
+ and visible recovery/retry state. M18 adds persisted Research Controls,
+ Submitted Request / Normalized QueryBundle comparison, privilege-separated
+ SQL market queries, 5/10/20/custom windows, server-authoritative ECharts,
+ Task lineage, rerun, and safe failed-step checkpoint reuse.
 
 ## Docker Compose and MinIO
 
@@ -976,7 +1005,12 @@ GET  /api/v1/evaluations/reranker-selection/foundation
 GET  /api/v1/reranker/debug/cases/{case_id}
 POST /api/v1/retrieval/query
 POST /api/v1/research/tasks
+GET  /api/v1/research/tasks/history
 GET  /api/v1/research/tasks/{task_id}
+GET  /api/v1/research/tasks/{task_id}/events
+POST /api/v1/research/tasks/{task_id}/cancel
+POST /api/v1/research/tasks/{task_id}/rerun
+POST /api/v1/research/tasks/{task_id}/retry-failed-step
 GET  /api/v1/citations/{citation_id}
 ```
 
@@ -1015,6 +1049,7 @@ uv run python scripts/validate_m13_temporal_asof.py
 uv run python scripts/validate_m14_single_agent.py
 uv run python scripts/validate_m15_answer_validation.py
 uv run python scripts/validate_m17_durable_execution.py
+uv run python scripts/validate_m18_research_controls_sql_chart.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -1028,19 +1063,17 @@ Or:
 
 ## Next milestone
 
-M18 adds the technical review-facing research controls and SQL-backed market-analysis
-workflow:
+M19 adds correction-aware Temporal RAG:
 
 ```text
-structured company / date / document / window filters
-→ PostgreSQL market and calendar tables
-→ allowlisted parameterized read-only SQL tools
-→ 5 / 10 / 20 / bounded custom event windows
-→ richer Calculation Evidence and missing-session policy
-→ ECharts event-return visualization
-→ rerun, failed-step retry, history, and Trace-ID UX
+real original / correction / supplement documents
+→ typed correction/supersession/supplement/cancel relations
+→ field-level CorrectionItem and effective-value resolution
+→ explicit conflict and no-silent-merge policy
+→ old/new Claim Evidence and synchronized PDF comparison
+→ frozen Temporal correction Eval and AC-02 acceptance
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Correction-aware Temporal RAG, selective multimodal analysis,
-final-test claims, and production approval remain M19-M23 milestones.
+adversarial split. Selective multimodal analysis, final-test claims,
+performance/security approval, and production approval remain M20-M23 milestones.

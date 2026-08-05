@@ -26,6 +26,7 @@ from alphalens_core.agent import (
     validate_supported_event_document,
 )
 
+from alphalens_api.market import MarketSqlQueryError, SqlMarketQueryRepository
 from alphalens_api.retrieval.online_schemas import ControlledQueryRequest
 from alphalens_api.retrieval.online_service import (
     ControlledOnlineRetrievalService,
@@ -54,7 +55,6 @@ class SearchDocumentsToolAdapter:
         arguments: ToolInput,
         context: ToolExecutionContext,
     ) -> ToolOutput:
-        del context
         if not isinstance(arguments, SearchDocumentsToolInput):
             raise AgentToolExecutionError(
                 code="agent_search_input_type_error",
@@ -66,6 +66,8 @@ class SearchDocumentsToolAdapter:
                     query=arguments.query,
                     company_code=arguments.company_codes[0],
                     document_types=arguments.document_types,
+                    published_from=context.published_from,
+                    published_to=context.published_to,
                     as_of=arguments.as_of,
                 )
             )
@@ -307,6 +309,53 @@ class QueryMarketDataToolAdapter:
             raise AgentToolExecutionError(
                 code="agent_market_snapshot_unavailable",
                 message=str(error),
+            ) from error
+
+
+class SqlQueryMarketDataToolAdapter:
+    """Execute the M18 allowlisted template through a read-only DB role."""
+
+    def __init__(self, repository: SqlMarketQueryRepository) -> None:
+        self._repository = repository
+
+    @property
+    def name(self) -> ToolName:
+        return "query_market_data"
+
+    def invoke(
+        self,
+        arguments: ToolInput,
+        context: ToolExecutionContext,
+    ) -> ToolOutput:
+        if not isinstance(arguments, QueryMarketDataToolInput):
+            raise AgentToolExecutionError(
+                code="agent_market_input_type_error",
+                message="query_market_data received the wrong input type",
+            )
+        search = context.require("call_01_search_documents")
+        if not isinstance(search, SearchDocumentsToolOutput):
+            raise AgentToolExecutionError(
+                code="agent_market_search_dependency_invalid",
+                message="market data requires a validated search output",
+            )
+        if context.task_id is None or context.call_id is None:
+            raise AgentToolExecutionError(
+                code="agent_market_sql_context_missing",
+                message="SQL market query requires durable Task and call identity",
+            )
+        try:
+            return self._repository.query_aligned_window(
+                arguments,
+                document_id=search.current_document_id,
+                published_date=search.current_document_published_date,
+                task_id=context.task_id,
+                call_id=context.call_id,
+                retry_count=context.retry_count,
+            )
+        except MarketSqlQueryError as error:
+            raise AgentToolExecutionError(
+                code=error.code,
+                message=error.message,
             ) from error
 
 

@@ -68,6 +68,24 @@ it('updates one Tool Card from SSE without duplicating the call', () => {
   })
 })
 
+it('hydrates a safely reused checkpoint from tool.reused', () => {
+  const initial = agentStateFromSnapshot(
+    snapshot([event(1, 'task.retry.created')]),
+  )
+  const reused = toolCall('COMPLETED')
+  const next = reduceAgentEvent(
+    initial,
+    event(2, 'tool.reused', {
+      source_task_id: `task_${'9'.repeat(32)}`,
+      tool_call: reused,
+    }),
+  )
+
+  expect(next.toolCalls).toEqual([reused])
+  expect(next.status).toBe('TOOL_RUNNING')
+  expect(next.events.at(-1)?.type).toBe('tool.reused')
+})
+
 it('replaces a gapped event buffer with the authoritative Task Snapshot', () => {
   const initial = agentStateFromSnapshot(
     snapshot([event(1, 'task.created')]),
@@ -149,6 +167,21 @@ function snapshot(events: AgentTaskEvent[]): AgentTaskSnapshot {
     configFingerprint: '4'.repeat(64),
     query: 'query',
     mode: 'user',
+    operation: 'CREATE',
+    parentTaskId: null,
+    rootTaskId: `task_${'2'.repeat(32)}`,
+    retryFromCallId: null,
+    submittedFilters: {
+      companyCodes: ['NVDA'],
+      eventTypes: [],
+      documentTypes: [],
+      benchmark: null,
+      dateFrom: null,
+      dateTo: null,
+      asOf: null,
+      windowSessions: null,
+    },
+    queryBundle: null,
     status: 'PLANNING',
     createdAt: '2026-08-03T12:00:00Z',
     startedAt: '2026-08-03T12:00:00Z',
@@ -170,6 +203,10 @@ function snapshot(events: AgentTaskEvent[]): AgentTaskSnapshot {
       controlledRetrievalExecuted: false,
       documentArtifactInspected: false,
       localMarketSnapshotQueried: false,
+      queryBundleNormalized: false,
+      sqlMarketQueryExecuted: false,
+      taskLineageAvailable: false,
+      failedStepCheckpointReuse: false,
       deterministicCalculationExecuted: false,
       runtimeNetworkExecuted: false,
       arbitraryCodeExecutionEnabled: false,

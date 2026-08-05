@@ -26,8 +26,10 @@ from alphalens_core.agent import (
     CalculateEventReturnToolOutput,
     InspectDocumentArtifactToolInput,
     InspectDocumentArtifactToolOutput,
+    NormalizedQueryBundle,
     QueryMarketDataToolInput,
     QueryMarketDataToolOutput,
+    ResearchControlsConfig,
     SearchDocumentsToolInput,
     SearchDocumentsToolOutput,
     SingleAgentConfig,
@@ -62,6 +64,7 @@ from alphalens_api.agent.schemas import (
     AgentCancelResponse,
     AgentCapabilityBoundaryDetail,
     AgentPlanDetail,
+    AgentQueryBundleDetail,
     AgentTaskCreatedResponse,
     AgentTaskCreateRequest,
     AgentTaskErrorDetail,
@@ -74,9 +77,12 @@ from alphalens_api.agent.schemas import (
     AgentToolCallDetail,
     AnswerRuntimeDetail,
     AnswerValidationReportDetail,
+    MarketEventPointDetail,
+    MarketQueryAuditDetail,
     ResearchAnswerDetail,
     ResolvedAnswerCitationDetail,
 )
+from alphalens_api.market.repository import MarketQueryAudit
 
 _TERMINAL_STATUSES: frozenset[AgentTaskStatus] = frozenset(
     {"COMPLETED", "PARTIAL", "FAILED", "CANCELLED"}
@@ -87,6 +93,16 @@ _StoppedOutcome = Literal[
     "DIRECT_RETRIEVAL_REQUIRED",
     "ROUTE_DEFERRED",
 ]
+TaskOperation = Literal["CREATE", "RERUN", "RETRY_FAILED_STEP"]
+
+
+class MarketQueryAuditReader(Protocol):
+    def latest_audit(
+        self,
+        *,
+        task_id: str,
+        call_id: str,
+    ) -> MarketQueryAudit | None: ...
 
 
 class AgentTaskApiError(RuntimeError):
@@ -98,11 +114,13 @@ class AgentTaskApiError(RuntimeError):
         code: str,
         public_message: str,
         status_code: int,
+        trace_id: str | None = None,
     ) -> None:
         super().__init__(public_message)
         self.code = code
         self.public_message = public_message
         self.status_code = status_code
+        self.trace_id = trace_id
 
 
 @dataclass
@@ -111,6 +129,11 @@ class _AgentTaskRecord:
     trace_id: str
     request: AgentTaskCreateRequest
     created_at: datetime
+    operation: TaskOperation = "CREATE"
+    parent_task_id: str | None = None
+    root_task_id: str = ""
+    retry_from_call_id: str | None = None
+    query_bundle: NormalizedQueryBundle | None = None
     idempotency_key: str | None = None
     status: AgentTaskStatus = "QUEUED"
     started_at: datetime | None = None
@@ -172,7 +195,13 @@ class InMemoryAgentTaskRepository:
                 existing_id = self._idempotency.get(record.idempotency_key)
                 if existing_id is not None:
                     existing = self._records[existing_id]
-                    if existing.request != record.request:
+                    if (
+                        existing.request != record.request
+                        or existing.operation != record.operation
+                        or existing.parent_task_id != record.parent_task_id
+                        or existing.retry_from_call_id
+                        != record.retry_from_call_id
+                    ):
                         raise AgentTaskApiError(
                             code="agent_idempotency_payload_conflict",
                             public_message=(
@@ -281,6 +310,10 @@ class PostgresAgentTaskRepository:
                 task_id=record.task_id,
                 trace_id=record.trace_id,
                 request_payload=record.request.model_dump(mode="json"),
+                operation=record.operation,
+                parent_task_id=record.parent_task_id,
+                root_task_id=record.root_task_id or record.task_id,
+                retry_from_call_id=record.retry_from_call_id,
                 config_version=self._config_version,
                 config_fingerprint=self._config_fingerprint,
                 created_at=record.created_at,
@@ -303,6 +336,10 @@ class PostgresAgentTaskRepository:
                     request_payload = record.request.model_dump(mode="json")
                     if (
                         existing.request_payload == request_payload
+                        and existing.operation == record.operation
+                        and existing.parent_task_id == record.parent_task_id
+                        and existing.retry_from_call_id
+                        == record.retry_from_call_id
                         and existing.config_version == self._config_version
                         and existing.config_fingerprint
                         == self._config_fingerprint
@@ -368,6 +405,11 @@ class PostgresAgentTaskRepository:
                 plan_payload=(
                     record.plan.model_dump(mode="json")
                     if record.plan is not None
+                    else None
+                ),
+                query_bundle_payload=(
+                    record.query_bundle.model_dump(mode="json")
+                    if record.query_bundle is not None
                     else None
                 ),
                 result_payload=(
@@ -455,8 +497,10 @@ class PostgresAgentTaskRepository:
                 AgentTaskSummaryDetail(
                     task_id=item.task_id,
                     trace_id=item.trace_id,
-                    query=AgentTaskCreateRequest.model_validate(
-                        item.request_payload
+                    query=(
+                        request := AgentTaskCreateRequest.model_validate(
+                            item.request_payload
+                        )
                     ).query,
                     status=cast(AgentTaskStatus, item.status),
                     created_at=item.created_at,
@@ -465,6 +509,32 @@ class PostgresAgentTaskRepository:
                     job_status=item.job_status,
                     attempts=item.attempts,
                     max_attempts=item.max_attempts,
+                    operation=cast(TaskOperation, item.operation),
+                    parent_task_id=item.parent_task_id,
+                    root_task_id=item.root_task_id,
+                    retry_from_call_id=item.retry_from_call_id,
+                    submitted_filters=request.filters,
+                    query_bundle=(
+                        AgentQueryBundleDetail.from_core(
+                            NormalizedQueryBundle.model_validate(
+                                item.query_bundle_payload
+                            )
+                        )
+                        if item.query_bundle_payload is not None
+                        else None
+                    ),
+                    outcome=(
+                        cast(str, item.result_payload.get("outcome"))
+                        if item.result_payload is not None
+                        and isinstance(item.result_payload.get("outcome"), str)
+                        else None
+                    ),
+                    error_code=(
+                        cast(str, item.error_payload.get("code"))
+                        if item.error_payload is not None
+                        and isinstance(item.error_payload.get("code"), str)
+                        else None
+                    ),
                 )
                 for item in summaries
             )
@@ -498,6 +568,8 @@ class AgentTaskService:
         external_execution: bool = False,
         maximum_concurrent_tasks: int = 2,
         answer_pipeline: AnswerPipeline | None = None,
+        research_controls: ResearchControlsConfig | None = None,
+        market_query_audits: MarketQueryAuditReader | None = None,
     ) -> None:
         if (
             config.upstream.controlled_retrieval_config_version
@@ -535,6 +607,21 @@ class AgentTaskService:
                 "M15 Answer Config does not match M14 Agent fingerprint"
             )
         self._answer_pipeline = answer_pipeline
+        if research_controls is not None and (
+            research_controls.upstream.agent_config_version
+            != config.config_version
+            or research_controls.upstream.agent_config_fingerprint
+            != config.fingerprint
+            or research_controls.upstream.controlled_retrieval_config_version
+            != retrieval_config.config_version
+            or research_controls.upstream.controlled_retrieval_config_fingerprint
+            != retrieval_config.fingerprint
+        ):
+            raise ValueError(
+                "M18 Research Controls do not match Agent/Retrieval Configs"
+            )
+        self._research_controls = research_controls
+        self._market_query_audits = market_query_audits
         self._executor = (
             ThreadPoolExecutor(
                 max_workers=maximum_concurrent_tasks,
@@ -554,9 +641,95 @@ class AgentTaskService:
         *,
         idempotency_key: str | None = None,
     ) -> AgentTaskCreatedResponse:
-        """Create a task exactly once and schedule the state machine."""
+        """Create a root task exactly once and schedule the state machine."""
 
-        self._explicit_company(request)
+        return self._create_task(
+            request,
+            idempotency_key=idempotency_key,
+            operation="CREATE",
+            parent_task_id=None,
+            root_task_id=None,
+            retry_from_call_id=None,
+        )
+
+    def rerun_task(
+        self,
+        task_id: str,
+        *,
+        idempotency_key: str | None = None,
+    ) -> AgentTaskCreatedResponse:
+        """Create a new full child Task from one terminal Task request."""
+
+        source = self._repository.get(task_id)
+        with source.lock:
+            if source.status not in _TERMINAL_STATUSES:
+                raise AgentTaskApiError(
+                    code="agent_rerun_requires_terminal_task",
+                    public_message="只能重新运行已经结束的研究任务。",
+                    status_code=409,
+                    trace_id=source.trace_id,
+                )
+            return self._create_task(
+                source.request,
+                idempotency_key=idempotency_key,
+                operation="RERUN",
+                parent_task_id=source.task_id,
+                root_task_id=source.root_task_id or source.task_id,
+                retry_from_call_id=None,
+            )
+
+    def retry_failed_step(
+        self,
+        task_id: str,
+        *,
+        idempotency_key: str | None = None,
+    ) -> AgentTaskCreatedResponse:
+        """Create a child Task that reuses safe checkpoints before failure."""
+
+        source = self._repository.get(task_id)
+        with source.lock:
+            if source.status != "FAILED":
+                raise AgentTaskApiError(
+                    code="agent_retry_requires_failed_task",
+                    public_message="只有失败任务可以重试失败步骤。",
+                    status_code=409,
+                    trace_id=source.trace_id,
+                )
+            failed = next(
+                (
+                    call
+                    for call in source.tool_calls
+                    if call.status in {"FAILED", "TIMED_OUT"}
+                ),
+                None,
+            )
+            if failed is None:
+                raise AgentTaskApiError(
+                    code="agent_retryable_step_missing",
+                    public_message="该失败任务没有可安全重试的工具步骤。",
+                    status_code=409,
+                    trace_id=source.trace_id,
+                )
+            return self._create_task(
+                source.request,
+                idempotency_key=idempotency_key,
+                operation="RETRY_FAILED_STEP",
+                parent_task_id=source.task_id,
+                root_task_id=source.root_task_id or source.task_id,
+                retry_from_call_id=failed.call_id,
+            )
+
+    def _create_task(
+        self,
+        request: AgentTaskCreateRequest,
+        *,
+        idempotency_key: str | None,
+        operation: TaskOperation,
+        parent_task_id: str | None,
+        root_task_id: str | None,
+        retry_from_call_id: str | None,
+    ) -> AgentTaskCreatedResponse:
+        self._validate_research_filters(request)
         normalized_idempotency_key = _normalize_idempotency_key(
             idempotency_key
         )
@@ -568,6 +741,7 @@ class AgentTaskService:
                 status_code=500,
             )
         created_at = self._utc_now()
+        resolved_root_task_id = root_task_id or task_id
         trace_id = _trace_id(
             task_id=task_id,
             query=request.query,
@@ -578,6 +752,10 @@ class AgentTaskService:
             trace_id=trace_id,
             request=request,
             created_at=created_at,
+            operation=operation,
+            parent_task_id=parent_task_id,
+            root_task_id=resolved_root_task_id,
+            retry_from_call_id=retry_from_call_id,
             idempotency_key=normalized_idempotency_key,
         )
         with record.lock:
@@ -589,6 +767,15 @@ class AgentTaskService:
                     "mode": "user",
                     "config_version": self._config.config_version,
                     "config_fingerprint": self._config.fingerprint,
+                    "operation": operation,
+                    "parent_task_id": parent_task_id,
+                    "root_task_id": resolved_root_task_id,
+                    "retry_from_call_id": retry_from_call_id,
+                    "research_controls_config_fingerprint": (
+                        self._research_controls.fingerprint
+                        if self._research_controls is not None
+                        else None
+                    ),
                 },
                 checkpoint=False,
             )
@@ -608,6 +795,10 @@ class AgentTaskService:
                 f"/api/v1/research/tasks/{persisted_task_id}/events"
             ),
             idempotency_reused=reused,
+            operation=operation,
+            parent_task_id=parent_task_id,
+            root_task_id=resolved_root_task_id,
+            retry_from_call_id=retry_from_call_id,
         )
 
     def get_task(self, task_id: str) -> AgentTaskSnapshot:
@@ -842,14 +1033,41 @@ class AgentTaskService:
                         explicit_company_code=self._explicit_company(
                             record.request
                         ),
+                        document_types=cast(
+                            tuple[Literal["10-K", "10-Q"], ...],
+                            tuple(record.request.filters.document_types),
+                        ),
                         as_of=record.request.filters.as_of,
                         reference_date=record.created_at.date(),
+                        published_from=record.request.filters.date_from,
+                        published_to=record.request.filters.date_to,
+                        event_type=cast(
+                            Literal["share_repurchase"] | None,
+                            (
+                                record.request.filters.event_types[0]
+                                if record.request.filters.event_types
+                                else None
+                            ),
+                        ),
+                        benchmark=cast(
+                            Literal["SPY", "XLK", "SOXX"] | None,
+                            record.request.filters.benchmark,
+                        ),
+                        window_sessions=(
+                            record.request.filters.window_sessions
+                        ),
                     ),
                     agent_config=self._config,
                     retrieval_config=self._retrieval_config,
+                    research_controls=self._research_controls,
                 )
                 with record.lock:
                     record.plan = plan
+                    if self._research_controls is not None:
+                        record.query_bundle = self._build_query_bundle(
+                            record.request,
+                            plan,
+                        )
                     record.tool_calls = [
                         AgentToolCallSnapshot(
                             call_id=call.call_id,
@@ -869,12 +1087,31 @@ class AgentTaskService:
                             "plan_fingerprint": plan.fingerprint,
                             "reason_codes": list(plan.reason_codes),
                             "tool_count": len(plan.tool_calls),
+                            "query_bundle_fingerprint": (
+                                record.query_bundle.fingerprint
+                                if record.query_bundle is not None
+                                else None
+                            ),
+                            "metadata_filter": (
+                                record.query_bundle.metadata_filter
+                                if record.query_bundle is not None
+                                else None
+                            ),
                         },
                     )
+                    if record.operation == "RETRY_FAILED_STEP":
+                        self._reuse_retry_checkpoints_locked(record, plan)
                     self._refresh_cancellation_locked(record)
                     if record.cancellation_requested:
                         self._finish_cancelled_locked(record)
                         return
+            elif record.query_bundle is None and self._research_controls is not None:
+                with record.lock:
+                    record.query_bundle = self._build_query_bundle(
+                        record.request,
+                        plan,
+                    )
+                    self._repository.save(record)
             if plan.status != "EXECUTE":
                 with record.lock:
                     self._finish_stopped_plan_locked(record, plan)
@@ -1034,7 +1271,19 @@ class AgentTaskService:
                 outcome = self._tool_registry.execute(
                     tool_name=call.tool_name,
                     arguments=arguments,
-                    context=ToolExecutionContext(results=dict(results)),
+                    context=ToolExecutionContext(
+                        results=dict(results),
+                        task_id=record.task_id,
+                        call_id=call.call_id,
+                        retry_count=retry_count,
+                        published_from=record.request.filters.date_from,
+                        published_to=record.request.filters.date_to,
+                        query_bundle_fingerprint=(
+                            record.query_bundle.fingerprint
+                            if record.query_bundle is not None
+                            else None
+                        ),
+                    ),
                 )
             except (AgentToolTimeoutError, AgentToolExecutionError) as error:
                 completed_at = self._utc_now()
@@ -1133,7 +1382,7 @@ class AgentTaskService:
             result = record.result
             if result is None:
                 record.status = "ASSEMBLING_CONTEXT"
-                result = self._success_result(results)
+                result = self._success_result(record, results)
                 record.result = result
                 self._append_event_locked(
                     record,
@@ -1406,13 +1655,23 @@ class AgentTaskService:
                 evidence_id=search.selected_evidence_id,
             ).model_dump(mode="json")
         if tool_name == "query_market_data":
+            if plan.benchmark is None:
+                raise AgentTaskApiError(
+                    code="agent_benchmark_binding_missing",
+                    public_message="Agent 计划缺少行情基准。",
+                    status_code=500,
+                )
             return QueryMarketDataToolInput(
                 symbol=company,
-                benchmark="SPY",
+                benchmark=plan.benchmark,
                 start_date=search.current_document_published_date
-                - timedelta(days=3),
+                - timedelta(
+                    days=7 if self._research_controls is not None else 3
+                ),
                 end_date=search.current_document_published_date
-                + timedelta(days=10),
+                + timedelta(
+                    days=45 if self._research_controls is not None else 10
+                ),
             ).model_dump(mode="json")
         if plan.window_sessions is None:
             raise AgentTaskApiError(
@@ -1429,6 +1688,7 @@ class AgentTaskService:
 
     def _success_result(
         self,
+        record: _AgentTaskRecord,
         results: dict[str, ToolOutput],
     ) -> AgentTaskResultDetail:
         search = results.get("call_01_search_documents")
@@ -1452,6 +1712,26 @@ class AgentTaskService:
                 public_message="Agent 工具结果无法组装为结构化输出。",
                 status_code=500,
             )
+        market_audit: MarketQueryAudit | None = None
+        if self._research_controls is not None:
+            if self._market_query_audits is None:
+                raise AgentTaskApiError(
+                    code="agent_market_query_audit_unavailable",
+                    public_message="SQL 行情查询缺少审计仓库。",
+                    status_code=500,
+                    trace_id=record.trace_id,
+                )
+            market_audit = self._market_query_audits.latest_audit(
+                task_id=record.task_id,
+                call_id="call_03_query_market_data",
+            )
+            if market_audit is None or market_audit.status != "COMPLETED":
+                raise AgentTaskApiError(
+                    code="agent_market_query_audit_missing",
+                    public_message="SQL 行情查询缺少成功审计记录。",
+                    status_code=500,
+                    trace_id=record.trace_id,
+                )
         return AgentTaskResultDetail(
             outcome="TOOLCHAIN_COMPLETED",
             summary=(
@@ -1474,9 +1754,117 @@ class AgentTaskService:
             symbol_return=calculation.symbol_return,
             benchmark_return=calculation.benchmark_return,
             excess_return=calculation.excess_return,
+            symbol_start_price=calculation.symbol_start_price,
+            symbol_end_price=calculation.symbol_end_price,
+            benchmark_start_price=calculation.benchmark_start_price,
+            benchmark_end_price=calculation.benchmark_end_price,
+            adjustment_type="adjusted_close",
+            formula=calculation.formula,
+            missing_session_policy=(
+                self._research_controls.market_sql.missing_session_policy
+                if self._research_controls is not None
+                else None
+            ),
+            market_series=self._market_series(
+                market,
+                calculation,
+            ),
+            market_query=(
+                MarketQueryAuditDetail(
+                    audit_id=market_audit.audit_id,
+                    query_template_id=cast(
+                        Literal["aligned_adjusted_close_window_v1"],
+                        market_audit.query_template_id,
+                    ),
+                    parameter_fingerprint=(
+                        market_audit.parameter_fingerprint
+                    ),
+                    reader_role=cast(
+                        Literal["alphalens_market_reader"],
+                        market_audit.reader_role,
+                    ),
+                    transaction_read_only=True,
+                    statement_timeout_milliseconds=(
+                        market_audit.statement_timeout_milliseconds
+                    ),
+                    row_limit=market_audit.row_limit,
+                    rows_returned=market_audit.rows_returned,
+                    duration_milliseconds=(
+                        market_audit.duration_milliseconds
+                    ),
+                    retry_count=market_audit.retry_count,
+                )
+                if market_audit is not None
+                else None
+            ),
             assumptions=calculation.assumptions,
             answer_generation_allowed=(self._answer_pipeline is not None),
         )
+
+    @staticmethod
+    def _market_series(
+        market: QueryMarketDataToolOutput,
+        calculation: CalculateEventReturnToolOutput,
+    ) -> tuple[MarketEventPointDetail, ...]:
+        baseline = next(
+            (
+                item
+                for item in market.observations
+                if item.date == calculation.baseline_date
+            ),
+            None,
+        )
+        if baseline is None:
+            raise AgentTaskApiError(
+                code="agent_market_series_baseline_missing",
+                public_message="行情序列缺少计算基准交易日。",
+                status_code=500,
+            )
+        eligible = tuple(
+            item
+            for item in market.observations
+            if item.date >= calculation.baseline_date
+        )[:21]
+        points: list[MarketEventPointDetail] = []
+        for index, item in enumerate(eligible):
+            symbol_return = round(
+                item.symbol_adjusted_close
+                / baseline.symbol_adjusted_close
+                - 1,
+                10,
+            )
+            benchmark_return = round(
+                item.benchmark_adjusted_close
+                / baseline.benchmark_adjusted_close
+                - 1,
+                10,
+            )
+            points.append(
+                MarketEventPointDetail(
+                    session_index=index,
+                    date=item.date,
+                    phase=(
+                        "BASELINE"
+                        if index == 0
+                        else (
+                            "EVENT_WINDOW"
+                            if index <= calculation.window_sessions
+                            else "POST_WINDOW"
+                        )
+                    ),
+                    symbol_adjusted_close=item.symbol_adjusted_close,
+                    benchmark_adjusted_close=(
+                        item.benchmark_adjusted_close
+                    ),
+                    symbol_cumulative_return=symbol_return,
+                    benchmark_cumulative_return=benchmark_return,
+                    excess_return=round(
+                        symbol_return - benchmark_return,
+                        10,
+                    ),
+                )
+            )
+        return tuple(points)
 
     def _finish_stopped_plan_locked(
         self,
@@ -1528,7 +1916,11 @@ class AgentTaskService:
             return
         record.status = "FAILED"
         record.completed_at = self._utc_now()
-        record.error = AgentTaskErrorDetail(code=code, message=message)
+        record.error = AgentTaskErrorDetail(
+            code=code,
+            message=message,
+            trace_id=record.trace_id,
+        )
         record.result = AgentTaskResultDetail(
             outcome="FAILED",
             summary=message,
@@ -1595,6 +1987,16 @@ class AgentTaskService:
             config_fingerprint=self._config.fingerprint,
             query=record.request.query,
             mode="user",
+            operation=record.operation,
+            parent_task_id=record.parent_task_id,
+            root_task_id=record.root_task_id or record.task_id,
+            retry_from_call_id=record.retry_from_call_id,
+            submitted_filters=record.request.filters,
+            query_bundle=(
+                AgentQueryBundleDetail.from_core(record.query_bundle)
+                if record.query_bundle is not None
+                else None
+            ),
             status=record.status,
             created_at=record.created_at,
             started_at=record.started_at,
@@ -1676,8 +2078,14 @@ class AgentTaskService:
             limitations=(
                 "The deterministic planner supports only one AAPL/NVDA "
                 "Filing event-return workflow.",
-                "Market data is a frozen local snapshot for two event windows; "
-                "the runtime makes no provider request.",
+                (
+                    "Market data is read through one allowlisted PostgreSQL "
+                    "template and a dedicated read-only role; the immutable "
+                    "seed makes no runtime provider request."
+                    if self._research_controls is not None
+                    else "Market data is a frozen local snapshot for two "
+                    "event windows; the runtime makes no provider request."
+                ),
                 (
                     "Task, Event, Tool, Answer, and Citation checkpoints "
                     "survive API restart through PostgreSQL; execution remains "
@@ -1736,6 +2144,18 @@ class AgentTaskService:
             ),
             local_market_snapshot_queried=(
                 "query_market_data" in completed
+            ),
+            query_bundle_normalized=(record.query_bundle is not None),
+            sql_market_query_executed=(
+                self._research_controls is not None
+                and "query_market_data" in completed
+            ),
+            task_lineage_available=bool(
+                record.parent_task_id
+                or record.operation != "CREATE"
+            ),
+            failed_step_checkpoint_reuse=any(
+                event.type == "tool.reused" for event in record.events
             ),
             deterministic_calculation_executed=(
                 "calculate_event_return" in completed
@@ -1838,6 +2258,272 @@ class AgentTaskService:
             status_code=500,
         )
 
+    def _build_query_bundle(
+        self,
+        request: AgentTaskCreateRequest,
+        plan: AgentPlan,
+    ) -> NormalizedQueryBundle:
+        controls = self._research_controls
+        if controls is None:
+            raise RuntimeError("M18 QueryBundle requires Research Controls")
+        filters = request.filters
+        query_upper = request.query.upper()
+        event_types = cast(
+            tuple[Literal["share_repurchase"], ...],
+            tuple(filters.event_types),
+        ) or (
+            ("share_repurchase",) if plan.company_code is not None else ()
+        )
+        field_sources: dict[
+            str,
+            Literal["query", "filter", "default", "router"],
+        ] = {
+            "company_code": "filter" if filters.company_codes else "router",
+            "date_range": (
+                "filter"
+                if filters.date_from is not None or filters.date_to is not None
+                else "router"
+            ),
+            "as_of": "filter" if filters.as_of is not None else "query",
+            "event_types": "filter" if filters.event_types else "router",
+            "document_types": (
+                "filter" if filters.document_types else "router"
+            ),
+            "benchmark": (
+                "filter"
+                if filters.benchmark is not None
+                else (
+                    "query"
+                    if plan.benchmark is not None
+                    and plan.benchmark in query_upper
+                    else "default"
+                )
+            ),
+            "window_sessions": (
+                "filter"
+                if filters.window_sessions is not None
+                else (
+                    "query"
+                    if _query_mentions_event_window(request.query)
+                    else "default"
+                )
+            ),
+        }
+        metadata_filter: dict[str, JsonValue] = {
+            "company_codes": (
+                [plan.company_code] if plan.company_code is not None else []
+            ),
+            "published_from": (
+                filters.date_from.isoformat()
+                if filters.date_from is not None
+                else None
+            ),
+            "published_to": (
+                filters.date_to.isoformat()
+                if filters.date_to is not None
+                else None
+            ),
+            "as_of": (
+                plan.event_as_of.isoformat()
+                if plan.event_as_of is not None
+                else None
+            ),
+            "event_types": list(event_types),
+            "document_types": list(plan.document_types),
+            "applicable_document_scope": (
+                "temporal_service_resolved_before_retrieval"
+            ),
+        }
+        warnings = tuple(
+            warning
+            for warning, active in (
+                (
+                    "No explicit publish-date range; As-Of and Temporal Service define the scope.",
+                    filters.date_from is None and filters.date_to is None,
+                ),
+                (
+                    "Benchmark defaulted from the company policy.",
+                    field_sources["benchmark"] == "default",
+                ),
+                (
+                    "Event window defaulted from the M18 control Config.",
+                    field_sources["window_sessions"] == "default",
+                ),
+            )
+            if active
+        )
+        return NormalizedQueryBundle(
+            schema_version="1.0",
+            config_version=controls.config_version,
+            config_fingerprint=controls.fingerprint,
+            raw_query=request.query,
+            company_code=plan.company_code,
+            date_from=filters.date_from,
+            date_to=filters.date_to,
+            as_of=plan.event_as_of,
+            event_types=event_types,
+            document_types=plan.document_types,
+            benchmark=plan.benchmark,
+            window_sessions=plan.window_sessions,
+            route=plan.route,
+            metadata_filter=metadata_filter,
+            field_sources=field_sources,
+            warnings=warnings,
+        )
+
+    def _reuse_retry_checkpoints_locked(
+        self,
+        record: _AgentTaskRecord,
+        plan: AgentPlan,
+    ) -> None:
+        if record.parent_task_id is None or record.retry_from_call_id is None:
+            raise AgentTaskApiError(
+                code="agent_retry_lineage_invalid",
+                public_message="失败步骤重试缺少来源任务或工具身份。",
+                status_code=500,
+                trace_id=record.trace_id,
+            )
+        source = self._repository.get(record.parent_task_id)
+        with source.lock:
+            if source.plan is None or source.plan.fingerprint != plan.fingerprint:
+                raise AgentTaskApiError(
+                    code="agent_retry_plan_drift",
+                    public_message="来源任务计划已漂移，请改为重新运行整个任务。",
+                    status_code=409,
+                    trace_id=record.trace_id,
+                )
+            target = next(
+                (
+                    call
+                    for call in plan.tool_calls
+                    if call.call_id == record.retry_from_call_id
+                ),
+                None,
+            )
+            if target is None:
+                raise AgentTaskApiError(
+                    code="agent_retry_target_invalid",
+                    public_message="失败步骤不属于当前冻结计划。",
+                    status_code=409,
+                    trace_id=record.trace_id,
+                )
+            for planned in plan.tool_calls:
+                if planned.sequence >= target.sequence:
+                    break
+                prior = next(
+                    (
+                        call
+                        for call in source.tool_calls
+                        if call.call_id == planned.call_id
+                    ),
+                    None,
+                )
+                if prior is None or prior.status != "COMPLETED":
+                    raise AgentTaskApiError(
+                        code="agent_retry_checkpoint_incomplete",
+                        public_message="失败步骤之前存在未完成 checkpoint，无法安全复用。",
+                        status_code=409,
+                        trace_id=record.trace_id,
+                    )
+                self._restore_completed_tool(prior)
+                self._replace_tool_call_locked(record, prior)
+                self._append_event_locked(
+                    record,
+                    "tool.reused",
+                    {
+                        "source_task_id": source.task_id,
+                        "retry_from_call_id": record.retry_from_call_id,
+                        "tool_call": AgentToolCallDetail.from_core(
+                            prior
+                        ).model_dump(mode="json", by_alias=True),
+                    },
+                )
+
+    def _validate_research_filters(
+        self,
+        request: AgentTaskCreateRequest,
+    ) -> None:
+        if not request.query.strip():
+            raise AgentTaskApiError(
+                code="agent_query_empty",
+                public_message="研究问题不能为空。",
+                status_code=422,
+            )
+        company = self._explicit_company(request)
+        controls = self._research_controls
+        if controls is None:
+            return
+        policy = controls.filters
+        for value in (
+            request.filters.date_from,
+            request.filters.date_to,
+            request.filters.as_of,
+        ):
+            if value is not None and not (
+                policy.minimum_date <= value <= policy.maximum_date
+            ):
+                raise AgentTaskApiError(
+                    code="agent_date_filter_out_of_range",
+                    public_message=(
+                        "日期筛选超出当前公开语料的受控范围。"
+                    ),
+                    status_code=422,
+                )
+        if (
+            request.filters.date_from is not None
+            and request.filters.date_to is not None
+            and (
+                request.filters.date_to - request.filters.date_from
+            ).days
+            > policy.maximum_date_span_days
+        ):
+            raise AgentTaskApiError(
+                code="agent_date_filter_span_exceeded",
+                public_message="日期筛选跨度超过受控上限。",
+                status_code=422,
+            )
+        if any(
+            value not in policy.allowed_event_types
+            for value in request.filters.event_types
+        ):
+            raise AgentTaskApiError(
+                code="agent_event_filter_not_supported",
+                public_message="当前只支持股票回购事件筛选。",
+                status_code=422,
+            )
+        if any(
+            value not in policy.allowed_document_types
+            for value in request.filters.document_types
+        ):
+            raise AgentTaskApiError(
+                code="agent_document_filter_not_supported",
+                public_message="当前只支持 10-K 与 10-Q 文档筛选。",
+                status_code=422,
+            )
+        if (
+            request.filters.window_sessions is not None
+            and not (
+                policy.custom_window_minimum
+                <= request.filters.window_sessions
+                <= policy.custom_window_maximum
+            )
+        ):
+            raise AgentTaskApiError(
+                code="agent_window_filter_out_of_range",
+                public_message="事件窗口必须在 1-20 个交易日之间。",
+                status_code=422,
+            )
+        if company is not None and request.filters.benchmark is not None:
+            benchmark_policy = policy.benchmark_policy(company)
+            if request.filters.benchmark not in benchmark_policy.allowed_benchmarks:
+                raise AgentTaskApiError(
+                    code="agent_benchmark_filter_not_supported",
+                    public_message=(
+                        f"{company} 不支持所选行情基准。"
+                    ),
+                    status_code=422,
+                )
+
     @staticmethod
     def _explicit_company(
         request: AgentTaskCreateRequest,
@@ -1931,6 +2617,18 @@ def _in_memory_summary(record: _AgentTaskRecord) -> AgentTaskSummaryDetail:
         ),
         attempts=1 if record.started_at is not None else 0,
         max_attempts=1,
+        operation=record.operation,
+        parent_task_id=record.parent_task_id,
+        root_task_id=record.root_task_id or record.task_id,
+        retry_from_call_id=record.retry_from_call_id,
+        submitted_filters=record.request.filters,
+        query_bundle=(
+            AgentQueryBundleDetail.from_core(record.query_bundle)
+            if record.query_bundle is not None
+            else None
+        ),
+        outcome=(record.result.outcome if record.result is not None else None),
+        error_code=(record.error.code if record.error is not None else None),
     )
 
 
@@ -2003,6 +2701,15 @@ def _record_from_persisted(value: PersistedTask) -> _AgentTaskRecord:
         trace_id=value.trace_id,
         request=AgentTaskCreateRequest.model_validate(value.request_payload),
         created_at=value.created_at,
+        operation=cast(TaskOperation, value.operation),
+        parent_task_id=value.parent_task_id,
+        root_task_id=value.root_task_id,
+        retry_from_call_id=value.retry_from_call_id,
+        query_bundle=(
+            NormalizedQueryBundle.model_validate(value.query_bundle_payload)
+            if value.query_bundle_payload is not None
+            else None
+        ),
         status=cast(AgentTaskStatus, value.status),
         started_at=value.started_at,
         completed_at=value.completed_at,
@@ -2045,3 +2752,26 @@ def _trace_id(
         separators=(",", ":"),
     )
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _query_mentions_event_window(query: str) -> bool:
+    folded = query.casefold()
+    return bool(
+        re.search(
+            r"(?:[1-9][0-9]*\s*个?交易日|"
+            r"(?:next|following|for)\s+[1-9][0-9]*\s+trading days?|"
+            r"[1-9][0-9]*\s*[- ]day event window)",
+            folded,
+        )
+        or any(
+            label in query
+            for label in (
+                "一个交易日",
+                "两个交易日",
+                "三个交易日",
+                "五个交易日",
+                "十个交易日",
+                "二十个交易日",
+            )
+        )
+    )

@@ -142,6 +142,7 @@ function toolCallFromEvent(
 ): AgentToolCall | null {
   if (
     event.type !== 'tool.started' &&
+    event.type !== 'tool.reused' &&
     event.type !== 'tool.completed' &&
     event.type !== 'tool.failed'
   ) {
@@ -185,6 +186,8 @@ function statusFromEvent(
 ): AgentTaskStatus {
   switch (event.type) {
     case 'task.created':
+    case 'task.rerun.created':
+    case 'task.retry.created':
       return 'QUEUED'
     case 'task.started':
     case 'route.selected':
@@ -193,6 +196,7 @@ function statusFromEvent(
     case 'retrieval.completed':
       return 'RETRIEVING'
     case 'tool.started':
+    case 'tool.reused':
     case 'tool.completed':
     case 'tool.failed':
       return 'TOOL_RUNNING'

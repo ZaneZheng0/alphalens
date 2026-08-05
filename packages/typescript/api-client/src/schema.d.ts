@@ -223,6 +223,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/tasks/{task_id}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rerun Research Task
+         * @description Create a distinct durable Task from a terminal Task request.
+         */
+        post: operations["rerun_research_task_api_v1_research_tasks__task_id__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/tasks/{task_id}/retry-failed-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Research Task Step
+         * @description Create a child Task that resumes from one failed Tool step.
+         */
+        post: operations["retry_research_task_step_api_v1_research_tasks__task_id__retry_failed_step_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/citations/{citation_id}": {
         parameters: {
             query?: never;
@@ -426,6 +466,26 @@ export interface components {
             documentArtifactInspected: boolean;
             /** Localmarketsnapshotqueried */
             localMarketSnapshotQueried: boolean;
+            /**
+             * Querybundlenormalized
+             * @default false
+             */
+            queryBundleNormalized: boolean;
+            /**
+             * Sqlmarketqueryexecuted
+             * @default false
+             */
+            sqlMarketQueryExecuted: boolean;
+            /**
+             * Tasklineageavailable
+             * @default false
+             */
+            taskLineageAvailable: boolean;
+            /**
+             * Failedstepcheckpointreuse
+             * @default false
+             */
+            failedStepCheckpointReuse: boolean;
             /** Deterministiccalculationexecuted */
             deterministicCalculationExecuted: boolean;
             /**
@@ -461,6 +521,29 @@ export interface components {
              */
             productionApproved: false;
         };
+        /**
+         * AgentMetadataFilterDetail
+         * @description Typed public projection of the normalized retrieval boundary.
+         */
+        AgentMetadataFilterDetail: {
+            /** Companycodes */
+            companyCodes: ("AAPL" | "NVDA")[];
+            /** Publishedfrom */
+            publishedFrom: string | null;
+            /** Publishedto */
+            publishedTo: string | null;
+            /** Asof */
+            asOf: string | null;
+            /** Eventtypes */
+            eventTypes: "share_repurchase"[];
+            /** Documenttypes */
+            documentTypes: ("10-K" | "10-Q")[];
+            /**
+             * Applicabledocumentscope
+             * @constant
+             */
+            applicableDocumentScope: "temporal_service_resolved_before_retrieval";
+        };
         /** AgentPlanDetail */
         AgentPlanDetail: {
             /** Fingerprint */
@@ -482,7 +565,7 @@ export interface components {
             /** Eventasof */
             eventAsOf: string | null;
             /** Benchmark */
-            benchmark: "SPY" | null;
+            benchmark: ("SPY" | "XLK" | "SOXX") | null;
             /** Windowsessions */
             windowSessions: number | null;
             /** Intent */
@@ -495,6 +578,53 @@ export interface components {
             searchQuery: string | null;
             /** Toolcalls */
             toolCalls: components["schemas"]["PlannedAgentToolCallDetail"][];
+        };
+        /** AgentQueryBundleDetail */
+        AgentQueryBundleDetail: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /**
+             * Configversion
+             * @constant
+             */
+            configVersion: "research-controls-sql-market-v1";
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Rawquery */
+            rawQuery: string;
+            /** Companycode */
+            companyCode: ("AAPL" | "NVDA") | null;
+            /** Datefrom */
+            dateFrom: string | null;
+            /** Dateto */
+            dateTo: string | null;
+            /** Asof */
+            asOf: string | null;
+            /** Eventtypes */
+            eventTypes: "share_repurchase"[];
+            /** Documenttypes */
+            documentTypes: ("10-K" | "10-Q")[];
+            /** Benchmark */
+            benchmark: ("SPY" | "XLK" | "SOXX") | null;
+            /** Windowsessions */
+            windowSessions?: number | null;
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "text_rag" | "temporal_rag" | "agentic_mixed" | "multimodal";
+            metadataFilter: components["schemas"]["AgentMetadataFilterDetail"];
+            /** Fieldsources */
+            fieldSources: {
+                [key: string]: "query" | "filter" | "default" | "router";
+            };
+            /** Warnings */
+            warnings: string[];
         };
         /**
          * AgentTaskCreateRequest
@@ -531,6 +661,18 @@ export interface components {
              * @default false
              */
             idempotencyReused: boolean;
+            /**
+             * Operation
+             * @default CREATE
+             * @enum {string}
+             */
+            operation: "CREATE" | "RERUN" | "RETRY_FAILED_STEP";
+            /** Parenttaskid */
+            parentTaskId?: string | null;
+            /** Roottaskid */
+            rootTaskId: string;
+            /** Retryfromcallid */
+            retryFromCallId?: string | null;
         };
         /** AgentTaskErrorDetail */
         AgentTaskErrorDetail: {
@@ -538,6 +680,8 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+            /** Traceid */
+            traceId?: string | null;
         };
         /** AgentTaskEventDetail */
         AgentTaskEventDetail: {
@@ -558,7 +702,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "task.created" | "task.started" | "task.recovered" | "job.retrying" | "route.selected" | "retrieval.started" | "tool.started" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "generation.started" | "validation.completed" | "citation.resolved" | "answer.completed" | "task.completed" | "task.failed" | "task.cancelled";
+            type: "task.created" | "task.rerun.created" | "task.retry.created" | "task.started" | "task.recovered" | "job.retrying" | "route.selected" | "retrieval.started" | "tool.started" | "tool.reused" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "generation.started" | "validation.completed" | "citation.resolved" | "answer.completed" | "task.completed" | "task.failed" | "task.cancelled";
             /**
              * Timestamp
              * Format: date-time
@@ -622,7 +766,7 @@ export interface components {
             /** Symbol */
             symbol?: ("AAPL" | "NVDA") | null;
             /** Benchmark */
-            benchmark?: "SPY" | null;
+            benchmark?: ("SPY" | "XLK" | "SOXX") | null;
             /** Windowsessions */
             windowSessions?: number | null;
             /** Baselinedate */
@@ -637,6 +781,26 @@ export interface components {
             benchmarkReturn?: number | null;
             /** Excessreturn */
             excessReturn?: number | null;
+            /** Symbolstartprice */
+            symbolStartPrice?: number | null;
+            /** Symbolendprice */
+            symbolEndPrice?: number | null;
+            /** Benchmarkstartprice */
+            benchmarkStartPrice?: number | null;
+            /** Benchmarkendprice */
+            benchmarkEndPrice?: number | null;
+            /** Adjustmenttype */
+            adjustmentType?: "adjusted_close" | null;
+            /** Formula */
+            formula?: string | null;
+            /** Missingsessionpolicy */
+            missingSessionPolicy?: "inner_join_aligned_sessions_only_v1" | null;
+            /**
+             * Marketseries
+             * @default []
+             */
+            marketSeries: components["schemas"]["MarketEventPointDetail"][];
+            marketQuery?: components["schemas"]["MarketQueryAuditDetail"] | null;
             /**
              * Assumptions
              * @default []
@@ -676,6 +840,20 @@ export interface components {
              * @constant
              */
             mode: "user";
+            /**
+             * Operation
+             * @default CREATE
+             * @enum {string}
+             */
+            operation: "CREATE" | "RERUN" | "RETRY_FAILED_STEP";
+            /** Parenttaskid */
+            parentTaskId?: string | null;
+            /** Roottaskid */
+            rootTaskId: string;
+            /** Retryfromcallid */
+            retryFromCallId?: string | null;
+            submittedFilters: components["schemas"]["ResearchFilters"];
+            queryBundle?: components["schemas"]["AgentQueryBundleDetail"] | null;
             /**
              * Status
              * @enum {string}
@@ -747,6 +925,24 @@ export interface components {
             attempts: number;
             /** Maxattempts */
             maxAttempts: number;
+            /**
+             * Operation
+             * @default CREATE
+             * @enum {string}
+             */
+            operation: "CREATE" | "RERUN" | "RETRY_FAILED_STEP";
+            /** Parenttaskid */
+            parentTaskId?: string | null;
+            /** Roottaskid */
+            rootTaskId: string;
+            /** Retryfromcallid */
+            retryFromCallId?: string | null;
+            submittedFilters: components["schemas"]["ResearchFilters"];
+            queryBundle?: components["schemas"]["AgentQueryBundleDetail"] | null;
+            /** Outcome */
+            outcome?: string | null;
+            /** Errorcode */
+            errorCode?: string | null;
         };
         /** AgentToolCallDetail */
         AgentToolCallDetail: {
@@ -800,9 +996,9 @@ export interface components {
         AnswerRuntimeDetail: {
             /**
              * Configversion
-             * @constant
+             * @enum {string}
              */
-            configVersion: "structured-answer-validation-v1";
+            configVersion: "structured-answer-validation-v1" | "structured-answer-validation-v2";
             /** Configfingerprint */
             configFingerprint: string;
             /**
@@ -867,9 +1063,9 @@ export interface components {
             status: "PASS" | "FAIL";
             /**
              * Configversion
-             * @constant
+             * @enum {string}
              */
-            configVersion: "structured-answer-validation-v1";
+            configVersion: "structured-answer-validation-v1" | "structured-answer-validation-v2";
             /** Configfingerprint */
             configFingerprint: string;
             /** Inputfingerprint */
@@ -894,6 +1090,8 @@ export interface components {
             message: string;
             /** Supportedquery */
             supportedQuery?: string | null;
+            /** Traceid */
+            traceId?: string | null;
         };
         /**
          * ApiErrorResponse
@@ -2649,6 +2847,63 @@ export interface components {
             retrievalQualityEvaluated: false;
         };
         JsonValue: unknown;
+        /** MarketEventPointDetail */
+        MarketEventPointDetail: {
+            /** Sessionindex */
+            sessionIndex: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "BASELINE" | "EVENT_WINDOW" | "POST_WINDOW";
+            /** Symboladjustedclose */
+            symbolAdjustedClose: number;
+            /** Benchmarkadjustedclose */
+            benchmarkAdjustedClose: number;
+            /** Symbolcumulativereturn */
+            symbolCumulativeReturn: number;
+            /** Benchmarkcumulativereturn */
+            benchmarkCumulativeReturn: number;
+            /** Excessreturn */
+            excessReturn: number;
+        };
+        /** MarketQueryAuditDetail */
+        MarketQueryAuditDetail: {
+            /** Auditid */
+            auditId: string;
+            /**
+             * Querytemplateid
+             * @constant
+             */
+            queryTemplateId: "aligned_adjusted_close_window_v1";
+            /** Parameterfingerprint */
+            parameterFingerprint: string;
+            /**
+             * Readerrole
+             * @constant
+             */
+            readerRole: "alphalens_market_reader";
+            /**
+             * Transactionreadonly
+             * @constant
+             */
+            transactionReadOnly: true;
+            /** Statementtimeoutmilliseconds */
+            statementTimeoutMilliseconds: number;
+            /** Rowlimit */
+            rowLimit: number;
+            /** Rowsreturned */
+            rowsReturned: number;
+            /** Durationmilliseconds */
+            durationMilliseconds: number;
+            /** Retrycount */
+            retryCount: number;
+        };
         /** OnlineContributionDetail */
         OnlineContributionDetail: {
             /**
@@ -3316,14 +3571,31 @@ export interface components {
          * @description Filters accepted by the deterministic fixture endpoint.
          */
         ResearchFilters: {
-            /** Companycodes */
-            companyCodes?: string[];
+            /**
+             * Companycodes
+             * @default []
+             */
+            companyCodes: string[];
             /** Datefrom */
             dateFrom?: string | null;
             /** Dateto */
             dateTo?: string | null;
             /** Asof */
             asOf?: string | null;
+            /**
+             * Eventtypes
+             * @default []
+             */
+            eventTypes: string[];
+            /**
+             * Documenttypes
+             * @default []
+             */
+            documentTypes: string[];
+            /** Benchmark */
+            benchmark?: string | null;
+            /** Windowsessions */
+            windowSessions?: number | null;
         };
         /**
          * ResearchTaskCreateRequest
@@ -4834,6 +5106,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentCancelResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rerun_research_task_api_v1_research_tasks__task_id__rerun_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTaskCreatedResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_research_task_step_api_v1_research_tasks__task_id__retry_failed_step_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTaskCreatedResponse"];
                 };
             };
             /** @description Not Found */

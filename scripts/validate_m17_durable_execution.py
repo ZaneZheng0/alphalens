@@ -18,6 +18,11 @@ from alphalens_api.database import create_database_engine
 from sqlalchemy import text
 
 _TERMINAL = {"COMPLETED", "PARTIAL", "FAILED", "CANCELLED"}
+_M17_SCHEMA_REVISION = "0001_durable_tasks_jobs"
+_ALLOWED_FORWARD_SCHEMA_REVISIONS = {
+    _M17_SCHEMA_REVISION,
+    "0002_research_sql_market",
+}
 
 
 def main() -> None:
@@ -235,8 +240,11 @@ def _validate_database(
             )
     finally:
         engine.dispose()
-    if revision != "0001_durable_tasks_jobs":
-        raise AssertionError(f"unexpected Alembic revision: {revision}")
+    if revision not in _ALLOWED_FORWARD_SCHEMA_REVISIONS:
+        raise AssertionError(
+            "database revision is not the M17 schema or an audited forward "
+            f"revision: {revision}"
+        )
     expected_events = len(snapshot.events)
     if row["latest_event_sequence"] != expected_events:
         raise AssertionError("Task latest sequence differs from Snapshot")

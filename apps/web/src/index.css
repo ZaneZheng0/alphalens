@@ -6034,7 +6034,7 @@ h1 span {
 .agent-task-heading dl {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .agent-task-heading dl div {
@@ -6072,6 +6072,55 @@ h1 span {
 .agent-task-heading > button:hover:not(:disabled) {
   color: #20161a;
   background: #ff9184;
+}
+
+.agent-durability-strip {
+  padding: 9px 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  color: #173f39;
+  background: #bce9dc;
+  border-right: 1px solid #67bda9;
+  border-bottom: 1px solid #67bda9;
+  border-left: 1px solid #67bda9;
+}
+
+.agent-durability-strip[data-status="RETRYING"],
+.agent-durability-strip[data-status="RUNNING"] {
+  color: #5a401d;
+  background: #f3dfba;
+  border-color: #d0a35c;
+}
+
+.agent-durability-strip[data-status="FAILED"],
+.agent-durability-strip[data-status="CANCELLED"] {
+  color: #642d2a;
+  background: #f2c5bd;
+  border-color: #cb8174;
+}
+
+.agent-durability-strip span,
+.agent-durability-strip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8px;
+}
+
+.agent-durability-strip span {
+  padding: 4px 6px;
+  color: #f3fffb;
+  background: #247966;
+  font-weight: 900;
+}
+
+.agent-durability-strip p {
+  margin: 0;
+  font-size: 10px;
+}
+
+.agent-durability-strip code {
+  color: inherit;
 }
 
 .agent-recovery-banner {
@@ -7696,7 +7745,7 @@ h1 span {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .agent-task-heading dl div:nth-child(2) {
+  .agent-task-heading dl div:nth-child(even) {
     border-right: 0;
   }
 

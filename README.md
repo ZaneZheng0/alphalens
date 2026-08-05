@@ -1,10 +1,10 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M16 PDF Citation Navigator**：在 M15 Structured Answer、M14 Single
-Agent、Temporal / As-Of Resolution 与受控混合检索之上，把服务端验证过的
-文档 Citation 连接到可刷新恢复的 PDF.js 证据台，并用 M3 归一化坐标在真实
-PDF 页上投影 Bounding Box；计算 Citation 继续使用独立的确定性账本。
+**M17 Durable Task and Job Execution**：在 M16 PDF Citation Navigator、
+M15 Structured Answer、M14 Single Agent 与 Temporal / As-Of 检索之上，
+把 Task、Tool Call、Event、Job 和 Attempt 持久化到 PostgreSQL，并由独立
+Worker 通过 lease、heartbeat、有限重试和幂等 checkpoint 执行。
 
 M15 的 Provider 只能输出 Section、Claim ID 和 Evidence ID；URL、PDF
 页码、Block、Quote、BBox 和计算公式均由服务端解析。Citation、Numeric 与
@@ -13,10 +13,12 @@ Temporal Validators 全部通过后，答案才通过一个原子的
 `answer.delta`。M16 只接受当前 Snapshot 中的 Citation ID，只读取服务端
 同源不可变 `contentUrl`，并把 PDF.js 拆成按需加载的独立前端 Chunk。默认
 Answer Provider 仍明确标注 `model_called = false`，因此当前结果证明的是
-答案、引用和可视核验契约，而不是云端或本地生成模型质量。**M11 的正式结论
+答案、引用、恢复和可视核验契约，而不是云端或本地生成模型质量。M17 明确采用
+at-least-once 语义：已完成 Tool checkpoint 不重复执行，未提交的只读 Tool
+可能在 lease 恢复后重试。**M11 的正式结论
 仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF；M13-M16 只应用已验证的
-`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现选择性多模态、API
-重启后的 Task/Job 持久化恢复、第三公司最终测试或生产批准**。
+`PROGRESSES`，不把它包装成 `SUPERSEDED`。项目尚未实现 SQL 市场工具与
+ECharts、Correction/Supersession、选择性多模态、第三公司最终测试或生产批准**。
 
 ## Source of truth
 
@@ -109,6 +111,10 @@ React Research Workbench
   → lazy PDF.js cited-page rendering through immutable content API
   → normalized top-left BBox overlays and page/zoom navigation
   → separate deterministic calculation-Evidence navigator
+  → PostgreSQL Task / Tool Call / Event / Job / Attempt persistence
+  → independent Worker claim with SKIP LOCKED, lease, and heartbeat
+  → bounded at-least-once recovery and immutable completed Tool checkpoints
+  → durable Task history and replayable SSE across API/Worker restart
   → selected evidence folio with source, parse, chunk, index, Eval, timeline,
   candidate-comparison, index-publication, hybrid-retrieval, reranker, and
   controlled-online-retrieval cards
@@ -257,6 +263,11 @@ React Research Workbench
 - Embedding Selection Foundation API；
 - FastAPI 研究任务、任务快照和 Citation API；
 - Pydantic → OpenAPI → TypeScript 类型生成；
+- PostgreSQL Task/Event/Tool/Job/Attempt 持久化与 Alembic Migration；
+- 独立 Worker、`FOR UPDATE SKIP LOCKED`、lease/heartbeat、有限重试和
+  lease-fenced checkpoint；
+- 显式 Idempotency-Key、持久 Task History、API/Worker 重启恢复与 durable SSE；
+- queued/running cancellation、双 Worker 单 lease 与 at-least-once 能力披露；
 - 三栏 Research Workbench；
 - Claim 与 Evidence Panel 联动、来源 Hash、Parser、Context Units、Index
   Publication、Eval Foundation、可切换公司时间线与候选对比审计卡；
@@ -860,15 +871,16 @@ Open:
 http://127.0.0.1:5173/research
 ```
 
-The first card runs a bounded NVIDIA filing-event query through the M16
+The first card runs a bounded NVIDIA filing-event query through the M17
 answer-and-evidence workflow. It creates a Task Snapshot, executes exactly four server-owned Typed
 Tools, records immutable SSE events, constructs six answer sections and Claims,
 validates Citation/Numeric/Temporal support, resolves six server-owned
 Citations, and publishes one atomic `answer.completed` event. Try
 `Apple · Event return`, `Need event date`, and `Direct retrieval` to inspect
 execution, clarification, and route boundaries. Refresh `/tasks/:taskId` to
-verify Snapshot recovery and SSE replay without duplicate tool or provider
-execution.
+verify PostgreSQL Snapshot recovery and SSE replay across API restart. The
+durability strip exposes Job status, attempt/max-attempt, recovery count,
+at-least-once semantics, and lease-fenced execution.
 
 The second card runs a real bounded NVIDIA query through Query Router, optional
 Temporal / As-Of resolution, Qwen, BM25/Dense/RRF, and Context Compiler. Try
@@ -907,9 +919,11 @@ four Typed Tool cards, cancellation states, replayable SSE event tape, and the
 validated document-plus-market calculation ledger. M15 adds the six-section
 ResearchAnswer, Claim-Level Citation disclosures, deterministic offline-provider
 ledger, 60-check Validation ledger, server-owned locator boundary, and explicit
-no-answer-delta state. M16 adds URL-owned Citation selection, lazy PDF.js loading,
-page/zoom controls, normalized BBox overlays, immutable-source metadata, and a
-separate calculation-Evidence ledger.
+ no-answer-delta state. M16 adds URL-owned Citation selection, lazy PDF.js loading,
+ page/zoom controls, normalized BBox overlays, immutable-source metadata, and a
+ separate calculation-Evidence ledger. M17 adds PostgreSQL Task/Job state,
+ independent Worker execution, durable history/SSE, cancellation, attempts,
+ and visible recovery/retry state.
 
 ## Docker Compose and MinIO
 
@@ -1000,6 +1014,7 @@ uv run python scripts/validate_m12_controlled_retrieval.py
 uv run python scripts/validate_m13_temporal_asof.py
 uv run python scripts/validate_m14_single_agent.py
 uv run python scripts/validate_m15_answer_validation.py
+uv run python scripts/validate_m17_durable_execution.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -1013,18 +1028,19 @@ Or:
 
 ## Next milestone
 
-M17 makes the current process-local Task/Event execution durable and recoverable:
+M18 adds the technical review-facing research controls and SQL-backed market-analysis
+workflow:
 
 ```text
-persist Task / Event / Tool Call / Job state in PostgreSQL
-→ lease work to the independent Worker
-→ use idempotency keys and bounded retries
-→ recover interrupted work after API or Worker restart
-→ replay durable SSE without duplicate sequence or tool execution
-→ expose explicit failed / retrying / recovered states
+structured company / date / document / window filters
+→ PostgreSQL market and calendar tables
+→ allowlisted parameterized read-only SQL tools
+→ 5 / 10 / 20 / bounded custom event windows
+→ richer Calculation Evidence and missing-session policy
+→ ECharts event-return visualization
+→ rerun, failed-step retry, history, and Trace-ID UX
 ```
 
 A third isolated company/event chain is still required before claiming an
-adversarial split. Selective multimodal analysis, restart-durable Job/Task
-persistence acceptance, final-test claims, and production approval remain
-separate later milestones until M17 and subsequent gates are completed.
+adversarial split. Correction-aware Temporal RAG, selective multimodal analysis,
+final-test claims, and production approval remain M19-M23 milestones.

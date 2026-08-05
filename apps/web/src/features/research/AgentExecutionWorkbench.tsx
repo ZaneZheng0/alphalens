@@ -69,6 +69,8 @@ const TOOL_LABELS: Record<AgentToolCall['toolName'], string> = {
 const EVENT_LABELS: Record<AgentTaskEvent['type'], string> = {
   'task.created': '任务已创建',
   'task.started': '状态机启动',
+  'task.recovered': 'Worker 已恢复任务',
+  'job.retrying': 'Job 已安排有限重试',
   'route.selected': '路由与计划已固定',
   'retrieval.started': '检索开始',
   'tool.started': '工具开始',
@@ -342,21 +344,23 @@ export function AgentExecutionWorkbench() {
     <section className="agent-workbench" aria-labelledby="agent-title">
       <header className="agent-workbench__masthead">
         <div className="agent-workbench__thesis">
-          <p>M15 / validated answer flight recorder</p>
+          <p>M17 / durable validated answer flight recorder</p>
           <h1 id="agent-title">
             答案不该抢在验证前出现，
             <span>它应该带着证据和校验记录一起到达。</span>
           </h1>
           <p>
-            四个 Typed Tools 先形成 E/C Evidence；离线 Answer Provider
-            只输出 Claim 和 Evidence ID。页码、Quote、BBox 由服务端解析，
-            Citation、Numeric、Temporal 全部通过后才原子返回答案。
+            PostgreSQL Job Table 与独立 Worker 承担执行；四个 Typed Tools
+            先形成 E/C Evidence。服务端在 Citation、Numeric、Temporal
+            全部通过后原子返回答案，并保留可重放的持久化事件。
           </p>
           <div className="agent-boundary-stamp" aria-label="Agent 安全边界">
             <span>4 calls max</span>
             <span>read-only tools</span>
             <span>server-owned citations</span>
             <span>no answer delta</span>
+            <span>lease-fenced worker</span>
+            <span>durable SSE replay</span>
           </div>
         </div>
 
@@ -459,6 +463,20 @@ export function AgentExecutionWorkbench() {
                 <dt>Cursor</dt>
                 <dd>#{eventStats.lastSequence}</dd>
               </div>
+              {snapshot.job ? (
+                <>
+                  <div>
+                    <dt>Job</dt>
+                    <dd>{snapshot.job.status}</dd>
+                  </div>
+                  <div>
+                    <dt>Attempt</dt>
+                    <dd>
+                      {snapshot.job.attempts}/{snapshot.job.maxAttempts}
+                    </dd>
+                  </div>
+                </>
+              ) : null}
             </dl>
             {running ? (
               <button
@@ -472,6 +490,22 @@ export function AgentExecutionWorkbench() {
               </button>
             ) : null}
           </div>
+
+          {snapshot.job ? (
+            <div
+              className="agent-durability-strip"
+              data-status={snapshot.job.status}
+              role="status"
+            >
+              <span>POSTGRESQL DURABLE</span>
+              <p>
+                Job {snapshot.job.status.toLowerCase()} · attempt{' '}
+                {snapshot.job.attempts}/{snapshot.job.maxAttempts} ·{' '}
+                recovered {snapshot.job.recoveryCount}
+              </p>
+              <code>at-least-once · lease fenced · replayable</code>
+            </div>
+          ) : null}
 
           {streamMessage || resolvedEventState?.gapDetected ? (
             <div className="agent-recovery-banner" role="status">
@@ -517,7 +551,14 @@ export function AgentExecutionWorkbench() {
                     / 4 completed
                   </strong>
                 </div>
-                <code>retry 0 · max calls 4</code>
+                <code>
+                  retry{' '}
+                  {Math.max(
+                    0,
+                    ...visibleToolCalls.map((call) => call.retryCount),
+                  )}{' '}
+                  · max calls 4
+                </code>
               </header>
 
               <div>

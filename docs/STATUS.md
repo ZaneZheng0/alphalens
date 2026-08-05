@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-08-04
-> Current milestone: M16 PDF Citation Navigator — completed; M17 durable Task/Job execution next
+> Last updated: 2026-08-05
+> Current milestone: M17 Durable Task and Job Execution — completed; M18 Research Controls / SQL Market / ECharts next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1191,19 +1191,77 @@ Known M16 boundaries:
 - Correction/supersession comparison, third-company final testing,
   concurrency/SLA evidence, and production approval remain unavailable.
 
+## M17 Durable Task and Job Execution
+
+| Capability | Status | Evidence |
+|---|---|---|
+| PostgreSQL schema | ✅ | Alembic `0001_durable_tasks_jobs`; Task, Tool Call, Event, Job, and Attempt tables |
+| Atomic Task creation | ✅ | Task + `task.created` + Job commit in one transaction |
+| Independent Worker | ✅ | API owns no Agent thread pool in Compose; Worker claims the PostgreSQL Job |
+| Claim and lease | ✅ | `FOR UPDATE SKIP LOCKED`, lease token, heartbeat, and lease-fenced checkpoint |
+| Execution semantics | ✅ | Explicit at-least-once; no exactly-once claim |
+| Tool recovery | ✅ | Completed checkpoints immutable/revalidated; uncommitted running Tool alone receives retry count |
+| Retry exhaustion | ✅ | Maximum three Job attempts; expired final leases and failures become stable terminal rows |
+| Durable cancellation | ✅ | Queued cancellation: 0 attempts/0 Tools; running cancellation: current Tool checkpoint then stop |
+| Idempotency | ✅ | Same key/payload reuses Task; changed payload returns 409; no-key requests remain distinct |
+| Durable Snapshot/SSE | ✅ | PostgreSQL reconstruction, bounded history, cursor replay, and API restart persistence |
+| Snapshot consistency | ✅ | Single SQL statement for Task/Tool/Event projection; 5,177 concurrent reads, zero failures |
+| Worker crash recovery | ✅ | Attempt 1 `LEASE_LOST`; attempt 2 completed; recovery count 1; 26 ordered Events; 6 Citations |
+| Dual Worker exclusion | ✅ | Two live Workers produced one lease owner and one Attempt row for the accepted Job |
+| API restart in flight | ✅ | Worker continued independently; final Task had 23 Events and 6 Citations |
+| Frontend durability UI | ✅ | Job/Attempt/Recovery strip, Tool retries, durable SSE and lease-fenced disclosures |
+| Full quality gates | ✅ | 42 frontend tests, 252 Python tests, M7/M10-M15/M17 Validators, builds, Ruff, Pyright, Compose config |
+| Human-readable acceptance | ✅ | `docs/eval/M17-durable-task-execution.md` |
+| SQL market tool / chart | ⬜ | M18 owns PostgreSQL market templates, additional windows, and ECharts |
+| Production approval | ⬜ | No throughput/SLA gate, third-company final split, or production approval |
+
+## M17 verification snapshot
+
+Verified locally on 2026-08-05:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` / `typecheck` / `build` | Passed |
+| `pnpm test` | 42 tests passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 252 tests passed; one known TestClient deprecation warning |
+| Frozen M7/M10-M15 Validators | Passed; upstream identities unchanged |
+| M17 PostgreSQL/Worker Validator | Passed with six concurrent Snapshot readers |
+| Real crash Task | `task_516caaed1b854993ac0fddb47c0535eb`; two attempts; recovered and completed |
+| API restart Task | `task_2d46a51c52cb4b6e8f781dd6c2004b82`; Worker continued to completion |
+| OpenAPI and TypeScript generation | Regenerated and typechecked |
+| Compose configuration | Passed |
+| Browser desktop | `1280 x 900`; root/body `1265 / 1265`; recovered Task, 26 Events, PDF 20 and six overlays restored |
+| Browser mobile | `390 x 844`; root/body `375 / 375`; intentional rails remained internally scrollable |
+| Browser console warnings/errors | None at desktop or mobile breakpoint |
+
+Known M17 boundaries:
+
+- Job semantics are at-least-once. The current Tools are read-only or
+  deterministic/idempotent; non-idempotent external write Tools remain out of
+  scope.
+- The market tool still reads a committed deterministic snapshot. PostgreSQL
+  market/calendar tables and parameterized read-only SQL belong to M18.
+- Recovery is accepted for the single-node Compose architecture; no measured
+  queue throughput, SLA, autoscaling, distributed consensus, or multi-region
+  claim is introduced.
+- The Answer Provider remains deterministic and offline, and the corpus remains
+  the two-company foundation rather than the PRD final data scope.
+
 ## Next milestone
 
-M17 makes Agent Task/Event/Tool Call and background Job execution durable:
+M18 completes the technical review-facing research controls and market-analysis slice:
 
 ```text
-PostgreSQL Task / Event / Tool Call / Job records
-→ independent Worker lease with expiration
-→ idempotency keys and bounded retries
-→ API / Worker restart recovery
-→ durable ordered SSE replay without duplicate execution
-→ explicit retrying / failed / recovered audit states
+structured company / date / document / window filters
+→ PostgreSQL market and calendar tables
+→ allowlisted parameterized read-only SQL tools
+→ 5 / 10 / 20 / bounded custom event windows
+→ richer Calculation Evidence and missing-session policy
+→ ECharts event-return visualization
+→ rerun, failed-step retry, history, and Trace-ID UX
 ```
 
-Document-management UI, correction/conflict examples, selective multimodal
-fallback, a third-company final split, and production-quality gates remain
-subsequent milestones.
+Correction/conflict examples, selective multimodal fallback, final corpus/split,
+and production-quality Eval/security/performance gates remain M19-M23.

@@ -1,7 +1,5 @@
-"""AlphaLens API service."""
+"""AlphaLens API service package without import-time application startup."""
 
-from alphalens_api.main import app, create_app
-
-__all__ = ["__version__", "app", "create_app"]
+__all__ = ["__version__"]
 
 __version__ = "0.1.0"

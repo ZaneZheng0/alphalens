@@ -8,8 +8,11 @@ from alphalens_api.agent.schemas import (
     AgentTaskCreateRequest,
     AgentTaskErrorDetail,
     AgentTaskEventDetail,
+    AgentTaskHistoryResponse,
+    AgentTaskJobDetail,
     AgentTaskResultDetail,
     AgentTaskSnapshot,
+    AgentTaskSummaryDetail,
     AgentToolCallDetail,
 )
 
@@ -21,7 +24,10 @@ __all__ = [
     "AgentTaskCreatedResponse",
     "AgentTaskErrorDetail",
     "AgentTaskEventDetail",
+    "AgentTaskHistoryResponse",
+    "AgentTaskJobDetail",
     "AgentTaskResultDetail",
     "AgentTaskSnapshot",
+    "AgentTaskSummaryDetail",
     "AgentToolCallDetail",
 ]

@@ -4,6 +4,8 @@ Use this directory for multi-step implementation plans that outlive one developm
 
 ## Plans
 
+- `PROJECT-COMPLETION-ROADMAP.md`: requirement-by-requirement M16 baseline
+  audit and the frozen M17-M23 path to the complete PRD.
 - `M1-fixture-vertical-slice.md`: deterministic Web → API → ResearchAnswer →
   Citation contract using one public filing fixture.
 - `M2-document-foundation.md`: versioned manifest, controlled acquisition,
@@ -42,3 +44,6 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M16-pdf-citation-navigator.md`: connect validated document Citations to a
   route-restorable PDF.js page viewer with normalized BBox overlays and a
   separate calculation-Evidence ledger.
+- `M17-durable-task-job-execution.md`: move Task/Event/Tool/Job state to
+  PostgreSQL and execute through an independent leased Worker with bounded
+  recovery.

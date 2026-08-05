@@ -19,7 +19,14 @@ class WorkerSettings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
-    worker_poll_interval_seconds: float = 30.0
+    worker_id: str = "worker-main"
+    worker_poll_interval_seconds: float = 0.25
+    worker_lease_seconds: int = 30
+    worker_heartbeat_seconds: float = 5.0
+    worker_retry_delay_seconds: int = 2
+    database_url: str = (
+        "postgresql+psycopg://alphalens:change-me@127.0.0.1:5432/alphalens"
+    )
     manifest_directory: Path = Path("data/manifests")
     object_store_backend: Literal["local", "minio"] = "local"
     local_object_store_root: Path = Path("data/raw")

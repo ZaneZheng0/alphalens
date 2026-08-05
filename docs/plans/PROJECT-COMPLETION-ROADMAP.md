@@ -1,0 +1,207 @@
+# AlphaLens Project Completion Roadmap
+
+- Status: Active
+- Audit baseline commit: `a90582a` (M16 PDF Citation Navigator)
+- Current completed milestone: M17 Durable Task and Job Execution
+- Audited on: 2026-08-05
+- Product source of truth: `AlphaLens_PRD_v2.0.md`
+
+## Completion definition
+
+The project is complete only when current repository and runtime evidence prove:
+
+1. every PRD P0 Functional Requirement and AC-01 through AC-07;
+2. the explicitly selected A/B/D growth paths:
+   - A: correction-aware Temporal / Version RAG;
+   - B: bounded Agentic RAG with durable execution;
+   - D: selective multimodal Evidence and fail-safe fallback;
+3. the Stage 5/6 deliverables: Eval Dashboard, Bad Cases, ablations,
+   performance/security/recovery evidence, README, architecture, demo, resume,
+   and technical review material;
+4. the PRD final data scope, or an explicit user-approved PRD amendment. The
+   current two-company foundation must not be silently described as the PRD
+   target of 8-12 companies, 100-180 documents, and 20-40 event chains;
+5. a requirement-by-requirement final acceptance matrix backed by tests,
+   immutable artifacts, runtime probes, and browser evidence.
+
+## M17 current foundation
+
+M0-M17 prove the following foundation:
+
+- reproducible Manifest acquisition, immutable PDF bytes, PyMuPDF DocumentIR,
+  Parent-Child Context Units, selected-Qwen vectors, Elasticsearch, BM25,
+  Dense, application RRF, and an explicit `NO_RERANKER_PASSED` gate;
+- bounded AAPL/NVDA retrieval, As-Of/future exclusion, evidence-backed
+  `PROGRESSES`, four Typed Tools, deterministic market calculation, durable
+  PostgreSQL SSE, structured ResearchAnswer, server-owned Citations, and
+  Citation/Numeric/Temporal validation;
+- route-restorable PDF.js Citation navigation and normalized BBox overlays;
+- leased independent Worker execution, bounded retry/cancellation, Task history,
+  real Worker/API restart recovery, and dual-Worker lease exclusion;
+- 42 frontend tests, 252 Python tests, frozen M7/M10-M15/M17 Validators, and
+  six-service Docker Compose acceptance.
+
+This is a strong vertical slice, not the completed PRD.
+
+## Functional requirement audit
+
+Legend:
+
+- ✅ verified by the M17 foundation;
+- 🧪 partially implemented or bounded more narrowly than the PRD;
+- ⬜ missing as a product capability.
+
+| Requirement | Baseline | Remaining proof | Target |
+|---|---|---|---|
+| FR-001 Natural-language input | 🧪 | Enter/Shift+Enter contract, rerun action, complete cancel UX | M18 |
+| FR-002 Structured filters | ⬜ | company/time/event/document selectors submitted and displayed | M18 |
+| FR-003 Example questions | 🧪 | correction, chart, and cross-year examples | M18/M20 |
+| FR-010 Route classification | ✅ | four bounded routes, trace, deterministic fallback | maintained |
+| FR-011 Entity/time recognition | 🧪 | broader aliases, relative year/report period, uncertainty UX | M18/M21 |
+| FR-020 Metadata filter | ✅ | bounded fields and applicable-document hard scope | maintained |
+| FR-021 BM25 + Dense | ✅ | independent live lanes, Top-K, score, timing | maintained |
+| FR-022 RRF | ✅ | contribution and pre/post ranking provenance | maintained |
+| FR-023 Reranker | 🧪 | selectable ablation surface; no candidate may be enabled without a passing gate | M22 |
+| FR-024 Parent-Child | 🧪 | table title/unit/Artifact context alongside text parents | M20 |
+| FR-030 Event timeline | 🧪 | correction/supplement/cancel nodes and field-correction summary | M19 |
+| FR-031 Version status | ⬜ | APPLICABLE/PARTIALLY_CORRECTED/SUPERSEDED/CORRECTION/CONFLICTED/UNKNOWN | M19 |
+| FR-032 Correction relation | ⬜ | CORRECTS/SUPERSEDES/SUPPLEMENTS/CANCELS plus CorrectionItem | M19 |
+| FR-033 Conflict disclosure | ⬜ | old/new values, sources, adopted value, and rationale | M19 |
+| FR-040 Typed Agent tools | 🧪 | durable four-tool execution works; market query must become SQL-backed | M18 |
+| FR-041 Agent bounds | ✅ | four calls, rewrite/retrieval limits, timeouts | maintained |
+| FR-042 Execution timeline | ✅ | state/tool/arguments/output/timing/retry/error without hidden reasoning | maintained |
+| FR-043 Cancel and retry | 🧪 | durable cancellation/recovery works; whole-task rerun and user retry controls remain | M18 |
+| FR-044 SQL safety | ⬜ | read-only DB role, allowlisted parameterized templates, timeout/row cap/logging | M18 |
+| FR-050 Event windows | 🧪 | current two-session fixture; add 5/10/20 and bounded custom window | M18 |
+| FR-051 Market chart | ⬜ | ECharts price/benchmark/event/window/cumulative/excess interactions | M18 |
+| FR-052 Calculation disclosure | 🧪 | add start/end prices, adjustment type, benchmark, missing-data policy | M18 |
+| FR-060 Selective multimodal trigger | ⬜ | explicit text-first routing and page-quality/coverage triggers | M20 |
+| FR-061 Table Evidence | ⬜ | HTML/Markdown, screenshot, headers, units, page, section, BBox | M20 |
+| FR-062 Chart Evidence card | ⬜ | image, title, legend, extracted result, nearby text, source entry | M20 |
+| FR-063 Region highlight | 🧪 | text BBoxes work; table/chart Artifact regions remain | M20 |
+| FR-064 Multimodal fallback | ⬜ | preserve text evidence, explicit visual failure, no unverified number | M20 |
+| FR-070 Structured answer | ✅ | six required sections plus limitations | maintained |
+| FR-071 Claim Citation | ✅ | claim-level server-resolved Citations | maintained |
+| FR-072 PDF location | ✅ | page, quote, context, version, BBox, refresh | maintained |
+| FR-073 Old/new comparison | ⬜ | synchronized original/correction viewers and differences | M19 |
+| FR-074 Abstention | 🧪 | prediction/refusal/clarification exist; add parse/tool/conflict/multimodal cases | M19/M20/M22 |
+| FR-080 Query debug | ✅ | normalized entity/time/route ledger | maintained |
+| FR-081 Retrieval debug | ✅ | BM25/Dense/RRF/reranker audit/filter/chunk/timing | maintained |
+| FR-082 Strategy comparison | 🧪 | frozen audit cards exist; one interactive ablation comparator remains | M22 |
+| FR-083 Trace | 🧪 | durable route/retrieval/tool/answer/validation history exists; token/cost remain | M22 |
+| FR-090 Eval version | 🧪 | frozen artifacts exist; unify parser/retrieval/prompt/model/run metadata | M22 |
+| FR-091 Eval metrics | 🧪 | retrieval/temporal/agent/answer metrics exist; add multimodal, abstention, latency, cost | M20/M22 |
+| FR-092 Bad Case | ⬜ | filtering, expected/actual evidence, answer, notes | M22 |
+| FR-100 Document list | ⬜ | searchable document/version/parse/chunk table | M23 |
+| FR-101 Ingestion status | ⬜ | durable uploaded→indexed/failed pipeline status | M17/M23 |
+| FR-102 Reprocess/index | ⬜ | development-only safe reparse/rechunk/reembed/reindex/failure log controls | M23 |
+
+## Acceptance audit
+
+| Acceptance | Baseline | Gap | Target |
+|---|---|---|---|
+| AC-01 Basic retrieval | ✅ | maintain through scaled corpus | M21 regression |
+| AC-02 Temporal correction | ⬜ | real correction chain, field-level effective value, old/new comparison | M19 |
+| AC-03 Agent calculation | ✅ | execution is durable; market source becomes SQL-backed in M18 | M18 |
+| AC-04 Multimodal | ⬜ | chart/table page, region, reliable number or explicit failure | M20 |
+| AC-05 Citation | ✅ | maintain for document, calculation, and later visual Evidence | M20 regression |
+| AC-06 No-answer | 🧪 | add conflict, parse failure, visual failure, and incomplete-year cases | M22 |
+| AC-07 Frontend engineering | 🧪 | durable recovery is visible; Trace-ID errors, user/debug isolation, and non-blocking charts remain | M18/M22 |
+
+## Non-functional and scope gaps
+
+- Data scope is 2 companies / 10 filings, below the PRD final scope.
+- Task/Event/Tool/Job/Attempt state is durable in PostgreSQL and the independent
+  Worker executes leased jobs; the accepted architecture remains single-node.
+- Market data is a committed JSON snapshot rather than a read-only PostgreSQL
+  query tool.
+- Functional restart-recovery and dual-Worker exclusion are accepted, but no
+  measured P50/P95 throughput, SLA, cost, or rate-limit report exists.
+- No Guest/Admin isolation, CSRF/rate-limit layer, or authenticated Debug/Eval
+  boundary exists.
+- Prompt-injection and indirect-document attack cases are not yet a dedicated
+  adversarial safety suite.
+- No correction, conflict, table/chart Artifact, VLM fallback, unified Eval
+  Dashboard, Bad Case workflow, or final third-company split exists.
+
+## Frozen remaining milestones
+
+### M17 Durable Task and Job Execution — completed 2026-08-05
+
+- PostgreSQL schema and Alembic migrations for tasks, events, tool calls, jobs,
+  attempts, leases, and idempotency keys;
+- API writes one durable Task + Job transaction and no longer owns background
+  execution in a thread pool;
+- independent Worker claims with `FOR UPDATE SKIP LOCKED`, heartbeat/lease,
+  bounded retry, cancellation, stale-lease recovery, and at-least-once semantics;
+- ordered durable SSE replay and API/Worker restart acceptance;
+- task history foundation and explicit retrying/recovered audit states.
+
+Verified by 42 frontend tests, 252 Python tests, concurrent Snapshot stress,
+normal execution, Worker kill/recovery, API restart, queued/running cancellation,
+idempotency/history, dual-Worker lease exclusion, and the M17 Compose Validator.
+
+### M18 Research Controls, SQL Market Tool, and Chart
+
+- structured filters and normalized QueryBundle UX;
+- PostgreSQL market/calendar/index tables and parameterized read-only templates;
+- 5/10/20/custom bounded windows, deterministic missing-session policy, richer
+  Calculation Evidence, and ECharts event-return visualization;
+- whole-task rerun, failed-step retry policy, task history UI, and Trace-ID error
+  presentation.
+
+### M19 Correction-Aware Temporal RAG
+
+- real public original/correction/supplement documents;
+- version statuses, `CorrectionItem`, conflict policy, effective-value resolver,
+  old/new Claim evidence, and no-silent-merge behavior;
+- synchronized original/correction PDF comparison;
+- frozen Temporal correction Eval and AC-02 acceptance.
+
+### M20 Selective Multimodal Evidence
+
+- page/table/chart Artifact identities and immutable derived storage;
+- text-first trigger policy, targeted page rendering, optional VLM Adapter, and
+  deterministic offline acceptance provider;
+- table/chart Evidence cards, visual BBoxes, validated numeric extraction, and
+  explicit fallback without fabricated numbers;
+- Multimodal Eval and AC-04 acceptance.
+
+### M21 Final Corpus and Split
+
+- reach the PRD data scope: 8-12 companies, 3 industries, 100-180 documents,
+  20-40 repurchase/correction event chains, market calendar, and industry
+  benchmarks;
+- at least one correction chain, market calculation, multimodal question, and
+  abstention case in the final demo set;
+- approximately 200 stable-Evidence Cases with company/event-chain isolated
+  development, held-out, and adversarial splits;
+- immutable corpus/index/eval identities and no hidden tuning on final cases.
+
+### M22 Eval, Ablation, Performance, Security, and Observability
+
+- unified Eval Dashboard, Bad Case inspector, human notes, and strategy
+  comparator;
+- Chunk/Retrieval/Embedding/Reranker/Context/Model/Multimodal ablations;
+- measured P50/P95, concurrent-task, cancellation, lease recovery, SSE resume,
+  index/update, token, and cost reports;
+- Guest/Admin local boundary, CSRF/rate limit/task limit, HTML/Markdown
+  sanitization, prompt-injection/adversarial suite, and log-redaction checks;
+- JSON Trace with Git/config identities and durable history.
+
+### M23 Product Operations and Final Delivery
+
+- document list, ingestion pipeline/status, safe development reprocess/reindex,
+  and failure-history UI;
+- final architecture and sequence diagrams, README, setup, troubleshooting,
+  five-minute demo script/video plan, verified project highlights, technical design Q&A,
+  and honest capability/non-claim ledger;
+- complete FR/AC/NFR/Stage/Matrix audit with authoritative evidence;
+- final clean-build and restart-from-empty Compose acceptance.
+
+## Sequencing rule
+
+Do not begin a milestone by weakening an earlier frozen identity or by replacing
+an unimplemented capability with a label. Each milestone must add explicit
+tests, failure paths, a human-readable acceptance record, STATUS updates, and an
+ADR for a meaningful architecture decision.

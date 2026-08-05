@@ -1,16 +1,28 @@
 # ruff: noqa: RUF001
 import json
-from datetime import UTC, date, datetime
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from threading import Event
 from time import sleep
 from typing import cast
 
-from alphalens_api.agent.service import AgentTaskService
+import pytest
+from alphalens_api.agent.persistence import AgentPersistenceStore, Base
+from alphalens_api.agent.service import (
+    AgentTaskRepository,
+    AgentTaskService,
+    PostgresAgentTaskRepository,
+)
 from alphalens_api.agent.tools import (
     CalculateEventReturnToolAdapter,
     InspectDocumentArtifactToolAdapter,
     QueryMarketDataToolAdapter,
+)
+from alphalens_api.database import (
+    create_database_engine,
+    create_session_factory,
 )
 from alphalens_api.main import build_document_service
 from alphalens_api.research.fixture import FixtureResearchService
@@ -145,6 +157,29 @@ class _FakeSearchAdapter:
         )
 
 
+@dataclass
+class _MutableClock:
+    value: datetime
+
+    def __call__(self) -> datetime:
+        return self.value
+
+    def advance(self, *, seconds: int) -> None:
+        self.value += timedelta(seconds=seconds)
+
+
+class _CrashAfterCheckpoint:
+    def __init__(self, checkpoint_number: int) -> None:
+        self.calls = 0
+        self._checkpoint_number = checkpoint_number
+
+    def __call__(self, record: object) -> None:
+        del record
+        self.calls += 1
+        if self.calls == self._checkpoint_number:
+            raise RuntimeError("simulated worker process death")
+
+
 def test_agent_task_executes_four_tools_and_exposes_snapshot() -> None:
     fixture = _fixture(execute_inline=True)
     response = fixture.client.post(
@@ -252,6 +287,143 @@ def test_sse_replay_and_last_event_id_do_not_repeat_tools() -> None:
         == "agent_last_event_id_unknown"
     )
     fixture.service.close()
+
+
+def test_postgres_task_answer_and_sse_survive_api_service_restart(
+    tmp_path: Path,
+) -> None:
+    database_path = tmp_path / "durable-restart.db"
+    first = _fixture(
+        execute_inline=False,
+        answer_enabled=True,
+        durable_database_path=database_path,
+    )
+    task_id = _create_nvda_task(first.client)
+    store = first.persistence_store
+    assert store is not None
+    lease = store.claim_next_job(worker_id="worker-a", lease_seconds=30)
+    assert lease is not None
+
+    assert first.service.execute_task(task_id) == "COMPLETED"
+    store.complete_job(lease)
+    before_restart = first.client.get(
+        f"/api/v1/research/tasks/{task_id}"
+    ).json()
+    first.service.close()
+
+    second = _fixture(
+        execute_inline=False,
+        answer_enabled=True,
+        durable_database_path=database_path,
+    )
+    after_restart = second.client.get(
+        f"/api/v1/research/tasks/{task_id}"
+    ).json()
+    replay = second.client.get(
+        f"/api/v1/research/tasks/{task_id}/events"
+    )
+    history = second.client.get(
+        "/api/v1/research/tasks/history",
+        params={"limit": 10},
+    )
+
+    assert after_restart == before_restart
+    assert after_restart["taskStore"] == "postgresql_job_table_v1"
+    assert after_restart["capabilityBoundary"][
+        "durableRestartRecovery"
+    ] is True
+    assert after_restart["job"] == {
+        "status": "COMPLETED",
+        "attempts": 1,
+        "maxAttempts": 3,
+        "recoveryCount": 0,
+    }
+    assert len(after_restart["citations"]) == 6
+    assert [event["sequence"] for event in _sse_events(replay.text)] == [
+        event["sequence"] for event in after_restart["events"]
+    ]
+    assert second.search.calls == 0
+    assert history.status_code == 200
+    assert history.json()["taskStore"] == "postgresql_job_table_v1"
+    assert history.json()["tasks"][0]["taskId"] == task_id
+    assert history.json()["tasks"][0]["jobStatus"] == "COMPLETED"
+    second.service.close()
+
+
+def test_expired_worker_recovers_after_completed_tool_without_reexecution(
+    tmp_path: Path,
+) -> None:
+    database_path = tmp_path / "durable-recovery.db"
+    clock = _MutableClock(datetime(2026, 8, 4, 0, 0, tzinfo=UTC))
+    crash = _CrashAfterCheckpoint(checkpoint_number=5)
+    first = _fixture(
+        execute_inline=False,
+        answer_enabled=True,
+        durable_database_path=database_path,
+        checkpoint_observer=crash,
+        persistence_clock=clock,
+    )
+    task_id = _create_nvda_task(first.client)
+    first_store = first.persistence_store
+    assert first_store is not None
+    first_lease = first_store.claim_next_job(
+        worker_id="worker-a",
+        lease_seconds=30,
+    )
+    assert first_lease is not None
+
+    with pytest.raises(RuntimeError, match="simulated worker process death"):
+        first.service.execute_task(task_id)
+    crashed_snapshot = first.client.get(
+        f"/api/v1/research/tasks/{task_id}"
+    ).json()
+    assert crashed_snapshot["toolCalls"][0]["status"] == "COMPLETED"
+    assert first.search.calls == 1
+    first.service.close()
+
+    clock.advance(seconds=31)
+    second = _fixture(
+        execute_inline=False,
+        answer_enabled=True,
+        durable_database_path=database_path,
+        persistence_clock=clock,
+    )
+    second_store = second.persistence_store
+    assert second_store is not None
+    recovered_lease = second_store.claim_next_job(
+        worker_id="worker-b",
+        lease_seconds=30,
+    )
+    assert recovered_lease is not None
+    assert recovered_lease.recovered_from_expired_lease is True
+    assert recovered_lease.attempt_number == 2
+
+    assert second.service.execute_task(
+        task_id,
+        recovered=True,
+        attempt_number=2,
+    ) == "COMPLETED"
+    second_store.complete_job(recovered_lease)
+    recovered = second.client.get(
+        f"/api/v1/research/tasks/{task_id}"
+    ).json()
+
+    assert second.search.calls == 0
+    assert recovered["status"] == "COMPLETED"
+    assert recovered["toolCalls"][0]["retryCount"] == 0
+    assert [event["type"] for event in recovered["events"]].count(
+        "tool.completed"
+    ) == 4
+    assert "task.recovered" in [
+        event["type"] for event in recovered["events"]
+    ]
+    assert recovered["job"] == {
+        "status": "COMPLETED",
+        "attempts": 2,
+        "maxAttempts": 3,
+        "recoveryCount": 1,
+    }
+    second.service.close()
 
 
 def test_agent_clarification_and_direct_retrieval_execute_no_tools() -> None:
@@ -395,6 +567,62 @@ def test_agent_company_filter_is_single_and_allowlisted() -> None:
     fixture.service.close()
 
 
+def test_explicit_idempotency_key_reuses_only_the_same_request(
+    tmp_path: Path,
+) -> None:
+    fixture = _fixture(
+        execute_inline=False,
+        durable_database_path=tmp_path / "idempotency.db",
+    )
+    payload = {
+        "query": (
+            "As of 2024-08-28 calculate NVIDIA share repurchase "
+            "event return versus SPY for two trading days."
+        ),
+        "filters": {"companyCodes": ["NVDA"]},
+        "mode": "user",
+    }
+    headers = {"Idempotency-Key": "technical review-demo-0001"}
+
+    first = fixture.client.post(
+        "/api/v1/research/tasks",
+        json=payload,
+        headers=headers,
+    )
+    second = fixture.client.post(
+        "/api/v1/research/tasks",
+        json=payload,
+        headers=headers,
+    )
+    conflict = fixture.client.post(
+        "/api/v1/research/tasks",
+        json={**payload, "query": f"{payload['query']} changed"},
+        headers=headers,
+    )
+    invalid = fixture.client.post(
+        "/api/v1/research/tasks",
+        json=payload,
+        headers={"Idempotency-Key": "bad key"},
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()["taskId"] == second.json()["taskId"]
+    assert first.json()["idempotencyReused"] is False
+    assert second.json()["idempotencyReused"] is True
+    assert conflict.status_code == 409
+    assert conflict.json()["detail"]["code"] == (
+        "agent_idempotency_payload_conflict"
+    )
+    assert invalid.status_code == 422
+    assert invalid.json()["detail"]["code"] == (
+        "agent_idempotency_key_invalid"
+    )
+    history = fixture.client.get("/api/v1/research/tasks/history").json()
+    assert history["returned"] == 1
+    fixture.service.close()
+
+
 def test_m15_answer_is_validated_and_emitted_atomically() -> None:
     fixture = _fixture(execute_inline=True, answer_enabled=True)
     task_id = _create_nvda_task(fixture.client)
@@ -497,11 +725,15 @@ class _Fixture:
         service: AgentTaskService,
         search: _FakeSearchAdapter,
         answer_provider: _CountingAnswerProvider | None,
+        repository: AgentTaskRepository,
+        persistence_store: AgentPersistenceStore | None,
     ) -> None:
         self.client = client
         self.service = service
         self.search = search
         self.answer_provider = answer_provider
+        self.repository = repository
+        self.persistence_store = persistence_store
 
 
 def _fixture(
@@ -513,6 +745,9 @@ def _fixture(
     search_timeout_seconds: int | None = None,
     answer_enabled: bool = False,
     tamper_answer: bool = False,
+    durable_database_path: Path | None = None,
+    checkpoint_observer: Callable[[object], None] | None = None,
+    persistence_clock: Callable[[], datetime] | None = None,
 ) -> _Fixture:
     root = _root()
     config = load_single_agent_config(
@@ -567,6 +802,27 @@ def _fixture(
         if answer_provider is not None
         else None
     )
+    repository: AgentTaskRepository
+    persistence_store: AgentPersistenceStore | None = None
+    if durable_database_path is None:
+        from alphalens_api.agent.service import InMemoryAgentTaskRepository
+
+        repository = InMemoryAgentTaskRepository()
+    else:
+        engine = create_database_engine(
+            f"sqlite+pysqlite:///{durable_database_path}"
+        )
+        Base.metadata.create_all(engine)
+        persistence_store = AgentPersistenceStore(
+            create_session_factory(engine),
+            clock=persistence_clock,
+        )
+        repository = PostgresAgentTaskRepository(
+            persistence_store,
+            config_version=config.config_version,
+            config_fingerprint=config.fingerprint,
+            checkpoint_observer=checkpoint_observer,
+        )
     service = AgentTaskService(
         config=config,
         retrieval_config=load_controlled_retrieval_config(
@@ -579,7 +835,9 @@ def _fixture(
         clock=lambda: datetime(2026, 8, 3, 12, 0, tzinfo=UTC),
         id_factory=_id_factory(),
         execute_inline=execute_inline,
+        external_execution=(durable_database_path is not None),
         answer_pipeline=answer_pipeline,
+        repository=repository,
     )
     settings = Settings(
         manifest_directory=root / "data" / "manifests",
@@ -599,6 +857,8 @@ def _fixture(
         service=service,
         search=search,
         answer_provider=answer_provider,
+        repository=repository,
+        persistence_store=persistence_store,
     )
 
 

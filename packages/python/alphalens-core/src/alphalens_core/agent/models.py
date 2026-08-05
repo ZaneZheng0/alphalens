@@ -48,6 +48,8 @@ AgentTaskStatus = Literal[
 AgentEventType = Literal[
     "task.created",
     "task.started",
+    "task.recovered",
+    "job.retrying",
     "route.selected",
     "retrieval.started",
     "tool.started",
@@ -627,7 +629,7 @@ class AgentToolCallSnapshot(AgentModel):
     started_at: datetime | None = None
     completed_at: datetime | None = None
     duration_milliseconds: float | None = Field(default=None, ge=0)
-    retry_count: Literal[0] = 0
+    retry_count: int = Field(default=0, ge=0, le=2)
     error_code: str | None = None
     error_message: str | None = None
 

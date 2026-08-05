@@ -48,6 +48,7 @@ class AgentTaskCreatedResponse(AgentApiModel):
     status: Literal["QUEUED"]
     snapshot_url: str
     events_url: str
+    idempotency_reused: bool = False
 
 
 class PlannedAgentToolCallDetail(AgentApiModel):
@@ -141,7 +142,7 @@ class AgentToolCallDetail(AgentApiModel):
     started_at: datetime | None
     completed_at: datetime | None
     duration_milliseconds: float | None
-    retry_count: Literal[0]
+    retry_count: int = Field(ge=0, le=2)
     error_code: str | None
     error_message: str | None
 
@@ -162,6 +163,8 @@ class AgentTaskEventDetail(AgentApiModel):
     type: Literal[
         "task.created",
         "task.started",
+        "task.recovered",
+        "job.retrying",
         "route.selected",
         "retrieval.started",
         "tool.started",
@@ -399,13 +402,56 @@ class AgentCapabilityBoundaryDetail(AgentApiModel):
     temporal_validation_completed: bool
     answer_generated: bool
     unvalidated_answer_delta_emitted: Literal[False]
-    durable_restart_recovery: Literal[False]
+    durable_restart_recovery: bool
     production_approved: Literal[False]
 
 
 class AgentTaskErrorDetail(AgentApiModel):
     code: str
     message: str
+
+
+class AgentTaskJobDetail(AgentApiModel):
+    status: Literal[
+        "QUEUED",
+        "RUNNING",
+        "RETRYING",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+    ]
+    attempts: int = Field(ge=0, le=3)
+    max_attempts: int = Field(ge=1, le=3)
+    recovery_count: int = Field(ge=0, le=2)
+
+
+class AgentTaskSummaryDetail(AgentApiModel):
+    task_id: str
+    trace_id: str
+    query: str
+    status: AgentTaskStatus
+    created_at: datetime
+    completed_at: datetime | None
+    latest_sequence: int = Field(ge=1)
+    job_status: Literal[
+        "QUEUED",
+        "RUNNING",
+        "RETRYING",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+    ]
+    attempts: int = Field(ge=0, le=3)
+    max_attempts: int = Field(ge=1, le=3)
+
+
+class AgentTaskHistoryResponse(AgentApiModel):
+    tasks: tuple[AgentTaskSummaryDetail, ...]
+    returned: int = Field(ge=0, le=100)
+    task_store: Literal[
+        "process_memory_replay_v1",
+        "postgresql_job_table_v1",
+    ]
 
 
 class AgentTaskSnapshot(AgentApiModel):
@@ -433,8 +479,12 @@ class AgentTaskSnapshot(AgentApiModel):
     validation: AnswerValidationReportDetail | None
     answer_runtime: AnswerRuntimeDetail | None
     error: AgentTaskErrorDetail | None
+    job: AgentTaskJobDetail | None = None
     capability_boundary: AgentCapabilityBoundaryDetail
-    task_store: Literal["process_memory_replay_v1"]
+    task_store: Literal[
+        "process_memory_replay_v1",
+        "postgresql_job_table_v1",
+    ]
     limitations: tuple[str, ...] = Field(min_length=1)
 
 
@@ -453,8 +503,11 @@ __all__ = [
     "AgentTaskCreatedResponse",
     "AgentTaskErrorDetail",
     "AgentTaskEventDetail",
+    "AgentTaskHistoryResponse",
+    "AgentTaskJobDetail",
     "AgentTaskResultDetail",
     "AgentTaskSnapshot",
+    "AgentTaskSummaryDetail",
     "AgentToolCallDetail",
     "AnswerRectDetail",
     "AnswerRuntimeDetail",

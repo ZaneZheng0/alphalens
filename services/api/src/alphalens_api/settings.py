@@ -85,6 +85,10 @@ class Settings(BaseSettings):
     structured_answer_config_path: Path = Path(
         "configs/answer/structured-answer-validation-v1.json"
     )
+    database_url: str = (
+        "postgresql+psycopg://alphalens:change-me@127.0.0.1:5432/alphalens"
+    )
+    agent_job_max_attempts: int = 3
     market_data_snapshot_path: Path = Path(
         "data/market/filing-event-market-snapshot-v1.json"
     )

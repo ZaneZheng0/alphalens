@@ -59,3 +59,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - lazy PDF.js cited-page rendering through the immutable content API;
   - normalized top-left BBox overlays, page/zoom controls, and calculation ledger;
   - rebuilt Compose, 1280px/390px, Worker MIME, and no-console-error acceptance.
+- `M17-durable-task-execution.md`
+  - PostgreSQL Task/Event/Tool/Job/Attempt persistence and Alembic identity;
+  - independent leased Worker, bounded retry, cancellation, and idempotency;
+  - real Worker kill, API restart, dual-Worker, history, and SSE recovery probes;
+  - concurrent Snapshot consistency regression and explicit at-least-once boundary.

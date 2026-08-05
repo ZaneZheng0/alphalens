@@ -374,7 +374,26 @@
         "summary": "Create Research Task",
         "description": "Create a fixture result or one bounded asynchronous Agent task.",
         "operationId": "create_research_task_api_v1_research_tasks_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -386,18 +405,17 @@
                     "$ref": "#/components/schemas/AgentTaskCreateRequest"
                   }
                 ],
-                "title": "Request",
                 "discriminator": {
                   "propertyName": "mode",
                   "mapping": {
                     "fixture": "#/components/schemas/ResearchTaskCreateRequest",
                     "user": "#/components/schemas/AgentTaskCreateRequest"
                   }
-                }
+                },
+                "title": "Request"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -419,11 +437,67 @@
             }
           },
           "422": {
-            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/research/tasks/history": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "List Agent Tasks",
+        "description": "Return a bounded durable Agent Task history.",
+        "operationId": "list_agent_tasks_api_v1_research_tasks_history_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTaskHistoryResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -498,7 +572,7 @@
           "research"
         ],
         "summary": "Stream Research Task Events",
-        "description": "Replay stored events and then follow the process-local task.",
+        "description": "Replay durable events and then follow the current Task.",
         "operationId": "stream_research_task_events_api_v1_research_tasks__task_id__events_get",
         "parameters": [
           {
@@ -1219,7 +1293,6 @@
           },
           "durableRestartRecovery": {
             "type": "boolean",
-            "const": false,
             "title": "Durablerestartrecovery"
           },
           "productionApproved": {
@@ -1440,6 +1513,11 @@
           "eventsUrl": {
             "type": "string",
             "title": "Eventsurl"
+          },
+          "idempotencyReused": {
+            "type": "boolean",
+            "title": "Idempotencyreused",
+            "default": false
           }
         },
         "type": "object",
@@ -1499,6 +1577,8 @@
             "enum": [
               "task.created",
               "task.started",
+              "task.recovered",
+              "job.retrying",
               "route.selected",
               "retrieval.started",
               "tool.started",
@@ -1546,6 +1626,80 @@
           "fingerprint"
         ],
         "title": "AgentTaskEventDetail"
+      },
+      "AgentTaskHistoryResponse": {
+        "properties": {
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTaskSummaryDetail"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "returned": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Returned"
+          },
+          "taskStore": {
+            "type": "string",
+            "enum": [
+              "process_memory_replay_v1",
+              "postgresql_job_table_v1"
+            ],
+            "title": "Taskstore"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks",
+          "returned",
+          "taskStore"
+        ],
+        "title": "AgentTaskHistoryResponse"
+      },
+      "AgentTaskJobDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "RETRYING",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Attempts"
+          },
+          "maxAttempts": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Maxattempts"
+          },
+          "recoveryCount": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Recoverycount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "attempts",
+          "maxAttempts",
+          "recoveryCount"
+        ],
+        "title": "AgentTaskJobDetail"
       },
       "AgentTaskResultDetail": {
         "properties": {
@@ -1929,12 +2083,25 @@
               }
             ]
           },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentTaskJobDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "capabilityBoundary": {
             "$ref": "#/components/schemas/AgentCapabilityBoundaryDetail"
           },
           "taskStore": {
             "type": "string",
-            "const": "process_memory_replay_v1",
+            "enum": [
+              "process_memory_replay_v1",
+              "postgresql_job_table_v1"
+            ],
             "title": "Taskstore"
           },
           "limitations": {
@@ -1976,6 +2143,99 @@
         ],
         "title": "AgentTaskSnapshot",
         "description": "Task snapshot used for refresh, recovery, and final rendering."
+      },
+      "AgentTaskSummaryDetail": {
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "title": "Taskid"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "PLANNING",
+              "RETRIEVING",
+              "TOOL_RUNNING",
+              "ASSEMBLING_CONTEXT",
+              "GENERATING",
+              "VALIDATING",
+              "COMPLETED",
+              "PARTIAL",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "latestSequence": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Latestsequence"
+          },
+          "jobStatus": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "RETRYING",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED"
+            ],
+            "title": "Jobstatus"
+          },
+          "attempts": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Attempts"
+          },
+          "maxAttempts": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Maxattempts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "taskId",
+          "traceId",
+          "query",
+          "status",
+          "createdAt",
+          "completedAt",
+          "latestSequence",
+          "jobStatus",
+          "attempts",
+          "maxAttempts"
+        ],
+        "title": "AgentTaskSummaryDetail"
       },
       "AgentToolCallDetail": {
         "properties": {
@@ -2069,7 +2329,8 @@
           },
           "retryCount": {
             "type": "integer",
-            "const": 0,
+            "maximum": 2.0,
+            "minimum": 0.0,
             "title": "Retrycount"
           },
           "errorCode": {

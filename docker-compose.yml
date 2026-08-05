@@ -22,6 +22,8 @@ services:
     environment:
       ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
+      ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_AGENT_JOB_MAX_ATTEMPTS: "3"
       ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
       ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
       ALPHALENS_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-v1.json"
@@ -60,6 +62,8 @@ services:
       - ./data/market:/app/data/market:ro
       - ./data/raw:/app/data/raw:ro
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       elasticsearch:
@@ -89,13 +93,23 @@ services:
     environment:
       ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
-      ALPHALENS_WORKER_POLL_INTERVAL_SECONDS: "30"
+      ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_AGENT_JOB_MAX_ATTEMPTS: "3"
+      ALPHALENS_WORKER_ID: "${ALPHALENS_WORKER_ID:-worker-main}"
+      ALPHALENS_WORKER_POLL_INTERVAL_SECONDS: "0.25"
+      ALPHALENS_WORKER_LEASE_SECONDS: "30"
+      ALPHALENS_WORKER_HEARTBEAT_SECONDS: "5"
+      ALPHALENS_WORKER_RETRY_DELAY_SECONDS: "2"
       ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
       ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
       ALPHALENS_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-v1.json"
       ALPHALENS_TEMPORAL_CORPUS_DIRECTORY: "/app/data/corpora"
       ALPHALENS_TEMPORAL_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-filings-v2.json"
       ALPHALENS_TEMPORAL_BATCH_REPORT_PATH: "/app/data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
+      ALPHALENS_TEMPORAL_CORPUS_PATH: "/app/data/corpora/temporal-repurchase-foundation-v1.json"
+      ALPHALENS_TEMPORAL_EVAL_DATASET_PATH: "/app/data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
+      ALPHALENS_EMBEDDING_SELECTION_CONFIG_PATH: "/app/configs/eval/embedding-model-selection-onnx-int8-v1.json"
+      ALPHALENS_EMBEDDING_SELECTION_REPORT_PATH: "/app/data/eval/runs/embedding-model-selection-foundation-v1.json"
       ALPHALENS_EMBEDDING_CANDIDATE_REGISTRY_PATH: "/app/configs/embedding/candidates-v1.json"
       ALPHALENS_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/deterministic-fixture-v1.json"
       ALPHALENS_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-v1.json"
@@ -103,6 +117,12 @@ services:
       ALPHALENS_FOUNDATION_EMBEDDING_MANIFEST_PATH: "/app/data/corpora/reports/qwen-embedding-corpus-foundation-v1.json"
       ALPHALENS_FOUNDATION_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-filings-foundation-v1.json"
       ALPHALENS_FOUNDATION_INDEX_REPORT_PATH: "/app/data/corpora/reports/qwen-corpus-index-foundation-v1.json"
+      ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
+      ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
+      ALPHALENS_SINGLE_AGENT_CONFIG_PATH: "/app/configs/agent/single-agent-tools-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v1.json"
+      ALPHALENS_MARKET_DATA_SNAPSHOT_PATH: "/app/data/market/filing-event-market-snapshot-v1.json"
+      ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
       ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
       ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
       ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
@@ -123,6 +143,8 @@ services:
       - ./data/eval:/app/data/eval:ro
       - ./data/raw:/app/data/raw
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       elasticsearch:
@@ -130,6 +152,29 @@ services:
       minio:
         condition: service_started
     restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+    image: alphalens-python:local
+    command:
+      [
+        "uv",
+        "run",
+        "--no-sync",
+        "alembic",
+        "-c",
+        "/app/infra/postgres/alembic.ini",
+        "upgrade",
+        "head",
+      ]
+    environment:
+      ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
 
   postgres:
     image: postgres:17-alpine

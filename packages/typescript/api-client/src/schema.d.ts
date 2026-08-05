@@ -143,6 +143,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/tasks/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Agent Tasks
+         * @description Return a bounded durable Agent Task history.
+         */
+        get: operations["list_agent_tasks_api_v1_research_tasks_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/research/tasks/{task_id}": {
         parameters: {
             query?: never;
@@ -172,7 +192,7 @@ export interface paths {
         };
         /**
          * Stream Research Task Events
-         * @description Replay stored events and then follow the process-local task.
+         * @description Replay durable events and then follow the current Task.
          */
         get: operations["stream_research_task_events_api_v1_research_tasks__task_id__events_get"];
         put?: never;
@@ -433,11 +453,8 @@ export interface components {
              * @constant
              */
             unvalidatedAnswerDeltaEmitted: false;
-            /**
-             * Durablerestartrecovery
-             * @constant
-             */
-            durableRestartRecovery: false;
+            /** Durablerestartrecovery */
+            durableRestartRecovery: boolean;
             /**
              * Productionapproved
              * @constant
@@ -509,6 +526,11 @@ export interface components {
             snapshotUrl: string;
             /** Eventsurl */
             eventsUrl: string;
+            /**
+             * Idempotencyreused
+             * @default false
+             */
+            idempotencyReused: boolean;
         };
         /** AgentTaskErrorDetail */
         AgentTaskErrorDetail: {
@@ -536,7 +558,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "task.created" | "task.started" | "route.selected" | "retrieval.started" | "tool.started" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "generation.started" | "validation.completed" | "citation.resolved" | "answer.completed" | "task.completed" | "task.failed" | "task.cancelled";
+            type: "task.created" | "task.started" | "task.recovered" | "job.retrying" | "route.selected" | "retrieval.started" | "tool.started" | "tool.completed" | "tool.failed" | "retrieval.completed" | "context.assembled" | "generation.started" | "validation.completed" | "citation.resolved" | "answer.completed" | "task.completed" | "task.failed" | "task.cancelled";
             /**
              * Timestamp
              * Format: date-time
@@ -548,6 +570,32 @@ export interface components {
             };
             /** Fingerprint */
             fingerprint: string;
+        };
+        /** AgentTaskHistoryResponse */
+        AgentTaskHistoryResponse: {
+            /** Tasks */
+            tasks: components["schemas"]["AgentTaskSummaryDetail"][];
+            /** Returned */
+            returned: number;
+            /**
+             * Taskstore
+             * @enum {string}
+             */
+            taskStore: "process_memory_replay_v1" | "postgresql_job_table_v1";
+        };
+        /** AgentTaskJobDetail */
+        AgentTaskJobDetail: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "QUEUED" | "RUNNING" | "RETRYING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** Attempts */
+            attempts: number;
+            /** Maxattempts */
+            maxAttempts: number;
+            /** Recoverycount */
+            recoveryCount: number;
         };
         /**
          * AgentTaskResultDetail
@@ -658,14 +706,47 @@ export interface components {
             validation: components["schemas"]["AnswerValidationReportDetail"] | null;
             answerRuntime: components["schemas"]["AnswerRuntimeDetail"] | null;
             error: components["schemas"]["AgentTaskErrorDetail"] | null;
+            job?: components["schemas"]["AgentTaskJobDetail"] | null;
             capabilityBoundary: components["schemas"]["AgentCapabilityBoundaryDetail"];
             /**
              * Taskstore
-             * @constant
+             * @enum {string}
              */
-            taskStore: "process_memory_replay_v1";
+            taskStore: "process_memory_replay_v1" | "postgresql_job_table_v1";
             /** Limitations */
             limitations: string[];
+        };
+        /** AgentTaskSummaryDetail */
+        AgentTaskSummaryDetail: {
+            /** Taskid */
+            taskId: string;
+            /** Traceid */
+            traceId: string;
+            /** Query */
+            query: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "QUEUED" | "PLANNING" | "RETRIEVING" | "TOOL_RUNNING" | "ASSEMBLING_CONTEXT" | "GENERATING" | "VALIDATING" | "COMPLETED" | "PARTIAL" | "FAILED" | "CANCELLED";
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Completedat */
+            completedAt: string | null;
+            /** Latestsequence */
+            latestSequence: number;
+            /**
+             * Jobstatus
+             * @enum {string}
+             */
+            jobStatus: "QUEUED" | "RUNNING" | "RETRYING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** Attempts */
+            attempts: number;
+            /** Maxattempts */
+            maxAttempts: number;
         };
         /** AgentToolCallDetail */
         AgentToolCallDetail: {
@@ -697,11 +778,8 @@ export interface components {
             completedAt: string | null;
             /** Durationmilliseconds */
             durationMilliseconds: number | null;
-            /**
-             * Retrycount
-             * @constant
-             */
-            retryCount: 0;
+            /** Retrycount */
+            retryCount: number;
             /** Errorcode */
             errorCode: string | null;
             /** Errormessage */
@@ -4575,7 +4653,9 @@ export interface operations {
     create_research_task_api_v1_research_tasks_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4596,6 +4676,46 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_agent_tasks_api_v1_research_tasks_history_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTaskHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

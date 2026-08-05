@@ -14,6 +14,7 @@ from alphalens_api.agent.schemas import (
     AgentCancelResponse,
     AgentTaskCreatedResponse,
     AgentTaskCreateRequest,
+    AgentTaskHistoryResponse,
     AgentTaskSnapshot,
 )
 from alphalens_api.agent.service import AgentTaskApiError, AgentTaskService
@@ -52,12 +53,19 @@ def create_research_router(
 
     def create_research_task(
         request: ResearchTaskCreatePayload,
+        idempotency_key: Annotated[
+            str | None,
+            Header(alias="Idempotency-Key"),
+        ] = None,
     ) -> ResearchTaskCreatedPayload:
         """Create a fixture result or one bounded asynchronous Agent task."""
 
         if isinstance(request, AgentTaskCreateRequest):
             try:
-                return agent_service.create_task(request)
+                return agent_service.create_task(
+                    request,
+                    idempotency_key=idempotency_key,
+                )
             except AgentTaskApiError as error:
                 raise _agent_http_error(error) from error
         try:
@@ -88,6 +96,16 @@ def create_research_router(
                 detail={"code": error.code, "message": error.message},
             ) from error
 
+    def list_agent_tasks(
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    ) -> AgentTaskHistoryResponse:
+        """Return a bounded durable Agent Task history."""
+
+        try:
+            return agent_service.list_tasks(limit=limit)
+        except AgentTaskApiError as error:
+            raise _agent_http_error(error) from error
+
     async def stream_research_task_events(
         task_id: str,
         http_request: Request,
@@ -97,7 +115,7 @@ def create_research_router(
             Header(alias="Last-Event-ID"),
         ] = None,
     ) -> StreamingResponse:
-        """Replay stored events and then follow the process-local task."""
+        """Replay durable events and then follow the current Task."""
 
         try:
             cursor = agent_service.resolve_event_cursor(
@@ -181,6 +199,13 @@ def create_research_router(
         response_model=ResearchTaskCreatedPayload,
         status_code=201,
         responses={422: {"model": ApiErrorResponse}},
+    )
+    router.add_api_route(
+        "/research/tasks/history",
+        list_agent_tasks,
+        methods=["GET"],
+        response_model=AgentTaskHistoryResponse,
+        responses={500: {"model": ApiErrorResponse}},
     )
     router.add_api_route(
         "/research/tasks/{task_id}",

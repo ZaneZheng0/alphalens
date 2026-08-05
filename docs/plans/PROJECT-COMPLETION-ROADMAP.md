@@ -2,7 +2,7 @@
 
 - Status: Active
 - Audit baseline commit: `aebc4a4` (M18 Research Controls / SQL Market / Chart)
-- Current completed milestone: M19 Correction-Aware Temporal RAG
+- Current completed milestone: M20 Selective Multimodal Evidence
 - Audited on: 2026-08-05
 - Product source of truth: `AlphaLens_PRD_v2.0.md`
 
@@ -24,9 +24,9 @@ The project is complete only when current repository and runtime evidence prove:
 5. a requirement-by-requirement final acceptance matrix backed by tests,
    immutable artifacts, runtime probes, and browser evidence.
 
-## M19 current foundation
+## M20 current foundation
 
-M0-M19 prove the following foundation:
+M0-M20 prove the following foundation:
 
 - reproducible Manifest acquisition, immutable PDF bytes, PyMuPDF DocumentIR,
   Parent-Child Context Units, selected-Qwen vectors, Elasticsearch, BM25,
@@ -44,7 +44,10 @@ M0-M19 prove the following foundation:
 - a separate real TransUnion original/amendment/supplement chain, deterministic
   field-level effective values, unchanged-field preservation, conflict refusal,
   and synchronized old/new PDF Evidence;
-- 57 frontend tests, 299 Python tests, frozen M7/M9-M15/M17-M19 Validators,
+- text-first one-page/one-call visual routing, immutable page/chart/table
+  Artifacts, exact chart-to-table Cell validation, explicit failure fallback,
+  and PDF.js chart BBox;
+- 63 frontend tests, 321 Python tests, frozen M7/M9-M15/M17-M20 Validators,
   and six-service Docker Compose acceptance.
 
 This is a strong vertical slice, not the completed PRD.
@@ -68,7 +71,7 @@ Legend:
 | FR-021 BM25 + Dense | ✅ | independent live lanes, Top-K, score, timing | maintained |
 | FR-022 RRF | ✅ | contribution and pre/post ranking provenance | maintained |
 | FR-023 Reranker | 🧪 | selectable ablation surface; no candidate may be enabled without a passing gate | M22 |
-| FR-024 Parent-Child | 🧪 | table title/unit/Artifact context alongside text parents | M20 |
+| FR-024 Parent-Child | ✅ | text Parents remain primary context and M20 adds same-page table title/unit/Artifact context without mutating Chunk identities | maintained |
 | FR-030 Event timeline | ✅ | real original/correction/supplement availability timeline plus typed relation summaries | maintained |
 | FR-031 Version status | ✅ | APPLICABLE/PARTIALLY_CORRECTED/SUPERSEDED/CORRECTION/CONFLICTED/UNKNOWN implemented and evaluated | maintained |
 | FR-032 Correction relation | ✅ | typed relation scope and CorrectionItem with stable old/new Evidence | maintained |
@@ -81,22 +84,22 @@ Legend:
 | FR-050 Event windows | ✅ | 5/10/20 and bounded custom 1-20 session windows | maintained |
 | FR-051 Market chart | ✅ | ECharts price/benchmark/event/window/cumulative/excess interactions and failure isolation | maintained |
 | FR-052 Calculation disclosure | ✅ | prices, adjustment, formula, benchmark, audit, and missing-data policy | maintained |
-| FR-060 Selective multimodal trigger | ⬜ | explicit text-first routing and page-quality/coverage triggers | M20 |
-| FR-061 Table Evidence | ⬜ | HTML/Markdown, screenshot, headers, units, page, section, BBox | M20 |
-| FR-062 Chart Evidence card | ⬜ | image, title, legend, extracted result, nearby text, source entry | M20 |
-| FR-063 Region highlight | 🧪 | text BBoxes work; table/chart Artifact regions remain | M20 |
-| FR-064 Multimodal fallback | ⬜ | preserve text evidence, explicit visual failure, no unverified number | M20 |
+| FR-060 Selective multimodal trigger | ✅ | explicit text-first routing, page-quality/coverage reasons, one-page/one-call boundary, and zero-call text path | maintained |
+| FR-061 Table Evidence | ✅ | structured React table, immutable screenshot, headers, unit/caption, page, section, Artifact, and BBox | maintained |
+| FR-062 Chart Evidence card | ✅ | immutable image, title, series/legend, validated result, nearby text, source entry, and Artifact identity | maintained |
+| FR-063 Region highlight | ✅ | text, correction, chart, and table server-owned normalized BBoxes render in PDF.js or Evidence cards | maintained |
+| FR-064 Multimodal fallback | ✅ | text Evidence, PDF, and labelled historical table remain available; visual failure exposes status with no unverified answer value | maintained |
 | FR-070 Structured answer | ✅ | six required sections plus limitations | maintained |
 | FR-071 Claim Citation | ✅ | claim-level server-resolved Citations | maintained |
 | FR-072 PDF location | ✅ | page, quote, context, version, BBox, refresh | maintained |
 | FR-073 Old/new comparison | ✅ | synchronized original/correction PDF.js viewers, shared controls, independent BBoxes, and field redline | maintained |
-| FR-074 Abstention | 🧪 | prediction/refusal/clarification/no-document/conflict exist; add multimodal and incomplete-year cases | M20/M22 |
+| FR-074 Abstention | 🧪 | prediction/refusal/clarification/no-document/conflict and multimodal failure exist; incomplete-year and unified adversarial acceptance remain | M22 |
 | FR-080 Query debug | ✅ | normalized entity/time/route ledger | maintained |
 | FR-081 Retrieval debug | ✅ | BM25/Dense/RRF/reranker audit/filter/chunk/timing | maintained |
 | FR-082 Strategy comparison | 🧪 | frozen audit cards exist; one interactive ablation comparator remains | M22 |
 | FR-083 Trace | 🧪 | durable route/retrieval/tool/answer/validation history exists; token/cost remain | M22 |
 | FR-090 Eval version | 🧪 | frozen artifacts exist; unify parser/retrieval/prompt/model/run metadata | M22 |
-| FR-091 Eval metrics | 🧪 | retrieval/temporal/agent/answer metrics exist; add multimodal, abstention, latency, cost | M20/M22 |
+| FR-091 Eval metrics | 🧪 | retrieval/temporal/agent/answer/multimodal and abstention metrics exist; unified latency and cost remain | M22 |
 | FR-092 Bad Case | ⬜ | filtering, expected/actual evidence, answer, notes | M22 |
 | FR-100 Document list | ⬜ | searchable document/version/parse/chunk table | M23 |
 | FR-101 Ingestion status | ⬜ | durable uploaded→indexed/failed pipeline status | M17/M23 |
@@ -109,9 +112,9 @@ Legend:
 | AC-01 Basic retrieval | ✅ | maintain through scaled corpus | M21 regression |
 | AC-02 Temporal correction | ✅ | real TransUnion chain, field-level effective value, unchanged-field preservation, conflict refusal, and synchronized PDF comparison | maintained |
 | AC-03 Agent calculation | ✅ | durable SQL-backed calculation, audit, result, and chart accepted | maintained |
-| AC-04 Multimodal | ⬜ | chart/table page, region, reliable number or explicit failure | M20 |
-| AC-05 Citation | ✅ | maintain for document, calculation, and later visual Evidence | M20 regression |
-| AC-06 No-answer | 🧪 | add conflict, parse failure, visual failure, and incomplete-year cases | M22 |
+| AC-04 Multimodal | ✅ | Apple PDF 23 chart/table region, exact Cell-validated 430/210/322, and explicit visual failure accepted | maintained |
+| AC-05 Citation | ✅ | document, calculation, correction, and visual Evidence locators remain server-owned and validated | maintained |
+| AC-06 No-answer | 🧪 | conflict, no-document, clarification, prediction, and visual failure exist; parse failure and incomplete-year unified acceptance remain | M22 |
 | AC-07 Frontend engineering | 🧪 | durable recovery is visible; Trace-ID errors, user/debug isolation, and non-blocking charts remain | M18/M22 |
 
 ## Non-functional and scope gaps
@@ -128,8 +131,9 @@ Legend:
   boundary exists.
 - Prompt-injection and indirect-document attack cases are not yet a dedicated
   adversarial safety suite.
-- No table/chart Artifact, VLM fallback, unified Eval Dashboard, Bad Case
-  workflow, or final company/event-chain-isolated split exists.
+- Page/chart/table Artifacts and deterministic visual fallback now exist, but no
+  real VLM has passed a gate. Unified Eval Dashboard, Bad Case workflow, and a
+  final company/event-chain-isolated split remain unavailable.
 
 ## Frozen remaining milestones
 
@@ -178,7 +182,7 @@ and a clean six-service Compose rebuild. This remains a bounded manually
 audited correction slice, not automatic arbitrary-table extraction or final
 data scale.
 
-### M20 Selective Multimodal Evidence
+### M20 Selective Multimodal Evidence — completed 2026-08-05
 
 - page/table/chart Artifact identities and immutable derived storage;
 - text-first trigger policy, targeted page rendering, optional VLM Adapter, and
@@ -186,6 +190,13 @@ data scale.
 - table/chart Evidence cards, visual BBoxes, validated numeric extraction, and
   explicit fallback without fabricated numbers;
 - Multimodal Eval and AC-04 acceptance.
+
+Verified by 63 frontend tests, 321 Python tests, all frozen
+M7/M9-M15/M17-M20 Validators, byte-stable OpenAPI generation, deterministic
+local/MinIO page/chart/table PNGs, exact 430/210/322 Cell mapping, PNG/PDF Range
+probes, and chart/text-only/visual-failure desktop/mobile browser acceptance.
+The accepted source remains one reviewed Apple page; real VLM and production
+approval remain disabled.
 
 ### M21 Final Corpus and Split
 

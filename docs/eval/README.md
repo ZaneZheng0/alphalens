@@ -74,3 +74,8 @@ artifacts. Canonical machine-readable files live under `data/eval/`.
   - deterministic field-level effective-value resolution and no-silent-merge policy;
   - 12-Case correction Eval with zero future leakage and explicit conflict handling;
   - synchronized old/new PDF Evidence and bounded AC-02 acceptance.
+- `M20-selective-multimodal-evidence.md`
+  - text-first one-page/one-call visual routing and immutable Artifact identity;
+  - chart values mapped to exact same-page source-table Cells;
+  - 12-Case multimodal Eval covering fallback, abstention, BBox, and tampering;
+  - chart/table/text/PDF Evidence and bounded AC-04 acceptance.

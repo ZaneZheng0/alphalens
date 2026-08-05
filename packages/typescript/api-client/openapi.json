@@ -1425,6 +1425,179 @@
           }
         }
       }
+    },
+    "/api/v1/multimodal/query": {
+      "post": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Query Multimodal",
+        "operationId": "query_multimodal_api_v1_multimodal_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultimodalQueryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultimodalQueryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/multimodal/artifacts/{artifact_id}/content": {
+      "get": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Get Artifact Content",
+        "operationId": "get_artifact_content_api_v1_multimodal_artifacts__artifact_id__content_get",
+        "parameters": [
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Artifact Id"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "416": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Range Not Satisfiable"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluations/multimodal/foundation": {
+      "get": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Get Multimodal Foundation",
+        "operationId": "get_multimodal_foundation_api_v1_evaluations_multimodal_foundation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultimodalEvaluationFoundationDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8918,6 +9091,1310 @@
           "retryCount"
         ],
         "title": "MarketQueryAuditDetail"
+      },
+      "MultimodalArtifactDetail": {
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "title": "Artifactid"
+          },
+          "artifactType": {
+            "type": "string",
+            "enum": [
+              "page_image",
+              "table",
+              "chart"
+            ],
+            "title": "Artifacttype"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sectionpath"
+          },
+          "bbox": {
+            "$ref": "#/components/schemas/MultimodalRectDetail"
+          },
+          "sourceBlockIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sourceblockids"
+          },
+          "assetHash": {
+            "type": "string",
+            "title": "Assethash"
+          },
+          "assetSizeBytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Assetsizebytes"
+          },
+          "widthPx": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Widthpx"
+          },
+          "heightPx": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heightpx"
+          },
+          "contentAvailable": {
+            "type": "boolean",
+            "title": "Contentavailable"
+          },
+          "contentUrl": {
+            "type": "string",
+            "title": "Contenturl"
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "FAILED"
+            ],
+            "title": "Verificationstatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artifactId",
+          "artifactType",
+          "title",
+          "pageIndex",
+          "pageNumber",
+          "sectionPath",
+          "bbox",
+          "sourceBlockIds",
+          "assetHash",
+          "assetSizeBytes",
+          "widthPx",
+          "heightPx",
+          "contentAvailable",
+          "contentUrl",
+          "verificationStatus"
+        ],
+        "title": "MultimodalArtifactDetail",
+        "description": "One content-addressed page, chart, or table image."
+      },
+      "MultimodalCapabilityBoundaryDetail": {
+        "properties": {
+          "textFirstSelectiveMultimodal": {
+            "type": "boolean",
+            "const": true,
+            "title": "Textfirstselectivemultimodal"
+          },
+          "oneTargetPageMax": {
+            "type": "boolean",
+            "const": true,
+            "title": "Onetargetpagemax"
+          },
+          "oneVisualCallMax": {
+            "type": "boolean",
+            "const": true,
+            "title": "Onevisualcallmax"
+          },
+          "serverOwnedArtifactIdentity": {
+            "type": "boolean",
+            "const": true,
+            "title": "Serverownedartifactidentity"
+          },
+          "exactTableCellNumericValidation": {
+            "type": "boolean",
+            "const": true,
+            "title": "Exacttablecellnumericvalidation"
+          },
+          "textFallbackPreserved": {
+            "type": "boolean",
+            "const": true,
+            "title": "Textfallbackpreserved"
+          },
+          "realVlmEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Realvlmenabled"
+          },
+          "answerModelEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answermodelenabled"
+          },
+          "visualVectorIndexEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Visualvectorindexenabled"
+          },
+          "arbitraryVisualQa": {
+            "type": "boolean",
+            "const": false,
+            "title": "Arbitraryvisualqa"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "textFirstSelectiveMultimodal",
+          "oneTargetPageMax",
+          "oneVisualCallMax",
+          "serverOwnedArtifactIdentity",
+          "exactTableCellNumericValidation",
+          "textFallbackPreserved",
+          "realVlmEnabled",
+          "answerModelEnabled",
+          "visualVectorIndexEnabled",
+          "arbitraryVisualQa",
+          "productionApproved"
+        ],
+        "title": "MultimodalCapabilityBoundaryDetail",
+        "description": "Explicitly disclose M20 capability and non-claims."
+      },
+      "MultimodalChartDetail": {
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "title": "Artifactid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subtitle": {
+            "type": "string",
+            "title": "Subtitle"
+          },
+          "xAxisLabel": {
+            "type": "string",
+            "title": "Xaxislabel"
+          },
+          "yAxisLabel": {
+            "type": "string",
+            "title": "Yaxislabel"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalChartSeriesDetail"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "sourceTableArtifactId": {
+            "type": "string",
+            "title": "Sourcetableartifactid"
+          },
+          "nearbyTextEvidenceId": {
+            "type": "string",
+            "title": "Nearbytextevidenceid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artifactId",
+          "title",
+          "subtitle",
+          "xAxisLabel",
+          "yAxisLabel",
+          "unit",
+          "series",
+          "sourceTableArtifactId",
+          "nearbyTextEvidenceId"
+        ],
+        "title": "MultimodalChartDetail",
+        "description": "Audited chart title, legend, axis, series, and table linkage."
+      },
+      "MultimodalChartPointDetail": {
+        "properties": {
+          "periodLabel": {
+            "type": "string",
+            "title": "Periodlabel"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodLabel",
+          "value"
+        ],
+        "title": "MultimodalChartPointDetail"
+      },
+      "MultimodalChartSeriesDetail": {
+        "properties": {
+          "seriesKey": {
+            "type": "string",
+            "title": "Serieskey"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "legendStyle": {
+            "type": "string",
+            "enum": [
+              "solid",
+              "long_dash",
+              "short_dash"
+            ],
+            "title": "Legendstyle"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalChartPointDetail"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seriesKey",
+          "label",
+          "legendStyle",
+          "points"
+        ],
+        "title": "MultimodalChartSeriesDetail"
+      },
+      "MultimodalDocumentDetail": {
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "companyCode": {
+            "type": "string",
+            "title": "Companycode"
+          },
+          "companyName": {
+            "type": "string",
+            "title": "Companyname"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "documentType": {
+            "type": "string",
+            "title": "Documenttype"
+          },
+          "reportPeriod": {
+            "type": "string",
+            "title": "Reportperiod"
+          },
+          "publishedDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Publisheddate"
+          },
+          "sourceHash": {
+            "type": "string",
+            "title": "Sourcehash"
+          },
+          "documentIrHash": {
+            "type": "string",
+            "title": "Documentirhash"
+          },
+          "contentAvailable": {
+            "type": "boolean",
+            "title": "Contentavailable"
+          },
+          "contentUrl": {
+            "type": "string",
+            "title": "Contenturl"
+          },
+          "officialSourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Officialsourceurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documentId",
+          "companyCode",
+          "companyName",
+          "title",
+          "documentType",
+          "reportPeriod",
+          "publishedDate",
+          "sourceHash",
+          "documentIrHash",
+          "contentAvailable",
+          "contentUrl",
+          "officialSourceUrl"
+        ],
+        "title": "MultimodalDocumentDetail",
+        "description": "Source filing identity and immutable PDF links."
+      },
+      "MultimodalEvalAggregateDetail": {
+        "properties": {
+          "caseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Casecount"
+          },
+          "developmentCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Developmentcasecount"
+          },
+          "heldOutCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Heldoutcasecount"
+          },
+          "adversarialCaseCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Adversarialcasecount"
+          },
+          "passedCaseCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Passedcasecount"
+          },
+          "triggerPrecision": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Triggerprecision"
+          },
+          "triggerRecall": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Triggerrecall"
+          },
+          "targetPageAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Targetpageaccuracy"
+          },
+          "visualBboxAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Visualbboxaccuracy"
+          },
+          "numericAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Numericaccuracy"
+          },
+          "statusAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Statusaccuracy"
+          },
+          "failureAbstentionAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Failureabstentionaccuracy"
+          },
+          "textFallbackAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Textfallbackaccuracy"
+          },
+          "artifactIdentityAccuracy": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Artifactidentityaccuracy"
+          },
+          "maxVisualCallCompliance": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Maxvisualcallcompliance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caseCount",
+          "developmentCaseCount",
+          "heldOutCaseCount",
+          "adversarialCaseCount",
+          "passedCaseCount",
+          "triggerPrecision",
+          "triggerRecall",
+          "targetPageAccuracy",
+          "visualBboxAccuracy",
+          "numericAccuracy",
+          "statusAccuracy",
+          "failureAbstentionAccuracy",
+          "textFallbackAccuracy",
+          "artifactIdentityAccuracy",
+          "maxVisualCallCompliance"
+        ],
+        "title": "MultimodalEvalAggregateDetail"
+      },
+      "MultimodalEvaluationFoundationDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "MULTIMODAL_EVIDENCE_FOUNDATION_VALID",
+            "title": "Status"
+          },
+          "artifactSetId": {
+            "type": "string",
+            "title": "Artifactsetid"
+          },
+          "artifactSetVersion": {
+            "type": "string",
+            "title": "Artifactsetversion"
+          },
+          "artifactSetFingerprint": {
+            "type": "string",
+            "title": "Artifactsetfingerprint"
+          },
+          "configVersion": {
+            "type": "string",
+            "title": "Configversion"
+          },
+          "configFingerprint": {
+            "type": "string",
+            "title": "Configfingerprint"
+          },
+          "rendererFingerprint": {
+            "type": "string",
+            "title": "Rendererfingerprint"
+          },
+          "datasetVersion": {
+            "type": "string",
+            "title": "Datasetversion"
+          },
+          "datasetFingerprint": {
+            "type": "string",
+            "title": "Datasetfingerprint"
+          },
+          "reportVersion": {
+            "type": "string",
+            "title": "Reportversion"
+          },
+          "reportFingerprint": {
+            "type": "string",
+            "title": "Reportfingerprint"
+          },
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "executedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Executedon"
+          },
+          "documentCount": {
+            "type": "integer",
+            "const": 1,
+            "title": "Documentcount"
+          },
+          "artifactCount": {
+            "type": "integer",
+            "minimum": 3.0,
+            "title": "Artifactcount"
+          },
+          "targetPageIndexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Targetpageindexes"
+          },
+          "aggregate": {
+            "$ref": "#/components/schemas/MultimodalEvalAggregateDetail"
+          },
+          "realSourcePageEvaluated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Realsourcepageevaluated"
+          },
+          "exactTableCellValidationChecked": {
+            "type": "boolean",
+            "const": true,
+            "title": "Exacttablecellvalidationchecked"
+          },
+          "textFirstFallbackChecked": {
+            "type": "boolean",
+            "const": true,
+            "title": "Textfirstfallbackchecked"
+          },
+          "realVlmEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Realvlmenabled"
+          },
+          "answerModelEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Answermodelenabled"
+          },
+          "finalTestClaimable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Finaltestclaimable"
+          },
+          "productionApproved": {
+            "type": "boolean",
+            "const": false,
+            "title": "Productionapproved"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "artifactSetId",
+          "artifactSetVersion",
+          "artifactSetFingerprint",
+          "configVersion",
+          "configFingerprint",
+          "rendererFingerprint",
+          "datasetVersion",
+          "datasetFingerprint",
+          "reportVersion",
+          "reportFingerprint",
+          "runId",
+          "executedOn",
+          "documentCount",
+          "artifactCount",
+          "targetPageIndexes",
+          "aggregate",
+          "realSourcePageEvaluated",
+          "exactTableCellValidationChecked",
+          "textFirstFallbackChecked",
+          "realVlmEnabled",
+          "answerModelEnabled",
+          "finalTestClaimable",
+          "productionApproved",
+          "limitations"
+        ],
+        "title": "MultimodalEvaluationFoundationDetail",
+        "description": "Verified M20 ArtifactSet, Config, and Eval identities."
+      },
+      "MultimodalInspectionDetail": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_CALLED",
+              "VERIFIED",
+              "FAILED"
+            ],
+            "title": "Status"
+          },
+          "providerCalled": {
+            "type": "boolean",
+            "title": "Providercalled"
+          },
+          "modelCalled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Modelcalled"
+          },
+          "artifactId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifactid"
+          },
+          "requestedPeriod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedperiod"
+          },
+          "requestedSeriesKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Requestedserieskeys"
+          },
+          "failureCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failurecode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "numericValues": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalVisualNumericDetail"
+            },
+            "type": "array",
+            "title": "Numericvalues"
+          },
+          "exactTableCellValidation": {
+            "type": "boolean",
+            "const": true,
+            "title": "Exacttablecellvalidation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "providerCalled",
+          "modelCalled",
+          "artifactId",
+          "requestedPeriod",
+          "requestedSeriesKeys",
+          "failureCode",
+          "message",
+          "numericValues",
+          "exactTableCellValidation"
+        ],
+        "title": "MultimodalInspectionDetail",
+        "description": "Provider outcome after server-owned numeric validation."
+      },
+      "MultimodalPageSignalDetail": {
+        "properties": {
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "textCharacterCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Textcharactercount"
+          },
+          "extractionSucceeded": {
+            "type": "boolean",
+            "title": "Extractionsucceeded"
+          },
+          "lowText": {
+            "type": "boolean",
+            "title": "Lowtext"
+          },
+          "scannedPage": {
+            "type": "boolean",
+            "title": "Scannedpage"
+          },
+          "tableStructureComplete": {
+            "type": "boolean",
+            "title": "Tablestructurecomplete"
+          },
+          "textEvidenceSufficient": {
+            "type": "boolean",
+            "title": "Textevidencesufficient"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pageIndex",
+          "pageNumber",
+          "textCharacterCount",
+          "extractionSucceeded",
+          "lowText",
+          "scannedPage",
+          "tableStructureComplete",
+          "textEvidenceSufficient"
+        ],
+        "title": "MultimodalPageSignalDetail",
+        "description": "Deterministic observations used before any provider call."
+      },
+      "MultimodalProviderDetail": {
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "title": "Profileid"
+          },
+          "providerKind": {
+            "type": "string",
+            "const": "deterministic_offline_acceptance",
+            "title": "Providerkind"
+          },
+          "providerVersion": {
+            "type": "string",
+            "title": "Providerversion"
+          },
+          "realVlmEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Realvlmenabled"
+          },
+          "modelId": {
+            "type": "string",
+            "const": "none",
+            "title": "Modelid"
+          },
+          "modelSnapshot": {
+            "type": "null",
+            "title": "Modelsnapshot"
+          },
+          "maxCallsPerQuery": {
+            "type": "integer",
+            "const": 1,
+            "title": "Maxcallsperquery"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profileId",
+          "providerKind",
+          "providerVersion",
+          "realVlmEnabled",
+          "modelId",
+          "modelSnapshot",
+          "maxCallsPerQuery"
+        ],
+        "title": "MultimodalProviderDetail",
+        "description": "Honest provider and model boundary."
+      },
+      "MultimodalQueryRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Query"
+          },
+          "requestedPeriod": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedperiod"
+          },
+          "requestedSeriesKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Requestedserieskeys",
+            "default": []
+          },
+          "predictionRequested": {
+            "type": "boolean",
+            "title": "Predictionrequested",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "MultimodalQueryRequest",
+        "description": "One bounded query over the committed Apple chart page."
+      },
+      "MultimodalQueryResponse": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schemaversion"
+          },
+          "traceId": {
+            "type": "string",
+            "title": "Traceid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "VERIFIED",
+              "FAILED"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/MultimodalRoutingDetail"
+          },
+          "document": {
+            "$ref": "#/components/schemas/MultimodalDocumentDetail"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalArtifactDetail"
+            },
+            "type": "array",
+            "title": "Artifacts"
+          },
+          "table": {
+            "$ref": "#/components/schemas/MultimodalTableDetail"
+          },
+          "chart": {
+            "$ref": "#/components/schemas/MultimodalChartDetail"
+          },
+          "textEvidence": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalTextEvidenceDetail"
+            },
+            "type": "array",
+            "title": "Textevidence"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/MultimodalProviderDetail"
+          },
+          "inspection": {
+            "$ref": "#/components/schemas/MultimodalInspectionDetail"
+          },
+          "capabilityBoundary": {
+            "$ref": "#/components/schemas/MultimodalCapabilityBoundaryDetail"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schemaVersion",
+          "traceId",
+          "status",
+          "message",
+          "routing",
+          "document",
+          "artifacts",
+          "table",
+          "chart",
+          "textEvidence",
+          "provider",
+          "inspection",
+          "capabilityBoundary",
+          "limitations"
+        ],
+        "title": "MultimodalQueryResponse",
+        "description": "Complete text-first visual Evidence result."
+      },
+      "MultimodalRectDetail": {
+        "properties": {
+          "x0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X0"
+          },
+          "y0": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "MultimodalRectDetail",
+        "description": "One server-owned normalized top-left PDF rectangle."
+      },
+      "MultimodalRoutingDetail": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TEXT_ONLY",
+              "TARGETED_VISUAL"
+            ],
+            "title": "Mode"
+          },
+          "triggered": {
+            "type": "boolean",
+            "title": "Triggered"
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "EXPLICIT_CHART_QUERY",
+                "SCANNED_PAGE",
+                "LOW_TEXT_QUALITY",
+                "INCOMPLETE_TABLE_STRUCTURE",
+                "TEXT_EVIDENCE_INSUFFICIENT"
+              ]
+            },
+            "type": "array",
+            "title": "Reasoncodes"
+          },
+          "targetPageIndexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Targetpageindexes"
+          },
+          "pageSignal": {
+            "$ref": "#/components/schemas/MultimodalPageSignalDetail"
+          },
+          "visualCallBudget": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Visualcallbudget"
+          },
+          "visualCallCount": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Visualcallcount"
+          },
+          "deterministic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Deterministic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "triggered",
+          "reasonCodes",
+          "targetPageIndexes",
+          "pageSignal",
+          "visualCallBudget",
+          "visualCallCount",
+          "deterministic"
+        ],
+        "title": "MultimodalRoutingDetail",
+        "description": "Text-first trigger trace and hard visual-call boundary."
+      },
+      "MultimodalTableCellDetail": {
+        "properties": {
+          "datumId": {
+            "type": "string",
+            "title": "Datumid"
+          },
+          "rowIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rowindex"
+          },
+          "columnIndex": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Columnindex"
+          },
+          "seriesKey": {
+            "type": "string",
+            "title": "Serieskey"
+          },
+          "seriesLabel": {
+            "type": "string",
+            "title": "Serieslabel"
+          },
+          "periodLabel": {
+            "type": "string",
+            "title": "Periodlabel"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "displayValue": {
+            "type": "string",
+            "title": "Displayvalue"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "sourceBlockId": {
+            "type": "string",
+            "title": "Sourceblockid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datumId",
+          "rowIndex",
+          "columnIndex",
+          "seriesKey",
+          "seriesLabel",
+          "periodLabel",
+          "value",
+          "displayValue",
+          "unit",
+          "sourceBlockId"
+        ],
+        "title": "MultimodalTableCellDetail",
+        "description": "One server-owned audited table cell."
+      },
+      "MultimodalTableDetail": {
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "title": "Artifactid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "rowLabels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rowlabels"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "markdown": {
+            "type": "string",
+            "title": "Markdown"
+          },
+          "html": {
+            "type": "string",
+            "title": "Html"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalTableCellDetail"
+            },
+            "type": "array",
+            "title": "Cells"
+          },
+          "rowCount": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rowcount"
+          },
+          "columnCount": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Columncount"
+          },
+          "structureStatus": {
+            "type": "string",
+            "const": "COMPLETE",
+            "title": "Structurestatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artifactId",
+          "title",
+          "headers",
+          "rowLabels",
+          "unit",
+          "markdown",
+          "html",
+          "cells",
+          "rowCount",
+          "columnCount",
+          "structureStatus"
+        ],
+        "title": "MultimodalTableDetail",
+        "description": "Structured table plus non-executable human-readable projections."
+      },
+      "MultimodalTextEvidenceDetail": {
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "title": "Evidenceid"
+          },
+          "documentId": {
+            "type": "string",
+            "title": "Documentid"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pageindex"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Pagenumber"
+          },
+          "blockId": {
+            "type": "string",
+            "title": "Blockid"
+          },
+          "sectionPath": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sectionpath"
+          },
+          "bbox": {
+            "items": {
+              "$ref": "#/components/schemas/MultimodalRectDetail"
+            },
+            "type": "array",
+            "title": "Bbox"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evidenceId",
+          "documentId",
+          "pageIndex",
+          "pageNumber",
+          "blockId",
+          "sectionPath",
+          "bbox",
+          "quote"
+        ],
+        "title": "MultimodalTextEvidenceDetail",
+        "description": "Text Evidence retained before and after visual fallback."
+      },
+      "MultimodalVisualNumericDetail": {
+        "properties": {
+          "datumId": {
+            "type": "string",
+            "title": "Datumid"
+          },
+          "seriesKey": {
+            "type": "string",
+            "title": "Serieskey"
+          },
+          "seriesLabel": {
+            "type": "string",
+            "title": "Serieslabel"
+          },
+          "periodLabel": {
+            "type": "string",
+            "title": "Periodlabel"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "sourceTableArtifactId": {
+            "type": "string",
+            "title": "Sourcetableartifactid"
+          },
+          "rowIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rowindex"
+          },
+          "columnIndex": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Columnindex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "datumId",
+          "seriesKey",
+          "seriesLabel",
+          "periodLabel",
+          "value",
+          "unit",
+          "sourceTableArtifactId",
+          "rowIndex",
+          "columnIndex"
+        ],
+        "title": "MultimodalVisualNumericDetail",
+        "description": "One visual value accepted only after exact table-cell validation."
       },
       "OnlineContributionDetail": {
         "properties": {

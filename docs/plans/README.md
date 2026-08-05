@@ -53,3 +53,6 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M19-correction-aware-temporal-rag.md`: add a real TransUnion original /
   amendment / supplement chain, field-level effective-value resolution,
   conflict disclosure, and synchronized old/new PDF Evidence.
+- `M20-selective-multimodal-evidence.md`: add text-first selective visual
+  routing, immutable page/chart/table Artifacts, exact Cell validation,
+  explicit failure fallback, and AC-04 acceptance.

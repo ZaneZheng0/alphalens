@@ -27,6 +27,11 @@ from alphalens_core.indexing import (
     ElasticsearchSearchIndexBackend,
     load_index_config,
 )
+from alphalens_core.multimodal import (
+    LocalVisualAssetStore,
+    MinioVisualAssetStore,
+    VisualAssetStore,
+)
 from alphalens_core.retrieval import load_controlled_retrieval_config
 from alphalens_core.temporal import load_temporal_as_of_config
 from fastapi import APIRouter, FastAPI
@@ -54,6 +59,8 @@ from alphalens_api.evaluations.service import (
 )
 from alphalens_api.indexes.router import create_index_foundation_router
 from alphalens_api.indexes.service import IndexFoundationAuditService
+from alphalens_api.multimodal.router import create_multimodal_router
+from alphalens_api.multimodal.service import SelectiveMultimodalService
 from alphalens_api.rerankers.router import (
     create_reranker_selection_router,
 )
@@ -200,9 +207,7 @@ def build_embedding_selection_service(
     return EmbeddingSelectionFoundationService(
         config_path=settings.embedding_selection_config_path,
         report_path=settings.embedding_selection_report_path,
-        lexical_reference_path=(
-            settings.embedding_selection_lexical_reference_path
-        ),
+        lexical_reference_path=(settings.embedding_selection_lexical_reference_path),
         dataset_path=settings.temporal_eval_dataset_path,
         corpus_path=settings.temporal_corpus_path,
     )
@@ -215,9 +220,7 @@ def build_temporal_corpus_service(
         corpus_path=settings.temporal_corpus_path,
         batch_report_path=settings.temporal_batch_report_path,
         dataset_path=settings.temporal_eval_dataset_path,
-        manifest_catalog=DocumentManifestCatalog(
-            settings.manifest_directory
-        ),
+        manifest_catalog=DocumentManifestCatalog(settings.manifest_directory),
     )
 
 
@@ -228,9 +231,7 @@ def build_index_foundation_service(
     return IndexFoundationAuditService(
         selection_config_path=settings.embedding_selection_config_path,
         selection_report_path=settings.embedding_selection_report_path,
-        foundation_embedding_config_path=(
-            settings.foundation_embedding_config_path
-        ),
+        foundation_embedding_config_path=(settings.foundation_embedding_config_path),
         embedding_manifest_path=settings.foundation_embedding_manifest_path,
         index_config=index_config,
         index_report_path=settings.foundation_index_report_path,
@@ -252,15 +253,9 @@ def build_hybrid_retrieval_service(
         retrieval_report_path=settings.hybrid_retrieval_report_path,
         selection_config_path=settings.embedding_selection_config_path,
         selection_report_path=settings.embedding_selection_report_path,
-        foundation_embedding_config_path=(
-            settings.foundation_embedding_config_path
-        ),
-        foundation_embedding_manifest_path=(
-            settings.foundation_embedding_manifest_path
-        ),
-        foundation_index_report_path=(
-            settings.foundation_index_report_path
-        ),
+        foundation_embedding_config_path=(settings.foundation_embedding_config_path),
+        foundation_embedding_manifest_path=(settings.foundation_embedding_manifest_path),
+        foundation_index_report_path=(settings.foundation_index_report_path),
         corpus_path=settings.temporal_corpus_path,
         batch_report_path=settings.temporal_batch_report_path,
         dataset_path=settings.temporal_eval_dataset_path,
@@ -292,12 +287,8 @@ def build_controlled_online_retrieval_service(
     hybrid_verifier: HybridRetrievalAuditService,
     reranker_verifier: RerankerSelectionAuditService,
 ) -> ControlledOnlineRetrievalService:
-    config = load_controlled_retrieval_config(
-        settings.controlled_retrieval_config_path
-    )
-    temporal_config = load_temporal_as_of_config(
-        settings.temporal_as_of_config_path
-    )
+    config = load_controlled_retrieval_config(settings.controlled_retrieval_config_path)
+    temporal_config = load_temporal_as_of_config(settings.temporal_as_of_config_path)
     index_config = load_index_config(settings.foundation_index_config_path)
     return ControlledOnlineRetrievalService(
         config=config,
@@ -306,17 +297,13 @@ def build_controlled_online_retrieval_service(
             config=config,
             corpus_path=settings.temporal_corpus_path,
             batch_report_path=settings.temporal_batch_report_path,
-            manifest_catalog=DocumentManifestCatalog(
-                settings.manifest_directory
-            ),
+            manifest_catalog=DocumentManifestCatalog(settings.manifest_directory),
             chunk_set_store=build_chunk_set_store(settings),
         ),
         embedder=LazyQwenQueryEmbedder(
             selection_config_path=settings.embedding_selection_config_path,
             selection_report_path=settings.embedding_selection_report_path,
-            foundation_config_path=(
-                settings.foundation_embedding_config_path
-            ),
+            foundation_config_path=(settings.foundation_embedding_config_path),
             runtime_root=settings.model_runtime_root,
         ),
         search_backend=ElasticsearchSearchIndexBackend(
@@ -338,6 +325,33 @@ def build_correction_temporal_service(
         eval_dataset_path=settings.correction_eval_dataset_path,
         eval_report_path=settings.correction_eval_report_path,
         document_service=document_service,
+    )
+
+
+def build_visual_asset_store(settings: Settings) -> VisualAssetStore:
+    if settings.object_store_backend == "local":
+        return LocalVisualAssetStore(settings.local_object_store_root)
+    return MinioVisualAssetStore(
+        endpoint=settings.minio_endpoint,
+        access_key=settings.minio_access_key,
+        secret_key=settings.minio_secret_key,
+        bucket_name=settings.minio_document_bucket,
+        secure=settings.minio_secure,
+    )
+
+
+def build_selective_multimodal_service(
+    settings: Settings,
+    document_service: DocumentService,
+) -> SelectiveMultimodalService:
+    return SelectiveMultimodalService(
+        artifact_set_path=settings.multimodal_artifact_set_path,
+        config_path=settings.multimodal_config_path,
+        eval_dataset_path=settings.multimodal_eval_dataset_path,
+        eval_report_path=settings.multimodal_eval_report_path,
+        visual_asset_store=build_visual_asset_store(settings),
+        document_service=document_service,
+        api_prefix=settings.api_prefix,
     )
 
 
@@ -383,19 +397,14 @@ def create_app(
     document_chunk_service: DocumentChunkService | None = None,
     document_index_service: DocumentIndexService | None = None,
     retrieval_eval_service: RetrievalEvalFoundationService | None = None,
-    embedding_selection_service: (
-        EmbeddingSelectionFoundationService | None
-    ) = None,
+    embedding_selection_service: (EmbeddingSelectionFoundationService | None) = None,
     temporal_corpus_service: TemporalCorpusFoundationService | None = None,
     index_foundation_service: IndexFoundationAuditService | None = None,
     hybrid_retrieval_service: HybridRetrievalAuditService | None = None,
-    reranker_selection_service: (
-        RerankerSelectionAuditService | None
-    ) = None,
-    controlled_online_retrieval_service: (
-        ControlledOnlineRetrievalService | None
-    ) = None,
+    reranker_selection_service: (RerankerSelectionAuditService | None) = None,
+    controlled_online_retrieval_service: (ControlledOnlineRetrievalService | None) = None,
     correction_temporal_service: CorrectionTemporalService | None = None,
+    selective_multimodal_service: SelectiveMultimodalService | None = None,
     agent_task_service: AgentTaskService | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
@@ -415,25 +424,20 @@ def create_app(
         resolved_document_service,
         resolved_document_chunk_service,
     )
-    resolved_retrieval_eval_service = (
-        retrieval_eval_service
-        or build_retrieval_eval_service(resolved_settings)
+    resolved_retrieval_eval_service = retrieval_eval_service or build_retrieval_eval_service(
+        resolved_settings
     )
     resolved_embedding_selection_service = (
-        embedding_selection_service
-        or build_embedding_selection_service(resolved_settings)
+        embedding_selection_service or build_embedding_selection_service(resolved_settings)
     )
-    resolved_temporal_corpus_service = (
-        temporal_corpus_service
-        or build_temporal_corpus_service(resolved_settings)
+    resolved_temporal_corpus_service = temporal_corpus_service or build_temporal_corpus_service(
+        resolved_settings
     )
-    resolved_index_foundation_service = (
-        index_foundation_service
-        or build_index_foundation_service(resolved_settings)
+    resolved_index_foundation_service = index_foundation_service or build_index_foundation_service(
+        resolved_settings
     )
-    resolved_hybrid_retrieval_service = (
-        hybrid_retrieval_service
-        or build_hybrid_retrieval_service(resolved_settings)
+    resolved_hybrid_retrieval_service = hybrid_retrieval_service or build_hybrid_retrieval_service(
+        resolved_settings
     )
     resolved_reranker_selection_service = (
         reranker_selection_service
@@ -457,14 +461,16 @@ def create_app(
             resolved_document_service,
         )
     )
-    resolved_agent_task_service = (
-        agent_task_service
-        or build_agent_task_service(
+    resolved_selective_multimodal_service = (
+        selective_multimodal_service
+        or build_selective_multimodal_service(
             resolved_settings,
-            controlled_retrieval_service=(
-                resolved_controlled_online_retrieval_service
-            ),
+            resolved_document_service,
         )
+    )
+    resolved_agent_task_service = agent_task_service or build_agent_task_service(
+        resolved_settings,
+        controlled_retrieval_service=(resolved_controlled_online_retrieval_service),
     )
     application = FastAPI(
         title=resolved_settings.app_name,
@@ -497,9 +503,7 @@ def create_app(
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_embedding_selection_router(
-            resolved_embedding_selection_service
-        ),
+        create_embedding_selection_router(resolved_embedding_selection_service),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
@@ -507,31 +511,27 @@ def create_app(
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_index_foundation_router(
-            resolved_index_foundation_service
-        ),
+        create_index_foundation_router(resolved_index_foundation_service),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_hybrid_retrieval_router(
-            resolved_hybrid_retrieval_service
-        ),
+        create_hybrid_retrieval_router(resolved_hybrid_retrieval_service),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_reranker_selection_router(
-            resolved_reranker_selection_service
-        ),
+        create_reranker_selection_router(resolved_reranker_selection_service),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
-        create_controlled_retrieval_router(
-            resolved_controlled_online_retrieval_service
-        ),
+        create_controlled_retrieval_router(resolved_controlled_online_retrieval_service),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(
         create_correction_router(resolved_correction_temporal_service),
+        prefix=resolved_settings.api_prefix,
+    )
+    application.include_router(
+        create_multimodal_router(resolved_selective_multimodal_service),
         prefix=resolved_settings.api_prefix,
     )
     application.router.add_event_handler(

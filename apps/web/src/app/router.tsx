@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 
 import { CorrectionPage } from '../pages/CorrectionPage'
+import { MultimodalPage } from '../pages/MultimodalPage'
 import { ResearchPage } from '../pages/ResearchPage'
 
 export const router = createBrowserRouter([
@@ -19,5 +20,9 @@ export const router = createBrowserRouter([
   {
     path: '/corrections',
     element: <CorrectionPage />,
+  },
+  {
+    path: '/multimodal',
+    element: <MultimodalPage />,
   },
 ])

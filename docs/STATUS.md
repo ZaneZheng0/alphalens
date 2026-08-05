@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-05
-> Current milestone: M19 Correction-Aware Temporal RAG — completed; M20 Selective Multimodal Evidence next
+> Current milestone: M20 Selective Multimodal Evidence — completed; M21 Final Corpus and Split next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1369,20 +1369,74 @@ Known M19 boundaries:
 - selective multimodal Evidence, final corpus scale, security/performance
   approval, and document operations remain M20-M23.
 
+## M20 Selective Multimodal Evidence
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Text-first trigger | ✅ | Explicit chart/table, scanned/low-text, insufficient-text, and incomplete-structure reasons; text-only returns zero calls |
+| One-page/one-call boundary | ✅ | PDF 23 only; maximum one Provider call per query |
+| Independent visual identity | ✅ | Source SHA-256 → DocumentIR SHA-256 → Renderer fingerprint → Artifact ID → PNG SHA-256 |
+| Immutable visual storage | ✅ | Page/chart/table PNGs stored in local and MinIO content-addressed keys; bytes and Hashes match |
+| Targeted renderer | ✅ | PyMuPDF loads only page index 22, validates page/BBox/version drift, and produces deterministic full-page/Clip dimensions |
+| Chart Evidence | ✅ | Real Apple 2024 10-K chart PNG, title, series, nearby text, source entry, and server-owned BBox |
+| Table Evidence | ✅ | Structured React table plus immutable table Artifact, headers, unit/caption, page, section, and BBox |
+| Numeric validation | ✅ | September 2024 values 430/210/322 map to exact row 1/2/3 and column 6 Cells |
+| Fallback and abstention | ✅ | Text-only uses `0/0`; visual prediction failure preserves text/PDF and historical source-table context while `inspection.numericValues` remains empty |
+| Provider boundary | ✅ | Adapter-backed `deterministic-offline-visual-acceptance-v1`; `real_vlm_enabled=false`, `model_called=false` |
+| API and Range | ✅ | Query, Artifact content, and Eval foundation endpoints; PNG/PDF single Range returned `206` |
+| Frontend workbench | ✅ | Trigger rail, chart, Cell ledger, table, text Evidence, PDF.js BBox, loading/error/failure states, and URL restoration |
+| Frozen Eval | ✅ | 12/12 Cases; all trigger/page/BBox/numeric/fallback/identity/call-limit metrics `1.0` |
+| AC-04 | ✅ | Human-readable acceptance in `docs/eval/M20-selective-multimodal-evidence.md` |
+| Full quality gates | ✅ | 16 frontend files / 63 tests; 321 Python tests; Ruff/Pyright/build; M7/M9-M20 Validators |
+| Contract stability | ✅ | OpenAPI and generated TypeScript byte-stable after consecutive regeneration |
+| Production approval | ⬜ | One reviewed Apple page and deterministic adversarial variants do not satisfy final scale or real-VLM approval |
+
+## M20 verification snapshot
+
+Verified locally on 2026-08-05:
+
+| Check | Result |
+|---|---|
+| `pnpm lint` / `typecheck` / `build` | Passed; Vite emitted only the existing large-chunk advisory |
+| `pnpm test` | 16 files / 63 tests passed |
+| `uv run ruff check .` | Passed |
+| `uv run pyright` | 0 errors |
+| `uv run pytest` | 321 tests passed; one known TestClient deprecation warning |
+| Artifact builder | ArtifactSet `48fe8078…a988af`; repeat build returned three `created=false` results |
+| Eval builder | Dataset `6751bb33…dc7f0`; Report `e848dc89…49002f`; 12/12 passed |
+| M20 Validator | `M20_SELECTIVE_MULTIMODAL_EVIDENCE_VALID`; local/MinIO PNG equality and PDF/PNG Range `206` |
+| Frozen Validators | M7, M9-M15, M17-M20 all passed; upstream identities and decisions unchanged |
+| OpenAPI / TypeScript | Consecutive generation byte-stable |
+| Chart browser route | `VERIFIED`; PDF 23; `1/1` calls; 430/210/322 Cell matches |
+| Text-only browser route | `TEXT_ONLY`; `0/0` calls; no visual numbers |
+| Visual-failure browser route | `FAILED`; text/PDF and labelled historical table retained; no validated answer values |
+| Responsive browser | Desktop and 390 × 844 passed with no page-level overflow |
+| Browser console warnings/errors | None |
+| Compose | Web/API/Worker/PostgreSQL/Elasticsearch/MinIO running and required services healthy |
+
+Known M20 boundaries:
+
+- the real-source acceptance boundary is one Apple filing page;
+- chart/table Cells and regions are reviewed fixture annotations, not arbitrary
+  automatic visual extraction;
+- scanned-page and tampered-value Cases are deterministic adversarial variants;
+- the real VLM and answer model remain disabled;
+- 12/12 bounded Cases do not establish final-test or production quality;
+- final corpus scale, unified security/performance approval, and document
+  operations remain M21-M23.
+
 ## Next milestone
 
-M20 adds selective multimodal Evidence without replacing the accepted text
-path or enabling an unverified visual model:
+M21 expands the accepted vertical slices into the PRD final corpus and
+company/event-chain-isolated split:
 
 ```text
-text-first page and Artifact routing
-→ deterministic table/chart Artifact identities and immutable renders
-→ explicit trigger and quality/coverage policy
-→ optional VLM Adapter plus deterministic offline acceptance provider
-→ validated numeric extraction and server-owned visual BBoxes
-→ table/chart Evidence cards and explicit visual failure fallback
-→ frozen multimodal Eval and AC-04 acceptance
+8-12 companies across at least 3 industries
+→ 100-180 immutable documents
+→ 20-40 event/correction chains
+→ approximately 200 stable-Evidence Cases
+→ development / held-out / adversarial / untouched-final isolation
+→ immutable corpus, index, Dataset, and split identities
 ```
 
-Final corpus/split, unified Eval/security/performance gates, and document
-operations remain M21-M23.
+Unified Eval/security/performance gates and product operations remain M22-M23.

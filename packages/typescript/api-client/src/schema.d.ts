@@ -470,6 +470,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/multimodal/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Query Multimodal */
+        post: operations["query_multimodal_api_v1_multimodal_query_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/multimodal/artifacts/{artifact_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Artifact Content */
+        get: operations["get_artifact_content_api_v1_multimodal_artifacts__artifact_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/evaluations/multimodal/foundation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Multimodal Foundation */
+        get: operations["get_multimodal_foundation_api_v1_evaluations_multimodal_foundation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3502,6 +3553,593 @@ export interface components {
             /** Retrycount */
             retryCount: number;
         };
+        /**
+         * MultimodalArtifactDetail
+         * @description One content-addressed page, chart, or table image.
+         */
+        MultimodalArtifactDetail: {
+            /** Artifactid */
+            artifactId: string;
+            /**
+             * Artifacttype
+             * @enum {string}
+             */
+            artifactType: "page_image" | "table" | "chart";
+            /** Title */
+            title: string;
+            /** Pageindex */
+            pageIndex: number;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Sectionpath */
+            sectionPath: string[];
+            bbox: components["schemas"]["MultimodalRectDetail"];
+            /** Sourceblockids */
+            sourceBlockIds: string[];
+            /** Assethash */
+            assetHash: string;
+            /** Assetsizebytes */
+            assetSizeBytes: number;
+            /** Widthpx */
+            widthPx: number;
+            /** Heightpx */
+            heightPx: number;
+            /** Contentavailable */
+            contentAvailable: boolean;
+            /** Contenturl */
+            contentUrl: string;
+            /**
+             * Verificationstatus
+             * @enum {string}
+             */
+            verificationStatus: "VERIFIED" | "FAILED";
+        };
+        /**
+         * MultimodalCapabilityBoundaryDetail
+         * @description Explicitly disclose M20 capability and non-claims.
+         */
+        MultimodalCapabilityBoundaryDetail: {
+            /**
+             * Textfirstselectivemultimodal
+             * @constant
+             */
+            textFirstSelectiveMultimodal: true;
+            /**
+             * Onetargetpagemax
+             * @constant
+             */
+            oneTargetPageMax: true;
+            /**
+             * Onevisualcallmax
+             * @constant
+             */
+            oneVisualCallMax: true;
+            /**
+             * Serverownedartifactidentity
+             * @constant
+             */
+            serverOwnedArtifactIdentity: true;
+            /**
+             * Exacttablecellnumericvalidation
+             * @constant
+             */
+            exactTableCellNumericValidation: true;
+            /**
+             * Textfallbackpreserved
+             * @constant
+             */
+            textFallbackPreserved: true;
+            /**
+             * Realvlmenabled
+             * @constant
+             */
+            realVlmEnabled: false;
+            /**
+             * Answermodelenabled
+             * @constant
+             */
+            answerModelEnabled: false;
+            /**
+             * Visualvectorindexenabled
+             * @constant
+             */
+            visualVectorIndexEnabled: false;
+            /**
+             * Arbitraryvisualqa
+             * @constant
+             */
+            arbitraryVisualQa: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+        };
+        /**
+         * MultimodalChartDetail
+         * @description Audited chart title, legend, axis, series, and table linkage.
+         */
+        MultimodalChartDetail: {
+            /** Artifactid */
+            artifactId: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string;
+            /** Xaxislabel */
+            xAxisLabel: string;
+            /** Yaxislabel */
+            yAxisLabel: string;
+            /** Unit */
+            unit: string;
+            /** Series */
+            series: components["schemas"]["MultimodalChartSeriesDetail"][];
+            /** Sourcetableartifactid */
+            sourceTableArtifactId: string;
+            /** Nearbytextevidenceid */
+            nearbyTextEvidenceId: string;
+        };
+        /** MultimodalChartPointDetail */
+        MultimodalChartPointDetail: {
+            /** Periodlabel */
+            periodLabel: string;
+            /** Value */
+            value: string;
+        };
+        /** MultimodalChartSeriesDetail */
+        MultimodalChartSeriesDetail: {
+            /** Serieskey */
+            seriesKey: string;
+            /** Label */
+            label: string;
+            /**
+             * Legendstyle
+             * @enum {string}
+             */
+            legendStyle: "solid" | "long_dash" | "short_dash";
+            /** Points */
+            points: components["schemas"]["MultimodalChartPointDetail"][];
+        };
+        /**
+         * MultimodalDocumentDetail
+         * @description Source filing identity and immutable PDF links.
+         */
+        MultimodalDocumentDetail: {
+            /** Documentid */
+            documentId: string;
+            /** Companycode */
+            companyCode: string;
+            /** Companyname */
+            companyName: string;
+            /** Title */
+            title: string;
+            /** Documenttype */
+            documentType: string;
+            /** Reportperiod */
+            reportPeriod: string;
+            /**
+             * Publisheddate
+             * Format: date
+             */
+            publishedDate: string;
+            /** Sourcehash */
+            sourceHash: string;
+            /** Documentirhash */
+            documentIrHash: string;
+            /** Contentavailable */
+            contentAvailable: boolean;
+            /** Contenturl */
+            contentUrl: string;
+            /**
+             * Officialsourceurl
+             * Format: uri
+             */
+            officialSourceUrl: string;
+        };
+        /** MultimodalEvalAggregateDetail */
+        MultimodalEvalAggregateDetail: {
+            /** Casecount */
+            caseCount: number;
+            /** Developmentcasecount */
+            developmentCaseCount: number;
+            /** Heldoutcasecount */
+            heldOutCaseCount: number;
+            /** Adversarialcasecount */
+            adversarialCaseCount: number;
+            /** Passedcasecount */
+            passedCaseCount: number;
+            /** Triggerprecision */
+            triggerPrecision: number;
+            /** Triggerrecall */
+            triggerRecall: number;
+            /** Targetpageaccuracy */
+            targetPageAccuracy: number;
+            /** Visualbboxaccuracy */
+            visualBboxAccuracy: number;
+            /** Numericaccuracy */
+            numericAccuracy: number;
+            /** Statusaccuracy */
+            statusAccuracy: number;
+            /** Failureabstentionaccuracy */
+            failureAbstentionAccuracy: number;
+            /** Textfallbackaccuracy */
+            textFallbackAccuracy: number;
+            /** Artifactidentityaccuracy */
+            artifactIdentityAccuracy: number;
+            /** Maxvisualcallcompliance */
+            maxVisualCallCompliance: number;
+        };
+        /**
+         * MultimodalEvaluationFoundationDetail
+         * @description Verified M20 ArtifactSet, Config, and Eval identities.
+         */
+        MultimodalEvaluationFoundationDetail: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "MULTIMODAL_EVIDENCE_FOUNDATION_VALID";
+            /** Artifactsetid */
+            artifactSetId: string;
+            /** Artifactsetversion */
+            artifactSetVersion: string;
+            /** Artifactsetfingerprint */
+            artifactSetFingerprint: string;
+            /** Configversion */
+            configVersion: string;
+            /** Configfingerprint */
+            configFingerprint: string;
+            /** Rendererfingerprint */
+            rendererFingerprint: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Datasetfingerprint */
+            datasetFingerprint: string;
+            /** Reportversion */
+            reportVersion: string;
+            /** Reportfingerprint */
+            reportFingerprint: string;
+            /** Runid */
+            runId: string;
+            /**
+             * Executedon
+             * Format: date
+             */
+            executedOn: string;
+            /**
+             * Documentcount
+             * @constant
+             */
+            documentCount: 1;
+            /** Artifactcount */
+            artifactCount: number;
+            /** Targetpageindexes */
+            targetPageIndexes: number[];
+            aggregate: components["schemas"]["MultimodalEvalAggregateDetail"];
+            /**
+             * Realsourcepageevaluated
+             * @constant
+             */
+            realSourcePageEvaluated: true;
+            /**
+             * Exacttablecellvalidationchecked
+             * @constant
+             */
+            exactTableCellValidationChecked: true;
+            /**
+             * Textfirstfallbackchecked
+             * @constant
+             */
+            textFirstFallbackChecked: true;
+            /**
+             * Realvlmenabled
+             * @constant
+             */
+            realVlmEnabled: false;
+            /**
+             * Answermodelenabled
+             * @constant
+             */
+            answerModelEnabled: false;
+            /**
+             * Finaltestclaimable
+             * @constant
+             */
+            finalTestClaimable: false;
+            /**
+             * Productionapproved
+             * @constant
+             */
+            productionApproved: false;
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * MultimodalInspectionDetail
+         * @description Provider outcome after server-owned numeric validation.
+         */
+        MultimodalInspectionDetail: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "NOT_CALLED" | "VERIFIED" | "FAILED";
+            /** Providercalled */
+            providerCalled: boolean;
+            /**
+             * Modelcalled
+             * @constant
+             */
+            modelCalled: false;
+            /** Artifactid */
+            artifactId: string | null;
+            /** Requestedperiod */
+            requestedPeriod: string | null;
+            /** Requestedserieskeys */
+            requestedSeriesKeys: string[];
+            /** Failurecode */
+            failureCode: string | null;
+            /** Message */
+            message: string;
+            /** Numericvalues */
+            numericValues: components["schemas"]["MultimodalVisualNumericDetail"][];
+            /**
+             * Exacttablecellvalidation
+             * @constant
+             */
+            exactTableCellValidation: true;
+        };
+        /**
+         * MultimodalPageSignalDetail
+         * @description Deterministic observations used before any provider call.
+         */
+        MultimodalPageSignalDetail: {
+            /** Pageindex */
+            pageIndex: number;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Textcharactercount */
+            textCharacterCount: number;
+            /** Extractionsucceeded */
+            extractionSucceeded: boolean;
+            /** Lowtext */
+            lowText: boolean;
+            /** Scannedpage */
+            scannedPage: boolean;
+            /** Tablestructurecomplete */
+            tableStructureComplete: boolean;
+            /** Textevidencesufficient */
+            textEvidenceSufficient: boolean;
+        };
+        /**
+         * MultimodalProviderDetail
+         * @description Honest provider and model boundary.
+         */
+        MultimodalProviderDetail: {
+            /** Profileid */
+            profileId: string;
+            /**
+             * Providerkind
+             * @constant
+             */
+            providerKind: "deterministic_offline_acceptance";
+            /** Providerversion */
+            providerVersion: string;
+            /**
+             * Realvlmenabled
+             * @constant
+             */
+            realVlmEnabled: false;
+            /**
+             * Modelid
+             * @constant
+             */
+            modelId: "none";
+            /** Modelsnapshot */
+            modelSnapshot: null;
+            /**
+             * Maxcallsperquery
+             * @constant
+             */
+            maxCallsPerQuery: 1;
+        };
+        /**
+         * MultimodalQueryRequest
+         * @description One bounded query over the committed Apple chart page.
+         */
+        MultimodalQueryRequest: {
+            /** Query */
+            query: string;
+            /** Requestedperiod */
+            requestedPeriod?: string | null;
+            /**
+             * Requestedserieskeys
+             * @default []
+             */
+            requestedSeriesKeys: string[];
+            /**
+             * Predictionrequested
+             * @default false
+             */
+            predictionRequested: boolean;
+        };
+        /**
+         * MultimodalQueryResponse
+         * @description Complete text-first visual Evidence result.
+         */
+        MultimodalQueryResponse: {
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: "1.0";
+            /** Traceid */
+            traceId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "TEXT_ONLY" | "VERIFIED" | "FAILED";
+            /** Message */
+            message: string;
+            routing: components["schemas"]["MultimodalRoutingDetail"];
+            document: components["schemas"]["MultimodalDocumentDetail"];
+            /** Artifacts */
+            artifacts: components["schemas"]["MultimodalArtifactDetail"][];
+            table: components["schemas"]["MultimodalTableDetail"];
+            chart: components["schemas"]["MultimodalChartDetail"];
+            /** Textevidence */
+            textEvidence: components["schemas"]["MultimodalTextEvidenceDetail"][];
+            provider: components["schemas"]["MultimodalProviderDetail"];
+            inspection: components["schemas"]["MultimodalInspectionDetail"];
+            capabilityBoundary: components["schemas"]["MultimodalCapabilityBoundaryDetail"];
+            /** Limitations */
+            limitations: string[];
+        };
+        /**
+         * MultimodalRectDetail
+         * @description One server-owned normalized top-left PDF rectangle.
+         */
+        MultimodalRectDetail: {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
+        /**
+         * MultimodalRoutingDetail
+         * @description Text-first trigger trace and hard visual-call boundary.
+         */
+        MultimodalRoutingDetail: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "TEXT_ONLY" | "TARGETED_VISUAL";
+            /** Triggered */
+            triggered: boolean;
+            /** Reasoncodes */
+            reasonCodes: ("EXPLICIT_CHART_QUERY" | "SCANNED_PAGE" | "LOW_TEXT_QUALITY" | "INCOMPLETE_TABLE_STRUCTURE" | "TEXT_EVIDENCE_INSUFFICIENT")[];
+            /** Targetpageindexes */
+            targetPageIndexes: number[];
+            pageSignal: components["schemas"]["MultimodalPageSignalDetail"];
+            /** Visualcallbudget */
+            visualCallBudget: number;
+            /** Visualcallcount */
+            visualCallCount: number;
+            /**
+             * Deterministic
+             * @constant
+             */
+            deterministic: true;
+        };
+        /**
+         * MultimodalTableCellDetail
+         * @description One server-owned audited table cell.
+         */
+        MultimodalTableCellDetail: {
+            /** Datumid */
+            datumId: string;
+            /** Rowindex */
+            rowIndex: number;
+            /** Columnindex */
+            columnIndex: number;
+            /** Serieskey */
+            seriesKey: string;
+            /** Serieslabel */
+            seriesLabel: string;
+            /** Periodlabel */
+            periodLabel: string;
+            /** Value */
+            value: string;
+            /** Displayvalue */
+            displayValue: string;
+            /** Unit */
+            unit: string;
+            /** Sourceblockid */
+            sourceBlockId: string;
+        };
+        /**
+         * MultimodalTableDetail
+         * @description Structured table plus non-executable human-readable projections.
+         */
+        MultimodalTableDetail: {
+            /** Artifactid */
+            artifactId: string;
+            /** Title */
+            title: string;
+            /** Headers */
+            headers: string[];
+            /** Rowlabels */
+            rowLabels: string[];
+            /** Unit */
+            unit: string;
+            /** Markdown */
+            markdown: string;
+            /** Html */
+            html: string;
+            /** Cells */
+            cells: components["schemas"]["MultimodalTableCellDetail"][];
+            /** Rowcount */
+            rowCount: number;
+            /** Columncount */
+            columnCount: number;
+            /**
+             * Structurestatus
+             * @constant
+             */
+            structureStatus: "COMPLETE";
+        };
+        /**
+         * MultimodalTextEvidenceDetail
+         * @description Text Evidence retained before and after visual fallback.
+         */
+        MultimodalTextEvidenceDetail: {
+            /** Evidenceid */
+            evidenceId: string;
+            /** Documentid */
+            documentId: string;
+            /** Pageindex */
+            pageIndex: number;
+            /** Pagenumber */
+            pageNumber: number;
+            /** Blockid */
+            blockId: string;
+            /** Sectionpath */
+            sectionPath: string[];
+            /** Bbox */
+            bbox: components["schemas"]["MultimodalRectDetail"][];
+            /** Quote */
+            quote: string;
+        };
+        /**
+         * MultimodalVisualNumericDetail
+         * @description One visual value accepted only after exact table-cell validation.
+         */
+        MultimodalVisualNumericDetail: {
+            /** Datumid */
+            datumId: string;
+            /** Serieskey */
+            seriesKey: string;
+            /** Serieslabel */
+            seriesLabel: string;
+            /** Periodlabel */
+            periodLabel: string;
+            /** Value */
+            value: string;
+            /** Unit */
+            unit: string;
+            /** Sourcetableartifactid */
+            sourceTableArtifactId: string;
+            /** Rowindex */
+            rowIndex: number;
+            /** Columnindex */
+            columnIndex: number;
+        };
         /** OnlineContributionDetail */
         OnlineContributionDetail: {
             /**
@@ -6303,6 +6941,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CorrectionEvaluationFoundationDetail"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    query_multimodal_api_v1_multimodal_query_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MultimodalQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MultimodalQueryResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_artifact_content_api_v1_multimodal_artifacts__artifact_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                Range?: string | null;
+            };
+            path: {
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Range Not Satisfiable */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_multimodal_foundation_api_v1_evaluations_multimodal_foundation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MultimodalEvaluationFoundationDetail"];
                 };
             };
             /** @description Internal Server Error */

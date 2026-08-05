@@ -1,11 +1,11 @@
 # AlphaLens
 
 AlphaLens 是一个面向上市公司事件研究的证据分析工作台。仓库当前完成
-**M19 Correction-Aware Temporal RAG**：在 M18 Research Controls、只读 SQL
-Market Tool、ECharts、Durable Worker、Structured Answer 与 Temporal / As-Of
-检索之上，新增一条真实 TransUnion 原始 10-Q、10-Q/A 更正和后续确认链，
-以字段级 `CorrectionItem`、确定性有效值解析、冲突拒绝和同步双 PDF Evidence
-完成 AC-02 的受控验收。
+**M20 Selective Multimodal Evidence**：在 M19 Correction-Aware Temporal RAG、
+M18 Research Controls、只读 SQL Market Tool、Durable Worker、Structured
+Answer 与 Temporal / As-Of 检索之上，新增 text-first 视觉触发、单页
+page/chart/table Artifact、不可变 PNG、精确 chart-to-table Cell 校验、
+PDF.js 服务端 BBox 和保留文本证据的失败回退，完成 AC-04 的受控验收。
 
 M15 的 Provider 只能输出 Section、Claim ID 和 Evidence ID；URL、PDF
 页码、Block、Quote、BBox 和计算公式均由服务端解析。Citation、Numeric 与
@@ -19,10 +19,12 @@ at-least-once 语义：已完成 Tool checkpoint 不重复执行，未提交的�
 可能在 lease 恢复后重试。M18 的 Rerun 和 Failed-Step Retry 都创建新的
 持久 Task；后者只复用重新验证过的已完成 checkpoint。M19 保持 M7/M13
 `PROGRESSES` 身份不变，在独立 correction corpus 中解析 `CORRECTS` 与
-`SUPPLEMENTS`；字段未被列入更正时，原始 Evidence 仍然可用。**M11 的正式
-结论仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF。M19 的 Answer Model
-仍为 disabled；项目尚未实现选择性多模态、最终 8-12 公司语料、完整
-安全/性能批准或生产批准**。
+`SUPPLEMENTS`；字段未被列入更正时，原始 Evidence 仍然可用。M20 不修改
+DocumentIR，视觉制品使用独立 Source → IR → Renderer → Artifact → PNG
+身份链；text-only 为零视觉调用，失败时不输出未验证数字。**M11 的正式结论
+仍是 `NO_RERANKER_PASSED`，在线链路继续保留 RRF。M20 的真实 VLM 和 Answer
+Model 均为 disabled；项目尚未完成最终 8-12 公司语料、完整安全/性能批准
+或生产批准**。
 
 ## Source of truth
 
@@ -991,6 +993,32 @@ As-Of, and audited field from URL state.
 This is one real company chain with five manually reviewed fields. It is not an
 automatic arbitrary-table correction extractor or the M21 final corpus.
 
+## Run the M20 visual Evidence workbench
+
+Open:
+
+```text
+http://127.0.0.1:5173/multimodal
+```
+
+The workbench exposes four bounded examples:
+
+- `Chart audited`: routes to Apple 2024 Form 10-K PDF 23, spends one visual
+  call, and validates `430 / 210 / 322` against exact source-table Cells;
+- `Table evidence`: returns the authoritative structured table and table
+  Artifact;
+- `Text only`: keeps the visual path off with `0/0` calls;
+- `Visual failure`: preserves text and the immutable PDF while returning no
+  unverified numeric values.
+
+The page renders the text-first trigger trace, immutable chart image,
+structured React table, numeric Cell ledger, preserved text Evidence, and
+PDF.js chart BBox. It never executes the server Markdown projection.
+
+The accepted source is one manually reviewed Apple page. The deterministic
+offline Provider does not represent a real VLM or general visual-document
+quality.
+
 ## Docker Compose and MinIO
 
 Compose uses MinIO for document objects by default:
@@ -1051,6 +1079,9 @@ POST /api/v1/research/tasks/{task_id}/retry-failed-step
 GET  /api/v1/citations/{citation_id}
 POST /api/v1/temporal/corrections/query
 GET  /api/v1/evaluations/corrections/foundation
+POST /api/v1/multimodal/query
+GET  /api/v1/multimodal/artifacts/{artifact_id}/content
+GET  /api/v1/evaluations/multimodal/foundation
 ```
 
 Interactive API documentation:
@@ -1090,6 +1121,7 @@ uv run python scripts/validate_m15_answer_validation.py
 uv run python scripts/validate_m17_durable_execution.py
 uv run python scripts/validate_m18_research_controls_sql_chart.py
 uv run python scripts/validate_m19_correction_temporal_rag.py
+uv run python scripts/validate_m20_selective_multimodal.py
 
 docker compose config --quiet
 docker compose build web api worker elasticsearch
@@ -1103,18 +1135,18 @@ Or:
 
 ## Next milestone
 
-M20 adds selective multimodal Evidence while retaining the accepted text-first
-path:
+M21 expands the bounded acceptance foundations into the final corpus and
+company/event-chain-isolated split:
 
 ```text
-text-first page and Artifact routing
-→ immutable table / chart regions and page renders
-→ explicit trigger and quality/coverage policy
-→ optional VLM Adapter plus deterministic offline acceptance provider
-→ validated numeric extraction and visual Evidence BBoxes
-→ explicit fallback without fabricated values
-→ frozen multimodal Eval and AC-04 acceptance
+8-12 companies across at least 3 industries
+→ 100-180 immutable documents
+→ 20-40 event/correction chains
+→ industry benchmarks and market calendars
+→ approximately 200 stable-Evidence Cases
+→ development / held-out / adversarial / untouched-final isolation
+→ immutable corpus, index, Dataset, and split identities
 ```
 
-Final corpus scale, unbiased final-test claims, unified Eval/security/performance
-approval, document operations, and production approval remain M21-M23.
+Unified Eval/security/performance approval and product operations remain
+M22-M23. Production approval remains false until those gates pass.

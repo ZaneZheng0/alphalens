@@ -22,6 +22,7 @@ export function WorkspaceHeader({
       <nav className="workspace-nav" aria-label="AlphaLens workspaces">
         <NavLink to="/research">Research agent</NavLink>
         <NavLink to="/corrections">Correction timeline</NavLink>
+        <NavLink to="/multimodal">Visual evidence</NavLink>
       </nav>
 
       <div className="topbar-meta">

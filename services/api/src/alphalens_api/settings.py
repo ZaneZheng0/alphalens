@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,6 +39,24 @@ class Settings(BaseSettings):
     temporal_eval_dataset_path: Path = Path(
         "data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
     )
+    final_corpus_path: Path = Path("data/corpora/alphalens-final-corpus-v1.json")
+    final_eval_dataset_path: Path = Path("data/eval/gold/alphalens-final-gold-v1.json")
+    final_holdback_path: Path = Path("data/eval/gold/alphalens-final-holdback-v1.json")
+    unified_eval_report_path: Path = Path("data/eval/runs/unified-eval-v1.json")
+    performance_acceptance_report_path: Path = Path(
+        "data/eval/runs/m22-performance-acceptance-v1.json"
+    )
+    security_acceptance_report_path: Path = Path(
+        "data/eval/runs/m22-security-acceptance-v1.json"
+    )
+    document_operations_vector_cache_root: Path = Path(
+        "data/raw/model-vectors/final-corpus-v1"
+    )
+    document_operations_enabled: bool = True
+    final_market_config_path: Path = Path("configs/market/alphalens-final-market-v1.json")
+    final_market_manifest_path: Path = Path(
+        "data/market/alphalens-final-market-calculations-v1.json"
+    )
     embedding_selection_config_path: Path = Path(
         "configs/eval/embedding-model-selection-onnx-int8-v1.json"
     )
@@ -53,11 +72,21 @@ class Settings(BaseSettings):
     foundation_embedding_manifest_path: Path = Path(
         "data/corpora/reports/qwen-embedding-corpus-foundation-v1.json"
     )
+    final_embedding_config_path: Path = Path(
+        "configs/embedding/qwen3-embedding-0.6b-final-corpus-v1.json"
+    )
+    final_embedding_manifest_path: Path = Path(
+        "data/corpora/reports/qwen-embedding-final-corpus-v1.json"
+    )
     foundation_index_config_path: Path = Path(
         "configs/indexing/elasticsearch-filings-foundation-v1.json"
     )
     foundation_index_report_path: Path = Path(
         "data/corpora/reports/qwen-corpus-index-foundation-v1.json"
+    )
+    final_index_config_path: Path = Path("configs/indexing/elasticsearch-final-corpus-v1.json")
+    final_index_report_path: Path = Path(
+        "data/corpora/reports/qwen-final-corpus-index-v1.json"
     )
     hybrid_retrieval_config_path: Path = Path(
         "configs/retrieval/hybrid-retrieval-foundation-v1.json"
@@ -96,6 +125,17 @@ class Settings(BaseSettings):
     )
     database_url: str = "postgresql+psycopg://alphalens:change-me@127.0.0.1:5432/alphalens"
     agent_job_max_attempts: int = 3
+    local_admin_password: SecretStr = SecretStr("")
+    session_signing_key: SecretStr = SecretStr("")
+    session_ttl_seconds: int = 3600
+    request_body_max_bytes: int = 131072
+    rate_limit_window_seconds: int = 60
+    guest_read_rate_limit: int = 120
+    admin_read_rate_limit: int = 600
+    guest_mutation_rate_limit: int = 20
+    admin_mutation_rate_limit: int = 120
+    guest_task_rate_limit: int = 6
+    admin_task_rate_limit: int = 30
     market_data_snapshot_path: Path = Path("data/market/filing-event-market-snapshot-v1.json")
     market_sql_seed_path: Path = Path("data/market/market-daily-sql-foundation-v1.json")
     market_database_url: str = (

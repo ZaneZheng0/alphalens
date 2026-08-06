@@ -1425,18 +1425,121 @@ Known M20 boundaries:
 - final corpus scale, unified security/performance approval, and document
   operations remain M21-M23.
 
-## Next milestone
+## M21 Final Corpus and Isolated Split
 
-M21 expands the accepted vertical slices into the PRD final corpus and
-company/event-chain-isolated split:
+| Capability | Status | Evidence |
+|---|---|---|
+| Final source scope | ✅ | 11 companies, 3 industries, 123 documents, 31 event chains |
+| Split isolation | ✅ | company/event-chain-owned development, held-out, final-test, adversarial splits |
+| Source/viewer identity | ✅ | official SEC HTML or accepted PDF bytes plus independent viewer projection hashes |
+| DocumentIR/ChunkSet | ✅ | 21,160 Parents and 58,269 Children; every document bound to parser/chunk identities |
+| Market evidence | ✅ | 35 deterministic calculations, 10 equities, XLK/XLF/XLP, 13 raw snapshots |
+| Final Dataset | ✅ | 200 stable-Evidence Cases, six categories, 20 Smoke and 20 sealed final Cases |
+| Leakage boundary | ✅ | final IDs excluded from Smoke/model/threshold/ablation inputs |
+| Selected-Qwen vector caches | 🔄 | resumable CPU publication is active; completed caches are hash-verified and reused |
+| Final embedding Manifest | ⬜ | written only after all 123 document caches cover 58,269 Children |
+| Final Elasticsearch index/Alias | ⬜ | pending complete vector Manifest and immutable publication |
+| Foundation API/UI | 🧪 | implemented with unavailable/partial/ready states; final READY waits for live index agreement |
+| M21 Validator | ⬜ | `scripts/validate_m21_final_foundation.py` waits for final index and rebuilt Compose |
+| Production approval | ⬜ | explicitly false |
+
+Current immutable M21 identities:
+
+- corpus: `7b3ebc970d1582dfde9483077094d4e2f77653c9f50c6e0ccd19b00f546c7aeb`;
+- market: `c0818dcde73db55c936cac15a542f3543b5534979bc1aef9e83972e01ae1a24a`;
+- Dataset: `172c3e84c077ba39d778d05bcddd5a8c46c26eae2cb02685e5d7b3294c694f7f`;
+- sealed holdback: `4ad4b1a82262aa8a57cf51d3df8a02a7434945e2730a25c88d07d502fdf60e1a`.
+
+Known M21 boundaries:
+
+- SEC HTML PDF projections are viewer/parser artifacts, not official SEC PDFs;
+- generated Case expansion is source-verified but not entirely manually labelled;
+- final labels are frozen but do not become a quality approval until M22;
+- runtime Agent network access, real Answer Model, real VLM, and production
+  approval remain disabled.
+
+## M22 Unified Eval, Security, Performance, and Observability
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Unified report contract | ✅ | binds corpus/Dataset/market/embedding/index/retrieval/reranker/answer/correction/Agent/multimodal identities |
+| Four split/category view | ✅ | protected `/eval` UI and API contracts |
+| Retrieval final runner | ✅ | Smoke, acceptance and explicit one-time final scopes implemented |
+| Threshold/final isolation | ✅ | final execution requires clean Git and `--thresholds-frozen-before-final` |
+| Seven ablations | ✅ | retrieval, reranker, context, chunking, embedding, answer, multimodal routing |
+| Bad Case workflow | ✅ | expected/actual Evidence, filters, PostgreSQL notes, row versions and CSRF |
+| Performance/recovery runner | ✅ | seven latency measurements and seven recovery probes with local machine identity |
+| Security runner | ✅ | 14 Guest/CSRF/request/rate/prompt/tool/path/Citation/HTML/log cases |
+| Protected Eval UI | ✅ | Guest gate, Admin session, quality rails, latency, security and non-claim boundary |
+| Final retrieval reports | ⬜ | cannot run before accepted M21 final Alias |
+| Sealed final holdback | ⬜ | intentionally not executed yet |
+| Unified/performance/security reports | ⬜ | final runtime execution pending M21 and clean commit |
+| M22 Validator | ⬜ | `scripts/validate_m22_unified_acceptance.py` pending final reports |
+| Production approval | ⬜ | explicitly false |
+
+M22 implementation preflight on 2026-08-06:
+
+- six final-foundation/Unified-Eval/Operations frontend files: 16 tests passed;
+- M21-M23 concentrated Python suite: 72 tests passed;
+- Ruff and repository Pyright: passed;
+- OpenAPI and generated TypeScript: byte-stable across consecutive generations;
+- these checks prove implementation consistency, not final quality/security/
+  performance acceptance.
+
+## M23 Product Operations and Final Delivery
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Document inventory | ✅ | 123 Manifest-derived rows, search/filter, source and version metadata |
+| Artifact ledger | ✅ | Source, Viewer, IR, ChunkSet, Embedding and Index Report availability/identity |
+| Ingestion projection | ✅ | uploaded/parsing/cleaning/chunking/embedding/indexed/failed derived state |
+| PostgreSQL operation history | ✅ | action/status/stage/time/Trace/failure/row-version/idempotency |
+| Typed API actions | ✅ | verify, reparse, rechunk, reembed, reindex and blocked delete |
+| Arbitrary-field rejection | ✅ | operation request `extra=forbid`; command/path/SQL fields return 422 |
+| Fixed CLI executor | ✅ | enum dispatch to deterministic Python services; no stored command evaluation |
+| Reparse/rechunk integration | ✅ | accepted 29-page Apple document reproduces frozen IR and ChunkSet |
+| Reembed/reindex path | ✅ | fixed corpus-wide selected-Qwen Manifest and immutable Alias services |
+| Protected Operations UI | ✅ | Admin gate, CSRF, inventory, rail, identity ledger, buttons and history |
+| Delivery documents | ✅ | architecture, setup, demo, project-summary, technical-review, capability ledger and acceptance matrix |
+| Operations live report | ⬜ | waits for accepted final embedding/index and clean release commit |
+| Empty-volume Compose report | ⬜ | isolated project automation implemented; final execution pending |
+| Browser report | ⬜ | desktop/390px final routes and console audit pending rebuilt final stack |
+| M23 Validator | 🧪 | implemented; waits for M21/M22/M23 reports and browser evidence |
+| Production approval | ⬜ | explicitly false |
+
+M23 implementation preflight on 2026-08-06:
+
+- Operations frontend API/workbench: 5 tests passed;
+- Operations API and final-index service: 6 tests passed;
+- fixed document-operation executor: 3 tests passed;
+- Web lint, typecheck and production build passed;
+- full repository Pyright passed with zero errors;
+- all extra operation request fields are rejected instead of silently ignored.
+
+Known M23 boundaries:
+
+- the Admin session is local development access, not enterprise IAM;
+- the explicit CLI is not a distributed workflow scheduler;
+- reembed/reindex verify complete frozen identities and do not approve new
+  parser/model/index policy;
+- final-corpus source deletion is intentionally blocked;
+- local empty-volume/browser/performance evidence is not a production SLA.
+
+## Current completion gate
+
+The remaining order is fixed:
 
 ```text
-8-12 companies across at least 3 industries
-→ 100-180 immutable documents
-→ 20-40 event/correction chains
-→ approximately 200 stable-Evidence Cases
-→ development / held-out / adversarial / untouched-final isolation
-→ immutable corpus, index, Dataset, and split identities
+complete selected-Qwen caches and publish final Alias
+→ validate M21 and rebuild Compose
+→ freeze clean Git release identity
+→ Smoke and acceptance retrieval
+→ execute sealed final holdback exactly once
+→ build Unified/Performance/Security reports and validate M22
+→ execute M23 typed operations and isolated empty-volume Compose
+→ desktop/390px browser and console acceptance
+→ finalize README/STATUS/matrix and run all repository gates
 ```
 
-Unified Eval/security/performance gates and product operations remain M22-M23.
+Until every step above has authoritative evidence, project completion and
+production approval remain unclaimed.

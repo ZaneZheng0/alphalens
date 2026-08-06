@@ -6,6 +6,8 @@ import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import date
+from typing import Protocol
 
 from alphalens_core.chunks import (
     ChildChunk,
@@ -23,7 +25,6 @@ from alphalens_core.chunks import (
 from alphalens_core.documents import (
     BlockIR,
     DocumentIR,
-    DocumentManifestEntry,
     NormalizedRect,
 )
 
@@ -71,6 +72,33 @@ class ChunkBuildError(RuntimeError):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+class _ChunkSourceMetadata(Protocol):
+    @property
+    def expected_sha256(self) -> str: ...
+
+
+class ChunkDocumentMetadata(Protocol):
+    """Minimum trusted metadata required to build deterministic context."""
+
+    @property
+    def document_id(self) -> str: ...
+
+    @property
+    def document_type(self) -> str: ...
+
+    @property
+    def company_name(self) -> str: ...
+
+    @property
+    def title(self) -> str: ...
+
+    @property
+    def published_date(self) -> date: ...
+
+    @property
+    def source(self) -> _ChunkSourceMetadata: ...
 
 
 @dataclass(frozen=True)
@@ -146,7 +174,7 @@ class ParentChildChunkBuilder:
         document_ir: DocumentIR,
         *,
         document_ir_sha256: str,
-        document: DocumentManifestEntry,
+        document: ChunkDocumentMetadata,
     ) -> ChunkSet:
         """Build one canonical ChunkSet or fail before emitting partial output."""
 
@@ -361,9 +389,7 @@ class ParentChildChunkBuilder:
         config = self._config.structure
         if not normalized:
             return None
-        non_empty_lines = tuple(
-            line.strip() for line in text.splitlines() if line.strip()
-        )
+        non_empty_lines = tuple(line.strip() for line in text.splitlines() if line.strip())
         if _PART_HEADING_PATTERN.fullmatch(normalized):
             return "part"
         if _ITEM_HEADING_PATTERN.fullmatch(normalized):
@@ -470,7 +496,7 @@ class ParentChildChunkBuilder:
         parents: Sequence[_ParentCandidate],
         *,
         document_ir_sha256: str,
-        document: DocumentManifestEntry,
+        document: ChunkDocumentMetadata,
     ) -> tuple[tuple[ChildChunk, ...], dict[int, list[str]], int]:
         child_candidates: list[_ChildCandidate] = []
         recursive_split_count = 0
@@ -835,7 +861,7 @@ class ParentChildChunkBuilder:
     def _context_prefix(
         self,
         *,
-        document: DocumentManifestEntry,
+        document: ChunkDocumentMetadata,
         section_path: tuple[str, ...],
     ) -> str:
         config = self._config.contextual_prefix

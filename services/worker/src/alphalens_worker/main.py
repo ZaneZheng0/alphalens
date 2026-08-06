@@ -16,6 +16,7 @@ from alphalens_api.database import (
     create_database_engine,
     create_session_factory,
 )
+from alphalens_api.security import install_redacting_log_filter
 from alphalens_api.settings import get_settings
 from pydantic import BaseModel, ConfigDict
 
@@ -51,6 +52,7 @@ def serve() -> None:
         level=worker_settings.log_level,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
+    install_redacting_log_filter(logging.getLogger())
     logger = logging.getLogger("alphalens.worker")
     shutdown = Event()
 

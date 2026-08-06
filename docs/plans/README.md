@@ -56,3 +56,13 @@ Use this directory for multi-step implementation plans that outlive one developm
 - `M20-selective-multimodal-evidence.md`: add text-first selective visual
   routing, immutable page/chart/table Artifacts, exact Cell validation,
   explicit failure fallback, and AC-04 acceptance.
+- `M21-final-corpus-and-isolated-split.md`: scale to 123 immutable documents,
+  31 company/event-isolated chains, 35 frozen market calculations, 200
+  stable-Evidence Cases, a sealed final holdback, and an independent selected-
+  Qwen final index.
+- `M22-unified-eval-security-performance.md`: unify quality reports, ablations,
+  Bad Cases, measured performance/recovery, local Guest/Admin security, and
+  immutable Trace observability.
+- `M23-product-operations-and-final-delivery.md`: add the protected document
+  inventory and bounded operations ledger, then finish architecture, demo,
+  project-summary, technical-review, non-claim, and final acceptance deliverables.

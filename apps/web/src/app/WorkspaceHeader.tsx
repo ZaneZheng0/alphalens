@@ -23,6 +23,9 @@ export function WorkspaceHeader({
         <NavLink to="/research">Research agent</NavLink>
         <NavLink to="/corrections">Correction timeline</NavLink>
         <NavLink to="/multimodal">Visual evidence</NavLink>
+        <NavLink to="/foundation">Final foundation</NavLink>
+        <NavLink to="/eval">Eval control room</NavLink>
+        <NavLink to="/operations">Document operations</NavLink>
       </nav>
 
       <div className="topbar-meta">

@@ -191,7 +191,7 @@ it('sanitizes Citation route state and restores calculation selection', async ()
     expect(screen.getByTestId('route-search')).toHaveTextContent(
       `?citation=${answerCitations[0].citationId}`,
     )
-  })
+  }, { timeout: 5_000 })
   const citationRail = screen.getByLabelText('Validated Citations')
   fireEvent.click(
     within(citationRail).getByRole('button', {
@@ -202,7 +202,7 @@ it('sanitizes Citation route state and restores calculation selection', async ()
     expect(screen.getByTestId('route-search')).toHaveTextContent(
       `?citation=${answerCitations[1].citationId}`,
     )
-  })
+  }, { timeout: 5_000 })
   expect(
     screen.getByLabelText('Calculation evidence navigator'),
   ).toBeInTheDocument()

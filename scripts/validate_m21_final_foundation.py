@@ -1,0 +1,235 @@
+"""Validate the complete M21 corpus, split, market, Dataset, vectors, and index."""
+
+from __future__ import annotations
+
+import json
+import os
+from collections.abc import Mapping
+from datetime import date
+from pathlib import Path
+from typing import Any, cast
+
+import httpx
+from alphalens_core.final_corpus import (
+    parse_final_corpus_manifest_bytes,
+    validate_final_corpus_manifest,
+)
+from alphalens_core.indexing import ElasticsearchSearchIndexBackend, load_index_config
+from alphalens_eval import (
+    build_final_holdback,
+    market_calculation_mapping,
+    parse_final_gold_dataset_bytes,
+    parse_final_holdback_bytes,
+    parse_final_market_calculation_bytes,
+    validate_final_dataset_against_corpus,
+)
+from alphalens_eval.final_market import FinalMarketSnapshotBuilder
+from alphalens_worker.final_index import FinalIndexPaths, FinalIndexService
+
+ROOT = Path(__file__).resolve().parents[1]
+CORPUS_PATH = ROOT / "data" / "corpora" / "alphalens-final-corpus-v1.json"
+MARKET_CONFIG_PATH = ROOT / "configs" / "market" / "alphalens-final-market-v1.json"
+MARKET_PATH = ROOT / "data" / "market" / "alphalens-final-market-calculations-v1.json"
+DATASET_PATH = ROOT / "data" / "eval" / "gold" / "alphalens-final-gold-v1.json"
+HOLDBACK_PATH = ROOT / "data" / "eval" / "gold" / "alphalens-final-holdback-v1.json"
+INDEX_CONFIG_PATH = ROOT / "configs" / "indexing" / "elasticsearch-final-corpus-v1.json"
+
+EXPECTED_CORPUS_FINGERPRINT = (
+    "7b3ebc970d1582dfde9483077094d4e2f77653c9f50c6e0ccd19b00f546c7aeb"
+)
+EXPECTED_MARKET_FINGERPRINT = (
+    "c0818dcde73db55c936cac15a542f3543b5534979bc1aef9e83972e01ae1a24a"
+)
+EXPECTED_DATASET_FINGERPRINT = (
+    "172c3e84c077ba39d778d05bcddd5a8c46c26eae2cb02685e5d7b3294c694f7f"
+)
+EXPECTED_HOLDBACK_FINGERPRINT = (
+    "4ad4b1a82262aa8a57cf51d3df8a02a7434945e2730a25c88d07d502fdf60e1a"
+)
+EXPECTED_FROZEN_API_STATES = {
+    "/api/v1/evaluations/retrieval/foundation": "FOUNDATION_READY",
+    "/api/v1/evaluations/embedding-selection/foundation": (
+        "EMBEDDING_SELECTION_RECORDED"
+    ),
+    "/api/v1/corpora/temporal/foundation": "TEMPORAL_CORPUS_READY",
+    "/api/v1/indexes/foundation": "FOUNDATION_INDEX_PUBLISHED",
+    "/api/v1/evaluations/retrieval/hybrid/foundation": "HYBRID_RETRIEVAL_EVALUATED",
+    "/api/v1/evaluations/reranker-selection/foundation": "RERANKER_SELECTION_RECORDED",
+    "/api/v1/evaluations/corrections/foundation": "CORRECTION_TEMPORAL_FOUNDATION_VALID",
+    "/api/v1/evaluations/multimodal/foundation": (
+        "MULTIMODAL_EVIDENCE_FOUNDATION_VALID"
+    ),
+}
+
+
+def main() -> None:
+    corpus = parse_final_corpus_manifest_bytes(CORPUS_PATH.read_bytes())
+    validate_final_corpus_manifest(corpus)
+    _require(corpus.fingerprint == EXPECTED_CORPUS_FINGERPRINT, "Corpus fingerprint")
+    _require(len(corpus.companies) == 11, "company count")
+    _require(len(corpus.documents) == 123, "document count")
+    _require(len(corpus.event_chains) == 31, "event-chain count")
+    _require(sum(value.parent_count for value in corpus.documents) == 21160, "Parent count")
+    _require(sum(value.child_count for value in corpus.documents) == 58269, "Child count")
+
+    FinalMarketSnapshotBuilder(
+        repository_root=ROOT,
+        config_path=MARKET_CONFIG_PATH,
+        output_path=MARKET_PATH,
+    ).build(corpus, write=False)
+    market = parse_final_market_calculation_bytes(MARKET_PATH.read_bytes())
+    _require(market.fingerprint == EXPECTED_MARKET_FINGERPRINT, "market fingerprint")
+    _require(len(market.records) == 35, "market calculation count")
+
+    dataset = parse_final_gold_dataset_bytes(DATASET_PATH.read_bytes())
+    holdback = parse_final_holdback_bytes(HOLDBACK_PATH.read_bytes())
+    validate_final_dataset_against_corpus(dataset, corpus)
+    _require(dataset.fingerprint == EXPECTED_DATASET_FINGERPRINT, "Dataset fingerprint")
+    _require(holdback.fingerprint == EXPECTED_HOLDBACK_FINGERPRINT, "holdback fingerprint")
+    _require(holdback == build_final_holdback(dataset), "holdback derivation")
+    _require(len(dataset.cases) == 200, "Dataset Case count")
+    _require(len(dataset.smoke_case_ids) == 20, "Smoke Case count")
+    _require(len(dataset.final_holdback_case_ids) == 20, "final holdback Case count")
+    dataset_market = {
+        value.case_id: value.expected_calculation
+        for value in dataset.cases
+        if value.expected_calculation is not None
+    }
+    _require(dataset_market == market_calculation_mapping(market), "market labels")
+
+    index_config = load_index_config(INDEX_CONFIG_PATH)
+    final_index = FinalIndexService(
+        paths=_final_index_paths(),
+        index_config=index_config,
+        search_backend=ElasticsearchSearchIndexBackend(
+            url=os.getenv("ALPHALENS_ELASTICSEARCH_URL", "http://127.0.0.1:9200"),
+            request_timeout_seconds=index_config.request_timeout_seconds,
+        ),
+    ).publish(published_on=date(2026, 8, 5), write=False)
+    _require(final_index.indexed_child_count == 58269, "indexed Child count")
+    _require(final_index.alias_name == "alphalens_final_corpus_current", "final Alias")
+
+    api_base = os.getenv("ALPHALENS_API_BASE_URL", "http://127.0.0.1:8000")
+    with httpx.Client(base_url=api_base, timeout=120) as client:
+        api = _validate_api(client)
+        frozen = _validate_frozen_api_states(client)
+
+    print(
+        json.dumps(
+            {
+                "status": "M21_FINAL_FOUNDATION_VALID",
+                "corpus_fingerprint": corpus.fingerprint,
+                "market_fingerprint": market.fingerprint,
+                "dataset_fingerprint": dataset.fingerprint,
+                "holdback_fingerprint": holdback.fingerprint,
+                "embedding_manifest_fingerprint": (
+                    final_index.embedding_manifest_fingerprint
+                ),
+                "index_report_fingerprint": final_index.index_report_fingerprint,
+                "index_identity": final_index.index_identity,
+                "index_name": final_index.index_name,
+                "alias_name": final_index.alias_name,
+                "company_count": len(corpus.companies),
+                "industry_count": len({value.industry for value in corpus.companies}),
+                "document_count": len(corpus.documents),
+                "event_chain_count": len(corpus.event_chains),
+                "case_count": len(dataset.cases),
+                "final_holdback_case_count": len(dataset.final_holdback_case_ids),
+                "market_calculation_count": len(market.records),
+                "indexed_child_count": final_index.indexed_child_count,
+                "api": api,
+                "frozen_foundations": frozen,
+                "production_approved": False,
+            },
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        )
+    )
+
+
+def _final_index_paths() -> FinalIndexPaths:
+    return FinalIndexPaths(
+        selection_config_path=(
+            ROOT / "configs" / "eval" / "embedding-model-selection-onnx-int8-v1.json"
+        ),
+        selection_report_path=(
+            ROOT
+            / "data"
+            / "eval"
+            / "runs"
+            / "embedding-model-selection-foundation-v1.json"
+        ),
+        foundation_embedding_config_path=(
+            ROOT / "configs" / "embedding" / "qwen3-embedding-0.6b-foundation-v1.json"
+        ),
+        final_embedding_config_path=(
+            ROOT / "configs" / "embedding" / "qwen3-embedding-0.6b-final-corpus-v1.json"
+        ),
+        final_corpus_path=CORPUS_PATH,
+        raw_root=ROOT / "data" / "raw",
+        runtime_root=ROOT / "data" / "raw" / "model-runtime",
+        foundation_vector_cache_root=ROOT / "data" / "raw" / "model-vectors",
+        vector_cache_root=ROOT / "data" / "raw" / "model-vectors" / "final-corpus-v1",
+        embedding_manifest_path=(
+            ROOT
+            / "data"
+            / "corpora"
+            / "reports"
+            / "qwen-embedding-final-corpus-v1.json"
+        ),
+        index_report_path=(
+            ROOT / "data" / "corpora" / "reports" / "qwen-final-corpus-index-v1.json"
+        ),
+    )
+
+
+def _validate_api(client: httpx.Client) -> dict[str, object]:
+    ready = client.get("/api/v1/health/ready")
+    ready.raise_for_status()
+    corpus_response = client.get("/api/v1/corpora/final/foundation")
+    corpus_response.raise_for_status()
+    evaluation_response = client.get("/api/v1/evaluations/final/foundation")
+    evaluation_response.raise_for_status()
+    corpus = cast(Mapping[str, Any], corpus_response.json())
+    evaluation = cast(Mapping[str, Any], evaluation_response.json())
+    corpus_identity = cast(Mapping[str, Any], corpus["corpus"])
+    dataset = cast(Mapping[str, Any], evaluation["dataset"])
+    index = cast(Mapping[str, Any], corpus["index"])
+    _require(corpus["status"] == "FINAL_CORPUS_READY", "API corpus status")
+    _require(
+        evaluation["status"] == "FINAL_EVALUATION_DATA_READY",
+        "API evaluation status",
+    )
+    _require(corpus_identity["fingerprint"] == EXPECTED_CORPUS_FINGERPRINT, "API corpus")
+    _require(dataset["fingerprint"] == EXPECTED_DATASET_FINGERPRINT, "API Dataset")
+    _require(index["indexedChildCount"] == 58269, "API indexed count")
+    _require(index["aliasName"] == "alphalens_final_corpus_current", "API Alias")
+    return {
+        "corpus_status": corpus["status"],
+        "evaluation_status": evaluation["status"],
+        "corpus_fingerprint": corpus_identity["fingerprint"],
+        "dataset_fingerprint": dataset["fingerprint"],
+        "indexed_child_count": index["indexedChildCount"],
+        "alias_name": index["aliasName"],
+    }
+
+
+def _validate_frozen_api_states(client: httpx.Client) -> dict[str, str]:
+    values: dict[str, str] = {}
+    for path, expected_status in EXPECTED_FROZEN_API_STATES.items():
+        response = client.get(path)
+        response.raise_for_status()
+        payload = cast(Mapping[str, Any], response.json())
+        _require(payload["status"] == expected_status, f"frozen API status {path}")
+        values[path] = cast(str, payload["status"])
+    return values
+
+
+def _require(condition: bool, label: str) -> None:
+    if not condition:
+        raise RuntimeError(f"M21 validation failed: {label}")
+
+
+if __name__ == "__main__":
+    main()

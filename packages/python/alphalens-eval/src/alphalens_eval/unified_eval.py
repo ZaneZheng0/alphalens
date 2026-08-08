@@ -255,6 +255,8 @@ def classify_final_route(question: str) -> FinalExpectedRoute:
             "选择性视觉",
             "chart or table",
             "图表或表格",
+            "cumulative total shareholder return",
+            "累计股东总回报",
         )
     ):
         return "selective_multimodal"

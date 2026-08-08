@@ -22,6 +22,7 @@ from alphalens_eval.final_corpus import (
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
 FinalRetrievalStrategy = Literal["bm25", "dense", "rrf"]
 FinalRetrievalRunScope = Literal["smoke", "acceptance", "final"]
+FinalQueryPlan = Literal["single_document", "temporal_endpoint_balanced"]
 
 
 class FinalRetrievalIntegrityError(RuntimeError):
@@ -55,6 +56,10 @@ class FinalQueryPolicy(FinalRetrievalModel):
     strip_case_identifier_suffix: Literal[True]
     apply_company_filter: Literal[True]
     apply_as_of_filter: Literal[True]
+    apply_exact_document_filter: Literal[True]
+    bilingual_expansion_version: Literal["zh-en-finance-v1"]
+    temporal_endpoint_query_count: Literal[2]
+    temporal_query_fusion: Literal["balanced-rrf-v1"]
     maximum_query_tokens: Literal[1024]
 
 
@@ -158,6 +163,10 @@ class FinalRetrievalCaseResult(FinalRetrievalModel):
     split: FinalEvalSplit
     language: Literal["en", "zh-CN"]
     question: str = Field(min_length=1)
+    query_plan: FinalQueryPlan
+    retrieval_queries: tuple[str, ...] = Field(min_length=1, max_length=2)
+    filter_document_ids: tuple[str, ...] = Field(min_length=1, max_length=2)
+    query_count: int = Field(ge=1, le=2)
     company_codes: tuple[str, ...] = Field(min_length=1)
     required_evidence_ids: tuple[str, ...] = Field(min_length=1)
     hard_negative_ids: tuple[str, ...]
@@ -174,6 +183,20 @@ class FinalRetrievalCaseResult(FinalRetrievalModel):
             raise ValueError("Final retrieval Case requires BM25, Dense, and RRF in order.")
         if len(self.required_evidence_ids) != len(set(self.required_evidence_ids)):
             raise ValueError("Final required Evidence IDs must be unique.")
+        if self.query_count != len(self.retrieval_queries):
+            raise ValueError("Final retrieval query count has drifted.")
+        if len(self.retrieval_queries) != len(set(self.retrieval_queries)):
+            raise ValueError("Final retrieval queries must be unique.")
+        if len(self.filter_document_ids) != len(set(self.filter_document_ids)):
+            raise ValueError("Final retrieval document filters must be unique.")
+        if self.query_plan == "single_document" and (
+            self.query_count != 1 or len(self.filter_document_ids) != 1
+        ):
+            raise ValueError("Single-document retrieval requires one query and document.")
+        if self.query_plan == "temporal_endpoint_balanced" and (
+            self.query_count != 2 or len(self.filter_document_ids) != 2
+        ):
+            raise ValueError("Temporal retrieval requires two endpoint queries/documents.")
         return self
 
 

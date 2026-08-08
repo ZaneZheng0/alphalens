@@ -77,6 +77,18 @@ def test_final_dataset_builder_freezes_200_isolated_cases() -> None:
         for value in resolved.cases
     )
     assert not any("unresolved" in value for value in resolved.limitations)
+    correction_cases = tuple(
+        value
+        for value in resolved.cases
+        if value.company_codes == ("TRU",) and value.required_evidence
+    )
+    assert correction_cases
+    assert all(
+        ("更正" in value.question or "correction" in value.question.casefold())
+        and "repurchase" not in value.question.casefold()
+        and "回购" not in value.question
+        for value in correction_cases
+    )
     holdback = build_final_holdback(resolved)
     assert parse_final_holdback_bytes(canonical_final_holdback_bytes(holdback)) == holdback
 

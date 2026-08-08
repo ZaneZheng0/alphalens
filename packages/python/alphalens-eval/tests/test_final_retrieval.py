@@ -159,6 +159,10 @@ def test_final_config_has_canonical_identity_and_frozen_execution_policy() -> No
                 "strip_case_identifier_suffix": True,
                 "apply_company_filter": True,
                 "apply_as_of_filter": True,
+                "apply_exact_document_filter": True,
+                "bilingual_expansion_version": "zh-en-finance-v1",
+                "temporal_endpoint_query_count": 2,
+                "temporal_query_fusion": "balanced-rrf-v1",
                 "maximum_query_tokens": 1024,
             },
             "execution": {
@@ -221,6 +225,10 @@ def _case(
         split=split,  # type: ignore[arg-type]
         language="en",
         question="What did Alpha disclose?",
+        query_plan="single_document",
+        retrieval_queries=("What did Alpha disclose?",),
+        filter_document_ids=("document_alpha",),
+        query_count=1,
         company_codes=("ALPHA",),
         required_evidence_ids=("evidence_one",),
         hard_negative_ids=(),

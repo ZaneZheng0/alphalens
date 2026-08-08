@@ -1436,6 +1436,7 @@ Known M20 boundaries:
 | Market evidence | ✅ | 35 deterministic calculations, 10 equities, XLK/XLF/XLP, 13 raw snapshots |
 | Final Dataset | ✅ | 200 stable-Evidence Cases, six categories, 20 Smoke and 20 sealed final Cases |
 | Evidence-label quality gate | ✅ | 113 defective heading/contents anchors replaced from frozen IR/Chunks; minimum selector score 277; exact Child coverage required |
+| Question/Evidence alignment | ✅ | fact-specific questions; temporal first/last labels; Agent and visual intent made explicit |
 | Leakage boundary | ✅ | final IDs excluded from Smoke/model/threshold/ablation inputs |
 | Selected-Qwen vector caches | ✅ | 123 document artifacts cover 58,269 Children; cache identity and vectors revalidated |
 | Final embedding Manifest | ✅ | `qwen_embedding_final_corpus_v1`; fingerprint `41ae4822…e0de` |
@@ -1448,8 +1449,8 @@ Current immutable M21 identities:
 
 - corpus: `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f`;
 - market: `e426602df2644ab31f975ab991cfe1e333d0f6d171b8176ef4e4c25ae0692f5e`;
-- Dataset: `531bb776b6fc6337c72c410aa000616c6509736be975ccf767c4c515e434ec17`;
-- sealed holdback: `b94471f563146990a146d37eb9112540a0ca4b71cd158f90ee40f69541e8ea60`.
+- Dataset: `61c392d7b16d585ae9c162967cc20abcccc127bde312f1747c682933d5133a16`;
+- sealed holdback: `6d4f1cd7c1f637397cc3ea45952cd7208d5f7c4aaabd0f44389227210eeed71c`.
 
 Known M21 boundaries:
 
@@ -1466,13 +1467,14 @@ Known M21 boundaries:
 | Unified report contract | ✅ | binds corpus/Dataset/market/embedding/index/retrieval/reranker/answer/correction/Agent/multimodal identities |
 | Four split/category view | ✅ | protected `/eval` UI and API contracts |
 | Retrieval final runner | ✅ | Smoke, acceptance and explicit one-time final scopes implemented |
+| Metadata-scoped query plans | ✅ | exact filing filter, fixed `zh-en-finance-v1` expansion, balanced two-endpoint temporal retrieval; no Gold quote/answer injection |
 | Threshold/final isolation | ✅ | final execution requires clean Git and `--thresholds-frozen-before-final` |
 | Seven ablations | ✅ | retrieval, reranker, context, chunking, embedding, answer, multimodal routing |
 | Bad Case workflow | ✅ | expected/actual Evidence, filters, PostgreSQL notes, row versions and CSRF |
 | Performance/recovery runner | ✅ | seven latency measurements and seven recovery probes with local machine identity |
 | Security runner | ✅ | 14 Guest/CSRF/request/rate/prompt/tool/path/Citation/HTML/log cases |
 | Protected Eval UI | ✅ | Guest gate, Admin session, quality rails, latency, security and non-claim boundary |
-| Final retrieval reports | 🚧 | first Acceptance rejected as Gold-label diagnostic; repaired M21 Alias accepted; rerun pending clean commit |
+| Final retrieval reports | 🚧 | defective diagnostics rejected; Evidence/question/query policy repaired; rerun pending clean commit |
 | Sealed final holdback | ⬜ | intentionally not executed yet |
 | Unified/performance/security reports | ⬜ | final runtime execution pending M21 and clean commit |
 | M22 Validator | ⬜ | `scripts/validate_m22_unified_acceptance.py` pending final reports |
@@ -1510,6 +1512,21 @@ M21 Evidence-label remediation on 2026-08-08:
 - Corpus, Market, Dataset, Holdback, Embedding Manifest, Index Report, and
   physical-index identities were re-frozen before final-test execution;
 - the sealed final holdback remains unexecuted; see ADR-0025.
+
+M21 question/query-plan alignment on 2026-08-08:
+
+- single-document, Agent, hard-negative, multimodal, and temporal questions now
+  ask for the same fact represented by required Block-level Evidence;
+- temporal labels and expected claims both bind only the first and last event-
+  chain endpoints;
+- non-temporal retrieval resolves one exact filing document; temporal retrieval
+  runs two endpoint-filtered queries and balances them before lane fusion;
+- Chinese questions receive the frozen `zh-en-finance-v1` finance/visual
+  expansion without injecting answers or Evidence text;
+- Dataset `61c392d7…33a16`, sealed holdback `6d4f1cd7…ed71c`, and retrieval
+  Config `c52317d9…b4e5c4` were re-frozen;
+- `M21_FINAL_FOUNDATION_VALID` passed again against the rebuilt API/Worker and
+  unchanged `alphalens_final_corpus_current` Alias; see ADR-0026.
 
 ## M23 Product Operations and Final Delivery
 

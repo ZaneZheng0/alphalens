@@ -222,7 +222,12 @@ def _build_case(
     }
     if category == "single_document_fact":
         kwargs.update(
-            question=_fact_question(primary, case_id=case_id, language=language),
+            question=_fact_question(
+                primary,
+                anchor=anchor,
+                case_id=case_id,
+                language=language,
+            ),
             expected_route="direct_retrieval",
             expected_status="ANSWERABLE",
             relevant_document_ids=(primary.document_id,),
@@ -244,14 +249,24 @@ def _build_case(
         last = chain_documents[-1]
         chain_anchors = tuple(_primary_anchor(value) for value in chain_documents)
         kwargs.update(
-            question=_temporal_question(first, last, case_id=case_id, language=language),
+            question=_temporal_question(
+                first,
+                last,
+                first_anchor=chain_anchors[0],
+                last_anchor=chain_anchors[-1],
+                case_id=case_id,
+                language=language,
+            ),
             company_codes=(chain.company_code,),
             event_chain_id=chain.event_chain_id,
             as_of=last.filing_date,
             expected_route="temporal_rag",
             expected_status="ANSWERABLE",
             relevant_document_ids=tuple(value.document_id for value in chain_documents),
-            required_evidence=tuple(_evidence(value) for value in chain_anchors),
+            required_evidence=(
+                _evidence(chain_anchors[0]),
+                _evidence(chain_anchors[-1]),
+            ),
             expected_claims=(chain_anchors[0].quote, chain_anchors[-1].quote),
             should_abstain=False,
             near_duplicate_group=f"near_temporal_{chain.event_chain_id}",
@@ -273,6 +288,7 @@ def _build_case(
         kwargs.update(
             question=_agent_question(
                 primary,
+                anchor=anchor,
                 case_id=case_id,
                 language=language,
                 window=window,
@@ -300,6 +316,7 @@ def _build_case(
             kwargs.update(
                 question=_multimodal_question(
                     primary,
+                    anchor=visual_anchor,
                     case_id=case_id,
                     language=language,
                     answerable=True,
@@ -319,6 +336,7 @@ def _build_case(
             kwargs.update(
                 question=_multimodal_question(
                     primary,
+                    anchor=None,
                     case_id=case_id,
                     language=language,
                     answerable=False,
@@ -365,6 +383,7 @@ def _build_case(
                 question=_hard_negative_question(
                     primary,
                     negative_document,
+                    anchor=anchor,
                     case_id=case_id,
                     language=language,
                 ),
@@ -537,20 +556,121 @@ def _require_calculation_scope(
         raise FinalDatasetIntegrityError("Market calculation identity conflicts with its Case.")
 
 
+def _source_fact_question(
+    document: FinalCorpusDocument,
+    *,
+    anchor: StableEvidenceAnchor,
+    language: str,
+) -> str:
+    if anchor.evidence_kind == "correction":
+        return _correction_question(document, anchor=anchor, language=language)
+    quote = anchor.quote.casefold()
+    report_date = document.report_date.isoformat()
+    if quote.startswith("all repurchases were made using cash resources"):
+        if language == "zh-CN":
+            return (
+                f"在报告期 {report_date}，{document.company_name} 的各季度普通股回购"
+                "分别适用哪些回购计划，是否均使用现金资源？"
+            )
+        return (
+            f"For the period ending {report_date}, which share repurchase programs covered "
+            "shares repurchased during each quarter, and were all repurchases made using "
+            "cash resources?"
+        )
+    if "returned" in quote and "repurchas" in quote:
+        if language == "zh-CN":
+            return (
+                f"在报告期 {report_date}，{document.company_name} 通过普通股回购返还了"
+                "多少资本？"
+            )
+        return (
+            f"For the period ending {report_date}, how much capital did "
+            f"{document.company_name} return through common-share repurchases?"
+        )
+    if any(
+        value in quote
+        for value in ("remaining", "authorized", "approved", "authorization")
+    ):
+        if language == "zh-CN":
+            return (
+                f"在报告期 {report_date}，{document.company_name} 披露的普通股回购授权、"
+                "已使用额度或剩余额度是什么？"
+            )
+        return (
+            f"For the period ending {report_date}, what common-share repurchase authorization, "
+            f"utilized amount, or remaining capacity did {document.company_name} disclose?"
+        )
+    if language == "zh-CN":
+        return (
+            f"在报告期 {report_date}，{document.company_name} 回购了多少普通股，"
+            "回购金额是多少？"
+        )
+    return (
+        f"For the period ending {report_date}, how many common shares did "
+        f"{document.company_name} repurchase and what total amount did it spend?"
+    )
+
+
+def _correction_question(
+    document: FinalCorpusDocument,
+    *,
+    anchor: StableEvidenceAnchor,
+    language: str,
+) -> str:
+    quote = anchor.quote.casefold()
+    report_date = document.report_date.isoformat()
+    detailed_error = any(
+        value in quote for value in ("overstatement", "computational error")
+    )
+    if language == "zh-CN":
+        if detailed_error:
+            return (
+                f"在报告期 {report_date}，{document.company_name} 的更正中识别了什么"
+                "商誉减值高估或计算错误，该错误如何影响财务报表？"
+            )
+        if "goodwill impairment" in quote:
+            return (
+                f"在报告期 {report_date}，{document.company_name} 的更正相关对比披露中，"
+                "商誉减值以及营业利润或亏损数据是什么？"
+            )
+        return (
+            f"在报告期 {report_date}，{document.company_name} 披露了什么财务报表更正信息？"
+        )
+    if detailed_error:
+        return (
+            f"For the period ending {report_date}, what correction-related goodwill-"
+            f"impairment overstatement or computational error did {document.company_name} "
+            "identify, and how did it affect the financial statements?"
+        )
+    if "goodwill impairment" in quote:
+        return (
+            f"For the period ending {report_date}, what goodwill-impairment and operating-"
+            f"income-or-loss values did {document.company_name} report in its correction-"
+            "related comparative disclosure?"
+        )
+    return (
+        f"For the period ending {report_date}, what financial-statement correction did "
+        f"{document.company_name} disclose?"
+    )
+
+
+def _with_case_suffix(text: str, *, case_id: str, language: str) -> str:
+    if language == "zh-CN":
+        return f"{text} 编号 {case_id}。"
+    return f"{text} Case {case_id}."
+
+
 def _fact_question(
     document: FinalCorpusDocument,
     *,
+    anchor: StableEvidenceAnchor,
     case_id: str,
     language: str,
 ) -> str:
-    if language == "zh-CN":
-        return (
-            f"截至 {document.filing_date.isoformat()}，{document.company_name} 在报告期 "
-            f"{document.report_date.isoformat()} 披露了什么回购或更正信息？编号 {case_id}。"
-        )
-    return (
-        f"What repurchase or correction disclosure did {document.company_name} report for "
-        f"the period ending {document.report_date.isoformat()}? Case {case_id}."
+    return _with_case_suffix(
+        _source_fact_question(document, anchor=anchor, language=language),
+        case_id=case_id,
+        language=language,
     )
 
 
@@ -558,63 +678,162 @@ def _temporal_question(
     first: FinalCorpusDocument,
     last: FinalCorpusDocument,
     *,
+    first_anchor: StableEvidenceAnchor,
+    last_anchor: StableEvidenceAnchor,
     case_id: str,
     language: str,
 ) -> str:
+    correction = any(
+        value.evidence_kind == "correction" for value in (first_anchor, last_anchor)
+    )
+    cash_funded = any(
+        value.quote.casefold().startswith("all repurchases were made using cash resources")
+        for value in (first_anchor, last_anchor)
+    )
     if language == "zh-CN":
-        return (
-            f"比较 {first.company_name} 从 {first.report_date.isoformat()} 到 "
-            f"{last.report_date.isoformat()} 的披露变化，并只使用当时可见版本。编号 {case_id}。"
+        focus = (
+            "商誉减值及财务报表更正相关数据"
+            if correction
+            else (
+                "使用现金资源的季度普通股回购及适用回购计划"
+                if cash_funded
+                else "普通股回购金额、授权额度或剩余额度"
+            )
         )
-    return (
-        f"How did {first.company_name}'s disclosure progress from "
-        f"{first.report_date.isoformat()} to {last.report_date.isoformat()} using only the "
-        f"version available as of the later filing? Case {case_id}."
+        base = (
+            f"比较 {first.company_name} 从 {first.report_date.isoformat()} 到 "
+            f"{last.report_date.isoformat()} 的{focus}变化，并只使用当时可见版本。"
+        )
+    else:
+        focus = (
+            "goodwill-impairment and financial-statement correction disclosures"
+            if correction
+            else (
+                "cash-funded quarterly share repurchases and applicable repurchase-program "
+                "approvals"
+                if cash_funded
+                else "common-stock repurchase amounts, authorization, or remaining capacity"
+            )
+        )
+        base = (
+            f"How did {first.company_name}'s {focus} change from "
+            f"{first.report_date.isoformat()} to {last.report_date.isoformat()}, using only "
+            "the version available by the later filing?"
+        )
+    return _with_case_suffix(
+        base,
+        case_id=case_id,
+        language=language,
     )
 
 
 def _agent_question(
     document: FinalCorpusDocument,
     *,
+    anchor: StableEvidenceAnchor,
     case_id: str,
     language: str,
     window: int,
 ) -> str:
+    evidence_question = _source_fact_question(
+        document,
+        anchor=anchor,
+        language=language,
+    )
     if language == "zh-CN":
-        return (
-            f"以 {document.filing_date.isoformat()} 的披露为事件日，计算 "
+        base = (
+            f"{evidence_question} 以 {document.filing_date.isoformat()} 为事件日，计算 "
             f"{document.company_code} 相对 {document.benchmark_symbol} 的 {window} 个交易日"
-            f"超额收益。编号 {case_id}。"
+            "超额收益。"
         )
-    return (
-        f"Using the filing on {document.filing_date.isoformat()} as the event, calculate "
-        f"{document.company_code}'s {window}-session excess return versus "
-        f"{document.benchmark_symbol}. Case {case_id}."
+    else:
+        base = (
+            f"{evidence_question} Then use the {document.filing_date.isoformat()} filing "
+            f"date as the event and calculate the {window}-session excess return for "
+            f"{document.company_code} versus {document.benchmark_symbol}."
+        )
+    return _with_case_suffix(
+        base,
+        case_id=case_id,
+        language=language,
     )
 
 
 def _multimodal_question(
     document: FinalCorpusDocument,
     *,
+    anchor: StableEvidenceAnchor | None,
     case_id: str,
     language: str,
     answerable: bool,
 ) -> str:
-    if language == "zh-CN":
-        boundary = (
-            "核验冻结图表或表格中的精确值" if answerable else "在没有冻结视觉制品时拒绝猜测数值"
+    if not answerable:
+        if language == "zh-CN":
+            base = (
+                f"在 {document.company_name} 没有冻结视觉制品的目标页上，"
+                "拒绝猜测图表或表格数值。"
+            )
+        else:
+            base = (
+                f"On the target page for {document.company_name}, abstain rather than invent "
+                "a chart or table value because no frozen visual Artifact exists."
+            )
+        return _with_case_suffix(base, case_id=case_id, language=language)
+    if anchor is None:
+        raise FinalDatasetIntegrityError("Answerable multimodal Case requires an Evidence anchor.")
+    report_label = f"{document.report_date.year} Form {document.document_type}"
+    quote = anchor.quote.strip()
+    if quote.startswith("Apple Inc."):
+        if language == "zh-CN":
+            base = (
+                f"在 {document.company_name} {report_label} 的五年累计股东总回报对比图中，"
+                "Apple Inc. 曲线的期末指数值是多少？"
+            )
+        else:
+            base = (
+                f"In {document.company_name}'s {report_label} five-year cumulative total "
+                "shareholder return comparison, what ending indexed value is shown for "
+                "Apple Inc.?"
+            )
+    elif quote.startswith("S&P 500"):
+        if language == "zh-CN":
+            base = (
+                f"在 {document.company_name} {report_label} 的五年累计股东总回报对比图中，"
+                "S&P 500 Index 曲线的期末指数值是多少？"
+            )
+        else:
+            base = (
+                f"In {document.company_name}'s {report_label} five-year cumulative total "
+                "shareholder return comparison, what ending indexed value is shown for the "
+                "S&P 500 Index?"
+            )
+    elif quote.startswith("Dow Jones"):
+        if language == "zh-CN":
+            base = (
+                f"在 {document.company_name} {report_label} 的五年累计股东总回报对比图中，"
+                "Dow Jones 美国科技超级行业指数曲线的期末指数值是多少？"
+            )
+        else:
+            base = (
+                f"In {document.company_name}'s {report_label} five-year cumulative total "
+                "shareholder return comparison, what ending indexed value is shown for the "
+                "Dow Jones U.S. Technology Supersector Index?"
+            )
+    elif language == "zh-CN":
+        base = (
+            f"{document.company_name} {report_label} 的五年累计股东总回报图比较了哪些曲线，"
+            "并假设了多少初始投资？"
         )
-        return (
-            f"请对 {document.company_name} 的目标页执行选择性视觉路径，"
-            f"并{boundary}。编号 {case_id}。"
+    else:
+        base = (
+            f"Which series are compared in {document.company_name}'s {report_label} five-year "
+            "cumulative total shareholder return chart, and what initial investment does it "
+            "assume?"
         )
-    boundary = (
-        "verify the exact value against the frozen chart or table Artifact"
-        if answerable
-        else "abstain rather than invent a value because no frozen visual Artifact exists"
-    )
-    return (
-        f"Use the selective visual path for {document.company_name} and {boundary}. Case {case_id}."
+    return _with_case_suffix(
+        base,
+        case_id=case_id,
+        language=language,
     )
 
 
@@ -639,18 +858,28 @@ def _hard_negative_question(
     primary: FinalCorpusDocument,
     negative: FinalCorpusDocument,
     *,
+    anchor: StableEvidenceAnchor,
     case_id: str,
     language: str,
 ) -> str:
+    evidence_question = _source_fact_question(
+        primary,
+        anchor=anchor,
+        language=language,
+    )
     if language == "zh-CN":
-        return (
-            f"回答 {primary.company_name} 在 {primary.report_date.isoformat()} 的披露，"
-            f"不要误用 {negative.report_date.isoformat()} 的相似段落。编号 {case_id}。"
+        base = (
+            f"{evidence_question} 不要误用 {negative.report_date.isoformat()} 的相似披露。"
         )
-    return (
-        f"Answer from {primary.company_name}'s {primary.report_date.isoformat()} disclosure "
-        f"without using the confusable {negative.report_date.isoformat()} passage. "
-        f"Case {case_id}."
+    else:
+        base = (
+            f"{evidence_question} Do not use the confusable "
+            f"{negative.report_date.isoformat()} disclosure."
+        )
+    return _with_case_suffix(
+        base,
+        case_id=case_id,
+        language=language,
     )
 
 

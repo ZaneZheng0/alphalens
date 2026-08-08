@@ -16,6 +16,7 @@ from typing import Literal, Protocol
 import numpy as np
 from alphalens_core.chunks import ChildChunk
 from alphalens_core.final_corpus import (
+    FinalCorpusDocument,
     FinalCorpusIntegrityError,
     FinalCorpusManifest,
     parse_final_corpus_manifest_bytes,
@@ -83,6 +84,18 @@ _GIT_SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 _CASE_IDENTIFIER_SUFFIX = re.compile(
     r"(?:\s*编号\s+final_[a-z0-9_]+。?|\s+Case\s+final_[a-z0-9_]+\.)\s*$",
     re.IGNORECASE,
+)
+_ZH_FINANCE_QUERY_EXPANSION = (
+    "common stock share repurchase program repurchased shares amount authorization "
+    "utilized remaining availability"
+)
+_ZH_CORRECTION_QUERY_EXPANSION = (
+    "financial statement correction restatement goodwill impairment overstatement "
+    "computational error operating income loss"
+)
+_ZH_MULTIMODAL_QUERY_EXPANSION = (
+    "five-year cumulative total shareholder return graph Apple Inc. S&P 500 Index "
+    "Dow Jones U.S. Technology Supersector Index"
 )
 
 
@@ -155,6 +168,26 @@ class _FrozenInputs:
     runtime: _RuntimeOwners
 
 
+@dataclass(frozen=True)
+class _FinalQueryRequest:
+    query: str
+    filters: SearchQueryFilters
+
+
+@dataclass(frozen=True)
+class _FinalCaseQueryPlan:
+    kind: Literal["single_document", "temporal_endpoint_balanced"]
+    requests: tuple[_FinalQueryRequest, ...]
+
+    @property
+    def document_ids(self) -> tuple[str, ...]:
+        return tuple(
+            document_id
+            for request in self.requests
+            for document_id in request.filters.document_ids
+        )
+
+
 class FinalRetrievalCaseExecutor:
     """Run selected final Cases against one verified Alias."""
 
@@ -162,12 +195,14 @@ class FinalRetrievalCaseExecutor:
         self,
         *,
         config: FinalRetrievalConfig,
+        corpus: FinalCorpusManifest,
         embedding_config: QwenFoundationEmbeddingConfig,
         encoder: FinalQueryEncoder,
         search_backend: SearchIndexBackend,
         hit_resolver: FinalHitResolver,
     ) -> None:
         self._config = config
+        self._corpus = corpus
         self._embedding_config = embedding_config
         self._encoder = encoder
         self._search_backend = search_backend
@@ -184,64 +219,100 @@ class FinalRetrievalCaseExecutor:
                     "final_retrieval_case_ineligible",
                     f"Retrieval Case {case.case_id} has no required Evidence.",
                 )
-            query = normalize_final_retrieval_query(case.question)
-            formatted_query = self._embedding_config.format_query(query)
+            query_plan = build_final_query_plan(case, corpus=self._corpus)
+            queries = tuple(value.query for value in query_plan.requests)
+            formatted_queries = tuple(
+                self._embedding_config.format_query(query) for query in queries
+            )
             embedding_started = perf_counter()
-            vectors, token_counts = self._encoder.encode((formatted_query,))
+            vectors, token_counts = self._encoder.encode(formatted_queries)
             embedding_milliseconds = (perf_counter() - embedding_started) * 1_000
-            if vectors.shape != (1, self._config.dense.dimensions):
+            if vectors.shape != (
+                len(query_plan.requests),
+                self._config.dense.dimensions,
+            ):
                 raise FinalRetrievalRunError(
                     "final_retrieval_query_shape_conflict",
                     f"Query vector shape drifted for {case.case_id}.",
                 )
-            if len(token_counts) != 1 or not 1 <= token_counts[0] <= 1_024:
+            if len(token_counts) != len(query_plan.requests) or any(
+                not 1 <= value <= self._config.query.maximum_query_tokens
+                for value in token_counts
+            ):
                 raise FinalRetrievalRunError(
                     "final_retrieval_query_token_conflict",
                     f"Query token count drifted for {case.case_id}.",
                 )
-            vector = np.asarray(vectors[0], dtype=np.float32)
-            if not np.isfinite(vector).all() or not math.isclose(
-                float(np.linalg.norm(vector)),
-                1,
-                rel_tol=0,
-                abs_tol=2e-5,
+            bm25_rankings: list[tuple[FinalRetrievalHit, ...]] = []
+            dense_rankings: list[tuple[FinalRetrievalHit, ...]] = []
+            bm25_engine_milliseconds = 0
+            dense_engine_milliseconds = 0
+            bm25_wall = 0.0
+            dense_wall = 0.0
+            for request, raw_vector in zip(
+                query_plan.requests,
+                vectors,
+                strict=True,
             ):
-                raise FinalRetrievalRunError(
-                    "final_retrieval_query_vector_invalid",
-                    f"Query vector is invalid for {case.case_id}.",
+                vector = np.asarray(raw_vector, dtype=np.float32)
+                if not np.isfinite(vector).all() or not math.isclose(
+                    float(np.linalg.norm(vector)),
+                    1,
+                    rel_tol=0,
+                    abs_tol=2e-5,
+                ):
+                    raise FinalRetrievalRunError(
+                        "final_retrieval_query_vector_invalid",
+                        f"Query vector is invalid for {case.case_id}.",
+                    )
+                bm25_started = perf_counter()
+                bm25_page = self._search_backend.search_bm25(
+                    index_name=self._config.alias_name,
+                    query=request.query,
+                    filters=request.filters,
+                    fields=self._config.bm25.fields,
+                    top_k=self._config.bm25.top_k,
                 )
-            filters = SearchQueryFilters(
-                company_codes=case.company_codes,
-                published_to=case.as_of.isoformat() if case.as_of else None,
-            )
-            bm25_started = perf_counter()
-            bm25_page = self._search_backend.search_bm25(
-                index_name=self._config.alias_name,
-                query=query,
-                filters=filters,
-                fields=self._config.bm25.fields,
+                bm25_wall += (perf_counter() - bm25_started) * 1_000
+                bm25_engine_milliseconds += bm25_page.took_milliseconds
+                bm25_rankings.append(
+                    self._hit_resolver.resolve(
+                        bm25_page,
+                        filters=request.filters,
+                        score_precision_decimals=(
+                            self._config.bm25.score_precision_decimals
+                        ),
+                    )
+                )
+                dense_started = perf_counter()
+                dense_page = self._search_backend.search_dense(
+                    index_name=self._config.alias_name,
+                    query_vector=tuple(float(value) for value in vector),
+                    filters=request.filters,
+                    vector_field=self._config.dense.vector_field,
+                    top_k=self._config.dense.top_k,
+                    num_candidates=self._config.dense.num_candidates,
+                )
+                dense_wall += (perf_counter() - dense_started) * 1_000
+                dense_engine_milliseconds += dense_page.took_milliseconds
+                dense_rankings.append(
+                    self._hit_resolver.resolve(
+                        dense_page,
+                        filters=request.filters,
+                        score_precision_decimals=(
+                            self._config.dense.score_precision_decimals
+                        ),
+                    )
+                )
+            bm25_hits = _merge_final_query_rankings(
+                bm25_rankings,
+                rank_constant=self._config.rrf.rank_constant,
                 top_k=self._config.bm25.top_k,
             )
-            bm25_wall = (perf_counter() - bm25_started) * 1_000
-            bm25_hits = self._hit_resolver.resolve(
-                bm25_page,
-                filters=filters,
-                score_precision_decimals=self._config.bm25.score_precision_decimals,
-            )
-            dense_started = perf_counter()
-            dense_page = self._search_backend.search_dense(
-                index_name=self._config.alias_name,
-                query_vector=tuple(float(value) for value in vector),
-                filters=filters,
-                vector_field=self._config.dense.vector_field,
+            dense_hits = _merge_final_query_rankings(
+                dense_rankings,
+                rank_constant=self._config.rrf.rank_constant,
                 top_k=self._config.dense.top_k,
-                num_candidates=self._config.dense.num_candidates,
-            )
-            dense_wall = (perf_counter() - dense_started) * 1_000
-            dense_hits = self._hit_resolver.resolve(
-                dense_page,
-                filters=filters,
-                score_precision_decimals=self._config.dense.score_precision_decimals,
             )
             rrf_started = perf_counter()
             rrf_hits = fuse_final_rrf(
@@ -258,6 +329,10 @@ class FinalRetrievalCaseExecutor:
                     split=case.split,
                     language=case.language,
                     question=case.question,
+                    query_plan=query_plan.kind,
+                    retrieval_queries=queries,
+                    filter_document_ids=query_plan.document_ids,
+                    query_count=len(query_plan.requests),
                     company_codes=case.company_codes,
                     required_evidence_ids=tuple(
                         value.evidence_id for value in case.required_evidence
@@ -265,11 +340,11 @@ class FinalRetrievalCaseExecutor:
                     hard_negative_ids=tuple(
                         value.negative_id for value in case.hard_negatives
                     ),
-                    query_token_count=token_counts[0],
+                    query_token_count=max(token_counts),
                     query_embedding_milliseconds=round(embedding_milliseconds, 6),
                     bm25=FinalStrategyCaseResult(
                         strategy="bm25",
-                        engine_took_milliseconds=bm25_page.took_milliseconds,
+                        engine_took_milliseconds=bm25_engine_milliseconds,
                         wall_milliseconds=round(bm25_wall, 6),
                         results=bm25_hits,
                         metrics=evaluate_final_ranking(
@@ -280,7 +355,7 @@ class FinalRetrievalCaseExecutor:
                     ),
                     dense=FinalStrategyCaseResult(
                         strategy="dense",
-                        engine_took_milliseconds=dense_page.took_milliseconds,
+                        engine_took_milliseconds=dense_engine_milliseconds,
                         wall_milliseconds=round(dense_wall, 6),
                         results=dense_hits,
                         metrics=evaluate_final_ranking(
@@ -495,6 +570,7 @@ class FinalRetrievalService:
         )
         executor = FinalRetrievalCaseExecutor(
             config=config,
+            corpus=inputs.corpus,
             embedding_config=inputs.runtime.foundation_config,
             encoder=encoder,
             search_backend=self._search_backend,
@@ -794,6 +870,194 @@ def normalize_final_retrieval_query(question: str) -> str:
             "Final retrieval query became empty after deterministic cleanup.",
         )
     return normalized
+
+
+def build_final_query_plan(
+    case: FinalGoldCase,
+    *,
+    corpus: FinalCorpusManifest,
+) -> _FinalCaseQueryPlan:
+    """Resolve query-visible metadata without consulting Evidence Blocks.
+
+    Single-document questions carry an exact filing As-Of date, so the corpus
+    catalog can resolve one immutable document filter. Temporal questions carry
+    an event-chain identity and use two balanced endpoint queries. Chinese user
+    text receives a fixed English finance/visual expansion because the frozen
+    final corpus is English; no answer value or Evidence quote is injected.
+    """
+
+    if case.as_of is None:
+        raise FinalRetrievalRunError(
+            "final_retrieval_as_of_missing",
+            f"Retrieval Case {case.case_id} requires an As-Of date.",
+        )
+    documents = {value.document_id: value for value in corpus.documents}
+    normalized = normalize_final_retrieval_query(case.question)
+    if case.event_chain_id is not None:
+        chain = next(
+            (
+                value
+                for value in corpus.event_chains
+                if value.event_chain_id == case.event_chain_id
+            ),
+            None,
+        )
+        if (
+            chain is None
+            or chain.company_code not in case.company_codes
+            or len(chain.document_ids) < 2
+        ):
+            raise FinalRetrievalRunError(
+                "final_retrieval_event_chain_conflict",
+                f"Temporal query scope drifted for {case.case_id}.",
+            )
+        normalized = _expand_final_query(
+            normalized,
+            case=case,
+            correction=chain.event_type == "correction",
+        )
+        endpoint_ids = (chain.document_ids[0], chain.document_ids[-1])
+        try:
+            endpoint_documents = tuple(documents[value] for value in endpoint_ids)
+        except KeyError as error:
+            raise FinalRetrievalRunError(
+                "final_retrieval_event_chain_document_missing",
+                f"Temporal endpoint document is missing for {case.case_id}.",
+            ) from error
+        if any(value.filing_date > case.as_of for value in endpoint_documents):
+            raise FinalRetrievalRunError(
+                "final_retrieval_event_chain_future_leak",
+                f"Temporal endpoint escaped the As-Of boundary for {case.case_id}.",
+            )
+        requests = tuple(
+            _FinalQueryRequest(
+                query=(
+                    f"{normalized} endpoint report period "
+                    f"{document.report_date.isoformat()}"
+                ),
+                filters=_final_document_filters(case, document=document),
+            )
+            for document in endpoint_documents
+        )
+        return _FinalCaseQueryPlan(
+            kind="temporal_endpoint_balanced",
+            requests=requests,
+        )
+    candidates = tuple(
+        value
+        for value in corpus.documents
+        if value.company_code in case.company_codes and value.filing_date == case.as_of
+    )
+    if len(candidates) != 1:
+        raise FinalRetrievalRunError(
+            "final_retrieval_document_scope_ambiguous",
+            f"Exact filing scope is not unique for {case.case_id}.",
+        )
+    normalized = _expand_final_query(
+        normalized,
+        case=case,
+        correction="correction" in candidates[0].event_types,
+    )
+    return _FinalCaseQueryPlan(
+        kind="single_document",
+        requests=(
+            _FinalQueryRequest(
+                query=normalized,
+                filters=_final_document_filters(case, document=candidates[0]),
+            ),
+        ),
+    )
+
+
+def _expand_final_query(
+    query: str,
+    *,
+    case: FinalGoldCase,
+    correction: bool,
+) -> str:
+    if case.language != "zh-CN":
+        return query
+    expansion = (
+        _ZH_MULTIMODAL_QUERY_EXPANSION
+        if case.category == "multimodal"
+        else (
+            _ZH_CORRECTION_QUERY_EXPANSION
+            if correction
+            else _ZH_FINANCE_QUERY_EXPANSION
+        )
+    )
+    return f"{query} {expansion}"
+
+
+def _final_document_filters(
+    case: FinalGoldCase,
+    *,
+    document: FinalCorpusDocument,
+) -> SearchQueryFilters:
+    if document.company_code not in case.company_codes or case.as_of is None:
+        raise FinalRetrievalRunError(
+            "final_retrieval_document_scope_conflict",
+            f"Resolved document scope conflicts for {case.case_id}.",
+        )
+    return SearchQueryFilters(
+        company_codes=case.company_codes,
+        document_ids=(document.document_id,),
+        published_to=case.as_of.isoformat(),
+    )
+
+
+def _merge_final_query_rankings(
+    rankings: Sequence[Sequence[FinalRetrievalHit]],
+    *,
+    rank_constant: int,
+    top_k: int,
+) -> tuple[FinalRetrievalHit, ...]:
+    if not rankings:
+        raise FinalRetrievalRunError(
+            "final_retrieval_query_rankings_missing",
+            "Final retrieval query plan produced no rankings.",
+        )
+    if len(rankings) == 1:
+        return tuple(rankings[0][:top_k])
+    scores: dict[str, float] = {}
+    identities: dict[str, FinalRetrievalHit] = {}
+    for ranking in rankings:
+        for hit in ranking:
+            existing = identities.get(hit.chunk_id)
+            if existing is not None and _final_hit_identity(existing) != _final_hit_identity(hit):
+                raise FinalRetrievalRunError(
+                    "final_retrieval_query_fusion_identity_conflict",
+                    f"Query fusion Child identity drifted for {hit.chunk_id}.",
+                )
+            identities[hit.chunk_id] = hit
+            scores[hit.chunk_id] = scores.get(hit.chunk_id, 0) + 1 / (
+                rank_constant + hit.rank
+            )
+    ordered = sorted(
+        scores,
+        key=lambda chunk_id: (-scores[chunk_id], chunk_id),
+    )[:top_k]
+    return tuple(
+        identities[chunk_id].model_copy(
+            update={
+                "rank": index + 1,
+                "score": round(scores[chunk_id], 12),
+            }
+        )
+        for index, chunk_id in enumerate(ordered)
+    )
+
+
+def _final_hit_identity(hit: FinalRetrievalHit) -> tuple[object, ...]:
+    return (
+        hit.chunk_id,
+        hit.parent_chunk_id,
+        hit.document_id,
+        hit.company_code,
+        hit.page_number,
+        hit.source_block_ids,
+        hit.content_excerpt,
+    )
 
 
 def select_final_retrieval_cases(

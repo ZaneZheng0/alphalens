@@ -97,6 +97,13 @@ The first M22 Acceptance run exposed a heading-label defect before the final
 holdback was opened. ADR-0025 records the explicit repair and downstream
 identity re-freeze; the rejected run remains diagnostic-only.
 
+A subsequent Smoke diagnostic exposed question/Evidence and query-scope
+misalignment without opening the final holdback. ADR-0026 records the aligned
+fact questions, endpoint-only temporal labels, exact filing filters, fixed
+Chinese-to-English expansion, and balanced two-endpoint query policy. The
+Corpus, vectors, physical index, and Alias remain unchanged; Dataset and
+holdback identities below are the re-frozen versions.
+
 ## Verification
 
 ~~~powershell
@@ -122,9 +129,9 @@ docker compose config --quiet
 - Corpus fingerprint:
   `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f`;
 - Dataset fingerprint:
-  `531bb776b6fc6337c72c410aa000616c6509736be975ccf767c4c515e434ec17`;
+  `61c392d7b16d585ae9c162967cc20abcccc127bde312f1747c682933d5133a16`;
 - final holdback fingerprint:
-  `b94471f563146990a146d37eb9112540a0ca4b71cd158f90ee40f69541e8ea60`;
+  `6d4f1cd7c1f637397cc3ea45952cd7208d5f7c4aaabd0f44389227210eeed71c`;
 - market fingerprint:
   `e426602df2644ab31f975ab991cfe1e333d0f6d171b8176ef4e4c25ae0692f5e`;
 - 21,160 Parents and 58,269 Children;

@@ -57,6 +57,22 @@ def test_final_router_matches_all_frozen_route_labels_without_case_metadata() ->
     )
 
 
+def test_final_router_recognizes_fact_specific_visual_templates() -> None:
+    assert (
+        classify_final_route(
+            "In Apple Inc.'s 2024 Form 10-K five-year cumulative total "
+            "shareholder return comparison, what ending indexed value is shown?"
+        )
+        == "selective_multimodal"
+    )
+    assert (
+        classify_final_route(
+            "Apple Inc. 2024 Form 10-K 的五年累计股东总回报图比较了哪些曲线?"
+        )
+        == "selective_multimodal"
+    )
+
+
 def test_unified_case_marks_required_retrieval_not_executed_as_bad_case() -> None:
     case = next(value for value in _dataset().cases if value.required_evidence)
 

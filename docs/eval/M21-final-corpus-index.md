@@ -8,9 +8,9 @@
 - Market fingerprint:
   `e426602df2644ab31f975ab991cfe1e333d0f6d171b8176ef4e4c25ae0692f5e`
 - Dataset fingerprint:
-  `531bb776b6fc6337c72c410aa000616c6509736be975ccf767c4c515e434ec17`
+  `61c392d7b16d585ae9c162967cc20abcccc127bde312f1747c682933d5133a16`
 - Final holdback fingerprint:
-  `b94471f563146990a146d37eb9112540a0ca4b71cd158f90ee40f69541e8ea60`
+  `6d4f1cd7c1f637397cc3ea45952cd7208d5f7c4aaabd0f44389227210eeed71c`
 - Embedding Manifest fingerprint:
   `41ae48221a9177d6510be25aee7b4b151c493bf93ea3d31e00bcfe413416e0de`
 - Index Report fingerprint:
@@ -38,6 +38,33 @@ from the frozen DocumentIR and ChunkSet artifacts:
 
 The rejected Acceptance report is diagnostic evidence only. It is not a quality
 result and the sealed final-test Cases remain unseen. See ADR-0025.
+
+## Pre-final question and query-plan alignment
+
+A post-repair Smoke diagnostic showed a second evaluation defect: several
+questions were broader than their required Block-level Evidence, and temporal
+Cases required intermediate Blocks even though their expected claims compared
+only the first and last event-chain disclosures. The runner also used one broad
+company/As-Of query despite having exact filing or event-chain metadata.
+
+Before any final-test execution, the Dataset and retrieval policy were
+re-frozen so that:
+
+- questions explicitly target the labelled repurchase, correction, market, or
+  visual fact;
+- temporal required Evidence contains the first and last endpoints only;
+- non-temporal queries fail closed unless company plus filing As-Of resolves one
+  exact document;
+- temporal Cases execute two endpoint-filtered queries and merge each lane with
+  balanced RRF;
+- Chinese questions receive a fixed versioned English repurchase/correction/visual expansion;
+- query construction never reads a Gold quote, answer, Block ID, or Child ID.
+
+The retrieval Config fingerprint is
+`c52317d9bbb8eb7106ca698f269dd70fea5dfe09fb7fa258d64c592c79b4e5c4`.
+Corpus, vectors, index content, physical index, and Alias did not change. The
+M21 live validator passed again and the final holdback remains unexecuted. See
+ADR-0026.
 
 ## Accepted boundary
 
@@ -108,6 +135,7 @@ The M21 Validator verified:
 
 ~~~powershell
 uv run python scripts/repair_m21_final_evidence.py
+uv run python scripts/build_m21_final_dataset.py
 uv run python scripts/build_m21_final_index.py --write
 uv run python scripts/build_m21_final_index.py
 docker compose up -d --build migrate api worker web

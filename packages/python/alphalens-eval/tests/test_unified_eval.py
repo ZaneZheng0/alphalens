@@ -4,21 +4,26 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
+import pytest
 from alphalens_eval.final_corpus import (
     FinalGoldCase,
     FinalGoldDataset,
     parse_final_gold_dataset_bytes,
+    parse_final_market_calculation_bytes,
 )
 from alphalens_eval.final_retrieval import (
     FinalCaseRankingMetrics,
     FinalRetrievalCaseResult,
     FinalStrategyCaseResult,
+    load_final_retrieval_report,
 )
 from alphalens_eval.unified_eval import (
     UnifiedAblationResult,
+    UnifiedEvalIntegrityError,
     UnifiedEvalReport,
     aggregate_unified_cases,
     artifact_identity,
+    build_unified_eval_report,
     build_unified_quality_ledger,
     canonical_unified_eval_report_bytes,
     classify_final_route,
@@ -51,10 +56,7 @@ def test_final_router_matches_all_frozen_route_labels_without_case_metadata() ->
     dataset = _dataset()
 
     assert len(dataset.cases) == 200
-    assert all(
-        classify_final_route(case.question) == case.expected_route
-        for case in dataset.cases
-    )
+    assert all(classify_final_route(case.question) == case.expected_route for case in dataset.cases)
 
 
 def test_final_router_recognizes_fact_specific_visual_templates() -> None:
@@ -66,9 +68,7 @@ def test_final_router_recognizes_fact_specific_visual_templates() -> None:
         == "selective_multimodal"
     )
     assert (
-        classify_final_route(
-            "Apple Inc. 2024 Form 10-K 的五年累计股东总回报图比较了哪些曲线?"
-        )
+        classify_final_route("Apple Inc. 2024 Form 10-K 的五年累计股东总回报图比较了哪些曲线?")
         == "selective_multimodal"
     )
 
@@ -117,8 +117,7 @@ def test_unified_report_round_trips_complete_200_case_final_holdback() -> None:
         final_holdback_executed=True,
         thresholds_frozen_before_final=True,
         artifacts=tuple(
-            artifact_identity(f"artifact_{index}", "v1", f"{index:x}" * 64)
-            for index in range(1, 9)
+            artifact_identity(f"artifact_{index}", "v1", f"{index:x}" * 64) for index in range(1, 9)
         ),
         cases=outcomes,
         aggregates=aggregate_unified_cases(outcomes),
@@ -151,6 +150,68 @@ def test_unified_report_round_trips_complete_200_case_final_holdback() -> None:
     assert report.quality.security_policy_accuracy == 1
 
 
+def test_unified_report_uses_atomic_final_results_and_acceptance_provenance() -> None:
+    dataset = _dataset()
+    acceptance, final = _retrieval_reports()
+    release_git_commit = "f" * 40
+    assert release_git_commit != final.git_commit
+
+    report = build_unified_eval_report(
+        dataset,
+        retrieval_acceptance=acceptance,
+        retrieval_final=final,
+        market_manifest=parse_final_market_calculation_bytes(
+            Path("data/market/alphalens-final-market-calculations-v1.json").read_bytes()
+        ),
+        available_multimodal_artifact_ids=_artifact_ids(),
+        artifacts=_artifact_ledger(),
+        ablations=_ablation_ledger(),
+        executed_on=final.executed_on,
+        git_commit=release_git_commit,
+        limitations=("unit integration fixture",),
+    )
+
+    outcomes = {value.case_id: value for value in report.cases}
+    assert len(outcomes) == 200
+    assert len(acceptance.cases) == 144
+    assert len(final.cases) == 159
+    assert report.git_commit == release_git_commit
+    assert outcomes["final_temporal_version_final_test_001"].status == "BAD_CASE"
+    assert outcomes["final_temporal_version_final_test_001"].rrf_recall_at_10 == 0.5
+
+
+def test_unified_report_rejects_acceptance_final_ranking_drift() -> None:
+    dataset = _dataset()
+    acceptance, final = _retrieval_reports()
+    first = acceptance.cases[0]
+    drifted_metrics = first.rrf.metrics.model_copy(update={"covered_evidence_ids_at_10": ()})
+    drifted_case = first.model_copy(
+        update={"rrf": first.rrf.model_copy(update={"metrics": drifted_metrics})}
+    )
+    drifted_acceptance = acceptance.model_copy(
+        update={"cases": (drifted_case, *acceptance.cases[1:])}
+    )
+
+    with pytest.raises(
+        UnifiedEvalIntegrityError,
+        match="Acceptance/final retrieval result drifted",
+    ):
+        build_unified_eval_report(
+            dataset,
+            retrieval_acceptance=drifted_acceptance,
+            retrieval_final=final,
+            market_manifest=parse_final_market_calculation_bytes(
+                Path("data/market/alphalens-final-market-calculations-v1.json").read_bytes()
+            ),
+            available_multimodal_artifact_ids=_artifact_ids(),
+            artifacts=_artifact_ledger(),
+            ablations=_ablation_ledger(),
+            executed_on=final.executed_on,
+            git_commit=final.git_commit,
+            limitations=("unit integration fixture",),
+        )
+
+
 def _dataset() -> FinalGoldDataset:
     return parse_final_gold_dataset_bytes(
         Path("data/eval/gold/alphalens-final-gold-v1.json").read_bytes()
@@ -163,6 +224,36 @@ def _artifact_ids() -> frozenset[str]:
         for case in _dataset().cases
         for value in case.required_evidence
         if value.artifact_id is not None
+    )
+
+
+def _retrieval_reports():
+    acceptance_path = next(Path("data/eval/runs/m22").glob("final-retrieval-acceptance-*.json"))
+    return (
+        load_final_retrieval_report(acceptance_path),
+        load_final_retrieval_report(Path("data/eval/runs/final-retrieval-v1.json")),
+    )
+
+
+def _artifact_ledger():
+    return tuple(
+        artifact_identity(f"artifact_{index}", "v1", f"{index:x}" * 64) for index in range(1, 9)
+    )
+
+
+def _ablation_ledger():
+    return tuple(
+        UnifiedAblationResult(
+            ablation_id=f"ablation_{index}",
+            component=component,
+            scope="unit integration fixture",
+            variant=f"variant_{index}",
+            metric_name="recall_at_10",
+            metric_value=1,
+            decision="RETAINED",
+            evidence="unit integration fixture",
+        )
+        for index, component in enumerate(_ABLATION_COMPONENTS, start=1)
     )
 
 

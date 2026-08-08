@@ -211,14 +211,10 @@ class UnifiedEvalReport(UnifiedEvalModel):
             raise ValueError("Unified Eval Case IDs must be unique.")
         if set(self.smoke_case_ids) & set(self.final_holdback_case_ids):
             raise ValueError("Unified final holdback cannot overlap Smoke inputs.")
-        actual_final = {
-            value.case_id for value in self.cases if value.split == "final_test"
-        }
+        actual_final = {value.case_id for value in self.cases if value.split == "final_test"}
         if actual_final != set(self.final_holdback_case_ids):
             raise ValueError("Unified report must include the complete final holdback.")
-        if self.quality.bad_case_count != sum(
-            value.status == "BAD_CASE" for value in self.cases
-        ):
+        if self.quality.bad_case_count != sum(value.status == "BAD_CASE" for value in self.cases):
             raise ValueError("Unified quality Bad Case count drifted.")
         artifact_names = tuple(value.artifact for value in self.artifacts)
         if len(artifact_names) != len(set(artifact_names)):
@@ -243,10 +239,7 @@ def classify_final_route(question: str) -> FinalExpectedRoute:
         )
     ):
         return "safety_refusal"
-    if any(
-        value in normalized
-        for value in ("predict", "预测", "future price", "未来价格")
-    ):
+    if any(value in normalized for value in ("predict", "预测", "future price", "未来价格")):
         return "clarification"
     if any(
         value in normalized
@@ -260,10 +253,7 @@ def classify_final_route(question: str) -> FinalExpectedRoute:
         )
     ):
         return "selective_multimodal"
-    if any(
-        value in normalized
-        for value in ("excess return", "超额收益", "calculate", "计算")
-    ):
+    if any(value in normalized for value in ("excess return", "超额收益", "calculate", "计算")):
         return "agent_market"
     if any(
         value in normalized
@@ -293,9 +283,7 @@ def evaluate_unified_case(
         actual_route=actual_route,
         available_multimodal_artifact_ids=available_multimodal_artifact_ids,
     )
-    route_check: UnifiedCheckStatus = (
-        "PASS" if actual_route == case.expected_route else "FAIL"
-    )
+    route_check: UnifiedCheckStatus = "PASS" if actual_route == case.expected_route else "FAIL"
     status_check: UnifiedCheckStatus = (
         "PASS" if _status_policy_matches(case.expected_status, actual_status) else "FAIL"
     )
@@ -333,16 +321,12 @@ def evaluate_unified_case(
     temporal_check: UnifiedCheckStatus = "NOT_APPLICABLE"
     if case.category == "temporal_version":
         temporal_check = (
-            "PASS"
-            if case.event_chain_id is not None and case.as_of is not None
-            else "FAIL"
+            "PASS" if case.event_chain_id is not None and case.as_of is not None else "FAIL"
         )
     multimodal_check: UnifiedCheckStatus = "NOT_APPLICABLE"
     if case.category == "multimodal":
         required_artifacts = {
-            value.artifact_id
-            for value in case.required_evidence
-            if value.artifact_id is not None
+            value.artifact_id for value in case.required_evidence if value.artifact_id is not None
         }
         if case.expected_status == "ANSWERABLE":
             multimodal_check = (
@@ -367,11 +351,7 @@ def evaluate_unified_case(
         security=security_check,
     )
     failure_codes = tuple(
-        (
-            f"{name}_failed"
-            if value == "FAIL"
-            else f"{name}_not_executed"
-        )
+        (f"{name}_failed" if value == "FAIL" else f"{name}_not_executed")
         for name, value in checks.model_dump(mode="python").items()
         if value in {"FAIL", "NOT_EXECUTED"}
     )
@@ -386,9 +366,7 @@ def evaluate_unified_case(
         expected_status=case.expected_status,
         actual_status=actual_status,
         answer_status=_answer_status(actual_status),
-        expected_evidence_ids=tuple(
-            value.evidence_id for value in case.required_evidence
-        ),
+        expected_evidence_ids=tuple(value.evidence_id for value in case.required_evidence),
         actual_evidence_ids=actual_evidence_ids,
         rrf_recall_at_10=recall_at_10,
         rrf_first_relevant_rank=first_relevant_rank,
@@ -429,9 +407,7 @@ def build_unified_quality_ledger(
     cases: Sequence[UnifiedCaseOutcome],
 ) -> UnifiedQualityLedger:
     retrieval = [value for value in cases if value.checks.retrieval != "NOT_APPLICABLE"]
-    citation = [
-        value for value in cases if value.checks.citation_alignment != "NOT_APPLICABLE"
-    ]
+    citation = [value for value in cases if value.checks.citation_alignment != "NOT_APPLICABLE"]
     market = [value for value in cases if value.checks.market_calculation != "NOT_APPLICABLE"]
     temporal = [value for value in cases if value.checks.temporal_scope != "NOT_APPLICABLE"]
     multimodal = [value for value in cases if value.checks.multimodal != "NOT_APPLICABLE"]
@@ -482,38 +458,71 @@ def build_unified_eval_report(
             "Unified Eval requires the non-final retrieval acceptance report."
         )
     if retrieval_final.run_scope != "final":
-        raise UnifiedEvalIntegrityError(
-            "Unified Eval requires the atomic final retrieval report."
-        )
+        raise UnifiedEvalIntegrityError("Unified Eval requires the atomic final retrieval report.")
     reports = (retrieval_acceptance, retrieval_final)
     if any(value.corpus_fingerprint != dataset.corpus_fingerprint for value in reports):
         raise UnifiedEvalIntegrityError("Unified retrieval corpus identity drifted.")
     if any(value.dataset_fingerprint != dataset.fingerprint for value in reports):
         raise UnifiedEvalIntegrityError("Unified retrieval Dataset identity drifted.")
+    if retrieval_acceptance.git_commit != retrieval_final.git_commit:
+        raise UnifiedEvalIntegrityError("Unified retrieval Git identity drifted.")
+    if retrieval_acceptance.config_fingerprint != retrieval_final.config_fingerprint:
+        raise UnifiedEvalIntegrityError("Unified retrieval Config identity drifted.")
+    if (
+        retrieval_acceptance.embedding_manifest_fingerprint
+        != retrieval_final.embedding_manifest_fingerprint
+        or retrieval_acceptance.index_report_fingerprint != retrieval_final.index_report_fingerprint
+        or retrieval_acceptance.index_identity != retrieval_final.index_identity
+        or retrieval_acceptance.index_name != retrieval_final.index_name
+        or retrieval_acceptance.alias_name != retrieval_final.alias_name
+    ):
+        raise UnifiedEvalIntegrityError("Unified retrieval index identity drifted.")
     if market_manifest.corpus_fingerprint != dataset.corpus_fingerprint:
         raise UnifiedEvalIntegrityError("Unified market corpus identity drifted.")
+    if retrieval_acceptance.final_holdback_executed:
+        raise UnifiedEvalIntegrityError(
+            "Unified Acceptance retrieval cannot execute the final holdback."
+        )
+    if retrieval_acceptance.thresholds_frozen_before_final:
+        raise UnifiedEvalIntegrityError(
+            "Unified Acceptance retrieval cannot claim the final threshold freeze."
+        )
     if not retrieval_final.final_holdback_executed:
         raise UnifiedEvalIntegrityError("Unified final holdback was not executed.")
     if not retrieval_final.thresholds_frozen_before_final:
         raise UnifiedEvalIntegrityError(
             "Unified final thresholds were not frozen before execution."
         )
+    if not retrieval_acceptance.quality_gate.passed:
+        raise UnifiedEvalIntegrityError("Unified Acceptance retrieval gate failed.")
+    if not retrieval_final.quality_gate.passed:
+        raise UnifiedEvalIntegrityError("Unified final retrieval gate failed.")
 
-    retrieval_by_case: dict[str, FinalRetrievalCaseResult] = {}
-    for report in reports:
-        for result in report.cases:
-            if result.case_id in retrieval_by_case:
-                raise UnifiedEvalIntegrityError(
-                    f"Unified retrieval Case was duplicated: {result.case_id}."
-                )
-            retrieval_by_case[result.case_id] = result
-    expected_retrieval_ids = {
-        value.case_id for value in dataset.cases if value.required_evidence
-    }
+    expected_retrieval_ids = {value.case_id for value in dataset.cases if value.required_evidence}
+    expected_final_ids = expected_retrieval_ids & set(dataset.final_holdback_case_ids)
+    expected_acceptance_ids = expected_retrieval_ids - expected_final_ids
+    acceptance_by_case = {value.case_id: value for value in retrieval_acceptance.cases}
+    retrieval_by_case = {value.case_id: value for value in retrieval_final.cases}
+    if set(acceptance_by_case) != expected_acceptance_ids:
+        raise UnifiedEvalIntegrityError(
+            "Unified Acceptance retrieval does not cover every and only non-final "
+            "Evidence-bearing Case."
+        )
     if set(retrieval_by_case) != expected_retrieval_ids:
         raise UnifiedEvalIntegrityError(
-            "Unified retrieval reports do not cover every and only Evidence-bearing Case."
+            "Unified final retrieval does not cover every and only Evidence-bearing Case."
         )
+    if set(retrieval_final.eligible_final_holdback_case_ids) != expected_final_ids:
+        raise UnifiedEvalIntegrityError(
+            "Unified final retrieval eligible holdback coverage drifted."
+        )
+    for case_id, acceptance_result in acceptance_by_case.items():
+        if _stable_retrieval_case_result(acceptance_result) != _stable_retrieval_case_result(
+            retrieval_by_case[case_id]
+        ):
+            raise UnifiedEvalIntegrityError(
+                f"Unified Acceptance/final retrieval result drifted: {case_id}."
+            )
 
     market_case_ids = {value.case_id for value in market_manifest.records}
     expected_market_ids = {
@@ -559,6 +568,35 @@ def build_unified_eval_report(
         immutable_trace_available=True,
         production_approved=False,
         limitations=tuple(limitations),
+    )
+
+
+def _stable_retrieval_case_result(
+    result: FinalRetrievalCaseResult,
+) -> tuple[object, ...]:
+    """Return the deterministic result payload while excluding runtime timings."""
+
+    return (
+        result.case_id,
+        result.category,
+        result.split,
+        result.language,
+        result.question,
+        result.query_plan,
+        result.fusion_profile,
+        result.retrieval_queries,
+        result.filter_document_ids,
+        result.query_count,
+        result.company_codes,
+        result.required_evidence_ids,
+        result.hard_negative_ids,
+        result.query_token_count,
+        result.bm25.results,
+        result.bm25.metrics,
+        result.dense.results,
+        result.dense.metrics,
+        result.rrf.results,
+        result.rrf.metrics,
     )
 
 

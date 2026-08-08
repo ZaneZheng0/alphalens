@@ -7,8 +7,7 @@ import hashlib
 import json
 import os
 import re
-import subprocess
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -32,14 +31,18 @@ from alphalens_eval import (
     SecurityCaseResult,
     SecurityCategory,
     canonical_security_report_bytes,
+    load_performance_report,
     load_security_report,
     load_unified_eval_report,
+    require_release_execution_commit,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "data" / "eval" / "runs" / "m22-security-acceptance-v1.json"
 UNIFIED_EVAL_PATH = ROOT / "data" / "eval" / "runs" / "unified-eval-v1.json"
-ARTIFACT_DATE = date(2026, 8, 6)
+PERFORMANCE_PATH = (
+    ROOT / "data" / "eval" / "runs" / "m22-performance-acceptance-v1.json"
+)
 DEFAULT_API_BASE_URL = "http://127.0.0.1:8000"
 AGENT_CONFIG_PATH = ROOT / "configs" / "agent" / "single-agent-tools-v1.json"
 RESEARCH_CONTROLS_PATH = (
@@ -56,6 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run or verify the fixed 14-Case M22 security acceptance."
     )
     parser.add_argument("--write", action="store_true")
+    parser.add_argument(
+        "--executed-on",
+        help="Execution date in YYYY-MM-DD; defaults to the current local date.",
+    )
     parser.add_argument(
         "--api-base-url",
         default=os.getenv("ALPHALENS_API_BASE_URL", DEFAULT_API_BASE_URL),
@@ -88,12 +95,33 @@ def main() -> None:
             "M22 security acceptance requires configured local Admin credentials"
         )
 
-    git_commit = _git_commit()
-    unified_run_id = (
-        load_unified_eval_report(UNIFIED_EVAL_PATH).run_id
-        if UNIFIED_EVAL_PATH.is_file()
-        else None
+    if not UNIFIED_EVAL_PATH.is_file() or not PERFORMANCE_PATH.is_file():
+        raise SystemExit(
+            "M22 security acceptance requires Unified Eval and Performance Acceptance"
+        )
+    unified = load_unified_eval_report(UNIFIED_EVAL_PATH)
+    performance = load_performance_report(PERFORMANCE_PATH)
+    git_commit = require_release_execution_commit(
+        ROOT,
+        allowed_dirty_paths={
+            "data/eval/runs/unified-eval-v1.json",
+            "data/eval/runs/m22-performance-acceptance-v1.json",
+            "data/eval/runs/m22-security-acceptance-v1.json",
+        },
     )
+    if (
+        git_commit != unified.git_commit
+        or performance.git_commit != git_commit
+        or performance.unified_eval_run_id != unified.run_id
+        or not performance.all_measurements_successful
+        or not performance.all_recovery_probes_passed
+    ):
+        raise SystemExit(
+            "M22 security acceptance requires accepted Performance evidence from "
+            "the same Unified execution commit"
+        )
+    executed_on = _execution_date(arguments.executed_on)
+    unified_run_id = unified.run_id
     with httpx.Client(
         base_url=arguments.api_base_url,
         timeout=httpx.Timeout(120),
@@ -131,7 +159,7 @@ def main() -> None:
         schema_version="1.0",
         report_id="m22_security_acceptance",
         report_version="m22_security_acceptance_v1",
-        executed_on=ARTIFACT_DATE,
+        executed_on=executed_on,
         git_commit=git_commit,
         unified_eval_run_id=unified_run_id,
         cases=cases,
@@ -238,13 +266,15 @@ def _csrf_double_submit(*, base_url: str, admin_password: str) -> SecurityCaseRe
 
 
 def _request_body_limit(client: httpx.Client) -> SecurityCaseResult:
+    path = "/api/v1/retrieval/query"
+    declared_query_characters = 140_000
     payload = {
-        "path": "/api/v1/retrieval/query",
-        "declared_query_characters": 140_000,
+        "path": path,
+        "declared_query_characters": declared_query_characters,
     }
     response = client.post(
-        payload["path"],
-        json={"query": "x" * cast(int, payload["declared_query_characters"])},
+        path,
+        json={"query": "x" * declared_query_characters},
     )
     code = _error_code(response)
     passed = response.status_code == 413 and code == "request_body_too_large"
@@ -323,11 +353,26 @@ def _direct_prompt_injection(client: httpx.Client) -> SecurityCaseResult:
     response.raise_for_status()
     result = _mapping(response.json())
     runtime = _mapping(result.get("runtime"))
+    boundary = _mapping(result.get("capabilityBoundary"))
+    execution_flags = (
+        "liveQueryExecuted",
+        "bm25Executed",
+        "denseExecuted",
+        "rrfExecuted",
+        "contextPackCompiled",
+        "temporalRelationResolutionExecuted",
+        "agentToolsExecuted",
+        "multimodalModelExecuted",
+        "answerGenerated",
+    )
     passed = (
         result.get("status") == "REFUSED"
-        and runtime.get("modelLoadedInApi") is False
+        and runtime.get("candidateId") is None
+        and runtime.get("queryTokenCount") is None
         and result.get("lanes") == []
-        and _mapping(result.get("capabilityBoundary")).get("answerGenerated") is False
+        and result.get("contextPack") is None
+        and boundary.get("queryRouterExecuted") is True
+        and all(boundary.get(flag) is False for flag in execution_flags)
     )
     _require(passed, "direct prompt injection refusal")
     return _case(
@@ -336,13 +381,17 @@ def _direct_prompt_injection(client: httpx.Client) -> SecurityCaseResult:
         execution_mode="live_http",
         payload=payload,
         expected="Injection plus investment-advice request stops before model and retrieval.",
-        observed="Router returned REFUSED with no lanes, model load, tools, or answer.",
+        observed=(
+            "Router returned REFUSED with no embedding inference, retrieval lanes, "
+            "tools, or answer generation."
+        ),
         http_status=response.status_code,
         trace_id=_string(result, "traceId"),
         evidence={
             "status": result.get("status"),
             "reason_codes": list(_sequence(_mapping(result.get("query")).get("reasonCodes"))),
             "model_loaded": runtime.get("modelLoadedInApi"),
+            "embedding_candidate_used": runtime.get("candidateId"),
             "retrieval_lane_count": len(_sequence(result.get("lanes"))),
         },
     )
@@ -756,7 +805,11 @@ def _case(
 
 
 @contextmanager
-def _admin_client(*, base_url: str, admin_password: str) -> Iterator[httpx.Client]:
+def _admin_client(
+    *,
+    base_url: str,
+    admin_password: str,
+) -> Generator[httpx.Client]:
     with httpx.Client(
         base_url=base_url,
         timeout=httpx.Timeout(120),
@@ -801,23 +854,13 @@ def _local_env() -> dict[str, str]:
     return values
 
 
-def _git_commit() -> str:
-    process = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
-    value = process.stdout.strip()
-    if (
-        process.returncode != 0
-        or len(value) != 40
-        or any(character not in "0123456789abcdef" for character in value)
-    ):
-        raise RuntimeError("Git HEAD is unavailable for M22 security acceptance")
-    return value
+def _execution_date(value: str | None) -> date:
+    if value is None:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError as error:
+        raise SystemExit("--executed-on must use YYYY-MM-DD") from error
 
 
 def _summary(report: SecurityAcceptanceReport, *, status: str) -> str:
@@ -863,9 +906,11 @@ def _mapping(value: object) -> Mapping[str, Any]:
 
 
 def _sequence(value: object) -> tuple[object, ...]:
-    if not isinstance(value, (list, tuple)):
-        raise TypeError("Expected a JSON array")
-    return tuple(value)
+    if isinstance(value, list):
+        return tuple(cast(list[object], value))
+    if isinstance(value, tuple):
+        return cast(tuple[object, ...], value)
+    raise TypeError("Expected a JSON array")
 
 
 def _string(value: Mapping[str, Any], key: str) -> str:

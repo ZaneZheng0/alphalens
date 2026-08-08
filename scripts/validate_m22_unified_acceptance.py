@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -17,6 +18,8 @@ from alphalens_eval import (
     PerformanceAcceptanceReport,
     SecurityAcceptanceReport,
     UnifiedEvalReport,
+    aggregate_final_strategy,
+    canonical_final_retrieval_report_bytes,
     load_final_retrieval_report,
     load_performance_report,
     load_security_report,
@@ -136,7 +139,8 @@ def main() -> None:
             {
                 "status": "M22_UNIFIED_ACCEPTANCE_VALID",
                 "run_id": unified.run_id,
-                "git_commit": unified.git_commit,
+                "release_git_commit": unified.git_commit,
+                "retrieval_git_commit": retrieval_final.git_commit,
                 "case_count": len(unified.cases),
                 "bad_case_count": unified.quality.bad_case_count,
                 "final_holdback_case_count": len(unified.final_holdback_case_ids),
@@ -226,15 +230,27 @@ def _validate_quality_artifacts(
         "retrieval threshold freeze",
     )
     _require(
-        retrieval_acceptance.git_commit
-        == retrieval_final.git_commit
-        == unified.git_commit,
-        "quality Git identity",
+        retrieval_acceptance.git_commit == retrieval_final.git_commit,
+        "retrieval quality Git identity",
     )
     _require(
         retrieval_acceptance.config_fingerprint
         == retrieval_final.config_fingerprint,
         "retrieval Config identity",
+    )
+    _require(
+        unified.retrieval_acceptance_report_fingerprint
+        == hashlib.sha256(
+            canonical_final_retrieval_report_bytes(retrieval_acceptance)
+        ).hexdigest(),
+        "Unified Acceptance report fingerprint",
+    )
+    _require(
+        unified.final_retrieval_report_fingerprint
+        == hashlib.sha256(
+            canonical_final_retrieval_report_bytes(retrieval_final)
+        ).hexdigest(),
+        "Unified final report fingerprint",
     )
     _require(
         not {value.case_id for value in retrieval_acceptance.cases}
@@ -252,6 +268,21 @@ def _validate_quality_artifacts(
     _require(
         actual_retrieval_ids == expected_retrieval_ids,
         "Evidence-bearing retrieval coverage",
+    )
+    retrieval_ablation = next(
+        value
+        for value in unified.ablations
+        if value.component == "retrieval_strategy"
+    )
+    final_rrf = aggregate_final_strategy(
+        retrieval_final.cases,
+        strategy="rrf",
+        split="all",
+    )
+    _require(
+        retrieval_ablation.metric_name == "evidence_recall_at_10"
+        and retrieval_ablation.metric_value == final_rrf.evidence_recall_at_10,
+        "final-only retrieval ablation metric",
     )
 
 

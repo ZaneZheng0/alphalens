@@ -20,6 +20,13 @@ frozen artifacts + final index + durable task runtime
 → admin-only Eval workspace and immutable JSON Trace
 ~~~
 
+Identity policy follows ADR-0027: frozen retrieval reports retain their
+one-time execution Git SHA, while Unified/Performance/Security share the later
+clean release-execution SHA and bind retrieval through canonical report
+fingerprints. The atomic Final report is the sole per-Case retrieval source;
+Acceptance is threshold and split-isolation evidence, not a second disjoint
+Case set.
+
 ## Workstreams
 
 ### A. Unified quality report

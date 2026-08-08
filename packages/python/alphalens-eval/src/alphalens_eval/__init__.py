@@ -335,6 +335,10 @@ from alphalens_eval.multimodal import (
     validate_multimodal_eval_identity,
     validate_multimodal_eval_report,
 )
+from alphalens_eval.release_identity import (
+    ReleaseIdentityError,
+    require_release_execution_commit,
+)
 from alphalens_eval.report import (
     AggregateRetrievalMetrics,
     CaseRetrievalMetrics,
@@ -599,6 +603,7 @@ __all__ = [
     "RankedRetrievalResult",
     "RecoveryProbe",
     "RecoveryProbeId",
+    "ReleaseIdentityError",
     "RerankerBoundaryConfig",
     "RerankerCandidateConfig",
     "RerankerCandidateEvaluation",
@@ -815,6 +820,7 @@ __all__ = [
     "parse_unified_eval_report_bytes",
     "parse_yahoo_chart_response",
     "rank_dense_results",
+    "require_release_execution_commit",
     "rerank_rrf_candidates",
     "run_retrieval_evaluation",
     "select_foundation_candidate",

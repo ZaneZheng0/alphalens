@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from collections.abc import Mapping, Sequence
+from datetime import date
 from pathlib import Path
 from typing import cast
 
@@ -26,9 +27,11 @@ from alphalens_eval import (
     load_final_embedding_manifest,
     load_final_index_report,
     load_final_retrieval_report,
+    load_unified_eval_report,
     parse_final_gold_dataset_bytes,
     parse_final_holdback_bytes,
     parse_final_market_calculation_bytes,
+    require_release_execution_commit,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,11 +73,32 @@ def build_parser() -> argparse.ArgumentParser:
         description="Build or verify the final AlphaLens Unified Eval report."
     )
     parser.add_argument("--write", action="store_true")
+    parser.add_argument(
+        "--executed-on",
+        help="Execution date in YYYY-MM-DD; defaults to the current local date.",
+    )
     return parser
 
 
 def main() -> None:
     arguments = build_parser().parse_args()
+    if arguments.write:
+        git_commit = require_release_execution_commit(
+            ROOT,
+            allowed_dirty_paths={"data/eval/runs/unified-eval-v1.json"},
+        )
+        executed_on = _execution_date(arguments.executed_on)
+    else:
+        if not OUTPUT_PATH.is_file():
+            raise SystemExit("Committed M22 Unified Eval report is unavailable")
+        existing = load_unified_eval_report(OUTPUT_PATH)
+        git_commit = existing.git_commit
+        executed_on = existing.executed_on
+        if (
+            arguments.executed_on is not None
+            and _execution_date(arguments.executed_on) != executed_on
+        ):
+            raise SystemExit("Requested execution date conflicts with committed report")
     corpus = parse_final_corpus_manifest_bytes(CORPUS_PATH.read_bytes())
     dataset = parse_final_gold_dataset_bytes(DATASET_PATH.read_bytes())
     holdback = parse_final_holdback_bytes(HOLDBACK_PATH.read_bytes())
@@ -104,7 +128,6 @@ def main() -> None:
         retrieval_final=retrieval_final,
     )
     ablations = _ablation_ledger(
-        retrieval_acceptance=retrieval_acceptance,
         retrieval_final=retrieval_final,
     )
     multimodal_artifact_ids = frozenset(
@@ -121,8 +144,8 @@ def main() -> None:
         available_multimodal_artifact_ids=multimodal_artifact_ids,
         artifacts=artifacts,
         ablations=ablations,
-        executed_on=retrieval_final.executed_on,
-        git_commit=retrieval_final.git_commit,
+        executed_on=executed_on,
+        git_commit=git_commit,
         limitations=(
             "The final report evaluates frozen Evidence, routing, retrieval, market, "
             "temporal, multimodal, abstention, and security contracts; it does not run "
@@ -262,10 +285,9 @@ def _artifact_ledger(
 
 def _ablation_ledger(
     *,
-    retrieval_acceptance: FinalRetrievalReport,
     retrieval_final: FinalRetrievalReport,
 ) -> tuple[UnifiedAblationResult, ...]:
-    retrieval_cases = (*retrieval_acceptance.cases, *retrieval_final.cases)
+    retrieval_cases = retrieval_final.cases
     bm25 = aggregate_final_strategy(retrieval_cases, strategy="bm25", split="all")
     dense = aggregate_final_strategy(retrieval_cases, strategy="dense", split="all")
     rrf = aggregate_final_strategy(retrieval_cases, strategy="rrf", split="all")
@@ -428,6 +450,15 @@ def _sha256_file(path: Path) -> str:
 
 def _sha256_bytes(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+def _execution_date(value: str | None) -> date:
+    if value is None:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError as error:
+        raise SystemExit("--executed-on must use YYYY-MM-DD") from error
 
 
 def _write_immutable(path: Path, payload: bytes) -> str:

@@ -22,6 +22,7 @@ from uuid import uuid4
 import httpx
 from alphalens_api.agent.persistence import AgentPersistenceStore, JobRow
 from alphalens_api.database import create_database_engine, create_session_factory
+from alphalens_api.research.fixture import SUPPORTED_QUERY as RESEARCH_FIXTURE_QUERY
 from alphalens_eval import (
     LocalRuntimeIdentity,
     PerformanceAcceptanceReport,
@@ -30,6 +31,7 @@ from alphalens_eval import (
     build_latency_measurement,
     canonical_performance_report_bytes,
     load_unified_eval_report,
+    require_release_execution_commit,
 )
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -37,14 +39,13 @@ from sqlalchemy.orm import Session, sessionmaker
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "data" / "eval" / "runs" / "m22-performance-acceptance-v1.json"
 UNIFIED_EVAL_PATH = ROOT / "data" / "eval" / "runs" / "unified-eval-v1.json"
-ARTIFACT_DATE = date(2026, 8, 6)
 DEFAULT_API_BASE_URL = "http://127.0.0.1:8000"
 DEFAULT_ELASTICSEARCH_URL = "http://127.0.0.1:9200"
 DEFAULT_DATABASE_URL = (
     "postgresql+psycopg://alphalens:change-me@127.0.0.1:5432/alphalens"
 )
 TERMINAL_TASK_STATUSES = frozenset(
-    {"COMPLETED", "FAILED", "CANCELLED", "CLARIFICATION_REQUIRED", "REFUSED"}
+    {"COMPLETED", "PARTIAL", "FAILED", "CANCELLED"}
 )
 
 AGENT_QUERY = (
@@ -114,6 +115,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--write", action="store_true")
     parser.add_argument(
+        "--executed-on",
+        help="Execution date in YYYY-MM-DD; defaults to the current local date.",
+    )
+    parser.add_argument(
         "--api-base-url",
         default=os.getenv("ALPHALENS_API_BASE_URL", DEFAULT_API_BASE_URL),
     )
@@ -167,12 +172,22 @@ def main() -> None:
             "M22 performance acceptance requires ALPHALENS_LOCAL_ADMIN_PASSWORD"
         )
 
-    git_commit = _git_commit()
-    unified_run_id = (
-        load_unified_eval_report(UNIFIED_EVAL_PATH).run_id
-        if UNIFIED_EVAL_PATH.is_file()
-        else None
+    if not UNIFIED_EVAL_PATH.is_file():
+        raise SystemExit("M22 performance acceptance requires Unified Eval")
+    unified = load_unified_eval_report(UNIFIED_EVAL_PATH)
+    git_commit = require_release_execution_commit(
+        ROOT,
+        allowed_dirty_paths={
+            "data/eval/runs/unified-eval-v1.json",
+            "data/eval/runs/m22-performance-acceptance-v1.json",
+        },
     )
+    if git_commit != unified.git_commit:
+        raise SystemExit(
+            "M22 performance Git HEAD must equal the Unified Eval execution commit"
+        )
+    executed_on = _execution_date(arguments.executed_on)
+    unified_run_id = unified.run_id
     engine = create_database_engine(arguments.database_url)
     session_factory = create_session_factory(engine)
     try:
@@ -324,7 +339,7 @@ def main() -> None:
             schema_version="1.0",
             report_id="m22_performance_acceptance",
             report_version="m22_performance_acceptance_v1",
-            executed_on=ARTIFACT_DATE,
+            executed_on=executed_on,
             git_commit=git_commit,
             unified_eval_run_id=unified_run_id,
             environment=_runtime_identity(arguments.api_base_url),
@@ -449,10 +464,7 @@ def _measure_citation_jump(
     fixture = client.post(
         "/api/v1/research/tasks",
         json={
-            "query": (
-                "苹果在 2024 财年年报中披露的 2024 年 5 月新增股票回购"
-                "授权额度是多少?"
-            ),
+            "query": RESEARCH_FIXTURE_QUERY,
             "filters": {"companyCodes": ["AAPL"]},
             "mode": "fixture",
         },
@@ -486,8 +498,29 @@ def _validate_route_response(payload: Mapping[str, Any]) -> None:
     if payload.get("status") != "REFUSED":
         raise RuntimeError("M22 route probe did not refuse investment advice")
     runtime = _mapping(payload.get("runtime"))
-    if runtime.get("modelLoadedInApi") is not False or payload.get("lanes") != []:
-        raise RuntimeError("M22 route probe crossed the no-model refusal boundary")
+    boundary = _mapping(payload.get("capabilityBoundary"))
+    execution_flags = (
+        "liveQueryExecuted",
+        "bm25Executed",
+        "denseExecuted",
+        "rrfExecuted",
+        "contextPackCompiled",
+        "temporalRelationResolutionExecuted",
+        "agentToolsExecuted",
+        "multimodalModelExecuted",
+        "answerGenerated",
+    )
+    if (
+        runtime.get("candidateId") is not None
+        or runtime.get("queryTokenCount") is not None
+        or payload.get("lanes") != []
+        or payload.get("contextPack") is not None
+        or boundary.get("queryRouterExecuted") is not True
+        or any(boundary.get(flag) is not False for flag in execution_flags)
+    ):
+        raise RuntimeError(
+            "M22 route probe crossed the no-inference/no-retrieval refusal boundary"
+        )
 
 
 def _validate_hybrid_response(payload: Mapping[str, Any]) -> None:
@@ -1151,11 +1184,13 @@ def _command_output(*arguments: str) -> str:
     return output
 
 
-def _git_commit() -> str:
-    value = _command_output("git", "rev-parse", "HEAD")
-    if len(value) != 40 or any(character not in "0123456789abcdef" for character in value):
-        raise RuntimeError("Git HEAD is not a full lowercase SHA-1")
-    return value
+def _execution_date(value: str | None) -> date:
+    if value is None:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError as error:
+        raise SystemExit("--executed-on must use YYYY-MM-DD") from error
 
 
 def _load_existing_report() -> PerformanceAcceptanceReport:

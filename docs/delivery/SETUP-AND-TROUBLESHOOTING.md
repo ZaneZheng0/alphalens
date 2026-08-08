@@ -77,6 +77,10 @@ The selected-Qwen final index is intentionally CPU-expensive. It is resumable:
 verified per-document caches are reused, and the script refuses identity drift.
 Do not run two writers against the same vector-cache root.
 
+These write commands are for reconstructing a missing development foundation or
+a new versioned experiment. They are not required for read-only validation of
+the accepted release.
+
 After publication:
 
 ```powershell
@@ -84,29 +88,26 @@ docker compose up -d --build migrate api worker web
 uv run python scripts/validate_m21_final_foundation.py
 ```
 
-## Run the final acceptance sequence
+## Verify the accepted final evidence
 
-The final holdback may be executed only once after policies and thresholds are
-frozen. Keep this order:
+The sealed Final Holdback already executed exactly once on 2026-08-08. Its
+accepted report must not be regenerated. Run the read-only chain instead:
 
 ```powershell
-uv run python scripts/build_m22_final_retrieval.py --scope smoke --write
-uv run python scripts/build_m22_final_retrieval.py --scope acceptance --write
-uv run python scripts/build_m22_final_retrieval.py `
-  --scope final `
-  --thresholds-frozen-before-final `
-  --write
-uv run python scripts/build_m22_unified_eval.py --write
-uv run python scripts/run_m22_performance_acceptance.py --write
-uv run python scripts/run_m22_security_acceptance.py --write
+uv run python scripts/validate_m21_final_foundation.py
+uv run python scripts/validate_m22_final_retrieval.py
+uv run python scripts/build_m22_unified_eval.py
+uv run python scripts/run_m22_performance_acceptance.py
+uv run python scripts/run_m22_security_acceptance.py
 uv run python scripts/validate_m22_unified_acceptance.py
-uv run python scripts/run_m23_operations_acceptance.py --write
-uv run python scripts/run_m23_empty_compose_acceptance.py --write
+uv run python scripts/write_m23_browser_acceptance.py
 uv run python scripts/validate_m23_final_delivery.py
 ```
 
-Performance runs before security because the security acceptance intentionally
-exercises and consumes the Guest rate-limit bucket.
+Without `--write`, the M22 builders/runners and M23 browser writer verify the
+committed canonical reports. A future corpus, model, retrieval policy, or prompt
+experiment must use new versioned identities and a new holdback protocol; it
+must not overwrite or relabel the accepted evidence.
 
 ## Execute a queued document operation
 

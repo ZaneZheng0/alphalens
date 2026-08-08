@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
 > Last updated: 2026-08-08
-> Current milestone: M21 Final Corpus and Isolated Index — completed; M22 final execution next
+> Current milestone: M23 Product Operations and Final Delivery — completed and verified
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1614,52 +1614,110 @@ M22 Unified/Performance/Security acceptance on 2026-08-08:
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Document inventory | ✅ | 123 Manifest-derived rows, search/filter, source and version metadata |
-| Artifact ledger | ✅ | Source, Viewer, IR, ChunkSet, Embedding and Index Report availability/identity |
-| Ingestion projection | ✅ | uploaded/parsing/cleaning/chunking/embedding/indexed/failed derived state |
-| PostgreSQL operation history | ✅ | action/status/stage/time/Trace/failure/row-version/idempotency |
+| Document inventory | ✅ | live protected API returns exactly 123 Manifest-derived rows with bounded search/filter |
+| Artifact ledger | ✅ | Source, Viewer, IR, ChunkSet, Embedding and Index identities resolve independently; selected document reports `completePipelineVerified=true` |
+| Ingestion projection | ✅ | uploaded/parsing/cleaning/chunking/embedding/indexed/failed derived from artifacts rather than a mutable UI flag |
+| PostgreSQL operation history | ✅ | action/status/stage/time/Trace/failure/row-version/idempotency persisted |
 | Typed API actions | ✅ | verify, reparse, rechunk, reembed, reindex and blocked delete |
-| Arbitrary-field rejection | ✅ | operation request `extra=forbid`; command/path/SQL fields return 422 |
-| Fixed CLI executor | ✅ | enum dispatch to deterministic Python services; no stored command evaluation |
-| Reparse/rechunk integration | ✅ | accepted 29-page Apple document reproduces frozen IR and ChunkSet |
-| Reembed/reindex path | ✅ | fixed corpus-wide selected-Qwen Manifest and immutable Alias services |
-| Protected Operations UI | ✅ | Admin gate, CSRF, inventory, rail, identity ledger, buttons and history |
-| Delivery documents | ✅ | architecture, setup, demo, project-summary, technical-review, capability ledger and acceptance matrix |
-| Operations live report | ⬜ | waits for accepted final embedding/index and clean release commit |
-| Empty-volume Compose report | ⬜ | isolated project automation implemented; final execution pending |
-| Browser report | ⬜ | desktop/390px final routes and console audit pending rebuilt final stack |
-| M23 Validator | 🧪 | implemented; waits for M21/M22/M23 reports and browser evidence |
-| Production approval | ⬜ | explicitly false |
+| Arbitrary-field rejection | ✅ | extra command/path/SQL/Python/URL/model fields return `422` |
+| Fixed CLI executor | ✅ | enum dispatch to repository-owned Python services; no stored command evaluation |
+| Reparse/rechunk integration | ✅ | accepted 29-page Apple document reproduced frozen IR and ChunkSet |
+| Reembed/reindex path | ✅ | complete selected-Qwen Manifest and immutable index/Alias published and verified |
+| Protected Operations UI | ✅ | Guest `403`, Admin session, CSRF `403` without token, inventory/rail/actions/history |
+| Delivery documents | ✅ | architecture, setup, demo, project-summary, technical-review, capability ledger and complete acceptance matrix |
+| Operations live report | ✅ | `M23_DOCUMENT_OPERATIONS_ACCEPTED`; 6 actions; fingerprint `8d68b31a…a02` |
+| Empty-volume Compose report | ✅ | `M23_EMPTY_COMPOSE_ACCEPTED`; migration `EXITED_0`; API/Worker restart; terminal Task `PARTIAL` |
+| Browser report | ✅ | 7 routes × desktop/390px = 14 observations; zero overflow/errors; API connected |
+| OpenAPI contract stability | ✅ | JSON `08486b7d…c8db`; TypeScript `e3122957…efb6`; double-generation byte-stable |
+| M23 Validator | ✅ | `M23_FINAL_DELIVERY_VALID` against live API, reports, contracts, Compose and delivery files |
+| Production approval boundary | ✅ | explicitly remains false |
 
-M23 implementation preflight on 2026-08-06:
+M23 final acceptance on 2026-08-08:
 
-- Operations frontend API/workbench: 5 tests passed;
-- Operations API and final-index service: 6 tests passed;
-- fixed document-operation executor: 3 tests passed;
-- Web lint, typecheck and production build passed;
-- full repository Pyright passed with zero errors;
-- all extra operation request fields are rejected instead of silently ignored.
+- M23 Operations, empty-volume Compose, and browser reports share release-
+  execution Git `4466c66a…715` under ADR-0028;
+- the Operations report covers `VERIFY_PIPELINE`, `REPARSE`, `RECHUNK`,
+  `REEMBED`, `REINDEX`, and the expected blocked `DELETE` action;
+- every action passed its idempotency check, arbitrary execution remained false,
+  runtime network access remained false, and no immutable source was deleted;
+- Final vectors were resolved across both reused legacy caches and the final-
+  corpus cache by document/runtime/ChunkSet/vector SHA, fixing a real false
+  “embedding missing” Operations defect;
+- the isolated Compose project used separate ports/volumes, migrated from empty,
+  survived API/Worker restart, and retained its durable Task;
+- real browser observations covered `/research`, a durable `/tasks/{id}` route,
+  `/corrections`, `/multimodal`, `/foundation`, `/eval`, and `/operations` at
+  `1280 × 900` and `390 × 844`;
+- `scripts/validate_m23_final_delivery.py` returned
+  `M23_FINAL_DELIVERY_VALID` with 123 documents, 200 Cases, six accepted
+  operation records, 14 browser observations, byte-stable contracts and valid
+  Compose configuration.
 
-Known M23 boundaries:
+Canonical M23 identities:
+
+- Operations fingerprint:
+  `8d68b31a8737caacc700fd92ff7160060736ce6a135b6696999c90ad7c691a02`;
+- Empty Compose report SHA-256:
+  `2dc26b8e075ef82e0b8c24aa6e0381f7e9ac8327db8d0048398bb1108e422915`;
+- Browser report SHA-256:
+  `beb5bcfebbafaa0922dd7057a6fb27dcfd41a149e6723f608f6267f2a2ca0bd1`.
+
+Known M23 and final-project boundaries:
 
 - the Admin session is local development access, not enterprise IAM;
 - the explicit CLI is not a distributed workflow scheduler;
-- reembed/reindex verify complete frozen identities and do not approve new
+- reembed/reindex preserve complete frozen identities and do not approve a new
   parser/model/index policy;
 - final-corpus source deletion is intentionally blocked;
-- local empty-volume/browser/performance evidence is not a production SLA.
+- real Answer LLM, real VLM, rejected rerankers, arbitrary tools and runtime
+  Agent network access remain disabled;
+- local Hybrid Retrieval P95 `4255.665 ms` exceeds the initial PRD `800 ms`
+  target and remains a disclosed optimization gap;
+- local Compose/browser/performance evidence is not a production SLA.
 
-## Current completion gate
+## Final completion state
 
-The remaining order is fixed:
+AlphaLens is complete within the frozen public-data/local-prototype boundary.
+The final working tree contains the three canonical M23 reports and the audited
+README/STATUS/roadmap/delivery set.
+
+Final repository gate snapshot on 2026-08-08:
+
+| Gate | Result |
+|---|---|
+| `pnpm lint` | PASS |
+| `pnpm typecheck` | PASS |
+| `pnpm test` | 22 files / 79 tests PASS |
+| `pnpm build` | PASS; 706 modules transformed |
+| `uv run ruff check .` | PASS |
+| `uv run pyright` | 0 errors / 0 warnings |
+| `uv run pytest` | 407 tests PASS |
+| `docker compose config --quiet` | PASS |
+| M21/M22/M23 read-only Validators | PASS |
+| OpenAPI/TypeScript double generation | BYTE_STABLE |
+
+Non-blocking maintenance observations retained from the gate output:
+
+- Vite reports application/PDF chunks above its default `500 kB` warning
+  threshold; route-level code splitting is a future frontend optimization, not
+  a hidden build failure;
+- Pytest reports one third-party Starlette `TestClient` deprecation warning;
+  there are no failing tests or type/lint warnings in project code.
+
+Final immutable policy:
 
 ```text
-accepted M21 and one-time M22 retrieval evidence
-→ accepted M22 Unified/Performance/Security release gate
-→ execute M23 typed operations and isolated empty-volume Compose
-→ desktop/390px browser and console acceptance
-→ finalize README/STATUS/matrix and run all repository gates
+DO NOT rerun the sealed M22 Final Holdback.
+production_approved=false
+production_sla_claimed=false
+reranker_enabled=false
+real_answer_model_executed=false
+real_vlm_executed=false
+runtime_agent_network_access=false
 ```
 
-Until every step above has authoritative evidence, project completion and
-production approval remain unclaimed.
+The Git revision containing these reports and documents is the evidence-
+publication commit. Accepted M22/M23 reports intentionally retain the earlier
+Git revisions that actually executed their gates; repository history and
+canonical report fingerprints connect the stages without a self-referential SHA
+inside this file.

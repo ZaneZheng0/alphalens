@@ -19,18 +19,35 @@ AlphaLens 是一个基于公开上市公司 Filing 与冻结行情证据的事�
 
 ## Current status
 
+Final local-delivery audit completed on **2026-08-08**.
+
 | Milestone | Capability | Status |
 |---|---|---|
 | M0–M18 | 数据/RAG、时序、单 Agent、结构化答案、PDF Citation、Durable Worker、SQL 行情与图表 | Accepted |
 | M19 | TransUnion 字段级更正、As-Of、冲突拒绝、双 PDF | Bounded accepted |
 | M20 | Text-first 选择性多模态、图表/表格 Cell 验证和失败降级 | Bounded accepted |
 | M21 | 123 文档、31 事件链、35 行情计算、200 Case、最终 Qwen Index | Accepted |
-| M22 | Unified Eval、消融、Bad Case、性能/恢复/安全 | Built; frozen runtime execution next |
-| M23 | Document Operations、最终文档、空卷/浏览器/契约验收 | Built; final runtime gate pending |
+| M22 | Unified Eval、消融、Bad Case、性能/恢复/安全 | Accepted local gate; retrieval latency gap disclosed |
+| M23 | Document Operations、最终文档、空卷/浏览器/契约验收 | Accepted local final-delivery gate |
 
 `production_approved=false`。真实 Answer LLM 与真实 VLM 均未通过最终门禁，
 不会把 deterministic acceptance adapter 描述成真实模型能力。M11 的正式结论
 仍是 `NO_RERANKER_PASSED`，产品检索链保留 RRF。
+
+Final evidence snapshot:
+
+| Evidence | Result |
+|---|---:|
+| Final Retrieval | 159 Evidence-bearing Cases; overall RRF Recall@10 `0.952830` |
+| Eligible final-test Retrieval | 15 Cases; RRF Recall@10 `0.966667` |
+| Unified Eval | `190 / 200` PASS; 10 retained Bad Cases |
+| Recovery / Security | `7 / 7` probes; `14 / 14` fixed security Cases |
+| M23 Operations / Browser | 6 typed actions; 14 route/viewport observations |
+| Production / SLA | `false` / `false` |
+
+已知的 `final_temporal_version_final_test_001` 仍只有 Recall@10 `0.5`；本机
+Hybrid Retrieval P95 为 `4255.665 ms`，高于 PRD 初始 `800 ms` 开发目标。
+这些差距保留在报告中，不会被总体通过率掩盖。
 
 ## What the project demonstrates
 
@@ -207,32 +224,36 @@ The Admin password and session signing key belong only in ignored `.env` data.
 See [Setup and troubleshooting](docs/delivery/SETUP-AND-TROUBLESHOOTING.md) for
 the final corpus build, recovery, and clean-volume procedure.
 
-## Final corpus and evaluation sequence
+## Accepted evidence and read-only validation
+
+The sealed Final Holdback already executed exactly once on 2026-08-08 from Git
+`d5f423e5d3a75a1eaeefc4cf30983a01329dab6a`. **Do not run the Final writer
+again.** Accepted execution identities are preserved in the reports:
+
+| Stage | Identity |
+|---|---|
+| Corpus | `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f` |
+| Dataset | `61c392d7b16d585ae9c162967cc20abcccc127bde312f1747c682933d5133a16` |
+| Retrieval Config | `bb5989d00f7fef24ce3ee976b4825b90f6efe550eba748eaf9a40f05bbd52e92` |
+| Unified Run | `2d6a176920b3fdd5461fb4fa1cc4eab4565c178cfb05146d3c134f849e0f55ca` |
+| M23 Operations | `8d68b31a8737caacc700fd92ff7160060736ce6a135b6696999c90ad7c691a02` |
+
+Use only read-only validation for the accepted release:
 
 ```powershell
-uv run python scripts/build_m21_final_corpus.py --write
-uv run python scripts/build_m21_final_market.py --write
-uv run python scripts/build_m21_final_dataset.py --write
-uv run python scripts/build_m21_final_index.py --write
 uv run python scripts/validate_m21_final_foundation.py
-
-uv run python scripts/build_m22_final_retrieval.py --scope smoke --write
-uv run python scripts/build_m22_final_retrieval.py --scope acceptance --write
-uv run python scripts/build_m22_final_retrieval.py `
-  --scope final --thresholds-frozen-before-final --write
-uv run python scripts/build_m22_unified_eval.py --write
-uv run python scripts/run_m22_performance_acceptance.py --write
-uv run python scripts/run_m22_security_acceptance.py --write
+uv run python scripts/validate_m22_final_retrieval.py
+uv run python scripts/build_m22_unified_eval.py
+uv run python scripts/run_m22_performance_acceptance.py
+uv run python scripts/run_m22_security_acceptance.py
 uv run python scripts/validate_m22_unified_acceptance.py
-
-uv run python scripts/run_m23_operations_acceptance.py --write
-uv run python scripts/run_m23_empty_compose_acceptance.py --write
+uv run python scripts/write_m23_browser_acceptance.py
 uv run python scripts/validate_m23_final_delivery.py
 ```
 
-The final holdback is executed exactly once after thresholds are frozen. M22
-performance runs before security because the security suite intentionally
-exercises the Guest rate bucket.
+Source acquisition, index rebuilds, and report writers remain explicit developer
+operations for a **new versioned experiment**. They are not part of read-only
+verification of this accepted evidence chain.
 
 ## Document operations boundary
 
@@ -267,14 +288,20 @@ uv run pytest
 docker compose config --quiet
 ```
 
-The final release additionally requires:
+The accepted final release evidence includes:
 
-- M21, M22, and M23 Validators;
+- passing M21, M22 Retrieval, M22 Unified, and M23 Validators;
 - OpenAPI and TypeScript double-generation byte stability;
 - isolated empty-volume Compose migration/start/restart acceptance;
-- desktop and 390px browser acceptance with no page-level overflow or console
-  errors;
-- a clean Git worktree and requirement-by-requirement PRD audit.
+- all seven final routes at desktop and 390px with no page-level overflow or
+  console errors;
+- 22 frontend test files / 79 tests and 407 Python tests passing;
+- ESLint, TypeScript, Vite Build, Ruff, Pyright and Compose Config passing;
+- a requirement-by-requirement PRD audit and clean publication worktree.
+
+The production build retains a non-blocking large-chunk warning, and Pytest
+retains one third-party Starlette TestClient deprecation warning. They are known
+maintenance items, not hidden gate failures.
 
 ## technical review and delivery material
 
@@ -292,7 +319,7 @@ The final release additionally requires:
 - deterministic/offline Answer Provider; no real Answer LLM quality claim;
 - deterministic visual acceptance adapter; no real VLM quality claim;
 - committed market snapshots; no live-feed claim;
-- local single-node performance evidence; no production SLA;
+- local single-node performance evidence; Hybrid Retrieval P95 misses the initial target; no production SLA;
 - local signed Admin session; no enterprise IAM;
 - no arbitrary SQL, Python, shell, browser, filesystem, or network tool;
 - at-least-once Job execution with idempotency; no exactly-once claim;

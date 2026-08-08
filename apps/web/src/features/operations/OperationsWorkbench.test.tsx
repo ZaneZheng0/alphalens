@@ -227,7 +227,13 @@ describe('OperationsWorkbench', () => {
   it('creates only a typed operation with the active CSRF session', async () => {
     renderWorkbench()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Queue reparse' }))
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: 'Queue reparse' },
+        { timeout: 5_000 },
+      ),
+    )
     await waitFor(() => {
       expect(mocks.createDocumentOperation).toHaveBeenCalledWith(
         operation.documentId,

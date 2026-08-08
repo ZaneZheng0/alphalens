@@ -1478,9 +1478,9 @@ Known M21 boundaries:
 | Protected Eval UI | ✅ | Guest gate, Admin session, quality rails, latency, security and non-claim boundary |
 | Final retrieval reports | ✅ | Acceptance Run `97b7d479…3f61c`; Final Run `80c3e59f…234ea`; read-only validator passed |
 | Sealed final holdback | ✅ | executed exactly once after committed thresholds; 15 eligible final Cases; final-test Recall@10 `0.966667` |
-| Unified/performance/security reports | ⬜ | retrieval accepted; unified runtime execution next |
-| M22 Validator | ⬜ | `scripts/validate_m22_unified_acceptance.py` pending final reports |
-| Production approval | ⬜ | explicitly false |
+| Unified/performance/security reports | ✅ | Unified Run `2d6a1769…f55ca`; 200 Cases, seven latency/recovery ledgers, 14 security Cases |
+| M22 Validator | ✅ | `M22_UNIFIED_ACCEPTANCE_VALID`; protected API and PostgreSQL note round-trip verified |
+| Production approval boundary | ✅ | explicitly remains false; no SLA, Answer LLM, real VLM, or paid-model claim |
 
 M22 implementation preflight on 2026-08-06:
 
@@ -1589,6 +1589,27 @@ M22 accepted retrieval and one-time Final on 2026-08-08:
 - `scripts/validate_m22_final_retrieval.py` returned
   `M22_FINAL_RETRIEVAL_VALID`; see `docs/eval/M22-final-retrieval.md`.
 
+M22 Unified/Performance/Security acceptance on 2026-08-08:
+
+- frozen Retrieval reports retain execution Git `d5f423e5…dab6a`; Unified,
+  Performance, and Security share clean release Git `afa366ef…1c0e5` and bind
+  Retrieval by canonical report fingerprints under ADR-0027;
+- Unified Run `2d6a1769…f55ca` covers all 200 Cases: 190 PASS, 10 retained Bad
+  Cases, overall pass rate `0.950000`, full-recall retrieval Case rate and
+  Citation alignment `0.937107`;
+- split pass rates are development `0.991667`, held-out `0.975000`, final-test
+  `0.950000`, and adversarial `0.650000`; the known final temporal `0.5` recall
+  Case remains visible;
+- seven measured local latency operations and seven recovery probes passed;
+  hybrid retrieval P95 was `4255.665 ms`, and no production SLA is claimed;
+- all 14 security Cases passed, including Guest/Admin, CSRF, request/rate,
+  prompt/tool/path/Citation, non-executable HTML, and log-redaction boundaries;
+- the live protected API returned Guest `403`, Admin-ready Unified,
+  Performance and Security states, and a PostgreSQL Bad Case note round-trip;
+- `scripts/validate_m22_unified_acceptance.py` returned
+  `M22_UNIFIED_ACCEPTANCE_VALID`; see
+  `docs/eval/M22-unified-acceptance.md`.
+
 ## M23 Product Operations and Final Delivery
 
 | Capability | Status | Evidence |
@@ -1633,10 +1654,8 @@ Known M23 boundaries:
 The remaining order is fixed:
 
 ```text
-freeze the accepted M21 reports in a clean Git release identity
-→ Smoke and acceptance retrieval
-→ execute sealed final holdback exactly once
-→ build Unified/Performance/Security reports and validate M22
+accepted M21 and one-time M22 retrieval evidence
+→ accepted M22 Unified/Performance/Security release gate
 → execute M23 typed operations and isolated empty-volume Compose
 → desktop/390px browser and console acceptance
 → finalize README/STATUS/matrix and run all repository gates

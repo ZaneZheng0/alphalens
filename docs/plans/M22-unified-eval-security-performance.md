@@ -1,6 +1,6 @@
 # M22 Unified Eval, Security, Performance, and Observability
 
-- Status: In progress; final retrieval accepted, unified/security/performance pending
+- Status: Accepted on 2026-08-08
 - Planned: 2026-08-05
 - Parent roadmap: `docs/plans/PROJECT-COMPLETION-ROADMAP.md`
 - Required upstream: accepted M21 corpus, Dataset, market labels, vectors, and Alias
@@ -145,5 +145,14 @@ On 2026-08-08, the frozen metadata-profiled retrieval policy passed clean
 Smoke, 144-Case Acceptance, and the one-time 159-Case Final run. Final-test RRF
 Recall@10 was `0.966667`, overall `0.952830`, with zero RRF Zero-Hit Cases and
 zero Hard-Negative outranks. The stored reports passed
-`scripts/validate_m22_final_retrieval.py`. Unified Eval, performance/recovery,
-security, and browser acceptance remain required before M22 completion.
+`scripts/validate_m22_final_retrieval.py`.
+
+## Accepted unified release evidence
+
+On 2026-08-08, Unified Eval covered all 200 Cases with 190 PASS and 10 retained
+Bad Cases. All seven latency measurements, seven recovery probes, and 14
+security Cases passed. The protected API returned the expected Guest denial,
+Admin-ready summaries, and PostgreSQL Bad Case note round-trip.
+`scripts/validate_m22_unified_acceptance.py` returned
+`M22_UNIFIED_ACCEPTANCE_VALID`. See
+`docs/eval/M22-unified-acceptance.md` for exact identities and measured values.

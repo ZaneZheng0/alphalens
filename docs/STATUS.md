@@ -1435,20 +1435,21 @@ Known M20 boundaries:
 | DocumentIR/ChunkSet | ✅ | 21,160 Parents and 58,269 Children; every document bound to parser/chunk identities |
 | Market evidence | ✅ | 35 deterministic calculations, 10 equities, XLK/XLF/XLP, 13 raw snapshots |
 | Final Dataset | ✅ | 200 stable-Evidence Cases, six categories, 20 Smoke and 20 sealed final Cases |
+| Evidence-label quality gate | ✅ | 113 defective heading/contents anchors replaced from frozen IR/Chunks; minimum selector score 277; exact Child coverage required |
 | Leakage boundary | ✅ | final IDs excluded from Smoke/model/threshold/ablation inputs |
 | Selected-Qwen vector caches | ✅ | 123 document artifacts cover 58,269 Children; cache identity and vectors revalidated |
-| Final embedding Manifest | ✅ | `qwen_embedding_final_corpus_v1`; fingerprint `359e613a…a2999` |
-| Final Elasticsearch index/Alias | ✅ | `alphalens_final_v003_22d969799a0d`; Alias `alphalens_final_corpus_current` |
+| Final embedding Manifest | ✅ | `qwen_embedding_final_corpus_v1`; fingerprint `41ae4822…e0de` |
+| Final Elasticsearch index/Alias | ✅ | `alphalens_final_v003_e8e8fb37302f`; Alias `alphalens_final_corpus_current` |
 | Foundation API/UI | ✅ | Admin-authenticated corpus/evaluation APIs report `FINAL_CORPUS_READY` / `FINAL_EVALUATION_DATA_READY` |
 | M21 Validator | ✅ | `M21_FINAL_FOUNDATION_VALID`; live Alias, 58,269 count, API identity and frozen foundations verified |
 | Production approval | ⬜ | explicitly false |
 
 Current immutable M21 identities:
 
-- corpus: `7b3ebc970d1582dfde9483077094d4e2f77653c9f50c6e0ccd19b00f546c7aeb`;
-- market: `c0818dcde73db55c936cac15a542f3543b5534979bc1aef9e83972e01ae1a24a`;
-- Dataset: `172c3e84c077ba39d778d05bcddd5a8c46c26eae2cb02685e5d7b3294c694f7f`;
-- sealed holdback: `4ad4b1a82262aa8a57cf51d3df8a02a7434945e2730a25c88d07d502fdf60e1a`.
+- corpus: `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f`;
+- market: `e426602df2644ab31f975ab991cfe1e333d0f6d171b8176ef4e4c25ae0692f5e`;
+- Dataset: `531bb776b6fc6337c72c410aa000616c6509736be975ccf767c4c515e434ec17`;
+- sealed holdback: `b94471f563146990a146d37eb9112540a0ca4b71cd158f90ee40f69541e8ea60`.
 
 Known M21 boundaries:
 
@@ -1471,7 +1472,7 @@ Known M21 boundaries:
 | Performance/recovery runner | ✅ | seven latency measurements and seven recovery probes with local machine identity |
 | Security runner | ✅ | 14 Guest/CSRF/request/rate/prompt/tool/path/Citation/HTML/log cases |
 | Protected Eval UI | ✅ | Guest gate, Admin session, quality rails, latency, security and non-claim boundary |
-| Final retrieval reports | ⬜ | cannot run before accepted M21 final Alias |
+| Final retrieval reports | 🚧 | first Acceptance rejected as Gold-label diagnostic; repaired M21 Alias accepted; rerun pending clean commit |
 | Sealed final holdback | ⬜ | intentionally not executed yet |
 | Unified/performance/security reports | ⬜ | final runtime execution pending M21 and clean commit |
 | M22 Validator | ⬜ | `scripts/validate_m22_unified_acceptance.py` pending final reports |
@@ -1489,14 +1490,26 @@ M22 implementation preflight on 2026-08-06:
 M21 final acceptance on 2026-08-08:
 
 - 123 selected-Qwen vector artifacts and 58,269 vectors verified;
-- embedding Manifest fingerprint `359e613a…a2999`;
-- index report fingerprint `d243d35a…60825`;
-- index identity `22d96979…31ba` and physical index
-  `alphalens_final_v003_22d969799a0d`;
+- embedding Manifest fingerprint `41ae4822…e0de`;
+- index report fingerprint `c7dbb25c…9f25`;
+- index identity `e8e8fb37…5bab` and physical index
+  `alphalens_final_v003_e8e8fb37302f`;
 - live Alias `alphalens_final_corpus_current` verified against Elasticsearch
   8.19.0 with SmartCN;
 - M21 Validator passed after verifying Guest denial and an authenticated local
   Admin read of the protected foundation APIs.
+
+M21 Evidence-label remediation on 2026-08-08:
+
+- the first M22 Acceptance report was rejected because heading/contents Blocks
+  had been labelled as factual repurchase Evidence;
+- 113 of 120 repurchase anchors were deterministically replaced from frozen
+  DocumentIR and Child-covered source spans; minimum quality score `277`;
+- no source, viewer, parser, ChunkSet, vector, model, or indexed Child content
+  changed;
+- Corpus, Market, Dataset, Holdback, Embedding Manifest, Index Report, and
+  physical-index identities were re-frozen before final-test execution;
+- the sealed final holdback remains unexecuted; see ADR-0025.
 
 ## M23 Product Operations and Final Delivery
 

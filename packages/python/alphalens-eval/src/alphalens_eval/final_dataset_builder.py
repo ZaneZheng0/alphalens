@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Mapping, Sequence
 from datetime import date
 
@@ -89,6 +90,11 @@ _SMOKE_QUOTAS: dict[FinalEvalCategory, int] = {
     "abstention_clarification": 3,
     "hard_negative_security": 2,
 }
+_REPURCHASE_FACT_SIGNAL = re.compile(
+    r"\b(?:disclosed|repurchased|repurchases|authorized|approved|remaining|"
+    r"during|as of|returned|utilized)\b",
+    re.IGNORECASE,
+)
 
 
 def build_final_gold_dataset(
@@ -420,13 +426,25 @@ def _balanced_document(
 def _primary_anchor(document: FinalCorpusDocument) -> StableEvidenceAnchor:
     preferred = "correction" if document.company_code == "TRU" else "repurchase"
     try:
-        return next(
+        anchor = next(
             value for value in document.evidence_anchors if value.evidence_kind == preferred
         )
     except StopIteration as error:
         raise FinalDatasetIntegrityError(
             f"Primary stable Evidence is missing for {document.document_id}."
         ) from error
+    if anchor.evidence_kind == "repurchase":
+        normalized = " ".join(anchor.quote.split())
+        if (
+            len(normalized) < 40
+            or not any(character.isdigit() for character in normalized)
+            or _REPURCHASE_FACT_SIGNAL.search(normalized) is None
+        ):
+            raise FinalDatasetIntegrityError(
+                "Primary repurchase Evidence must be a substantive factual disclosure, "
+                f"not a heading or contents entry: {document.document_id}."
+            )
+    return anchor
 
 
 def _chain_for_case(

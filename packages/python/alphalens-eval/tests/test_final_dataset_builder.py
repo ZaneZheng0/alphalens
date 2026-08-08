@@ -123,6 +123,32 @@ def test_final_dataset_builder_rejects_unresolved_market_by_default() -> None:
         )
 
 
+def test_final_dataset_builder_rejects_heading_only_repurchase_evidence() -> None:
+    corpus = _full_corpus()
+    document = corpus.documents[0]
+    anchor = document.evidence_anchors[0]
+    quote = "Share Repurchase Program"
+    invalid_anchor = anchor.model_copy(
+        update={
+            "quote": quote,
+            "quote_sha256": hashlib.sha256(quote.encode()).hexdigest(),
+        }
+    )
+    invalid_document = document.model_copy(
+        update={"evidence_anchors": (invalid_anchor, *document.evidence_anchors[1:])}
+    )
+    invalid_corpus = corpus.model_copy(
+        update={"documents": (invalid_document, *corpus.documents[1:])}
+    )
+
+    with pytest.raises(FinalDatasetIntegrityError, match="substantive factual disclosure"):
+        build_final_gold_dataset(
+            invalid_corpus,
+            created_on=date(2026, 8, 5),
+            require_resolved_market=False,
+        )
+
+
 def _resolved_calculation(
     calculation: FinalExpectedCalculation | None,
     index: int,

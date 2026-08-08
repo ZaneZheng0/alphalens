@@ -60,6 +60,9 @@ network-disabled, and offline verification never silently reacquires a source.
   disabled labels;
 - the 200-Case Dataset uses source-owned Block/page/quote identities rather
   than Chunk IDs;
+- repurchase Evidence selection requires a substantive fact, exact source
+  quote, and complete Child coverage; headings, contents entries, cross-
+  references, and non-equity repurchase homonyms are rejected;
 - final-test Cases are excluded from Smoke IDs and all threshold/model
   selection inputs;
 - the selected M8 Qwen runtime is reused without changing the M8 selection
@@ -90,6 +93,10 @@ network-disabled, and offline verification never silently reacquires a source.
    dataset, and non-production boundaries at desktop and mobile widths;
 9. all frozen upstream validators and repository quality gates remain green.
 
+The first M22 Acceptance run exposed a heading-label defect before the final
+holdback was opened. ADR-0025 records the explicit repair and downstream
+identity re-freeze; the rejected run remains diagnostic-only.
+
 ## Verification
 
 ~~~powershell
@@ -113,16 +120,20 @@ docker compose config --quiet
 ## Current immutable evidence
 
 - Corpus fingerprint:
-  `7b3ebc970d1582dfde9483077094d4e2f77653c9f50c6e0ccd19b00f546c7aeb`;
+  `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f`;
 - Dataset fingerprint:
-  `172c3e84c077ba39d778d05bcddd5a8c46c26eae2cb02685e5d7b3294c694f7f`;
+  `531bb776b6fc6337c72c410aa000616c6509736be975ccf767c4c515e434ec17`;
 - final holdback fingerprint:
-  `4ad4b1a82262aa8a57cf51d3df8a02a7434945e2730a25c88d07d502fdf60e1a`;
+  `b94471f563146990a146d37eb9112540a0ca4b71cd158f90ee40f69541e8ea60`;
 - market fingerprint:
-  `c0818dcde73db55c936cac15a542f3543b5534979bc1aef9e83972e01ae1a24a`;
+  `e426602df2644ab31f975ab991cfe1e333d0f6d171b8176ef4e4c25ae0692f5e`;
 - 21,160 Parents and 58,269 Children;
-- final vector/index identities remain pending until the long-running selected
-  Qwen publication completes.
+- Embedding Manifest fingerprint:
+  `41ae48221a9177d6510be25aee7b4b151c493bf93ea3d31e00bcfe413416e0de`;
+- Index Report fingerprint:
+  `c7dbb25c0eccdd057580880f8c600937e94e46411c1df672aa2a7ac1b1039f25`;
+- physical index `alphalens_final_v003_e8e8fb37302f` published under the
+  `alphalens_final_corpus_current` Alias.
 
 ## Explicit non-claims
 

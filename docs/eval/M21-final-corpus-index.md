@@ -1,20 +1,43 @@
 # M21 Final Corpus and Isolated Qwen Index
 
-- Status: Completed local acceptance
+- Status: Completed local acceptance; Evidence-label remediation accepted
 - Verified on: 2026-08-08
 - Frozen artifact date: 2026-08-05
 - Corpus fingerprint:
-  `7b3ebc970d1582dfde9483077094d4e2f77653c9f50c6e0ccd19b00f546c7aeb`
+  `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f`
 - Market fingerprint:
-  `c0818dcde73db55c936cac15a542f3543b5534979bc1aef9e83972e01ae1a24a`
+  `e426602df2644ab31f975ab991cfe1e333d0f6d171b8176ef4e4c25ae0692f5e`
 - Dataset fingerprint:
-  `172c3e84c077ba39d778d05bcddd5a8c46c26eae2cb02685e5d7b3294c694f7f`
+  `531bb776b6fc6337c72c410aa000616c6509736be975ccf767c4c515e434ec17`
 - Final holdback fingerprint:
-  `4ad4b1a82262aa8a57cf51d3df8a02a7434945e2730a25c88d07d502fdf60e1a`
+  `b94471f563146990a146d37eb9112540a0ca4b71cd158f90ee40f69541e8ea60`
 - Embedding Manifest fingerprint:
-  `359e613a29521369b681e6691decd11b6f0c0b9126558ff7b9a94aa86d7a2999`
+  `41ae48221a9177d6510be25aee7b4b151c493bf93ea3d31e00bcfe413416e0de`
 - Index Report fingerprint:
-  `d243d35aad9cadcd375ff90bd7b982d22996f878e47454983b45ca5e93360825`
+  `c7dbb25c0eccdd057580880f8c600937e94e46411c1df672aa2a7ac1b1039f25`
+
+## Pre-final Evidence-label remediation
+
+The first M22 Acceptance run was rejected because it exposed a Gold-label
+defect: many automatically selected repurchase anchors were table-of-contents
+entries or isolated headings. The final holdback had not been executed.
+
+On 2026-08-08, `scripts/repair_m21_final_evidence.py` recomputed anchors only
+from the frozen DocumentIR and ChunkSet artifacts:
+
+- 113 of 120 repurchase anchors changed;
+- every replacement is an exact source Block quote fully covered by a Child;
+- executed amount/share disclosures are preferred over authorization facts,
+  which are preferred over generic descriptions;
+- headings, cross-references, mortgage/loan repurchases, and repo-accounting
+  homonyms fail the selection gate;
+- source bytes, viewer PDFs, DocumentIR, ChunkSets, vectors, model identity, and
+  indexed Child content did not change;
+- Corpus-bound Market, Dataset, Holdback, Embedding Manifest, Index Report, and
+  physical-index identities were explicitly re-frozen.
+
+The rejected Acceptance report is diagnostic evidence only. It is not a quality
+result and the sealed final-test Cases remain unseen. See ADR-0025.
 
 ## Accepted boundary
 
@@ -59,8 +82,8 @@ The final Manifest records 58,269 vectors and retains
 |---|---|
 | Engine | Elasticsearch 8.19.0 |
 | Required plugin | `analysis-smartcn` |
-| Physical index | `alphalens_final_v003_22d969799a0d` |
-| Index identity | `22d969799a0d290eed9ac89b6de33184a157c81293dbb8edbd89054447df31ba` |
+| Physical index | `alphalens_final_v003_e8e8fb37302f` |
+| Index identity | `e8e8fb37302f9e97da609470fa936f57c3af7ebe64a4d0365424c7f4c9855bab` |
 | Alias | `alphalens_final_corpus_current` |
 | Indexed Children | 58,269 |
 
@@ -84,6 +107,7 @@ The M21 Validator verified:
 ## Verification commands
 
 ~~~powershell
+uv run python scripts/repair_m21_final_evidence.py
 uv run python scripts/build_m21_final_index.py --write
 uv run python scripts/build_m21_final_index.py
 docker compose up -d --build migrate api worker web

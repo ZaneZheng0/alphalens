@@ -18,6 +18,7 @@ import pymupdf
 import requests
 from alphalens_core.chunks import (
     ChunkConfig,
+    ChunkSet,
     build_chunk_set_object_key,
     canonical_chunk_set_bytes,
     chunk_set_sha256,
@@ -63,6 +64,35 @@ _REPURCHASE_PATTERNS = (
     re.compile(r"repurchased", re.IGNORECASE),
     re.compile(r"purchases of equity securities", re.IGNORECASE),
 )
+_REPURCHASE_AMOUNT_PATTERN = re.compile(
+    r"\$\s*\d|\b\d[\d,.]*\s+(?:million|billion)\b",
+    re.IGNORECASE,
+)
+_REPURCHASE_EQUITY_PATTERN = re.compile(
+    r"\b(?:common|ordinary|class\s+[abc])\s+(?:stock|shares?)\b|"
+    r"\btreasury\s+stock\b|\b\d[\d,.]*\s+(?:million\s+)?shares?\b",
+    re.IGNORECASE,
+)
+_REPURCHASE_ACTUAL_ACTIVITY_PATTERN = re.compile(
+    r"\b(?:repurchased|repurchases)\b.{0,180}(?:\$\s*\d|\b\d[\d,.]*\s+"
+    r"(?:million|billion)\b)|(?:\$\s*\d|\b\d[\d,.]*\s+(?:million|billion)\b)"
+    r".{0,180}\b(?:repurchased|repurchases)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_REPURCHASE_AUTHORIZATION_PATTERN = re.compile(
+    r"\b(?:authorized|approved|remaining availability|remaining authorization)\b",
+    re.IGNORECASE,
+)
+_REPURCHASE_PERIOD_PATTERN = re.compile(
+    r"\b(?:during|as of|effective|fiscal year|quarter ended|year ended|"
+    r"three months ended|six months ended|nine months ended)\b",
+    re.IGNORECASE,
+)
+_NON_EQUITY_REPURCHASE_PATTERN = re.compile(
+    r"\b(?:loan|mortgage|repo|resale agreement|repurchase agreement)\b",
+    re.IGNORECASE,
+)
+_REPURCHASE_MINIMUM_SCORE = 180
 _MAX_SOURCE_BYTES = 60 * 1024 * 1024
 _SEC_REQUEST_INTERVAL_SECONDS = 0.25
 _SEC_ACCESSION_PATTERN = re.compile(r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
@@ -569,7 +599,6 @@ class FinalCorpusBuilder:
             document_root / "document-ir" / f"{document_ir_hash}.json",
             document_ir_payload,
         )
-        anchor = _find_repurchase_anchor(document_ir)
         title = f"{company.company_name} Form {row.form} for {row.report_date.isoformat()}"
         chunk_document = _ChunkDocument(
             document_id=document_id,
@@ -589,6 +618,11 @@ class FinalCorpusBuilder:
         _write_immutable(
             document_root / "chunk-set" / f"{chunk_hash}.json",
             chunk_payload,
+        )
+        anchor = _find_repurchase_anchor(
+            document_ir,
+            chunk_set=chunk_set,
+            report_date=row.report_date,
         )
         document = FinalCorpusDocument(
             ordinal=ordinal,
@@ -685,7 +719,11 @@ class FinalCorpusBuilder:
         chunk_payload = (self._raw_root / chunk_key).read_bytes()
         chunk_set = parse_chunk_set_bytes(chunk_payload)
         chunk_hash = chunk_set_sha256(chunk_payload)
-        anchor = correction_anchor or _find_repurchase_anchor(document_ir)
+        anchor = correction_anchor or _find_repurchase_anchor(
+            document_ir,
+            chunk_set=chunk_set,
+            report_date=row.report_date,
+        )
         with pymupdf.open(source_path) as raw_pdf:
             pdf = cast(_PyMuPdfDocument, raw_pdf)
             page_count = pdf.page_count
@@ -955,10 +993,30 @@ class FinalCorpusBuilder:
         _verify_evidence_anchors(
             document=document,
             document_ir=document_ir,
+            chunk_set=chunk_set,
             chunk_set_source_block_ids={
                 block_id for child in chunk_set.children for block_id in child.source_block_ids
             },
         )
+        if "share_repurchase" in document.event_types:
+            expected_anchor = _find_repurchase_anchor(
+                document_ir,
+                chunk_set=chunk_set,
+                report_date=document.report_date,
+            )
+            actual_anchor = next(
+                (
+                    value
+                    for value in document.evidence_anchors
+                    if value.evidence_kind == "repurchase"
+                ),
+                None,
+            )
+            if actual_anchor != expected_anchor:
+                raise FinalCorpusBuildError(
+                    "repurchase_evidence_selection_conflict",
+                    f"Repurchase Evidence selection drifted for {document.document_id}.",
+                )
 
 
 def select_final_filings(
@@ -1130,31 +1188,51 @@ def _project_html_to_pdf(
     return payload
 
 
-def _find_repurchase_anchor(document_ir: DocumentIR) -> StableEvidenceAnchor:
-    candidates: list[tuple[int, int, PageIR, BlockIR, int]] = []
+def _find_repurchase_anchor(
+    document_ir: DocumentIR,
+    *,
+    chunk_set: ChunkSet | None = None,
+    report_date: date | None = None,
+) -> StableEvidenceAnchor:
+    """Select a substantive, Child-covered repurchase disclosure.
+
+    SEC filings frequently repeat repurchase terms in tables of contents,
+    headings, cross-references, risk factors, mortgage disclosures, and repo
+    accounting notes. Stable Eval Evidence must instead prefer an executed
+    amount/share disclosure, then a bounded authorization/remaining-capacity
+    disclosure. Page order is only a deterministic tie-breaker.
+    """
+
+    candidates: list[tuple[int, int, str, PageIR, BlockIR, str]] = []
+    child_spans = _child_spans_by_block(chunk_set)
     for page in document_ir.pages:
         for block in page.blocks:
             text = block.text
-            if text is None:
+            if text is None or not any(pattern.search(text) for pattern in _REPURCHASE_PATTERNS):
                 continue
-            for priority, pattern in enumerate(_REPURCHASE_PATTERNS):
-                match = pattern.search(text)
-                if match is not None:
-                    candidates.append((priority, page.page_index, page, block, match.start()))
-                    break
+            for quote in _repurchase_quote_candidates(
+                text,
+                block_id=block.block_id,
+                child_spans=child_spans,
+            ):
+                score = _repurchase_evidence_score(
+                    quote,
+                    report_date=report_date,
+                )
+                if score < _REPURCHASE_MINIMUM_SCORE:
+                    continue
+                candidates.append(
+                    (-score, page.page_index, block.block_id, page, block, quote)
+                )
     if not candidates:
         raise FinalCorpusBuildError(
             "repurchase_evidence_missing",
-            f"No stable repurchase Evidence exists in {document_ir.document_id}.",
+            f"No substantive repurchase Evidence exists in {document_ir.document_id}.",
         )
-    _, _, page, block, match_start = min(candidates, key=lambda value: (value[0], value[1]))
-    block_text = block.text
-    if block_text is None:
-        raise FinalCorpusBuildError(
-            "repurchase_evidence_invalid",
-            "Selected repurchase Evidence is not a text block.",
-        )
-    quote = _bounded_quote(block_text, match_start=match_start)
+    _, _, _, page, block, quote = min(
+        candidates,
+        key=lambda value: value[:3],
+    )
     suffix = document_ir.document_id.removeprefix("document_")
     return StableEvidenceAnchor(
         evidence_id=f"evidence_{suffix}_repurchase",
@@ -1165,6 +1243,112 @@ def _find_repurchase_anchor(document_ir: DocumentIR) -> StableEvidenceAnchor:
         quote_sha256=hashlib.sha256(quote.encode()).hexdigest(),
         evidence_kind="repurchase",
     )
+
+
+def _child_spans_by_block(
+    chunk_set: ChunkSet | None,
+) -> dict[str, tuple[tuple[int, int, str], ...]] | None:
+    if chunk_set is None:
+        return None
+    values: dict[str, list[tuple[int, int, str]]] = {}
+    for child in chunk_set.children:
+        for span in child.source_spans:
+            values.setdefault(span.block_id, []).append(
+                (span.start_char, span.end_char, child.content)
+            )
+    return {key: tuple(value) for key, value in values.items()}
+
+
+def _repurchase_quote_candidates(
+    text: str,
+    *,
+    block_id: str,
+    child_spans: Mapping[str, tuple[tuple[int, int, str], ...]] | None,
+) -> tuple[str, ...]:
+    if child_spans is None:
+        match_start = _preferred_repurchase_match_start(text)
+        return (_bounded_quote(text, match_start=match_start),)
+    candidates: list[str] = []
+    for start_char, end_char, child_content in child_spans.get(block_id, ()):
+        segment = text[start_char:end_char].strip()
+        if not segment or not any(pattern.search(segment) for pattern in _REPURCHASE_PATTERNS):
+            continue
+        match_start = _preferred_repurchase_match_start(segment)
+        quote = _bounded_quote(segment, match_start=match_start)
+        if quote not in child_content:
+            raise FinalCorpusBuildError(
+                "repurchase_evidence_child_conflict",
+                "Repurchase Evidence text is not fully covered by its Child.",
+            )
+        candidates.append(quote)
+    return tuple(dict.fromkeys(candidates))
+
+
+def _preferred_repurchase_match_start(text: str) -> int:
+    actual = _REPURCHASE_ACTUAL_ACTIVITY_PATTERN.search(text)
+    if actual is not None:
+        return actual.start()
+    authorization = _REPURCHASE_AUTHORIZATION_PATTERN.search(text)
+    if authorization is not None:
+        return authorization.start()
+    starts = [
+        match.start()
+        for pattern in _REPURCHASE_PATTERNS
+        for match in [pattern.search(text)]
+        if match is not None
+    ]
+    return min(starts, default=0)
+
+
+def _repurchase_evidence_score(
+    text: str,
+    *,
+    report_date: date | None = None,
+) -> int:
+    normalized = " ".join(text.split())
+    lowered = normalized.lower()
+    digit_count = sum(character.isdigit() for character in normalized)
+    has_amount = _REPURCHASE_AMOUNT_PATTERN.search(normalized) is not None
+    has_equity = _REPURCHASE_EQUITY_PATTERN.search(normalized) is not None
+    has_actual_activity = (
+        _REPURCHASE_ACTUAL_ACTIVITY_PATTERN.search(normalized) is not None
+    )
+    has_authorization = (
+        _REPURCHASE_AUTHORIZATION_PATTERN.search(normalized) is not None
+    )
+    score = 0
+    score += 190 if has_actual_activity else 0
+    score += 105 if has_equity else 0
+    score += 85 if has_amount else 0
+    score += 45 if _REPURCHASE_PERIOD_PATTERN.search(normalized) is not None else 0
+    score += 35 if re.search(r"\brepurchased\b", normalized, re.IGNORECASE) else 0
+    score += 30 if has_authorization else 0
+    if report_date is not None:
+        report_year = str(report_date.year)
+        score += 120 if report_year in normalized else 0
+        score += 45 if report_date.isoformat() in normalized else 0
+    score += min(digit_count, 30)
+    score += min(len(normalized), 800) // 40
+    if len(normalized) < 100:
+        score -= 180
+    if digit_count == 0:
+        score -= 140
+    if not has_amount:
+        score -= 80
+    if not has_equity:
+        score -= 90
+    if (
+        _NON_EQUITY_REPURCHASE_PATTERN.search(normalized) is not None
+        and not has_equity
+    ):
+        score -= 250
+    if ("item 5" in lowered or "table of contents" in lowered) and len(normalized) < 240:
+        score -= 220
+    if lowered.startswith(("refer to", "see ")) and not has_amount:
+        score -= 180
+    if "risk" in lowered and not has_amount:
+        score -= 120
+    return score
 
 
 def _bounded_quote(text: str, *, match_start: int) -> str:
@@ -1231,6 +1415,7 @@ def _verify_evidence_anchors(
     *,
     document: FinalCorpusDocument,
     document_ir: DocumentIR,
+    chunk_set: ChunkSet,
     chunk_set_source_block_ids: set[str],
 ) -> None:
     blocks: dict[str, tuple[PageIR, BlockIR]] = {
@@ -1249,6 +1434,11 @@ def _verify_evidence_anchors(
             or block.text is None
             or anchor.quote not in block.text
             or anchor.block_id not in chunk_set_source_block_ids
+            or not any(
+                anchor.block_id in child.source_block_ids
+                and anchor.quote in child.content
+                for child in chunk_set.children
+            )
         ):
             raise FinalCorpusBuildError(
                 "evidence_anchor_conflict",

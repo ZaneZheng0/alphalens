@@ -176,8 +176,27 @@ def test_html_projection_and_repurchase_anchor_are_deterministic(tmp_path: Path)
 
     assert anchor.document_id == document_ir.document_id
     assert anchor.page_number == 1
-    assert "Issuer Purchases" in anchor.quote
+    assert "repurchased 12 million shares" in anchor.quote
+    assert final_builder._repurchase_evidence_score(anchor.quote) >= 180
     assert anchor.quote_sha256 == hashlib.sha256(anchor.quote.encode()).hexdigest()
+
+
+def test_repurchase_anchor_rejects_heading_and_non_equity_homonyms() -> None:
+    assert final_builder._repurchase_evidence_score("Share Repurchase Program") < 180
+    assert (
+        final_builder._repurchase_evidence_score(
+            "Loans repurchased or subject to a mortgage repurchase agreement in the ordinary "
+            "course of servicing activities."
+        )
+        < 180
+    )
+    assert (
+        final_builder._repurchase_evidence_score(
+            "During 2025, the Company repurchased 12 million shares of common stock for "
+            "$3.2 billion under its authorized share repurchase program."
+        )
+        >= 180
+    )
 
 
 def test_repurchase_anchor_fails_closed_when_disclosure_is_missing(tmp_path: Path) -> None:

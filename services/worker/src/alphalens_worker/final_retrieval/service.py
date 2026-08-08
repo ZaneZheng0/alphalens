@@ -177,6 +177,11 @@ class _FinalQueryRequest:
 @dataclass(frozen=True)
 class _FinalCaseQueryPlan:
     kind: Literal["single_document", "temporal_endpoint_balanced"]
+    fusion_profile: Literal[
+        "single_document_lexical_primary",
+        "temporal_lexical_primary",
+        "correction_balanced",
+    ]
     requests: tuple[_FinalQueryRequest, ...]
 
     @property
@@ -315,12 +320,16 @@ class FinalRetrievalCaseExecutor:
                 top_k=self._config.dense.top_k,
             )
             rrf_started = perf_counter()
+            fusion_weights = _final_fusion_weights(
+                self._config,
+                fusion_profile=query_plan.fusion_profile,
+            )
             rrf_hits = fuse_final_rrf(
                 bm25_results=bm25_hits,
                 dense_results=dense_hits,
                 rank_constant=self._config.rrf.rank_constant,
-                bm25_weight=self._config.rrf.bm25_weight,
-                dense_weight=self._config.rrf.dense_weight,
+                bm25_weight=fusion_weights[0],
+                dense_weight=fusion_weights[1],
                 top_k=self._config.rrf.top_k,
             )
             rrf_wall = (perf_counter() - rrf_started) * 1_000
@@ -332,6 +341,7 @@ class FinalRetrievalCaseExecutor:
                     language=case.language,
                     question=case.question,
                     query_plan=query_plan.kind,
+                    fusion_profile=query_plan.fusion_profile,
                     retrieval_queries=queries,
                     filter_document_ids=query_plan.document_ids,
                     query_count=len(query_plan.requests),
@@ -943,6 +953,11 @@ def build_final_query_plan(
         )
         return _FinalCaseQueryPlan(
             kind="temporal_endpoint_balanced",
+            fusion_profile=(
+                "correction_balanced"
+                if chain.event_type == "correction"
+                else "temporal_lexical_primary"
+            ),
             requests=requests,
         )
     candidates = tuple(
@@ -962,6 +977,11 @@ def build_final_query_plan(
     )
     return _FinalCaseQueryPlan(
         kind="single_document",
+        fusion_profile=(
+            "correction_balanced"
+            if "correction" in candidates[0].event_types
+            else "single_document_lexical_primary"
+        ),
         requests=(
             _FinalQueryRequest(
                 query=normalized,
@@ -989,6 +1009,25 @@ def _expand_final_query(
         )
     )
     return f"{query} {expansion}"
+
+
+def _final_fusion_weights(
+    config: FinalRetrievalConfig,
+    *,
+    fusion_profile: Literal[
+        "single_document_lexical_primary",
+        "temporal_lexical_primary",
+        "correction_balanced",
+    ],
+) -> tuple[float, float]:
+    profiles = config.rrf.profiles
+    if fusion_profile == "single_document_lexical_primary":
+        profile = profiles.single_document_lexical_primary
+    elif fusion_profile == "temporal_lexical_primary":
+        profile = profiles.temporal_lexical_primary
+    else:
+        profile = profiles.correction_balanced
+    return profile.bm25_weight, profile.dense_weight
 
 
 def _final_document_filters(

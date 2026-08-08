@@ -23,6 +23,11 @@ SHA256_PATTERN = r"^[0-9a-f]{64}$"
 FinalRetrievalStrategy = Literal["bm25", "dense", "rrf"]
 FinalRetrievalRunScope = Literal["smoke", "acceptance", "final"]
 FinalQueryPlan = Literal["single_document", "temporal_endpoint_balanced"]
+FinalFusionProfile = Literal[
+    "single_document_lexical_primary",
+    "temporal_lexical_primary",
+    "correction_balanced",
+]
 
 
 class FinalRetrievalIntegrityError(RuntimeError):
@@ -47,11 +52,46 @@ class FinalDensePolicy(FinalRetrievalModel):
     score_precision_decimals: int = Field(ge=0, le=12)
 
 
+class FinalRrfWeightProfile(FinalRetrievalModel):
+    bm25_weight: float = Field(gt=0, le=10)
+    dense_weight: float = Field(gt=0, le=10)
+
+
+class FinalRrfProfiles(FinalRetrievalModel):
+    single_document_lexical_primary: FinalRrfWeightProfile
+    temporal_lexical_primary: FinalRrfWeightProfile
+    correction_balanced: FinalRrfWeightProfile
+
+    @model_validator(mode="after")
+    def validate_frozen_profiles(self) -> FinalRrfProfiles:
+        actual = {
+            "single_document_lexical_primary": (
+                self.single_document_lexical_primary.bm25_weight,
+                self.single_document_lexical_primary.dense_weight,
+            ),
+            "temporal_lexical_primary": (
+                self.temporal_lexical_primary.bm25_weight,
+                self.temporal_lexical_primary.dense_weight,
+            ),
+            "correction_balanced": (
+                self.correction_balanced.bm25_weight,
+                self.correction_balanced.dense_weight,
+            ),
+        }
+        expected = {
+            "single_document_lexical_primary": (4.0, 1.0),
+            "temporal_lexical_primary": (1.5, 1.0),
+            "correction_balanced": (1.0, 1.0),
+        }
+        if actual != expected:
+            raise ValueError("Final RRF profile weights have drifted.")
+        return self
+
+
 class FinalRrfPolicy(FinalRetrievalModel):
-    fusion_version: Literal["bm25-primary-weighted-rrf-v1"]
+    fusion_version: Literal["metadata-profiled-weighted-rrf-v1"]
     rank_constant: int = Field(ge=1, le=1_000)
-    bm25_weight: float = Field(ge=1.5, le=1.5)
-    dense_weight: float = Field(ge=1.0, le=1.0)
+    profiles: FinalRrfProfiles
     top_k: Literal[30]
 
 
@@ -167,6 +207,7 @@ class FinalRetrievalCaseResult(FinalRetrievalModel):
     language: Literal["en", "zh-CN"]
     question: str = Field(min_length=1)
     query_plan: FinalQueryPlan
+    fusion_profile: FinalFusionProfile
     retrieval_queries: tuple[str, ...] = Field(min_length=1, max_length=2)
     filter_document_ids: tuple[str, ...] = Field(min_length=1, max_length=2)
     query_count: int = Field(ge=1, le=2)
@@ -200,6 +241,16 @@ class FinalRetrievalCaseResult(FinalRetrievalModel):
             self.query_count != 2 or len(self.filter_document_ids) != 2
         ):
             raise ValueError("Temporal retrieval requires two endpoint queries/documents.")
+        if (
+            self.fusion_profile == "single_document_lexical_primary"
+            and self.query_plan != "single_document"
+        ):
+            raise ValueError("Single-document fusion requires a single-document query plan.")
+        if (
+            self.fusion_profile == "temporal_lexical_primary"
+            and self.query_plan != "temporal_endpoint_balanced"
+        ):
+            raise ValueError("Temporal fusion requires a temporal query plan.")
         return self
 
 

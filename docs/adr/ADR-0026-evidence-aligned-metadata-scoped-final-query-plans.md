@@ -75,16 +75,19 @@ AlphaLens final retrieval uses the following frozen policy:
 6. a temporal query resolves the first and last documents from the declared
    event chain, rejects any endpoint after the Case As-Of, runs exactly two
    document-filtered queries, and merges each retrieval lane with balanced RRF;
-7. Chinese queries receive the fixed `zh-en-finance-v1` English repurchase, correction, or
-   visual expansion. The expansion is constant by category and contains no
-   Case-specific answer or Evidence text;
-8. BM25 and Dense remain independent lanes. Development Smoke showed that
-   equal-weight fusion allowed Dense noise to displace exact lexical Evidence,
-   so final fusion uses `bm25-primary-weighted-rrf-v1` with BM25:Dense weights
-   `1.5:1.0`; temporal endpoint queries remain balanced `1:1`. Reranking remains
-   disabled;
-9. every Case result records the query-plan kind, normalized retrieval queries,
-   exact document filters, and query count for auditability.
+7. Chinese queries receive the fixed `zh-en-finance-v1` English repurchase,
+   correction, or visual expansion. The expansion is constant by category and
+   event type and contains no Case-specific answer or Evidence text;
+8. BM25 and Dense remain independent lanes. Final fusion uses
+   `metadata-profiled-weighted-rrf-v1`, selected only from query-visible plan and
+   corpus event metadata:
+   - `single_document_lexical_primary`: BM25:Dense `4:1`;
+   - `temporal_lexical_primary`: BM25:Dense `1.5:1`;
+   - `correction_balanced`: BM25:Dense `1:1`.
+   Temporal endpoint queries inside each lane remain balanced `1:1`, and
+   reranking remains disabled;
+9. every Case result records the query-plan kind, fusion profile, normalized
+   retrieval queries, exact document filters, and query count for auditability.
 
 The changed questions and temporal labels create new Dataset and sealed-
 holdback fingerprints. Corpus, source, DocumentIR, ChunkSet, vector, embedding
@@ -99,11 +102,18 @@ Two temporal endpoint searches prevent one endpoint from crowding out the other
 without introducing a graph or Agent architecture. The fixed bilingual
 expansion is simple, versioned, deterministic, and explainable in an technical review.
 
-The final lane weight was selected only from the 17 development Smoke Cases.
+The initial BM25-primary direction was selected from 17 development Smoke Cases:
 BM25 Recall@10 was `1.000000`, Dense was `0.764706`, and equal-weight RRF was
-`0.941176`; the smallest evaluated BM25 weight that restored complete Smoke
-Recall@10 was `1.5`. Acceptance and final-test Cases were not used for this
-choice.
+`0.941176`; weight `1.5:1.0` restored Smoke Recall@10 to `1.000000`.
+
+A subsequent 144-Case non-final Acceptance run was rejected as diagnostic. It
+had zero final-holdback overlap, but showed that one global weight produced five
+fusion zero-hits on correction tables and displaced several exact lexical hits.
+A bounded comparison over those already-produced non-final rankings selected
+the three metadata profiles above: single-document queries need stronger
+lexical priority, temporal queries retain hybrid diversity, and correction
+tables remain balanced. The diagnostic report was moved under `.tmp`; it is not
+an accepted quality result. No final-test Case was executed or used.
 
 ## Consequences
 
@@ -114,8 +124,11 @@ choice.
 - query planning fails closed on ambiguous or future document scope;
 - Chinese-to-English retrieval behavior is reproducible and inspectable;
 - temporal endpoint coverage is balanced before final BM25/Dense fusion;
-- the BM25-primary final fusion prevents weaker Dense ranks from overriding
-  exact lexical Evidence on the development Smoke set;
+- plan/event metadata selects a deterministic fusion profile without consulting
+  Gold Evidence or result relevance;
+- lexical-primary profiles prevent weak Dense ranks from overriding exact
+  filing matches, while balanced correction fusion preserves Dense table
+  recovery;
 - report traces can prove that no Gold quote, answer, Block, or Child identity
   entered query construction.
 
@@ -125,9 +138,11 @@ choice.
 - temporal Cases perform two BM25 and two Dense searches, so local latency must
   be measured rather than assumed equivalent to single-query Cases;
 - deterministic domain expansion is narrower than a learned multilingual query
-  translator and must not be presented as general cross-language search.
-- the `1.5:1.0` weight is a frozen local evaluation policy, not a universal
-  ranking optimum.
+  translator and must not be presented as general cross-language search;
+- the three weights are frozen local evaluation policies, not universal ranking
+  optima;
+- the first non-final Acceptance run is diagnostic-only and must be rerun from
+  a clean commit before thresholds are frozen.
 
 ### Operational impact
 

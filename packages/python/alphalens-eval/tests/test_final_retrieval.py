@@ -167,10 +167,22 @@ def test_final_config_has_canonical_identity_and_frozen_execution_policy() -> No
                 "score_precision_decimals": 8,
             },
             "rrf": {
-                "fusion_version": "bm25-primary-weighted-rrf-v1",
+                "fusion_version": "metadata-profiled-weighted-rrf-v1",
                 "rank_constant": 60,
-                "bm25_weight": 1.5,
-                "dense_weight": 1.0,
+                "profiles": {
+                    "single_document_lexical_primary": {
+                        "bm25_weight": 4.0,
+                        "dense_weight": 1.0,
+                    },
+                    "temporal_lexical_primary": {
+                        "bm25_weight": 1.5,
+                        "dense_weight": 1.0,
+                    },
+                    "correction_balanced": {
+                        "bm25_weight": 1.0,
+                        "dense_weight": 1.0,
+                    },
+                },
                 "top_k": 30,
             },
             "query": {
@@ -244,6 +256,7 @@ def _case(
         language="en",
         question="What did Alpha disclose?",
         query_plan="single_document",
+        fusion_profile="single_document_lexical_primary",
         retrieval_queries=("What did Alpha disclose?",),
         filter_document_ids=("document_alpha",),
         query_count=1,

@@ -144,6 +144,7 @@ def test_final_executor_strips_dataset_suffix_and_evaluates_three_lanes() -> Non
     assert case.as_of is not None
     assert all(value.published_to == case.as_of.isoformat() for value in backend.filters)
     assert result.query_plan == "single_document"
+    assert result.fusion_profile == "single_document_lexical_primary"
     assert result.retrieval_queries == (normalize_final_retrieval_query(case.question),)
     assert result.filter_document_ids == (evidence.document_id,)
     assert result.query_count == 1
@@ -171,6 +172,7 @@ def test_final_query_plan_expands_chinese_without_injecting_gold_evidence() -> N
     plan = build_final_query_plan(case, corpus=corpus)
 
     assert plan.kind == "single_document"
+    assert plan.fusion_profile == "single_document_lexical_primary"
     assert len(plan.requests) == 1
     query = plan.requests[0].query
     assert "common stock share repurchase program" in query
@@ -198,6 +200,7 @@ def test_final_query_plan_uses_correction_expansion_for_correction_metadata() ->
     plan = build_final_query_plan(case, corpus=corpus)
 
     query = plan.requests[0].query
+    assert plan.fusion_profile == "correction_balanced"
     assert "financial statement correction restatement goodwill impairment" in query
     assert "common stock share repurchase program" not in query
     assert all(value.quote not in query for value in case.required_evidence)
@@ -221,6 +224,17 @@ def test_all_eligible_final_query_plans_match_required_document_scope() -> None:
 
         assert set(plan.document_ids) == expected_document_ids
         assert len(plan.requests) == (2 if case.event_chain_id is not None else 1)
+        correction = any(
+            "correction" in document.event_types
+            for document in corpus.documents
+            if document.document_id in plan.document_ids
+        )
+        if correction:
+            assert plan.fusion_profile == "correction_balanced"
+        elif case.event_chain_id is not None:
+            assert plan.fusion_profile == "temporal_lexical_primary"
+        else:
+            assert plan.fusion_profile == "single_document_lexical_primary"
         assert all(case.case_id not in value.query for value in plan.requests)
         assert all(
             evidence.quote not in request.query
@@ -279,6 +293,10 @@ def test_final_temporal_query_plan_uses_two_visible_endpoints() -> None:
     plan = build_final_query_plan(case, corpus=corpus)
 
     assert plan.kind == "temporal_endpoint_balanced"
+    assert plan.fusion_profile in {
+        "temporal_lexical_primary",
+        "correction_balanced",
+    }
     assert len(plan.requests) == 2
     assert plan.document_ids == endpoint_ids
     assert tuple(value.filters.document_ids[0] for value in plan.requests) == endpoint_ids

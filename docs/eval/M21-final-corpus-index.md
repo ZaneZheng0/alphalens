@@ -61,7 +61,7 @@ re-frozen so that:
 - query construction never reads a Gold quote, answer, Block ID, or Child ID.
 
 The retrieval Config fingerprint is
-`ff31c45ffca4370a9d76bf75f00993b7ed5dcbee498529ba39d59287167ea479`.
+`59ca30ccf61416a839caf2f846b37e096a3f1ee712208434a1824db438c53991`.
 Corpus, vectors, index content, physical index, and Alias did not change. The
 M21 live validator passed again and the final holdback remains unexecuted. See
 ADR-0026.

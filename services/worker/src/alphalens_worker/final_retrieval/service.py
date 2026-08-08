@@ -49,6 +49,7 @@ from alphalens_eval import (
     build_final_case_selection_fingerprint,
     canonical_final_retrieval_report_bytes,
     evaluate_final_ranking,
+    evaluate_final_retrieval_quality_gate,
     expected_final_index_mapping_meta,
     fuse_final_rrf,
     load_embedding_selection_config,
@@ -552,7 +553,10 @@ class FinalRetrievalService:
                 "final_retrieval_threshold_freeze_conflict",
                 "Only the atomic final holdback run may set the threshold-freeze flag.",
             )
-        self._verify_git_state(git_commit, require_clean=scope == "final")
+        self._verify_git_state(
+            git_commit,
+            require_clean=scope in {"acceptance", "final"},
+        )
         inputs = self._load_inputs(config)
         self._verify_live_index(inputs)
         output_path = self._paths.output_path.expanduser().resolve()
@@ -604,6 +608,11 @@ class FinalRetrievalService:
             for value in inputs.holdback.cases
             if value.required_evidence
         )
+        quality_gate = evaluate_final_retrieval_quality_gate(
+            cases,
+            scope=scope,
+            policy=config.quality,
+        )
         report = FinalRetrievalReport(
             schema_version="1.0",
             report_id="alphalens_final_retrieval",
@@ -631,6 +640,7 @@ class FinalRetrievalService:
             eligible_final_holdback_case_ids=eligible_final_ids,
             final_holdback_executed=scope == "final",
             thresholds_frozen_before_final=thresholds_frozen_before_final,
+            quality_gate=quality_gate,
             reranker_enabled=False,
             production_approved=False,
             limitations=config.limitations,
@@ -826,8 +836,8 @@ class FinalRetrievalService:
             ).stdout.strip()
             if dirty:
                 raise FinalRetrievalRunError(
-                    "final_retrieval_final_tree_dirty",
-                    "Final holdback execution requires a clean frozen worktree.",
+                    "final_retrieval_release_tree_dirty",
+                    "Acceptance and final retrieval require a clean frozen worktree.",
                 )
 
     @staticmethod
@@ -839,6 +849,11 @@ class FinalRetrievalService:
         git_commit: str,
         inputs: _FrozenInputs,
     ) -> None:
+        expected_quality_gate = evaluate_final_retrieval_quality_gate(
+            report.cases,
+            scope=scope,
+            policy=config.quality,
+        )
         if (
             report.run_scope != scope
             or report.git_commit != git_commit
@@ -850,6 +865,7 @@ class FinalRetrievalService:
             or report.index_report_fingerprint != inputs.index_report.fingerprint
             or report.index_identity != inputs.index_report.index_identity
             or report.index_name != inputs.index_report.index_name
+            or report.quality_gate != expected_quality_gate
         ):
             raise FinalRetrievalRunError(
                 "final_retrieval_existing_report_conflict",

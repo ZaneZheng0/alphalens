@@ -88,6 +88,13 @@ AlphaLens final retrieval uses the following frozen policy:
    reranking remains disabled;
 9. every Case result records the query-plan kind, fusion profile, normalized
    retrieval queries, exact document filters, and query count for auditability.
+10. the pre-final quality gate is versioned in the retrieval Config and every
+    report records its recomputed observations, pass state, and failure codes.
+    Frozen Recall@10 floors are Smoke `1.00`, Acceptance `0.90`, held-out
+    `0.95`, adversarial `0.50`, Chinese `0.90`, temporal `0.80`, correction
+    `0.50`, and final-test `0.90`; RRF zero-hits and Hard-Negative outrank rate
+    must both remain zero, and RRF cannot trail the best lane overall or on
+    held-out Cases.
 
 The changed questions and temporal labels create new Dataset and sealed-
 holdback fingerprints. Corpus, source, DocumentIR, ChunkSet, vector, embedding
@@ -115,6 +122,14 @@ lexical priority, temporal queries retain hybrid diversity, and correction
 tables remain balanced. The diagnostic report was moved under `.tmp`; it is not
 an accepted quality result. No final-test Case was executed or used.
 
+The fresh profiled Acceptance observation reached overall Recall@10 `0.951389`,
+held-out `0.982759`, Chinese `0.970588`, temporal `0.833333`, adversarial and
+correction `0.538462`, with zero RRF zero-hits and zero Hard-Negative outranks.
+Thresholds were rounded down to the explicit margins above rather than copied
+from observed values. That observation is retained under `.tmp` as threshold-
+selection evidence; a clean-commit Acceptance must reproduce the gate after the
+threshold contract itself is committed.
+
 ## Consequences
 
 ### Positive
@@ -131,6 +146,8 @@ an accepted quality result. No final-test Case was executed or used.
   recovery;
 - report traces can prove that no Gold quote, answer, Block, or Child identity
   entered query construction.
+- threshold claims become machine-checked report data rather than a CLI flag or
+  prose-only assertion.
 
 ### Negative
 

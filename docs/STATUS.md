@@ -1469,6 +1469,7 @@ Known M21 boundaries:
 | Retrieval final runner | ✅ | Smoke, acceptance and explicit one-time final scopes implemented |
 | Metadata-scoped query plans | ✅ | exact filing filter, fixed `zh-en-finance-v1` expansion, balanced temporal endpoints; no Gold quote/answer injection |
 | Final lane fusion policy | ✅ | metadata-profiled RRF: single `4:1`, temporal `1.5:1`, correction `1:1`; profile derives from plan/event metadata; reranker disabled |
+| Frozen retrieval quality gate | 🚧 | thresholds encoded and report contract implemented; clean-commit Smoke/Acceptance reproduction pending |
 | Threshold/final isolation | ✅ | final execution requires clean Git and `--thresholds-frozen-before-final` |
 | Seven ablations | ✅ | retrieval, reranker, context, chunking, embedding, answer, multimodal routing |
 | Bad Case workflow | ✅ | expected/actual Evidence, filters, PostgreSQL notes, row versions and CSRF |
@@ -1525,7 +1526,7 @@ M21 question/query-plan alignment on 2026-08-08:
 - Chinese questions receive the frozen `zh-en-finance-v1` repurchase,
   correction, or visual expansion without injecting answers or Evidence text;
 - Dataset `61c392d7…33a16`, sealed holdback `6d4f1cd7…ed71c`, and retrieval
-  Config `59ca30cc…c53991` were re-frozen;
+  Config `bb5989d0…d52e92` were re-frozen;
 - `M21_FINAL_FOUNDATION_VALID` passed again against the rebuilt API/Worker and
   unchanged `alphalens_final_corpus_current` Alias; see ADR-0026.
 
@@ -1554,6 +1555,21 @@ M22 first non-final Acceptance diagnostic on 2026-08-08:
   profiled fusion: single-document `4:1`, temporal `1.5:1`, correction `1:1`;
 - the policy must now pass a fresh clean-commit Smoke and Acceptance before any
   threshold freeze or final execution.
+
+M22 pre-final threshold selection on 2026-08-08:
+
+- a fresh metadata-profiled non-final observation reached overall Recall@10
+  `0.951389`, held-out `0.982759`, Chinese `0.970588`, temporal `0.833333`,
+  adversarial/correction `0.538462`, with zero RRF zero-hits and zero Hard-
+  Negative outranks;
+- frozen floors were rounded down with margin: Smoke `1.00`, Acceptance `0.90`,
+  held-out `0.95`, adversarial `0.50`, Chinese `0.90`, temporal `0.80`,
+  correction `0.50`, and final-test `0.90`;
+- RRF must also remain at least the best single lane overall and on held-out
+  Cases;
+- the threshold-selection report was moved under `.tmp`; the committed Config
+  and report-level quality-gate contract must be reproduced from a clean commit
+  before the final holdback can be opened.
 
 ## M23 Product Operations and Final Delivery
 

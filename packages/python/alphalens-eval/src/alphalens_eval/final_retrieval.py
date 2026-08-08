@@ -116,6 +116,42 @@ class FinalExecutionPolicy(FinalRetrievalModel):
     final_holdback_tuning_forbidden: Literal[True]
 
 
+class FinalRetrievalQualityPolicy(FinalRetrievalModel):
+    minimum_smoke_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_acceptance_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_held_out_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_adversarial_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_chinese_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_temporal_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_correction_rrf_recall_at_10: float = Field(ge=0, le=1)
+    minimum_final_test_rrf_recall_at_10: float = Field(ge=0, le=1)
+    maximum_rrf_zero_hit_case_count: Literal[0]
+    maximum_hard_negative_outrank_rate: float = Field(ge=0, le=1)
+    require_rrf_gte_best_lane_all: Literal[True]
+    require_rrf_gte_best_lane_held_out: Literal[True]
+
+    @model_validator(mode="after")
+    def validate_frozen_quality_policy(self) -> FinalRetrievalQualityPolicy:
+        actual = self.model_dump(mode="python")
+        expected = {
+            "minimum_smoke_rrf_recall_at_10": 1.0,
+            "minimum_acceptance_rrf_recall_at_10": 0.9,
+            "minimum_held_out_rrf_recall_at_10": 0.95,
+            "minimum_adversarial_rrf_recall_at_10": 0.5,
+            "minimum_chinese_rrf_recall_at_10": 0.9,
+            "minimum_temporal_rrf_recall_at_10": 0.8,
+            "minimum_correction_rrf_recall_at_10": 0.5,
+            "minimum_final_test_rrf_recall_at_10": 0.9,
+            "maximum_rrf_zero_hit_case_count": 0,
+            "maximum_hard_negative_outrank_rate": 0.0,
+            "require_rrf_gte_best_lane_all": True,
+            "require_rrf_gte_best_lane_held_out": True,
+        }
+        if actual != expected:
+            raise ValueError("Final retrieval quality thresholds have drifted.")
+        return self
+
+
 class FinalRetrievalConfig(FinalRetrievalModel):
     schema_version: Literal["1.0"]
     config_version: Literal["final-retrieval-v1"]
@@ -130,6 +166,7 @@ class FinalRetrievalConfig(FinalRetrievalModel):
     rrf: FinalRrfPolicy
     query: FinalQueryPolicy
     execution: FinalExecutionPolicy
+    quality: FinalRetrievalQualityPolicy
     reranker_enabled: Literal[False]
     production_approved: Literal[False]
     limitations: tuple[str, ...] = Field(min_length=1)
@@ -282,6 +319,39 @@ class FinalStrategyAggregate(FinalRetrievalModel):
         return self
 
 
+class FinalRetrievalQualityGateResult(FinalRetrievalModel):
+    scope: FinalRetrievalRunScope
+    passed: bool
+    all_rrf_recall_at_10: float = Field(ge=0, le=1)
+    held_out_rrf_recall_at_10: float | None = Field(default=None, ge=0, le=1)
+    adversarial_rrf_recall_at_10: float | None = Field(default=None, ge=0, le=1)
+    chinese_rrf_recall_at_10: float = Field(ge=0, le=1)
+    temporal_rrf_recall_at_10: float = Field(ge=0, le=1)
+    correction_rrf_recall_at_10: float | None = Field(default=None, ge=0, le=1)
+    final_test_rrf_recall_at_10: float | None = Field(default=None, ge=0, le=1)
+    rrf_zero_hit_case_count: int = Field(ge=0)
+    hard_negative_case_count: int = Field(ge=0)
+    hard_negative_outrank_rate: float | None = Field(default=None, ge=0, le=1)
+    rrf_gte_best_lane_all: bool
+    rrf_gte_best_lane_held_out: bool | None
+    failure_codes: tuple[str, ...]
+
+    @model_validator(mode="after")
+    def validate_gate(self) -> FinalRetrievalQualityGateResult:
+        if self.passed != (not self.failure_codes):
+            raise ValueError("Final retrieval gate pass state conflicts with failures.")
+        if self.hard_negative_case_count == 0:
+            if self.hard_negative_outrank_rate is not None:
+                raise ValueError("Hard-negative rate requires hard-negative Cases.")
+        elif self.hard_negative_outrank_rate is None:
+            raise ValueError("Hard-negative Cases require an outrank rate.")
+        if self.scope == "final" and self.final_test_rrf_recall_at_10 is None:
+            raise ValueError("Final retrieval gate requires a final-test observation.")
+        if self.scope != "final" and self.final_test_rrf_recall_at_10 is not None:
+            raise ValueError("Non-final retrieval gate cannot expose final-test quality.")
+        return self
+
+
 class FinalRetrievalReport(FinalRetrievalModel):
     schema_version: Literal["1.0"]
     report_id: Literal["alphalens_final_retrieval"]
@@ -307,6 +377,7 @@ class FinalRetrievalReport(FinalRetrievalModel):
     eligible_final_holdback_case_ids: tuple[str, ...] = Field(min_length=1)
     final_holdback_executed: bool
     thresholds_frozen_before_final: bool
+    quality_gate: FinalRetrievalQualityGateResult
     reranker_enabled: Literal[False]
     production_approved: Literal[False]
     limitations: tuple[str, ...] = Field(min_length=1)
@@ -346,6 +417,8 @@ class FinalRetrievalReport(FinalRetrievalModel):
             set(self.smoke_case_ids)
         ):
             raise ValueError("Smoke retrieval run contains a non-Smoke Case.")
+        if self.quality_gate.scope != self.run_scope:
+            raise ValueError("Final retrieval quality gate scope has drifted.")
         return self
 
 
@@ -462,6 +535,205 @@ def fuse_final_rrf(
         )
         for rank, chunk_id in enumerate(ordered, start=1)
     )
+
+
+def evaluate_final_retrieval_quality_gate(
+    cases: Sequence[FinalRetrievalCaseResult],
+    *,
+    scope: FinalRetrievalRunScope,
+    policy: FinalRetrievalQualityPolicy,
+) -> FinalRetrievalQualityGateResult:
+    if not cases:
+        raise ValueError("Final retrieval quality gate requires Cases.")
+    selected = tuple(cases)
+    held_out = tuple(value for value in selected if value.split == "held_out")
+    adversarial = tuple(value for value in selected if value.split == "adversarial")
+    chinese = tuple(value for value in selected if value.language == "zh-CN")
+    temporal = tuple(
+        value for value in selected if value.category == "temporal_version"
+    )
+    correction = tuple(
+        value
+        for value in selected
+        if value.fusion_profile == "correction_balanced"
+    )
+    final_test = tuple(value for value in selected if value.split == "final_test")
+    all_rrf = _final_average_recall(selected, strategy="rrf")
+    held_out_rrf = _optional_final_average_recall(held_out, strategy="rrf")
+    adversarial_rrf = _optional_final_average_recall(
+        adversarial,
+        strategy="rrf",
+    )
+    chinese_rrf = _final_average_recall(chinese, strategy="rrf")
+    temporal_rrf = _final_average_recall(temporal, strategy="rrf")
+    correction_rrf = _optional_final_average_recall(
+        correction,
+        strategy="rrf",
+    )
+    final_test_rrf = _optional_final_average_recall(final_test, strategy="rrf")
+    zero_hit_count = sum(value.rrf.metrics.zero_hit for value in selected)
+    hard_negative_values = tuple(
+        value.rrf.metrics.hard_negative_outrank
+        for value in selected
+        if value.rrf.metrics.hard_negative_outrank is not None
+    )
+    hard_negative_rate = (
+        None
+        if not hard_negative_values
+        else sum(value is True for value in hard_negative_values)
+        / len(hard_negative_values)
+    )
+    tolerance = 1e-12
+    all_best_lane = max(
+        _final_average_recall(selected, strategy="bm25"),
+        _final_average_recall(selected, strategy="dense"),
+    )
+    rrf_gte_best_all = all_rrf + tolerance >= all_best_lane
+    rrf_gte_best_held_out = (
+        None
+        if not held_out
+        else held_out_rrf is not None
+        and held_out_rrf + tolerance
+        >= max(
+            _final_average_recall(held_out, strategy="bm25"),
+            _final_average_recall(held_out, strategy="dense"),
+        )
+    )
+    failures: list[str] = []
+    if scope == "smoke":
+        if all_rrf + tolerance < policy.minimum_smoke_rrf_recall_at_10:
+            failures.append("smoke_rrf_recall_below_minimum")
+    else:
+        _append_threshold_failure(
+            failures,
+            value=all_rrf,
+            minimum=policy.minimum_acceptance_rrf_recall_at_10,
+            code="acceptance_rrf_recall_below_minimum",
+        )
+        _append_optional_threshold_failure(
+            failures,
+            value=held_out_rrf,
+            minimum=policy.minimum_held_out_rrf_recall_at_10,
+            missing_code="held_out_slice_missing",
+            below_code="held_out_rrf_recall_below_minimum",
+        )
+        _append_optional_threshold_failure(
+            failures,
+            value=adversarial_rrf,
+            minimum=policy.minimum_adversarial_rrf_recall_at_10,
+            missing_code="adversarial_slice_missing",
+            below_code="adversarial_rrf_recall_below_minimum",
+        )
+        _append_optional_threshold_failure(
+            failures,
+            value=correction_rrf,
+            minimum=policy.minimum_correction_rrf_recall_at_10,
+            missing_code="correction_slice_missing",
+            below_code="correction_rrf_recall_below_minimum",
+        )
+    _append_threshold_failure(
+        failures,
+        value=chinese_rrf,
+        minimum=policy.minimum_chinese_rrf_recall_at_10,
+        code="chinese_rrf_recall_below_minimum",
+    )
+    _append_threshold_failure(
+        failures,
+        value=temporal_rrf,
+        minimum=policy.minimum_temporal_rrf_recall_at_10,
+        code="temporal_rrf_recall_below_minimum",
+    )
+    if scope == "final":
+        _append_optional_threshold_failure(
+            failures,
+            value=final_test_rrf,
+            minimum=policy.minimum_final_test_rrf_recall_at_10,
+            missing_code="final_test_slice_missing",
+            below_code="final_test_rrf_recall_below_minimum",
+        )
+    if zero_hit_count > policy.maximum_rrf_zero_hit_case_count:
+        failures.append("rrf_zero_hit_limit_exceeded")
+    if (
+        hard_negative_rate is not None
+        and hard_negative_rate - tolerance
+        > policy.maximum_hard_negative_outrank_rate
+    ):
+        failures.append("hard_negative_outrank_rate_exceeded")
+    if policy.require_rrf_gte_best_lane_all and not rrf_gte_best_all:
+        failures.append("rrf_below_best_lane_all")
+    if (
+        scope != "smoke"
+        and policy.require_rrf_gte_best_lane_held_out
+        and rrf_gte_best_held_out is not True
+    ):
+        failures.append("rrf_below_best_lane_held_out")
+    return FinalRetrievalQualityGateResult(
+        scope=scope,
+        passed=not failures,
+        all_rrf_recall_at_10=all_rrf,
+        held_out_rrf_recall_at_10=held_out_rrf,
+        adversarial_rrf_recall_at_10=adversarial_rrf,
+        chinese_rrf_recall_at_10=chinese_rrf,
+        temporal_rrf_recall_at_10=temporal_rrf,
+        correction_rrf_recall_at_10=correction_rrf,
+        final_test_rrf_recall_at_10=final_test_rrf,
+        rrf_zero_hit_case_count=zero_hit_count,
+        hard_negative_case_count=len(hard_negative_values),
+        hard_negative_outrank_rate=hard_negative_rate,
+        rrf_gte_best_lane_all=rrf_gte_best_all,
+        rrf_gte_best_lane_held_out=rrf_gte_best_held_out,
+        failure_codes=tuple(failures),
+    )
+
+
+def _final_average_recall(
+    cases: Sequence[FinalRetrievalCaseResult],
+    *,
+    strategy: FinalRetrievalStrategy,
+) -> float:
+    if not cases:
+        raise ValueError("Final retrieval quality slice cannot be empty.")
+    return math.fsum(
+        getattr(value, strategy).metrics.evidence_recall_at_10 for value in cases
+    ) / len(cases)
+
+
+def _optional_final_average_recall(
+    cases: Sequence[FinalRetrievalCaseResult],
+    *,
+    strategy: FinalRetrievalStrategy,
+) -> float | None:
+    return None if not cases else _final_average_recall(cases, strategy=strategy)
+
+
+def _append_threshold_failure(
+    failures: list[str],
+    *,
+    value: float,
+    minimum: float,
+    code: str,
+) -> None:
+    if value + 1e-12 < minimum:
+        failures.append(code)
+
+
+def _append_optional_threshold_failure(
+    failures: list[str],
+    *,
+    value: float | None,
+    minimum: float,
+    missing_code: str,
+    below_code: str,
+) -> None:
+    if value is None:
+        failures.append(missing_code)
+    else:
+        _append_threshold_failure(
+            failures,
+            value=value,
+            minimum=minimum,
+            code=below_code,
+        )
 
 
 def aggregate_final_strategy(

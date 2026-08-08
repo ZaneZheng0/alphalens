@@ -150,6 +150,8 @@ def main() -> None:
                 "run_id": result.report.run_id,
                 "case_count": len(result.report.cases),
                 "final_holdback_executed": result.report.final_holdback_executed,
+                "quality_gate_passed": result.report.quality_gate.passed,
+                "quality_gate_failures": result.report.quality_gate.failure_codes,
                 "output": str(result.output_path),
                 "production_approved": False,
             },

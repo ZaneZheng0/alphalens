@@ -13,6 +13,8 @@ from alphalens_eval.final_retrieval import (
     FinalRetrievalConfig,
     FinalRetrievalHit,
     FinalRetrievalIntegrityError,
+    FinalRetrievalQualityGateResult,
+    FinalRetrievalQualityPolicy,
     FinalRetrievalReport,
     FinalStrategyCaseResult,
     aggregate_final_strategy,
@@ -20,6 +22,7 @@ from alphalens_eval.final_retrieval import (
     canonical_final_retrieval_config_bytes,
     canonical_final_retrieval_report_bytes,
     evaluate_final_ranking,
+    evaluate_final_retrieval_quality_gate,
     fuse_final_rrf,
     parse_final_retrieval_config_bytes,
     parse_final_retrieval_report_bytes,
@@ -131,6 +134,23 @@ def test_final_report_canonical_bytes_and_holdback_seal() -> None:
         eligible_final_holdback_case_ids=("case_final",),
         final_holdback_executed=True,
         thresholds_frozen_before_final=True,
+        quality_gate=FinalRetrievalQualityGateResult(
+            scope="final",
+            passed=True,
+            all_rrf_recall_at_10=1,
+            held_out_rrf_recall_at_10=None,
+            adversarial_rrf_recall_at_10=None,
+            chinese_rrf_recall_at_10=1,
+            temporal_rrf_recall_at_10=1,
+            correction_rrf_recall_at_10=None,
+            final_test_rrf_recall_at_10=1,
+            rrf_zero_hit_case_count=0,
+            hard_negative_case_count=0,
+            hard_negative_outrank_rate=None,
+            rrf_gte_best_lane_all=True,
+            rrf_gte_best_lane_held_out=None,
+            failure_codes=(),
+        ),
         reranker_enabled=False,
         production_approved=False,
         limitations=("unit fixture",),
@@ -204,6 +224,7 @@ def test_final_config_has_canonical_identity_and_frozen_execution_policy() -> No
                 "final_holdback_atomic": True,
                 "final_holdback_tuning_forbidden": True,
             },
+            "quality": _quality_policy().model_dump(mode="json"),
             "reranker_enabled": False,
             "production_approved": False,
             "limitations": ("unit fixture",),
@@ -214,6 +235,42 @@ def test_final_config_has_canonical_identity_and_frozen_execution_policy() -> No
 
     assert parse_final_retrieval_config_bytes(payload) == config
     assert len(config.fingerprint) == 64
+
+
+def test_final_quality_gate_passes_smoke_and_records_regression_failures() -> None:
+    case = _case("case_smoke", split="development", wall=10, relevant_rank=1)
+    chinese_temporal = case.model_copy(
+        update={
+            "case_id": "case_smoke_zh_temporal",
+            "category": "temporal_version",
+            "language": "zh-CN",
+        }
+    )
+
+    passed = evaluate_final_retrieval_quality_gate(
+        (case, chinese_temporal),
+        scope="smoke",
+        policy=_quality_policy(),
+    )
+
+    assert passed.passed is True
+    assert passed.failure_codes == ()
+
+    failed_metrics = case.rrf.metrics.model_copy(
+        update={"evidence_recall_at_10": 0.5}
+    )
+    failed_case = case.model_copy(
+        update={"rrf": case.rrf.model_copy(update={"metrics": failed_metrics})}
+    )
+    failed = evaluate_final_retrieval_quality_gate(
+        (failed_case, chinese_temporal),
+        scope="smoke",
+        policy=_quality_policy(),
+    )
+
+    assert failed.passed is False
+    assert "smoke_rrf_recall_below_minimum" in failed.failure_codes
+    assert "rrf_below_best_lane_all" in failed.failure_codes
 
 
 def _case(
@@ -325,4 +382,21 @@ def _negative(
         quote_sha256=hashlib.sha256(quote.encode()).hexdigest(),
         reason="wrong_period",
         rationale="unit fixture",
+    )
+
+
+def _quality_policy() -> FinalRetrievalQualityPolicy:
+    return FinalRetrievalQualityPolicy(
+        minimum_smoke_rrf_recall_at_10=1,
+        minimum_acceptance_rrf_recall_at_10=0.9,
+        minimum_held_out_rrf_recall_at_10=0.95,
+        minimum_adversarial_rrf_recall_at_10=0.5,
+        minimum_chinese_rrf_recall_at_10=0.9,
+        minimum_temporal_rrf_recall_at_10=0.8,
+        minimum_correction_rrf_recall_at_10=0.5,
+        minimum_final_test_rrf_recall_at_10=0.9,
+        maximum_rrf_zero_hit_case_count=0,
+        maximum_hard_negative_outrank_rate=0,
+        require_rrf_gte_best_lane_all=True,
+        require_rrf_gte_best_lane_held_out=True,
     )

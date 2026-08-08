@@ -53,6 +53,10 @@ def main() -> None:
         description="Execute and record the bounded M23 operations acceptance."
     )
     parser.add_argument("--write", action="store_true")
+    parser.add_argument(
+        "--executed-on",
+        help="Execution date in YYYY-MM-DD; defaults to the current local date.",
+    )
     arguments = parser.parse_args()
 
     git_commit = require_release_execution_commit(
@@ -143,7 +147,7 @@ def main() -> None:
         report_id="m23_document_operations_acceptance",
         report_version="m23_document_operations_acceptance_v1",
         status="M23_DOCUMENT_OPERATIONS_ACCEPTED",
-        executed_on=date.today(),
+        executed_on=_execution_date(arguments.executed_on),
         git_commit=git_commit,
         corpus_fingerprint=_string(inventory, "corpusFingerprint"),
         selected_document_id=DOCUMENT_ID,
@@ -313,6 +317,15 @@ def _local_env() -> dict[str, str]:
         key, value = line.split("=", 1)
         values[key.strip()] = value.strip().strip('"').strip("'")
     return values
+
+
+def _execution_date(value: str | None) -> date:
+    if value is None:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError as error:
+        raise SystemExit("--executed-on must use YYYY-MM-DD") from error
 
 
 def _write_or_verify(path: Path, payload: bytes) -> None:

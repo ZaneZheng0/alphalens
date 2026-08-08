@@ -47,6 +47,10 @@ def main() -> None:
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--keep", action="store_true", help="Keep the isolated stack running")
     parser.add_argument("--task-timeout-seconds", type=float, default=120.0)
+    parser.add_argument(
+        "--executed-on",
+        help="Execution date in YYYY-MM-DD; defaults to the current local date.",
+    )
     arguments = parser.parse_args()
 
     operations = load_m23_operations_report(OPERATIONS_PATH)
@@ -137,7 +141,7 @@ def main() -> None:
         "schema_version": "1.0",
         "report_id": "m23_empty_compose_acceptance",
         "report_version": "m23_empty_compose_acceptance_v1",
-        "executed_on": date.today().isoformat(),
+        "executed_on": _execution_date(arguments.executed_on).isoformat(),
         "git_commit": git_commit,
         "status": status,
         "details": details,
@@ -241,6 +245,15 @@ def _string(value: Mapping[str, Any], key: str) -> str:
 def _require(condition: bool, label: str) -> None:
     if not condition:
         raise RuntimeError(f"M23 empty Compose acceptance failed: {label}")
+
+
+def _execution_date(value: str | None) -> date:
+    if value is None:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except ValueError as error:
+        raise SystemExit("--executed-on must use YYYY-MM-DD") from error
 
 
 if __name__ == "__main__":

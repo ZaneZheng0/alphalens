@@ -37,7 +37,7 @@ def operations_service(tmp_path: Path) -> Iterator[DocumentOperationsService]:
             final_index_report_path=(
                 ROOT / "data/corpora/reports/qwen-final-corpus-index-v1.json"
             ),
-            vector_cache_root=ROOT / "data/raw/model-vectors/final-corpus-v1",
+            vector_cache_root=ROOT / "data/raw/model-vectors",
         ),
         repository=DocumentOperationRepository(create_session_factory(engine)),
         environment="test",
@@ -101,6 +101,19 @@ def test_document_inventory_and_typed_operation_boundaries(
     history = operations_service.list_operations(document_id=selected.document_id)
     assert history.operation_count == 2
     assert history.blocked_count == 1
+
+
+def test_operations_verify_selected_vectors_across_reused_and_final_cache_layouts(
+    operations_service: DocumentOperationsService,
+) -> None:
+    for document_id in (
+        "document_apple_2025_q3_10q",
+        "document_sec_aapl_20220924_10k",
+    ):
+        detail = operations_service.get_document(document_id)
+        assert detail.artifact_ledger.embedding_available is True
+        assert detail.artifact_ledger.embedding_verified is True
+        assert detail.artifact_ledger.complete_pipeline_verified is True
 
 
 def test_operations_router_requires_admin_and_csrf(

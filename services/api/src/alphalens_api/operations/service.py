@@ -390,6 +390,7 @@ class DocumentOperationsService:
         embedding_artifact = _embedding_artifact(document.document_id, embedding)
         embedding_available, embedding_verified = self._verify_vector_artifact(
             document,
+            embedding=embedding,
             embedding_artifact=embedding_artifact,
         )
         index_available = index is not None
@@ -429,21 +430,30 @@ class DocumentOperationsService:
         self,
         document: FinalCorpusDocument,
         *,
+        embedding: FinalEmbeddingCorpusManifest | None,
         embedding_artifact: FinalVectorArtifact | None,
     ) -> tuple[bool, bool]:
+        if embedding is None:
+            return False, False
         candidates = tuple(
             self._paths.vector_cache_root.glob(
-                f"*/*/{document.document_id}/{document.chunk_set_sha256}/vectors.npy"
+                f"**/{embedding.runtime_fingerprint}/{document.document_id}/"
+                f"{document.chunk_set_sha256}/vectors.npy"
             )
         )
-        available = len(candidates) == 1
-        if not available or embedding_artifact is None:
+        available = bool(candidates)
+        if embedding_artifact is None:
             return available, False
-        return available, _file_matches(
-            candidates[0],
-            sha256=embedding_artifact.vector_file_sha256,
-            size=embedding_artifact.vector_file_size_bytes,
+        verified = tuple(
+            value
+            for value in candidates
+            if _file_matches(
+                value,
+                sha256=embedding_artifact.vector_file_sha256,
+                size=embedding_artifact.vector_file_size_bytes,
+            )
         )
+        return available, len(verified) == 1
 
     def _embedding_available(
         self,
@@ -454,7 +464,7 @@ class DocumentOperationsService:
             return True
         return any(
             self._paths.vector_cache_root.glob(
-                f"*/*/{document.document_id}/{document.chunk_set_sha256}/vectors.npy"
+                f"**/{document.document_id}/{document.chunk_set_sha256}/vectors.npy"
             )
         )
 

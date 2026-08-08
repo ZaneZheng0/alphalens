@@ -49,9 +49,7 @@ class Settings(BaseSettings):
     security_acceptance_report_path: Path = Path(
         "data/eval/runs/m22-security-acceptance-v1.json"
     )
-    document_operations_vector_cache_root: Path = Path(
-        "data/raw/model-vectors/final-corpus-v1"
-    )
+    document_operations_vector_cache_root: Path = Path("data/raw/model-vectors")
     document_operations_enabled: bool = True
     final_market_config_path: Path = Path("configs/market/alphalens-final-market-v1.json")
     final_market_manifest_path: Path = Path(

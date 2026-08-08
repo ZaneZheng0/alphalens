@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-08-05
-> Current milestone: M20 Selective Multimodal Evidence — completed; M21 Final Corpus and Split next
+> Last updated: 2026-08-08
+> Current milestone: M21 Final Corpus and Isolated Index — completed; M22 final execution next
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1436,11 +1436,11 @@ Known M20 boundaries:
 | Market evidence | ✅ | 35 deterministic calculations, 10 equities, XLK/XLF/XLP, 13 raw snapshots |
 | Final Dataset | ✅ | 200 stable-Evidence Cases, six categories, 20 Smoke and 20 sealed final Cases |
 | Leakage boundary | ✅ | final IDs excluded from Smoke/model/threshold/ablation inputs |
-| Selected-Qwen vector caches | 🔄 | resumable CPU publication is active; completed caches are hash-verified and reused |
-| Final embedding Manifest | ⬜ | written only after all 123 document caches cover 58,269 Children |
-| Final Elasticsearch index/Alias | ⬜ | pending complete vector Manifest and immutable publication |
-| Foundation API/UI | 🧪 | implemented with unavailable/partial/ready states; final READY waits for live index agreement |
-| M21 Validator | ⬜ | `scripts/validate_m21_final_foundation.py` waits for final index and rebuilt Compose |
+| Selected-Qwen vector caches | ✅ | 123 document artifacts cover 58,269 Children; cache identity and vectors revalidated |
+| Final embedding Manifest | ✅ | `qwen_embedding_final_corpus_v1`; fingerprint `359e613a…a2999` |
+| Final Elasticsearch index/Alias | ✅ | `alphalens_final_v003_22d969799a0d`; Alias `alphalens_final_corpus_current` |
+| Foundation API/UI | ✅ | Admin-authenticated corpus/evaluation APIs report `FINAL_CORPUS_READY` / `FINAL_EVALUATION_DATA_READY` |
+| M21 Validator | ✅ | `M21_FINAL_FOUNDATION_VALID`; live Alias, 58,269 count, API identity and frozen foundations verified |
 | Production approval | ⬜ | explicitly false |
 
 Current immutable M21 identities:
@@ -1486,6 +1486,18 @@ M22 implementation preflight on 2026-08-06:
 - these checks prove implementation consistency, not final quality/security/
   performance acceptance.
 
+M21 final acceptance on 2026-08-08:
+
+- 123 selected-Qwen vector artifacts and 58,269 vectors verified;
+- embedding Manifest fingerprint `359e613a…a2999`;
+- index report fingerprint `d243d35a…60825`;
+- index identity `22d96979…31ba` and physical index
+  `alphalens_final_v003_22d969799a0d`;
+- live Alias `alphalens_final_corpus_current` verified against Elasticsearch
+  8.19.0 with SmartCN;
+- M21 Validator passed after verifying Guest denial and an authenticated local
+  Admin read of the protected foundation APIs.
+
 ## M23 Product Operations and Final Delivery
 
 | Capability | Status | Evidence |
@@ -1530,9 +1542,7 @@ Known M23 boundaries:
 The remaining order is fixed:
 
 ```text
-complete selected-Qwen caches and publish final Alias
-→ validate M21 and rebuild Compose
-→ freeze clean Git release identity
+freeze the accepted M21 reports in a clean Git release identity
 → Smoke and acceptance retrieval
 → execute sealed final holdback exactly once
 → build Unified/Performance/Security reports and validate M22

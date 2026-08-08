@@ -110,9 +110,30 @@ def main() -> None:
     _require(final_index.alias_name == "alphalens_final_corpus_current", "final Alias")
 
     api_base = os.getenv("ALPHALENS_API_BASE_URL", "http://127.0.0.1:8000")
-    with httpx.Client(base_url=api_base, timeout=120) as client:
-        api = _validate_api(client)
-        frozen = _validate_frozen_api_states(client)
+    local_env = _local_env()
+    admin_password = os.getenv(
+        "ALPHALENS_LOCAL_ADMIN_PASSWORD",
+        local_env.get("ALPHALENS_LOCAL_ADMIN_PASSWORD", ""),
+    )
+    _require(bool(admin_password), "configured local Admin password")
+    with httpx.Client(base_url=api_base, timeout=120) as guest:
+        ready = guest.get("/api/v1/health/ready")
+        ready.raise_for_status()
+        denied = guest.get("/api/v1/corpora/final/foundation")
+        _require(
+            denied.status_code == 403
+            and _error_code(denied) == "admin_session_required",
+            "live Guest/Admin isolation",
+        )
+
+    with httpx.Client(base_url=api_base, timeout=120) as admin:
+        login = admin.post(
+            "/api/v1/auth/admin-session",
+            json={"password": admin_password},
+        )
+        login.raise_for_status()
+        api = _validate_api(admin)
+        frozen = _validate_frozen_api_states(admin)
 
     print(
         json.dumps(
@@ -224,6 +245,30 @@ def _validate_frozen_api_states(client: httpx.Client) -> dict[str, str]:
         _require(payload["status"] == expected_status, f"frozen API status {path}")
         values[path] = cast(str, payload["status"])
     return values
+
+
+def _local_env() -> dict[str, str]:
+    path = ROOT / ".env"
+    if not path.is_file():
+        return {}
+    values: dict[str, str] = {}
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+def _error_code(response: httpx.Response) -> str | None:
+    try:
+        payload = cast(Mapping[str, Any], response.json())
+        detail = cast(Mapping[str, Any], payload.get("detail", {}))
+    except (TypeError, ValueError):
+        return None
+    code = detail.get("code")
+    return code if isinstance(code, str) else None
 
 
 def _require(condition: bool, label: str) -> None:

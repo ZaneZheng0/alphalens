@@ -24,8 +24,8 @@ AlphaLens 是一个基于公开上市公司 Filing 与冻结行情证据的事�
 | M0–M18 | 数据/RAG、时序、单 Agent、结构化答案、PDF Citation、Durable Worker、SQL 行情与图表 | Accepted |
 | M19 | TransUnion 字段级更正、As-Of、冲突拒绝、双 PDF | Bounded accepted |
 | M20 | Text-first 选择性多模态、图表/表格 Cell 验证和失败降级 | Bounded accepted |
-| M21 | 123 文档、31 事件链、35 行情计算、200 Case、最终 Qwen Index | Final vector publication in progress |
-| M22 | Unified Eval、消融、Bad Case、性能/恢复/安全 | Built; final execution waits for M21 |
+| M21 | 123 文档、31 事件链、35 行情计算、200 Case、最终 Qwen Index | Accepted |
+| M22 | Unified Eval、消融、Bad Case、性能/恢复/安全 | Built; frozen runtime execution next |
 | M23 | Document Operations、最终文档、空卷/浏览器/契约验收 | Built; final runtime gate pending |
 
 `production_approved=false`。真实 Answer LLM 与真实 VLM 均未通过最终门禁，

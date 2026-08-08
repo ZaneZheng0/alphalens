@@ -319,6 +319,8 @@ class FinalRetrievalCaseExecutor:
                 bm25_results=bm25_hits,
                 dense_results=dense_hits,
                 rank_constant=self._config.rrf.rank_constant,
+                bm25_weight=self._config.rrf.bm25_weight,
+                dense_weight=self._config.rrf.dense_weight,
                 top_k=self._config.rrf.top_k,
             )
             rrf_wall = (perf_counter() - rrf_started) * 1_000

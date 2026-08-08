@@ -48,7 +48,10 @@ class FinalDensePolicy(FinalRetrievalModel):
 
 
 class FinalRrfPolicy(FinalRetrievalModel):
+    fusion_version: Literal["bm25-primary-weighted-rrf-v1"]
     rank_constant: int = Field(ge=1, le=1_000)
+    bm25_weight: float = Field(ge=1.5, le=1.5)
+    dense_weight: float = Field(ge=1.0, le=1.0)
     top_k: Literal[30]
 
 
@@ -368,13 +371,26 @@ def fuse_final_rrf(
     bm25_results: Sequence[FinalRetrievalHit],
     dense_results: Sequence[FinalRetrievalHit],
     rank_constant: int = 60,
+    bm25_weight: float = 1,
+    dense_weight: float = 1,
     top_k: int = 30,
 ) -> tuple[FinalRetrievalHit, ...]:
-    if rank_constant < 1 or top_k < 1 or top_k > 30:
+    if (
+        rank_constant < 1
+        or top_k < 1
+        or top_k > 30
+        or not math.isfinite(bm25_weight)
+        or not math.isfinite(dense_weight)
+        or bm25_weight <= 0
+        or dense_weight <= 0
+    ):
         raise ValueError("Final RRF parameters are outside the accepted boundary.")
     scores: dict[str, float] = {}
     identities: dict[str, FinalRetrievalHit] = {}
-    for results in (bm25_results, dense_results):
+    for results, weight in (
+        (bm25_results, bm25_weight),
+        (dense_results, dense_weight),
+    ):
         for result in results:
             existing = identities.get(result.chunk_id)
             if existing is not None and _hit_identity(existing) != _hit_identity(result):
@@ -382,7 +398,7 @@ def fuse_final_rrf(
                     f"RRF Child identity drifted for {result.chunk_id}."
                 )
             identities[result.chunk_id] = result
-            scores[result.chunk_id] = scores.get(result.chunk_id, 0) + 1 / (
+            scores[result.chunk_id] = scores.get(result.chunk_id, 0) + weight / (
                 rank_constant + result.rank
             )
     ordered = sorted(scores, key=lambda chunk_id: (-scores[chunk_id], chunk_id))[:top_k]

@@ -65,6 +65,18 @@ def test_final_rrf_is_deterministic_and_rejects_identity_drift() -> None:
     assert tuple(value.rank for value in fused) == (1, 2)
     assert fused[0].score == fused[1].score
 
+    weighted = fuse_final_rrf(
+        bm25_results=bm25,
+        dense_results=dense,
+        bm25_weight=1.5,
+        dense_weight=1,
+    )
+    assert tuple(value.chunk_id for value in weighted) == (
+        "child_alpha",
+        "child_beta",
+    )
+    assert weighted[0].score > weighted[1].score
+
     drifted = dense[0].model_copy(update={"document_id": "document_other"})
     with pytest.raises(FinalRetrievalIntegrityError, match="identity drifted"):
         fuse_final_rrf(bm25_results=bm25, dense_results=(drifted, dense[1]))
@@ -154,7 +166,13 @@ def test_final_config_has_canonical_identity_and_frozen_execution_policy() -> No
                 "num_candidates": 100,
                 "score_precision_decimals": 8,
             },
-            "rrf": {"rank_constant": 60, "top_k": 30},
+            "rrf": {
+                "fusion_version": "bm25-primary-weighted-rrf-v1",
+                "rank_constant": 60,
+                "bm25_weight": 1.5,
+                "dense_weight": 1.0,
+                "top_k": 30,
+            },
             "query": {
                 "strip_case_identifier_suffix": True,
                 "apply_company_filter": True,

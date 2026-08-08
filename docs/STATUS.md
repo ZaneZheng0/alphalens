@@ -1467,7 +1467,8 @@ Known M21 boundaries:
 | Unified report contract | ✅ | binds corpus/Dataset/market/embedding/index/retrieval/reranker/answer/correction/Agent/multimodal identities |
 | Four split/category view | ✅ | protected `/eval` UI and API contracts |
 | Retrieval final runner | ✅ | Smoke, acceptance and explicit one-time final scopes implemented |
-| Metadata-scoped query plans | ✅ | exact filing filter, fixed `zh-en-finance-v1` expansion, balanced two-endpoint temporal retrieval; no Gold quote/answer injection |
+| Metadata-scoped query plans | ✅ | exact filing filter, fixed `zh-en-finance-v1` expansion, balanced temporal endpoints; no Gold quote/answer injection |
+| Final lane fusion policy | ✅ | `bm25-primary-weighted-rrf-v1`; BM25:Dense `1.5:1.0` selected only from development Smoke; reranker disabled |
 | Threshold/final isolation | ✅ | final execution requires clean Git and `--thresholds-frozen-before-final` |
 | Seven ablations | ✅ | retrieval, reranker, context, chunking, embedding, answer, multimodal routing |
 | Bad Case workflow | ✅ | expected/actual Evidence, filters, PostgreSQL notes, row versions and CSRF |
@@ -1524,9 +1525,20 @@ M21 question/query-plan alignment on 2026-08-08:
 - Chinese questions receive the frozen `zh-en-finance-v1` finance/visual
   expansion without injecting answers or Evidence text;
 - Dataset `61c392d7…33a16`, sealed holdback `6d4f1cd7…ed71c`, and retrieval
-  Config `c52317d9…b4e5c4` were re-frozen;
+  Config `ff31c45f…ea479` were re-frozen;
 - `M21_FINAL_FOUNDATION_VALID` passed again against the rebuilt API/Worker and
   unchanged `alphalens_final_corpus_current` Alias; see ADR-0026.
+
+M22 development Smoke policy selection on 2026-08-08:
+
+- 17 eligible development Cases ran with no final-test execution, Gold-query
+  leakage, or document-filter mismatch;
+- BM25 Recall@10 was `1.000000`, Dense `0.764706`, and equal-weight RRF
+  `0.941176` because one Chinese Apple temporal Case fell to rank 12/14;
+- offline weight sensitivity over the same frozen rankings selected the minimum
+  tested BM25:Dense ratio `1.5:1.0` that restored Smoke Recall@10 `1.000000`;
+- Acceptance and final-test Cases were not used to choose the weight, and the
+  sealed final holdback remains unexecuted.
 
 ## M23 Product Operations and Final Delivery
 

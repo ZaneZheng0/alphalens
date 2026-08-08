@@ -78,8 +78,11 @@ AlphaLens final retrieval uses the following frozen policy:
 7. Chinese queries receive the fixed `zh-en-finance-v1` English repurchase, correction, or
    visual expansion. The expansion is constant by category and contains no
    Case-specific answer or Evidence text;
-8. BM25 and Dense remain independent lanes and their merged rankings continue
-   through the existing equal-weight final RRF. Reranking remains disabled;
+8. BM25 and Dense remain independent lanes. Development Smoke showed that
+   equal-weight fusion allowed Dense noise to displace exact lexical Evidence,
+   so final fusion uses `bm25-primary-weighted-rrf-v1` with BM25:Dense weights
+   `1.5:1.0`; temporal endpoint queries remain balanced `1:1`. Reranking remains
+   disabled;
 9. every Case result records the query-plan kind, normalized retrieval queries,
    exact document filters, and query count for auditability.
 
@@ -96,6 +99,12 @@ Two temporal endpoint searches prevent one endpoint from crowding out the other
 without introducing a graph or Agent architecture. The fixed bilingual
 expansion is simple, versioned, deterministic, and explainable in an technical review.
 
+The final lane weight was selected only from the 17 development Smoke Cases.
+BM25 Recall@10 was `1.000000`, Dense was `0.764706`, and equal-weight RRF was
+`0.941176`; the smallest evaluated BM25 weight that restored complete Smoke
+Recall@10 was `1.5`. Acceptance and final-test Cases were not used for this
+choice.
+
 ## Consequences
 
 ### Positive
@@ -105,6 +114,8 @@ expansion is simple, versioned, deterministic, and explainable in an technical r
 - query planning fails closed on ambiguous or future document scope;
 - Chinese-to-English retrieval behavior is reproducible and inspectable;
 - temporal endpoint coverage is balanced before final BM25/Dense fusion;
+- the BM25-primary final fusion prevents weaker Dense ranks from overriding
+  exact lexical Evidence on the development Smoke set;
 - report traces can prove that no Gold quote, answer, Block, or Child identity
   entered query construction.
 
@@ -115,6 +126,8 @@ expansion is simple, versioned, deterministic, and explainable in an technical r
   be measured rather than assumed equivalent to single-query Cases;
 - deterministic domain expansion is narrower than a learned multilingual query
   translator and must not be presented as general cross-language search.
+- the `1.5:1.0` weight is a frozen local evaluation policy, not a universal
+  ranking optimum.
 
 ### Operational impact
 

@@ -20,6 +20,11 @@ immutable final corpus + derived artifact ledgers
 → requirement-by-requirement final acceptance matrix
 ~~~
 
+Identity follows ADR-0028: accepted M22 reports retain their own release SHA,
+while Operations, empty-volume Compose, and browser acceptance share a later
+clean M23 release-execution SHA. Every final route must be measured at desktop
+and 390px rather than inferred from a subset.
+
 ## Operations boundary
 
 - The browser may create only typed, allowlisted operation records.

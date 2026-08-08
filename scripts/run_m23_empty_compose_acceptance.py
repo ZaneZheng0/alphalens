@@ -14,6 +14,10 @@ from typing import Any, cast
 from uuid import uuid4
 
 import httpx
+from alphalens_eval import (
+    load_m23_operations_report,
+    require_release_execution_commit,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "alphalens-final-empty-acceptance"
@@ -28,8 +32,11 @@ PORTS = {
 OUTPUT_PATH = (
     ROOT / "data" / "eval" / "runs" / "m23-empty-compose-acceptance-v1.json"
 )
+OPERATIONS_PATH = (
+    ROOT / "data" / "eval" / "runs" / "m23-document-operations-acceptance-v1.json"
+)
 TERMINAL_TASK_STATUSES = frozenset(
-    {"COMPLETED", "FAILED", "CANCELLED", "CLARIFICATION_REQUIRED", "REFUSED"}
+    {"COMPLETED", "PARTIAL", "FAILED", "CANCELLED"}
 )
 
 
@@ -41,6 +48,16 @@ def main() -> None:
     parser.add_argument("--keep", action="store_true", help="Keep the isolated stack running")
     parser.add_argument("--task-timeout-seconds", type=float, default=120.0)
     arguments = parser.parse_args()
+
+    operations = load_m23_operations_report(OPERATIONS_PATH)
+    git_commit = require_release_execution_commit(
+        ROOT,
+        allowed_dirty_paths={
+            "data/eval/runs/m23-document-operations-acceptance-v1.json",
+            "data/eval/runs/m23-empty-compose-acceptance-v1.json",
+        },
+    )
+    _require(operations.git_commit == git_commit, "M23 operations Git identity")
 
     environment = os.environ.copy()
     environment.update(PORTS)
@@ -74,8 +91,8 @@ def main() -> None:
                 headers={"Idempotency-Key": f"m23-empty-{uuid4().hex}"},
                 json={
                     "query": "Should I buy Apple stock based on its filings?",
-                    "companyCode": "AAPL",
-                    "debug": False,
+                    "filters": {"companyCodes": ["AAPL"]},
+                    "mode": "user",
                 },
             )
             created.raise_for_status()
@@ -121,6 +138,7 @@ def main() -> None:
         "report_id": "m23_empty_compose_acceptance",
         "report_version": "m23_empty_compose_acceptance_v1",
         "executed_on": date.today().isoformat(),
+        "git_commit": git_commit,
         "status": status,
         "details": details,
         "production_approved": False,

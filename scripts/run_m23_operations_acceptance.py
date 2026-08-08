@@ -19,12 +19,21 @@ from alphalens_eval import (
     M23OperationOutcome,
     M23OperationsAcceptanceReport,
     canonical_m23_operations_report_bytes,
+    load_performance_report,
+    load_security_report,
+    load_unified_eval_report,
+    require_release_execution_commit,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = (
     ROOT / "data" / "eval" / "runs" / "m23-document-operations-acceptance-v1.json"
 )
+UNIFIED_PATH = ROOT / "data" / "eval" / "runs" / "unified-eval-v1.json"
+PERFORMANCE_PATH = (
+    ROOT / "data" / "eval" / "runs" / "m22-performance-acceptance-v1.json"
+)
+SECURITY_PATH = ROOT / "data" / "eval" / "runs" / "m22-security-acceptance-v1.json"
 DOCUMENT_ID = "document_apple_2025_q3_10q"
 CLI_ACTIONS: tuple[M23OperationAction, ...] = (
     "REPARSE",
@@ -46,7 +55,13 @@ def main() -> None:
     parser.add_argument("--write", action="store_true")
     arguments = parser.parse_args()
 
-    git_commit = _git_commit(require_clean=True)
+    git_commit = require_release_execution_commit(
+        ROOT,
+        allowed_dirty_paths={
+            "data/eval/runs/m23-document-operations-acceptance-v1.json"
+        },
+    )
+    _validate_m22_upstream()
     local_env = _local_env()
     admin_password = os.getenv(
         "ALPHALENS_LOCAL_ADMIN_PASSWORD",
@@ -271,27 +286,19 @@ def _get_json(client: httpx.Client, path: str) -> Mapping[str, Any]:
     return _mapping(response.json())
 
 
-def _git_commit(*, require_clean: bool) -> str:
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    ).stdout.strip()
-    _require(len(commit) == 40, "Git commit identity")
-    if require_clean:
-        status = subprocess.run(
-            ["git", "status", "--porcelain"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        ).stdout
-        _require(not status.strip(), "clean Git worktree")
-    return commit
+def _validate_m22_upstream() -> None:
+    unified = load_unified_eval_report(UNIFIED_PATH)
+    performance = load_performance_report(PERFORMANCE_PATH)
+    security = load_security_report(SECURITY_PATH)
+    _require(
+        unified.git_commit == performance.git_commit == security.git_commit,
+        "accepted M22 release identity",
+    )
+    _require(len(unified.cases) == 200, "accepted M22 Unified Case coverage")
+    _require(performance.all_measurements_successful, "accepted M22 performance")
+    _require(performance.all_recovery_probes_passed, "accepted M22 recovery")
+    _require(security.all_cases_passed, "accepted M22 security")
+    _require(not unified.production_approved, "M22 production non-approval")
 
 
 def _local_env() -> dict[str, str]:

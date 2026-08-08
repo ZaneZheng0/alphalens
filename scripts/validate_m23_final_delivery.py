@@ -47,8 +47,12 @@ REQUIRED_DELIVERY_FILES = (
     ROOT / "docs" / "delivery" / "CAPABILITY-AND-NON-CLAIM-LEDGER.md",
     ROOT / "docs" / "delivery" / "FINAL-ACCEPTANCE-MATRIX.md",
     ROOT / "docs" / "eval" / "M23-final-delivery.md",
+    ROOT / "docs" / "eval" / "M22-final-retrieval.md",
+    ROOT / "docs" / "eval" / "M22-unified-acceptance.md",
     ROOT / "docs" / "adr" / "ADR-0023-unified-eval-and-local-security-gate.md",
     ROOT / "docs" / "adr" / "ADR-0024-typed-document-operations-and-explicit-cli.md",
+    ROOT / "docs" / "adr" / "ADR-0027-separate-retrieval-and-release-execution-identities.md",
+    ROOT / "docs" / "adr" / "ADR-0028-m23-release-and-browser-acceptance-identity.md",
     ROOT / "docs" / "STATUS.md",
     ROOT / "README.md",
 )
@@ -70,15 +74,17 @@ def main() -> None:
         unified.git_commit == performance.git_commit == security.git_commit,
         "M22 engineering Git identity",
     )
-    _require(operations.git_commit == unified.git_commit, "M22/M23 Git identity")
+    _require(operations.git_commit != "", "M23 release Git identity")
     _require(not unified.production_approved, "Unified production non-approval")
     _require(not performance.production_approved, "performance non-approval")
     _require(not security.production_approved, "security non-approval")
     _require(not operations.production_approved, "operations non-approval")
 
     delivery_files = _validate_delivery_files()
-    empty_compose = _validate_empty_compose_report()
-    browser = _validate_browser_report()
+    empty_compose = _validate_empty_compose_report(
+        expected_git_commit=operations.git_commit
+    )
+    browser = _validate_browser_report(expected_git_commit=operations.git_commit)
     openapi = _validate_openapi_stability()
     live_api = _validate_live_api(operations)
     compose = _validate_compose_config()
@@ -87,7 +93,8 @@ def main() -> None:
         json.dumps(
             {
                 "status": "M23_FINAL_DELIVERY_VALID",
-                "git_commit": operations.git_commit,
+                "m22_release_git_commit": unified.git_commit,
+                "m23_release_git_commit": operations.git_commit,
                 "corpus_fingerprint": corpus.fingerprint,
                 "unified_run_id": unified.run_id,
                 "operations_report_fingerprint": operations.fingerprint,
@@ -120,7 +127,10 @@ def _validate_delivery_files() -> dict[str, str]:
     return values
 
 
-def _validate_empty_compose_report() -> Mapping[str, Any]:
+def _validate_empty_compose_report(
+    *,
+    expected_git_commit: str,
+) -> Mapping[str, Any]:
     payload = EMPTY_COMPOSE_PATH.read_bytes()
     value = _mapping(json.loads(payload))
     canonical = (
@@ -129,6 +139,10 @@ def _validate_empty_compose_report() -> Mapping[str, Any]:
     ).encode("utf-8")
     _require(payload == canonical, "empty Compose canonical bytes")
     _require(value.get("status") == "M23_EMPTY_COMPOSE_ACCEPTED", "empty Compose")
+    _require(
+        value.get("git_commit") == expected_git_commit,
+        "empty Compose Git identity",
+    )
     _require(value.get("production_approved") is False, "empty Compose non-approval")
     details = _mapping(value.get("details"))
     _require(
@@ -138,7 +152,7 @@ def _validate_empty_compose_report() -> Mapping[str, Any]:
     _require(details.get("migration") == "EXITED_0", "isolated migration")
     _require(
         details.get("task_status_after_restart")
-        in {"COMPLETED", "FAILED", "CANCELLED", "CLARIFICATION_REQUIRED", "REFUSED"},
+        in {"COMPLETED", "PARTIAL", "FAILED", "CANCELLED"},
         "isolated restart terminal task",
     )
     return {
@@ -149,7 +163,7 @@ def _validate_empty_compose_report() -> Mapping[str, Any]:
     }
 
 
-def _validate_browser_report() -> Mapping[str, Any]:
+def _validate_browser_report(*, expected_git_commit: str) -> Mapping[str, Any]:
     payload = BROWSER_PATH.read_bytes()
     value = _mapping(json.loads(payload))
     canonical = (
@@ -158,12 +172,13 @@ def _validate_browser_report() -> Mapping[str, Any]:
     ).encode("utf-8")
     _require(payload == canonical, "browser acceptance canonical bytes")
     _require(value.get("status") == "M23_BROWSER_ACCEPTED", "browser acceptance")
+    _require(value.get("git_commit") == expected_git_commit, "browser Git identity")
     _require(value.get("all_routes_passed") is True, "browser aggregate status")
     _require(value.get("production_approved") is False, "browser non-approval")
     observations = tuple(
         _mapping(item) for item in _sequence(value.get("observations"))
     )
-    _require(len(observations) >= 8, "browser observation count")
+    _require(len(observations) >= 14, "browser observation count")
     routes = tuple(_string(item, "route") for item in observations)
     for required in (
         "/research",
@@ -178,6 +193,29 @@ def _validate_browser_report() -> Mapping[str, Any]:
     widths = tuple(_integer(item, "viewport_width") for item in observations)
     _require(any(width >= 1200 for width in widths), "desktop browser viewport")
     _require(390 in widths, "390px browser viewport")
+    for required in (
+        "/research",
+        "/tasks/",
+        "/corrections",
+        "/multimodal",
+        "/foundation",
+        "/eval",
+        "/operations",
+    ):
+        matching_widths = {
+            _integer(item, "viewport_width")
+            for item in observations
+            if (
+                _string(item, "route").startswith(required)
+                if required == "/tasks/"
+                else _string(item, "route") == required
+            )
+        }
+        _require(390 in matching_widths, f"browser mobile {required}")
+        _require(
+            any(width >= 1200 for width in matching_widths),
+            f"browser desktop {required}",
+        )
     _require(
         all(item.get("horizontal_overflow") is False for item in observations),
         "browser horizontal overflow",

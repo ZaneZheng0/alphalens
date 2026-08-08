@@ -1,6 +1,6 @@
 # M22 Unified Eval, Security, Performance, and Observability
 
-- Status: Planned after M21 acceptance
+- Status: In progress; final retrieval accepted, unified/security/performance pending
 - Planned: 2026-08-05
 - Parent roadmap: `docs/plans/PROJECT-COMPLETION-ROADMAP.md`
 - Required upstream: accepted M21 corpus, Dataset, market labels, vectors, and Alias
@@ -131,3 +131,12 @@ docker compose config --quiet
 - deterministic/offline providers do not establish paid-model quality or cost;
 - final acceptance does not turn financial research output into investment
   advice.
+
+## Current accepted retrieval evidence
+
+On 2026-08-08, the frozen metadata-profiled retrieval policy passed clean
+Smoke, 144-Case Acceptance, and the one-time 159-Case Final run. Final-test RRF
+Recall@10 was `0.966667`, overall `0.952830`, with zero RRF Zero-Hit Cases and
+zero Hard-Negative outranks. The stored reports passed
+`scripts/validate_m22_final_retrieval.py`. Unified Eval, performance/recovery,
+security, and browser acceptance remain required before M22 completion.

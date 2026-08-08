@@ -1469,16 +1469,16 @@ Known M21 boundaries:
 | Retrieval final runner | ✅ | Smoke, acceptance and explicit one-time final scopes implemented |
 | Metadata-scoped query plans | ✅ | exact filing filter, fixed `zh-en-finance-v1` expansion, balanced temporal endpoints; no Gold quote/answer injection |
 | Final lane fusion policy | ✅ | metadata-profiled RRF: single `4:1`, temporal `1.5:1`, correction `1:1`; profile derives from plan/event metadata; reranker disabled |
-| Frozen retrieval quality gate | 🚧 | thresholds encoded and report contract implemented; clean-commit Smoke/Acceptance reproduction pending |
+| Frozen retrieval quality gate | ✅ | report-level gate passed for clean Smoke, Acceptance, and one-time Final |
 | Threshold/final isolation | ✅ | final execution requires clean Git and `--thresholds-frozen-before-final` |
 | Seven ablations | ✅ | retrieval, reranker, context, chunking, embedding, answer, multimodal routing |
 | Bad Case workflow | ✅ | expected/actual Evidence, filters, PostgreSQL notes, row versions and CSRF |
 | Performance/recovery runner | ✅ | seven latency measurements and seven recovery probes with local machine identity |
 | Security runner | ✅ | 14 Guest/CSRF/request/rate/prompt/tool/path/Citation/HTML/log cases |
 | Protected Eval UI | ✅ | Guest gate, Admin session, quality rails, latency, security and non-claim boundary |
-| Final retrieval reports | 🚧 | defective diagnostics rejected; Evidence/question/query policy repaired; rerun pending clean commit |
-| Sealed final holdback | ⬜ | intentionally not executed yet |
-| Unified/performance/security reports | ⬜ | final runtime execution pending M21 and clean commit |
+| Final retrieval reports | ✅ | Acceptance Run `97b7d479…3f61c`; Final Run `80c3e59f…234ea`; read-only validator passed |
+| Sealed final holdback | ✅ | executed exactly once after committed thresholds; 15 eligible final Cases; final-test Recall@10 `0.966667` |
+| Unified/performance/security reports | ⬜ | retrieval accepted; unified runtime execution next |
 | M22 Validator | ⬜ | `scripts/validate_m22_unified_acceptance.py` pending final reports |
 | Production approval | ⬜ | explicitly false |
 
@@ -1570,6 +1570,24 @@ M22 pre-final threshold selection on 2026-08-08:
 - the threshold-selection report was moved under `.tmp`; the committed Config
   and report-level quality-gate contract must be reproduced from a clean commit
   before the final holdback can be opened.
+
+M22 accepted retrieval and one-time Final on 2026-08-08:
+
+- clean committed Smoke and 144-Case Acceptance both reported
+  `quality_gate_passed=true`;
+- Acceptance RRF Recall@10: overall `0.951389`, held-out `0.982759`, Chinese
+  `0.970588`, temporal `0.833333`, adversarial/correction `0.538462`;
+- the sealed final command executed once at Git `d5f423e5…dab6a` with Config
+  `bb5989d0…d52e92` and produced Run `80c3e59f…234ea`;
+- all 15 eligible final-test Cases were covered atomically; final-test RRF
+  Recall@10 was `0.966667`, overall `0.952830`, with zero RRF Zero-Hit Cases
+  and zero Hard-Negative outranks;
+- no Case ID, Gold quote, answer value, Block ID, or Child ID entered queries,
+  and every hard-filter document set matched required Evidence scope;
+- one final-test temporal Case covered one of two endpoints at Top 10 and is
+  retained as a real Bad Case rather than hidden;
+- `scripts/validate_m22_final_retrieval.py` returned
+  `M22_FINAL_RETRIEVAL_VALID`; see `docs/eval/M22-final-retrieval.md`.
 
 ## M23 Product Operations and Final Delivery
 

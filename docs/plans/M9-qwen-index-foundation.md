@@ -2,8 +2,6 @@
 
 - Status: Complete; Draft PR #9 open
 - Date: 2026-08-03
-- Branch: `feature/m9-qwen-index-foundation`
-- Base branch: `feature/m8-embedding-model-selection`
 - Related PRD sections: 11.3, 17.2, 30, 40, 43, 46.2, 47
 
 ## Objective

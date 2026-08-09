@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-08-03
-- Branch: `feature/m10-hybrid-retrieval-foundation`
-- Base branch: `feature/m9-qwen-index-foundation`
 - Related PRD sections: 11.3, 11.9, 30, 46.2, 47
 
 ## Objective

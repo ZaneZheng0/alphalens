@@ -9,7 +9,7 @@
 
 ## Purpose
 
-M18 completes the technical review-facing document-plus-market workflow on top of the
+M18 completes the review-facing document-plus-market workflow on top of the
 durable M17 execution boundary:
 
 ```text

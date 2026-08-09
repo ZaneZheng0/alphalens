@@ -107,7 +107,7 @@ represents while preserving a strict no-leakage boundary. Exact document
 filters are normal metadata filtering under FR-020, not Gold-Evidence access.
 Two temporal endpoint searches prevent one endpoint from crowding out the other
 without introducing a graph or Agent architecture. The fixed bilingual
-expansion is simple, versioned, deterministic, and explainable in an technical review.
+expansion is simple, versioned, deterministic, and explainable in a technical review.
 
 The initial BM25-primary direction was selected from 17 development Smoke Cases:
 BM25 Recall@10 was `1.000000`, Dense was `0.764706`, and equal-weight RRF was

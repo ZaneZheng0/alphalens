@@ -1,5 +1,28 @@
 # AlphaLens
 
+<p align="center">
+  <strong>Evidence-first financial event research RAG workbench</strong>
+</p>
+
+<p align="center">
+  <img alt="CI" src="https://github.com/ZaneZheng0/alphalens/actions/workflows/ci.yml/badge.svg" />
+  <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" />
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Pydantic-009688?logo=fastapi&logoColor=white" />
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Deployment-Docker_Compose-2496ED?logo=docker&logoColor=white" />
+</p>
+
+<p align="center">
+  <img alt="AlphaLens research workbench" src="docs/assets/alphalens-research-workbench.png" />
+</p>
+
+<details>
+  <summary>390px mobile workspace</summary>
+  <p align="center">
+    <img alt="AlphaLens mobile research workbench" src="docs/assets/alphalens-mobile-workbench.png" width="390" />
+  </p>
+</details>
+
 AlphaLens 是一个基于公开上市公司 Filing 与冻结行情证据的事件研究 RAG
 工作台。它关注的不是“上传 PDF 后聊天”，而是一个更接近真实 AI 产品的完整
 链路：
@@ -19,7 +42,8 @@ AlphaLens 是一个基于公开上市公司 Filing 与冻结行情证据的事�
 
 ## Current status
 
-Final local-delivery audit completed on **2026-08-08**.
+Final local-delivery audit completed on **2026-08-08**. The bilingual product
+clarity pass was completed and verified on **2026-08-09**.
 
 | Milestone | Capability | Status |
 |---|---|---|
@@ -29,6 +53,7 @@ Final local-delivery audit completed on **2026-08-08**.
 | M21 | 123 文档、31 事件链、35 行情计算、200 Case、最终 Qwen Index | Accepted |
 | M22 | Unified Eval、消融、Bad Case、性能/恢复/安全 | Accepted local gate; retrieval latency gap disclosed |
 | M23 | Document Operations、最终文档、空卷/浏览器/契约验收 | Accepted local final-delivery gate |
+| M24 | 双语工作区、问题优先入口、渐进式研究条件与移动端验收 | Accepted UI gate |
 
 `production_approved=false`。真实 Answer LLM 与真实 VLM 均未通过最终门禁，
 不会把 deterministic acceptance adapter 描述成真实模型能力。M11 的正式结论
@@ -196,7 +221,7 @@ data/corpora                          corpus and index identity reports
 data/eval                             Gold Dataset and immutable Eval reports
 docs/adr                              architecture decisions
 docs/architecture                     system and sequence diagrams
-docs/delivery                         setup/demo/project-summary/technical-review/acceptance material
+docs/delivery                         setup/demo/design review/acceptance material
 docs/eval                             human-readable milestone acceptance
 scripts                               build, acceptance and validation entry points
 infra                                 Docker and PostgreSQL migrations
@@ -303,7 +328,7 @@ The production build retains a non-blocking large-chunk warning, and Pytest
 retains one third-party Starlette TestClient deprecation warning. They are known
 maintenance items, not hidden gate failures.
 
-## technical review and delivery material
+## Project documentation
 
 - [Five-minute demo and video plan](docs/delivery/DEMO-SCRIPT-AND-VIDEO-PLAN.md)
 - [Verified project highlights](docs/delivery/VERIFIED-PROJECT-HIGHLIGHTS.md)
@@ -311,7 +336,7 @@ maintenance items, not hidden gate failures.
 - [Capability and non-claim ledger](docs/delivery/CAPABILITY-AND-NON-CLAIM-LEDGER.md)
 - [Final FR/AC/NFR acceptance matrix](docs/delivery/FINAL-ACCEPTANCE-MATRIX.md)
 - [Implementation status](docs/STATUS.md)
-- [Product/technical PRD](AlphaLens_PRD_v2.0.md)
+- [Product and technical PRD](docs/product/AlphaLens-PRD.md)
 
 ## Honest boundaries
 

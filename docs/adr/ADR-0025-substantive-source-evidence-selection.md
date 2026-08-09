@@ -27,7 +27,7 @@ scope match look like Evidence retrieval.
 ### Option B: Rewrite questions to target headings
 
 Rejected. Headings do not answer the financial question and would weaken the
-technical review and product scenario.
+technical-review and product scenario.
 
 ### Option C: Re-select source-owned substantive Blocks and re-freeze identities
 
@@ -57,7 +57,7 @@ the Corpus and Embedding Manifest fingerprints.
 
 This preserves strict Block-level evaluation and makes measured quality reflect
 retrieval behavior instead of annotation noise. It also creates a defensible
-technical review explanation: labels are stable, source-owned, Child-covered, and
+technical explanation: labels are stable, source-owned, Child-covered, and
 audited before the final holdback rather than corrected by metric relaxation.
 
 ## Consequences

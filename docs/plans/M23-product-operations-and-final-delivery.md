@@ -9,7 +9,7 @@
 
 ## Objective
 
-Finish the product-facing operations and technical review delivery layer without
+Finish the product-facing operations and public delivery layer without
 turning the Admin UI into an arbitrary code-execution surface:
 
 ```text
@@ -18,7 +18,7 @@ immutable final corpus + derived artifact ledgers
 → uploaded/parsing/cleaning/chunking/embedding/indexed/failed projection
 → bounded Admin operation plans and failure history
 → explicit developer CLI execution for allowlisted rebuilds
-→ architecture/demo/project-summary/technical-review/non-claim deliverables
+→ architecture/demo/project-highlights/design-Q&A/non-claim deliverables
 → requirement-by-requirement final acceptance matrix
 ```
 
@@ -73,7 +73,7 @@ embedded execution identity rather than relabeling historical evidence.
 - final README and setup/troubleshooting guide;
 - system and sequence diagrams;
 - five-minute demo/video plan;
-- conservative verified project highlights and technical design Q&A;
+- verified public project highlights and technical design Q&A;
 - capability/non-claim ledger;
 - complete 42-FR, 7-AC, NFR, Stage 0-6, A/B/D acceptance matrix.
 

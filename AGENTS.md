@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-- Product and technical scope: `AlphaLens_PRD_v2.0.md`.
+- Product and technical scope: `docs/product/AlphaLens-PRD.md`.
 - Current implementation status: `docs/STATUS.md`.
 - Architecture decisions: `docs/adr/`.
 - The PRD describes approved scope, not necessarily completed functionality.

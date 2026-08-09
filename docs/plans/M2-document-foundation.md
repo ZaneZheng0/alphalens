@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-07-31
-- Branch: `feature/m2-document-foundation`
-- Base branch: `feature/m1-fixture-vertical-slice`
 - Related PRD sections: 14.1, 26.3–26.4, 27, 33.1, 37.1, 42.2, 46.1, 47
 
 ## Objective

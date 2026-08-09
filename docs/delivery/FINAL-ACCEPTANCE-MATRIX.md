@@ -1,7 +1,7 @@
 # AlphaLens final acceptance matrix
 
 - Audited on: 2026-08-08
-- Product source: `AlphaLens_PRD_v2.0.md`
+- Product source: `docs/product/AlphaLens-PRD.md`
 - Final record: `docs/eval/M23-final-delivery.md`
 - Status: Complete within the documented public-data/local-prototype boundary
 
@@ -112,7 +112,7 @@ negative engineering result, not an unexecuted item.
 | Stage 3 | Router, state machine, four tools, market snapshot/calculation, SSE/Agent timeline/Eval | M14/M17/M18 durable Tasks and recovery probes | Accepted |
 | Stage 4 | Context Compiler, ResearchAnswer and validators | M12/M15/M16 reports and completed Task | Bounded accepted with deterministic provider |
 | Stage 5 | table/chart Artifacts, visual Evidence, card and Eval | M20 report and browser route | Bounded accepted with deterministic visual adapter |
-| Stage 6 | Eval Dashboard, Bad Case, performance/cost, CI/CD, README, demo, project-summary and technical-review material | M22/M23 reports; 79 frontend and 407 Python tests; delivery files and full repository gates | Accepted within local prototype boundary |
+| Stage 6 | Eval Dashboard, Bad Case, performance/cost, CI/CD, README, demo, project highlights and technical design material | M22/M23 reports; 79 frontend and 407 Python tests; delivery files and full repository gates | Accepted within local prototype boundary |
 
 ## M0-M23 product milestones
 

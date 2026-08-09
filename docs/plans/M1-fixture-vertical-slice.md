@@ -2,7 +2,6 @@
 
 - Status: Complete
 - Date: 2026-07-31
-- Branch: `feature/m1-fixture-vertical-slice`
 - Related PRD sections: 11.8, 14.6–14.9, 36, 37, 39, 46.1
 
 ## Objective

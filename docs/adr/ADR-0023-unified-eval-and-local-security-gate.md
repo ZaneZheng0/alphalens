@@ -14,7 +14,7 @@ release used the same Git revision, immutable inputs, split policy, thresholds,
 and disabled-capability boundaries throughout.
 
 The final project also needs protected Eval and operations workspaces. The
-target is a local technical review/demo deployment, not enterprise identity or
+target is a local review/demo deployment, not enterprise identity or
 distributed abuse protection, so adding a full external IAM platform would
 expand scope without improving the core RAG evidence.
 
@@ -75,4 +75,3 @@ expand scope without improving the core RAG evidence.
   product requirement;
 - a paid Answer Model or real VLM is evaluated through a separately frozen gate;
 - a new final Dataset version is intentionally created with a new holdback.
-

@@ -70,7 +70,7 @@ Select Option C.
 - mobile users receive an explicit quick-start control and compact modes;
 - route copy and language state remain consistent;
 - no API, database, corpus, or model behavior changes;
-- the design creates technical review-ready frontend talking points around information
+- the design creates review-ready frontend evidence around information
   architecture, responsive behavior, accessibility, and state design.
 
 ### Negative

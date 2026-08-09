@@ -2,8 +2,6 @@
 
 - Status: Completed
 - Date: 2026-08-03
-- Branch: `feature/m11-reranker-foundation`
-- Base branch: `feature/m10-hybrid-retrieval-foundation`
 - Draft PR: `https://github.com/ZaneZheng0/alphalens/pull/11`
 - GitHub Actions: run `30850376422` passed all four jobs
 - Related PRD sections: FR-023, 30.2, 30.5, 39.6, 46.2, 47

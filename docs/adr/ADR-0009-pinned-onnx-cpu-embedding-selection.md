@@ -129,7 +129,7 @@ change runtime, prompt, threshold, or selection policy.
 - direct input/output handling makes wrapper incompatibilities explicit;
 - no GPU, paid API, or secret is required;
 - runtime observations are relevant to the actual local deployment target;
-- technical review discussion can separate model quality, runtime choice, and evaluation
+- technical review can separate model quality, runtime choice, and evaluation
   leakage.
 
 ### Negative

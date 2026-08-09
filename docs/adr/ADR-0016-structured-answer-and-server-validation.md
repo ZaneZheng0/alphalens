@@ -67,7 +67,7 @@ metadata.
 
 ## Rationale
 
-This design makes the most technical review-relevant failure modes explicit and
+This design makes the most review-relevant failure modes explicit and
 testable. It also separates model quality from correctness properties that the
 server can enforce deterministically. A future cloud model can replace the
 offline provider without changing frontend contracts, Citation ownership, or

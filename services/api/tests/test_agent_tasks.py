@@ -586,7 +586,7 @@ def test_explicit_idempotency_key_reuses_only_the_same_request(
         "filters": {"companyCodes": ["NVDA"]},
         "mode": "user",
     }
-    headers = {"Idempotency-Key": "technical review-demo-0001"}
+    headers = {"Idempotency-Key": "research-demo-0001"}
 
     first = fixture.client.post(
         "/api/v1/research/tasks",

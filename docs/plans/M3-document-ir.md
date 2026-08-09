@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-07-31
-- Branch: `feature/m3-document-ir`
-- Base branch: `feature/m2-document-foundation`
 - Related PRD sections: 27.3–27.4, 28, 39.4–39.5, 40.1, 47
 
 ## Objective

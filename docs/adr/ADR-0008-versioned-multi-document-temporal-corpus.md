@@ -108,7 +108,7 @@ An adversarial split is deferred rather than fabricated from the same two compan
 - historical v1 artifacts remain reproducible;
 - 10-Q support is explicit and versioned;
 - source acquisition and parsing failures are separated from model failures;
-- technical review discussion gains a concrete reason for splitting corpus readiness from
+- technical review gains a concrete reason for splitting corpus readiness from
   model selection.
 
 ### Negative

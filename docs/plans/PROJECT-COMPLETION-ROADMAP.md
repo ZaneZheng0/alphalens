@@ -3,7 +3,7 @@
 - Status: Completed within the frozen public-data/local-prototype boundary
 - Final audited date: 2026-08-08
 - Current completed milestone: M23 Product Operations and Final Delivery
-- Product source of truth: `AlphaLens_PRD_v2.0.md`
+- Product source of truth: `docs/product/AlphaLens-PRD.md`
 - Final acceptance matrix: `docs/delivery/FINAL-ACCEPTANCE-MATRIX.md`
 - Final acceptance record: `docs/eval/M23-final-delivery.md`
 

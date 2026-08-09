@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-07-31
-- Branch: `feature/m4-parent-child-chunking`
-- Base branch: `feature/m3-document-ir`
 - Related PRD sections: 14.2, 27.3, 29, 35.7, 40.1, 48.1
 
 ## Objective

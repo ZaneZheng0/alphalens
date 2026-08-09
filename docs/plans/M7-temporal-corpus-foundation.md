@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-08-03
-- Branch: `feature/m7-temporal-corpus-foundation`
-- Base branch: `feature/m6-gold-retrieval-eval`
 - Related PRD sections: 8.1, 11.4, 14.4, 14.5, 18, 27, 29, 33, 46.3
 
 ## Objective

@@ -2,8 +2,8 @@
 
 - `SETUP-AND-TROUBLESHOOTING.md` — install, final build order, runtime and failure recovery.
 - `DEMO-SCRIPT-AND-VIDEO-PLAN.md` — five-minute narration, shot list and fallback path.
-- `VERIFIED-PROJECT-HIGHLIGHTS.md` — conservative frontend and AI full-stack resume variants.
-- `TECHNICAL-DESIGN-QA.md` — design tradeoffs and follow-up evidence map.
+- `VERIFIED-PROJECT-HIGHLIGHTS.md` — verified frontend and AI full-stack project summaries.
+- `TECHNICAL-DESIGN-QA.md` — technical design tradeoffs and evidence map.
 - `CAPABILITY-AND-NON-CLAIM-LEDGER.md` — accepted, bounded, disabled and unsupported claims.
 - `FINAL-ACCEPTANCE-MATRIX.md` — FR/AC/NFR/stage requirement-by-requirement evidence.
 

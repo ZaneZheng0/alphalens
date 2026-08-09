@@ -159,7 +159,7 @@ eventual 200-case Gold Dataset.
 - Metrics and failure records are deterministic and testable without model calls.
 - Candidate-model experiments gain a fixed comparison harness.
 - The API and frontend can expose evidence, split, and claim boundaries.
-- technical review discussion can cover leakage, Hard Negatives, metric semantics, and
+- Technical review can cover leakage, Hard Negatives, metric semantics, and
   experiment identity with running code.
 
 ### Negative

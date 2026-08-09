@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-08-02
-- Branch: `feature/m5-embedding-index-foundation`
-- Base branch: `feature/m4-parent-child-chunking`
 - Related PRD sections: 14.2, 30, 35.7, 40, 43, 45, 48.1
 
 ## Objective

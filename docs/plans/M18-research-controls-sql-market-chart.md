@@ -8,7 +8,7 @@
 
 ## Objective
 
-Complete the technical review-facing research-control and market-analysis slice without
+Complete the product-facing research-control and market-analysis slice without
 changing the immutable M14/M15 evaluation identities:
 
 ```text

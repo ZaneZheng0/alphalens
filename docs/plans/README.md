@@ -1,6 +1,6 @@
 # Execution plans
 
-Use this directory for multi-step implementation plans that outlive one development task. Plans must reference acceptance criteria and include verification commands.
+Use this directory for multi-step implementation plans that outlive one implementation cycle. Plans must reference acceptance criteria and include verification commands.
 
 ## Plans
 
@@ -65,4 +65,4 @@ Use this directory for multi-step implementation plans that outlive one developm
   immutable Trace observability.
 - `M23-product-operations-and-final-delivery.md`: add the protected document
   inventory and bounded operations ledger, then finish architecture, demo,
-  project-summary, technical-review, non-claim, and final acceptance deliverables.
+  project highlights, technical design Q&A, non-claim, and final acceptance deliverables.

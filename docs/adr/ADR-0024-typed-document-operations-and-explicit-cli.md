@@ -12,7 +12,7 @@ controls, and failure history. A convenient but unsafe implementation would let
 an Admin page submit shell commands, Python snippets, paths, SQL, or arbitrary
 network targets to a Worker. That would turn a local RAG demo into a general
 remote-code-execution surface and make the product boundary impossible to
-defend in an technical review.
+defend in a technical review.
 
 Final-corpus sources, labels, vector identities, and physical indexes are also
 immutable acceptance artifacts. Reprocessing must verify or reproduce those
@@ -78,4 +78,3 @@ identities; it must not silently approve drift.
   immutable identity design and acceptance gate;
 - source retention policy changes through an explicitly approved corpus
   versioning workflow.
-

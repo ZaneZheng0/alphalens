@@ -104,7 +104,7 @@ parser accuracy.
 
 ## Rationale
 
-- An exact parser version makes local, CI, Docker, and technical review-demo behavior
+- An exact parser version makes local, CI, Docker, and review-demo behavior
   reproducible.
 - A parser-independent IR protects future chunking and retrieval from parser churn.
 - Source hash plus parser fingerprint implements the PRD parse-cache identity without

@@ -1,6 +1,6 @@
 # AlphaLens capability and non-claim ledger
 
-This is the authoritative technical review-facing scope ledger after the accepted M23
+This is the authoritative public-review scope ledger after the accepted M23
 local final-delivery gate on 2026-08-08. A capability may be described only with
 the exact boundary and evidence in this file. Execution reports preserve their
 historical Git identities; the current publication commit must not relabel them.
@@ -25,7 +25,7 @@ Canonical release evidence:
 
 ## Data and retrieval capabilities
 
-| Capability | Accepted status | Scope and evidence | Safe technical review wording |
+| Capability | Accepted status | Scope and evidence | Safe public wording |
 |---|---|---|---|
 | Public Filing acquisition | Bounded accepted | official SEC HTML/PDF bytes, allowlisted hosts, Manifest and SHA-256; M2/M7/M19/M21 validators | “对冻结公开来源做可重现摄入” |
 | Final corpus scale | Accepted | 11 companies, 3 industries, 123 documents, 31 chains; M21 Validator | “最终公开语料达到 PRD 范围” |
@@ -41,7 +41,7 @@ Canonical release evidence:
 
 ## Temporal, Agent, and answer capabilities
 
-| Capability | Accepted status | Scope and evidence | Safe technical review wording |
+| Capability | Accepted status | Scope and evidence | Safe public wording |
 |---|---|---|---|
 | As-Of retrieval | Accepted | availability resolved before retrieval; future exclusion | “先冻结当时可见文档，再检索” |
 | Filing progression | Bounded accepted | typed, evidence-backed `PROGRESSES`; not blanket supersession | “文档序列表达，不滥用失效语义” |
@@ -61,7 +61,7 @@ Canonical release evidence:
 
 ## Frontend capabilities
 
-| Capability | Accepted status | Scope and evidence | Safe technical review wording |
+| Capability | Accepted status | Scope and evidence | Safe public wording |
 |---|---|---|---|
 | Research controls | Accepted | company, As-Of, date range, event, document, benchmark, window | “控件真实进入 QueryBundle” |
 | Replayable SSE UI | Accepted | snapshot + ordered events + duplicate/gap handling | “刷新/断线后恢复，不只做 loading 动画” |
@@ -77,7 +77,7 @@ Canonical release evidence:
 
 ## Evaluation, security, and delivery capabilities
 
-| Capability | Accepted status | Scope and evidence | Safe technical review wording |
+| Capability | Accepted status | Scope and evidence | Safe public wording |
 |---|---|---|---|
 | Stable Evidence Dataset | Accepted | 200 Cases, six categories, four company/event-chain-isolated splits | “Evidence ID 不依赖可变 Chunk ID” |
 | Sealed final holdback | Accepted | 20 sealed IDs, 15 eligible retrieval Cases, no Smoke/tuning overlap, executed once | “阈值冻结后只执行过一次，不能重跑” |
@@ -91,7 +91,7 @@ Canonical release evidence:
 | OpenAPI stability | Accepted | two byte-identical exports and generated TypeScript; recorded SHA-256 | “前后端契约可重复生成” |
 | Empty-volume Compose | Bounded accepted | isolated project/volumes, migration `EXITED_0`, health and API/Worker restart persistence | “本地一键冷启动验收，不是生产部署” |
 
-## Final measured facts for technical review use
+## Final measured facts for public use
 
 - final-test RRF Recall@10: `0.966667` across 15 eligible retrieval Cases;
 - overall Final RRF Recall@10: `0.952830`; zero RRF Zero-Hit Cases;
@@ -130,7 +130,7 @@ Canonical release evidence:
 
 ## Release checklist for claims
 
-Before publishing a project summary, README, or demo:
+Before publishing a project profile, README, or demo:
 
 1. run the M21, M22, and M23 read-only Validators against the submitted publication commit;
 2. copy only exact metrics from canonical reports;
@@ -140,4 +140,3 @@ Before publishing a project summary, README, or demo:
 5. search the repository for unsupported “production”, “real-time”, “GraphRAG”,
    “multi-agent”, “SLA”, and percentage-improvement claims;
 6. keep failure, fallback, and rejected-candidate paths in the demo.
-

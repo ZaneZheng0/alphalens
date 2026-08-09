@@ -2,8 +2,6 @@
 
 - Status: Complete; Draft PR #8 open with CI run `30832830488` passed
 - Date: 2026-08-03
-- Branch: `feature/m8-embedding-model-selection`
-- Base branch: `feature/m7-temporal-corpus-foundation`
 - Related PRD sections: 17.2, 18, 30.1, 40, 43, 45, 48.3
 
 ## Objective

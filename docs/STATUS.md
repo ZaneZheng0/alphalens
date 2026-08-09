@@ -2,7 +2,7 @@
 
 > Last updated: 2026-08-09
 > Current milestone: M24 Bilingual Product Clarity — completed and verified
-> Product source of truth: `AlphaLens_PRD_v2.0.md`
+> Product source of truth: `docs/product/AlphaLens-PRD.md`
 
 ## Status legend
 
@@ -16,7 +16,7 @@
 | Capability | Status | Evidence |
 |---|---|---|
 | Git repository | ✅ | Local `main` tracking private `origin/main` |
-| Development guidance | ✅ | Root `AGENTS.md` |
+| Repository guidance | ✅ | Root `AGENTS.md` |
 | pnpm workspace | ✅ | `pnpm-workspace.yaml` |
 | uv workspace | ✅ | Root and member `pyproject.toml` files |
 | React/Vite web | 🧪 | Bootstrap page and health-query test |
@@ -1624,7 +1624,7 @@ M22 Unified/Performance/Security acceptance on 2026-08-08:
 | Reparse/rechunk integration | ✅ | accepted 29-page Apple document reproduced frozen IR and ChunkSet |
 | Reembed/reindex path | ✅ | complete selected-Qwen Manifest and immutable index/Alias published and verified |
 | Protected Operations UI | ✅ | Guest `403`, Admin session, CSRF `403` without token, inventory/rail/actions/history |
-| Delivery documents | ✅ | architecture, setup, demo, project-summary, technical-review, capability ledger and complete acceptance matrix |
+| Delivery documents | ✅ | architecture, setup, demo, verified highlights, technical design Q&A, capability ledger and complete acceptance matrix |
 | Operations live report | ✅ | `M23_DOCUMENT_OPERATIONS_ACCEPTED`; 6 actions; fingerprint `8d68b31a…a02` |
 | Empty-volume Compose report | ✅ | `M23_EMPTY_COMPOSE_ACCEPTED`; migration `EXITED_0`; API/Worker restart; terminal Task `PARTIAL` |
 | Browser report | ✅ | 7 routes × desktop/390px = 14 observations; zero overflow/errors; API connected |

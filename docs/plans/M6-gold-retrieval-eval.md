@@ -2,8 +2,6 @@
 
 - Status: Complete
 - Date: 2026-08-02
-- Branch: `feature/m6-gold-retrieval-eval`
-- Base branch: `feature/m5-embedding-index-foundation`
 - Related PRD sections: 11.10, 17.2, 18, 30.1, 46.2, 48.7
 
 ## Objective
@@ -158,7 +156,7 @@ purpose = PIPELINE_SMOKE
 
 Its metrics are useful for validating the Eval pipeline and exposing language or
 Hard Negative failures. They must not be used as AlphaLens production RAG quality or
-public quality metrics.
+public profile metrics.
 
 ## Run identity and report
 

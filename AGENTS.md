@@ -37,6 +37,8 @@
 8. Never commit credentials, tokens, downloaded private data, model responses containing secrets, or local environment files.
 9. Use UTF-8 and preserve Chinese documentation correctly.
 10. Do not report a command as passing unless it was actually run successfully.
+11. Public Git branches must use conventional prefixes such as `feature/`,
+    `fix/`, `docs/`, `chore/`, or `release/`; avoid tool- or vendor-specific prefixes.
 
 ## Repository layout
 

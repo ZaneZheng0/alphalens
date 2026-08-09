@@ -2,6 +2,7 @@ import type {
   AgentTaskHistoryResponse,
   AgentTaskSnapshot,
 } from './agentApi'
+import { useLocale } from '../../app/localeContext'
 import { isTerminal } from './agentReducer'
 
 interface TaskHistoryPanelProps {
@@ -31,6 +32,7 @@ export function TaskHistoryPanel({
   pendingOperation,
   refreshing,
 }: TaskHistoryPanelProps) {
+  const { text } = useLocale()
   const failedCall = currentTask?.toolCalls.find(
     (call) => call.status === 'FAILED' || call.status === 'TIMED_OUT',
   )
@@ -44,11 +46,11 @@ export function TaskHistoryPanel({
       <div className="task-history-panel__operations">
         <header>
           <div>
-            <span>Task operations</span>
+            <span>{text('任务操作', 'Task operations')}</span>
             <strong>
               {currentTask
                 ? `${currentTask.operation} · ${currentTask.status}`
-                : '选择一条任务查看 lineage'}
+                : text('选择一条任务查看 lineage', 'Select a task to inspect lineage')}
             </strong>
           </div>
           {currentTask ? (
@@ -98,7 +100,9 @@ export function TaskHistoryPanel({
                 }}
                 type="button"
               >
-                {pendingOperation === 'rerun' ? '正在重新运行…' : '重新运行'}
+                {pendingOperation === 'rerun'
+                  ? text('正在重新运行…', 'Rerunning…')
+                  : text('重新运行', 'Rerun')}
               </button>
               <button
                 disabled={!failedCall || pendingOperation !== null}
@@ -108,8 +112,8 @@ export function TaskHistoryPanel({
                 type="button"
               >
                 {pendingOperation === 'retry'
-                  ? '正在恢复 checkpoint…'
-                  : '从失败步骤继续'}
+                  ? text('正在恢复 checkpoint…', 'Restoring checkpoint…')
+                  : text('从失败步骤继续', 'Continue from failed step')}
               </button>
             </div>
             {failedCall ? (
@@ -121,8 +125,10 @@ export function TaskHistoryPanel({
           </>
         ) : (
           <p className="task-history-panel__empty">
-            创建任务后，这里会显示 Operation、Parent/Root、Retry From、Trace
-            与 Job Attempt。
+            {text(
+              '创建任务后，这里会显示 Operation、Parent/Root、Retry From、Trace 与 Job Attempt。',
+              'After a task is created, this panel shows its operation, lineage, retry point, trace, and job attempts.',
+            )}
           </p>
         )}
 
@@ -136,21 +142,28 @@ export function TaskHistoryPanel({
       <div className="task-history-panel__history">
         <header>
           <div>
-            <span>Recent durable tasks</span>
-            <strong>{history?.returned ?? 0} records</strong>
+            <span>{text('最近持久化任务', 'Recent durable tasks')}</span>
+            <strong>
+              {history?.returned ?? 0} {text('条记录', 'records')}
+            </strong>
           </div>
           <button
             disabled={refreshing}
             onClick={onRefresh}
             type="button"
           >
-            {refreshing ? '刷新中…' : '刷新'}
+            {refreshing
+              ? text('刷新中…', 'Refreshing…')
+              : text('刷新', 'Refresh')}
           </button>
         </header>
 
         {loading ? (
           <p className="task-history-panel__empty" aria-live="polite">
-            正在读取 PostgreSQL Task History…
+            {text(
+              '正在读取 PostgreSQL Task History…',
+              'Loading PostgreSQL task history…',
+            )}
           </p>
         ) : errorMessage ? (
           <p className="agent-inline-error" role="alert">
@@ -191,7 +204,10 @@ export function TaskHistoryPanel({
           </ol>
         ) : (
           <p className="task-history-panel__empty">
-            还没有持久化研究任务。运行上方问题后会出现在这里。
+            {text(
+              '还没有持久化研究任务。运行上方问题后会出现在这里。',
+              'No durable research tasks yet. New runs will appear here.',
+            )}
           </p>
         )}
       </div>

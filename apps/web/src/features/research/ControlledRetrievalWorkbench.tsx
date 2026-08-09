@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 
+import { useLocale } from '../../app/localeContext'
 import {
   type ControlledRetrievalResponse,
   ResearchApiError,
@@ -493,6 +494,7 @@ function OnlineExecutionResult({
 }
 
 export function ControlledRetrievalWorkbench() {
+  const { text } = useLocale()
   const [query, setQuery] = useState<string>(DEFAULT_ONLINE_QUERY)
   const retrievalMutation = useMutation({
     mutationFn: runControlledRetrieval,
@@ -510,7 +512,10 @@ export function ControlledRetrievalWorkbench() {
     retrievalMutation.error instanceof ResearchApiError
       ? retrievalMutation.error.message
       : retrievalMutation.error
-        ? '在线检索失败，请确认 API、Qwen Runtime 与 Elasticsearch 状态。'
+        ? text(
+            '在线检索失败，请确认 API、Qwen Runtime 与 Elasticsearch 状态。',
+            'Retrieval failed. Check the API, Qwen runtime, and Elasticsearch.',
+          )
         : null
 
   return (
@@ -520,22 +525,23 @@ export function ControlledRetrievalWorkbench() {
     >
       <div className="controlled-retrieval__masthead">
         <div>
-          <p>M13 / temporal As-Of resolution</p>
+          <p>{text('检索调试流程', 'Retrieval debugging')}</p>
           <h1 id="controlled-retrieval-title">
-            先确定当时能看到什么，
-            <span>再让检索真正发生。</span>
+            {text('先确定当时能看到什么，', 'Fix what was visible,')}
+            <span>{text('再让检索真正发生。', 'then let retrieval run.')}</span>
           </h1>
           <p>
-            Query Router 在任何模型加载前解析公司、Route、日期与
-            As-Of；Temporal Service 再沿证据化的 PROGRESSES
-            事件链确定当前与前一份 Filing、排除未来文档，然后 API
-            才会懒加载固定版本的 Qwen ONNX，执行 BM25、Dense、RRF
-            与 Parent/Neighbor ContextPack。
+            {text(
+              '在模型加载前解析公司、意图和 As-Of，排除未来文档后再并行运行 BM25 与 Qwen Dense，并展示应用层 RRF 和 Parent ContextPack。',
+              'Resolve company, intent, and As-Of before model loading. Future documents are excluded before BM25 and Qwen Dense run, followed by observable application RRF and Parent ContextPack.',
+            )}
           </p>
         </div>
 
         <form onSubmit={submit}>
-          <label htmlFor="controlled-query">在线研究问题</label>
+          <label htmlFor="controlled-query">
+            {text('在线研究问题', 'Retrieval question')}
+          </label>
           <textarea
             id="controlled-query"
             onChange={(event) => {
@@ -562,7 +568,7 @@ export function ControlledRetrievalWorkbench() {
 
           <div className="controlled-retrieval__action">
             <div>
-              <span>Bounded corpus</span>
+              <span>{text('受控语料', 'Bounded corpus')}</span>
               <strong>AAPL / NVDA · 10 filings</strong>
             </div>
             <button
@@ -573,14 +579,16 @@ export function ControlledRetrievalWorkbench() {
               type="submit"
             >
               {retrievalMutation.isPending
-                ? '正在执行真实检索…'
-                : '运行受控在线检索'}
+                ? text('正在执行真实检索…', 'Running retrieval…')
+                : text('运行受控在线检索', 'Run controlled retrieval')}
             </button>
           </div>
 
           {errorMessage ? (
             <div className="controlled-retrieval__error" role="alert">
-              <strong>Online retrieval unavailable</strong>
+              <strong>
+                {text('在线检索不可用', 'Online retrieval unavailable')}
+              </strong>
               <p>{errorMessage}</p>
             </div>
           ) : null}
@@ -629,11 +637,12 @@ export function ControlledRetrievalWorkbench() {
         <OnlineExecutionResult response={retrievalMutation.data} />
       ) : (
         <div className="controlled-retrieval__empty">
-          <span>TEMPORAL LIVE PATH READY</span>
+          <span>{text('检索路径已就绪', 'RETRIEVAL PATH READY')}</span>
           <p>
-            运行一个问题后，这里会展示 Query Router、As-Of
-            时间线、当前/前一版本、关系 Evidence、硬过滤、三路排名、
-            RRF 贡献、Parent 扩展与可引用 Evidence ID。
+            {text(
+              '运行后会展示 Query Router、As-Of 时间线、当前/前一版本、硬过滤、三路排名、RRF 贡献、Parent 扩展与 Evidence ID。',
+              'A run exposes the Query Router, As-Of timeline, current/prior versions, hard filters, three ranking lanes, RRF contributions, Parent expansion, and Evidence IDs.',
+            )}
           </p>
         </div>
       )}

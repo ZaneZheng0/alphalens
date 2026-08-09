@@ -1782,8 +1782,13 @@ describe('AlphaLens M11 research workbench', () => {
     vi.unstubAllGlobals()
   })
 
-  it('runs the fixture and connects a claim to server citation metadata', async () => {
+  function renderAuditApp() {
     render(<App />)
+    fireEvent.click(screen.getByRole('tab', { name: /证据审计/ }))
+  }
+
+  it('runs the fixture and connects a claim to server citation metadata', async () => {
+    renderAuditApp()
 
     expect(
       screen.getByRole('heading', { name: /一条结论/ }),
@@ -1960,7 +1965,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('explains the fixture boundary and restores the supported question', async () => {
     rejectResearchRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryInput = screen.getByLabelText('研究问题')
     fireEvent.change(queryInput, {
@@ -1981,7 +1986,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the Eval audit artifacts cannot be verified', async () => {
     rejectRetrievalEvalRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2004,7 +2009,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when temporal corpus identities cannot be verified', async () => {
     rejectTemporalCorpusRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2025,7 +2030,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when embedding selection identities cannot be verified', async () => {
     rejectEmbeddingSelectionRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2047,7 +2052,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the live M9 index cannot be verified', async () => {
     rejectIndexFoundationRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2067,7 +2072,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the M10 Hybrid Retrieval report drifts', async () => {
     rejectHybridRetrievalRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2087,7 +2092,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('renders a selected foundation reranker without enabling production', async () => {
     selectRerankerCandidate = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2116,7 +2121,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the M11 Reranker audit cannot be verified', async () => {
     rejectRerankerSelectionRequest = true
-    render(<App />)
+    renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()

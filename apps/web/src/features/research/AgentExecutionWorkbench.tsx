@@ -43,6 +43,7 @@ import {
 import {
   selectCitationForRoute,
 } from './citationLocator'
+import { useLocale } from '../../app/localeContext'
 import { MarketEventChart } from './MarketEventChart'
 import { PdfCitationNavigator } from './PdfCitationNavigator'
 import { QueryBundleInspector } from './QueryBundleInspector'
@@ -53,16 +54,27 @@ import {
 import { ResearchApiError } from './researchApi'
 import { TaskHistoryPanel } from './TaskHistoryPanel'
 
-const AGENT_QUERY_SAMPLES: readonly AgentQuerySample[] = [
+interface LocalizedAgentQuerySample {
+  label: readonly [string, string]
+  query: readonly [string, string]
+  filters: AgentResearchFilters
+}
+
+const AGENT_QUERY_SAMPLES: readonly LocalizedAgentQuerySample[] = [
   {
-    label: 'Apple · 20D event',
-    query: DEFAULT_AGENT_QUERY,
+    label: ['Apple · 20日事件', 'Apple · 20D event'],
+    query: [
+      DEFAULT_AGENT_QUERY,
+      "As of 2025-05-02, what was Apple's excess return versus SPY over the 20 trading days after its share-repurchase disclosure?",
+    ],
     filters: DEFAULT_AGENT_FILTERS,
   },
   {
-    label: 'NVIDIA · SOXX 10D',
-    query:
+    label: ['NVIDIA · SOXX 10日', 'NVIDIA · SOXX 10D'],
+    query: [
       '截至 2024-08-28，NVIDIA 回购披露后十个交易日相对 SOXX 的超额收益是多少？',
+      "As of 2024-08-28, what was NVIDIA's excess return versus SOXX over the 10 trading days after its share-repurchase disclosure?",
+    ],
     filters: {
       companyCodes: ['NVDA'],
       dateFrom: '2024-08-01',
@@ -75,8 +87,11 @@ const AGENT_QUERY_SAMPLES: readonly AgentQuerySample[] = [
     },
   },
   {
-    label: 'Need As-Of',
-    query: 'NVIDIA 股票回购披露后的超额收益是多少？',
+    label: ['缺少截止日期', 'Missing As-Of'],
+    query: [
+      'NVIDIA 股票回购披露后的超额收益是多少？',
+      "What was NVIDIA's excess return after its share-repurchase disclosure?",
+    ],
     filters: {
       companyCodes: ['NVDA'],
       eventTypes: ['share_repurchase'],
@@ -86,8 +101,11 @@ const AGENT_QUERY_SAMPLES: readonly AgentQuerySample[] = [
     },
   },
   {
-    label: 'Direct retrieval',
-    query: 'Apple 在 2025 Q2 10-Q 中披露了哪些股票回购活动？',
+    label: ['仅检索披露', 'Filing retrieval'],
+    query: [
+      'Apple 在 2025 Q2 10-Q 中披露了哪些股票回购活动？',
+      'What share-repurchase activity did Apple disclose in its Q2 2025 10-Q?',
+    ],
     filters: {
       companyCodes: ['AAPL'],
       asOf: '2025-05-02',
@@ -99,35 +117,35 @@ const AGENT_QUERY_SAMPLES: readonly AgentQuerySample[] = [
   },
 ]
 
-const TOOL_LABELS: Record<AgentToolCall['toolName'], string> = {
-  search_documents: '检索 Filing',
-  inspect_document_artifact: '检查证据页',
-  query_market_data: '读取行情快照',
-  calculate_event_return: '计算事件收益',
+const TOOL_LABELS: Record<AgentToolCall['toolName'], readonly [string, string]> = {
+  search_documents: ['检索 Filing', 'Find filings'],
+  inspect_document_artifact: ['检查证据页', 'Verify evidence'],
+  query_market_data: ['读取行情快照', 'Load market data'],
+  calculate_event_return: ['计算事件收益', 'Calculate returns'],
 }
 
-const EVENT_LABELS: Record<AgentTaskEvent['type'], string> = {
-  'task.created': '任务已创建',
-  'task.rerun.created': '重新运行任务已创建',
-  'task.retry.created': '失败步骤重试已创建',
-  'task.started': '状态机启动',
-  'task.recovered': 'Worker 已恢复任务',
-  'job.retrying': 'Job 已安排有限重试',
-  'route.selected': '路由与计划已固定',
-  'retrieval.started': '检索开始',
-  'tool.started': '工具开始',
-  'tool.reused': '安全 checkpoint 已复用',
-  'tool.completed': '工具完成',
-  'tool.failed': '工具失败',
-  'retrieval.completed': '检索完成',
-  'context.assembled': '结果上下文已组装',
-  'generation.started': '结构化答案生成开始',
-  'validation.completed': '答案验证完成',
-  'citation.resolved': '服务端引用已解析',
-  'answer.completed': '验证后答案已完成',
-  'task.completed': '任务完成',
-  'task.failed': '任务失败',
-  'task.cancelled': '任务取消',
+const EVENT_LABELS: Record<AgentTaskEvent['type'], readonly [string, string]> = {
+  'task.created': ['任务已创建', 'Task created'],
+  'task.rerun.created': ['重新运行任务已创建', 'Rerun created'],
+  'task.retry.created': ['失败步骤重试已创建', 'Retry created'],
+  'task.started': ['状态机启动', 'State machine started'],
+  'task.recovered': ['Worker 已恢复任务', 'Worker recovered task'],
+  'job.retrying': ['Job 已安排有限重试', 'Bounded retry scheduled'],
+  'route.selected': ['路由与计划已固定', 'Route and plan selected'],
+  'retrieval.started': ['检索开始', 'Retrieval started'],
+  'tool.started': ['工具开始', 'Tool started'],
+  'tool.reused': ['安全 checkpoint 已复用', 'Safe checkpoint reused'],
+  'tool.completed': ['工具完成', 'Tool completed'],
+  'tool.failed': ['工具失败', 'Tool failed'],
+  'retrieval.completed': ['检索完成', 'Retrieval completed'],
+  'context.assembled': ['结果上下文已组装', 'Context assembled'],
+  'generation.started': ['结构化答案生成开始', 'Answer generation started'],
+  'validation.completed': ['答案验证完成', 'Answer validation completed'],
+  'citation.resolved': ['服务端引用已解析', 'Citations resolved'],
+  'answer.completed': ['验证后答案已完成', 'Validated answer completed'],
+  'task.completed': ['任务完成', 'Task completed'],
+  'task.failed': ['任务失败', 'Task failed'],
+  'task.cancelled': ['任务取消', 'Task cancelled'],
 }
 
 const STATE_RAIL = [
@@ -151,7 +169,28 @@ const ANSWER_SECTION_LABELS = {
 } as const
 
 export function AgentExecutionWorkbench() {
-  const [query, setQuery] = useState(DEFAULT_AGENT_QUERY)
+  const { locale, text } = useLocale()
+  const localeIndex = locale === 'zh-CN' ? 0 : 1
+  const localizedAgentSamples = useMemo<readonly AgentQuerySample[]>(
+    () =>
+      AGENT_QUERY_SAMPLES.map((sample) => ({
+        label: sample.label[localeIndex],
+        query: sample.query[localeIndex],
+        filters: sample.filters,
+      })),
+    [localeIndex],
+  )
+  const [queryDraft, setQueryDraft] = useState<{
+    manualValue: string
+    sampleIndex: number | null
+  }>({
+    manualValue: '',
+    sampleIndex: 0,
+  })
+  const query =
+    queryDraft.sampleIndex === null
+      ? queryDraft.manualValue
+      : AGENT_QUERY_SAMPLES[queryDraft.sampleIndex].query[localeIndex]
   const [filters, setFilters] = useState<AgentResearchFilters>(() =>
     cloneAgentFilters(DEFAULT_AGENT_FILTERS),
   )
@@ -237,7 +276,7 @@ export function AgentExecutionWorkbench() {
       return
     }
     restoredTaskId.current = snapshot.taskId
-    setQuery(snapshot.query)
+    setQueryDraft({ manualValue: snapshot.query, sampleIndex: null })
     setFilters(cloneAgentFilters(snapshot.submittedFilters))
   }, [snapshot])
 
@@ -447,23 +486,24 @@ export function AgentExecutionWorkbench() {
     <section className="agent-workbench" aria-labelledby="agent-title">
       <header className="agent-workbench__masthead">
         <div className="agent-workbench__thesis">
-          <p>M18 / research controls + SQL market oscilloscope</p>
-          <h1 id="agent-title">
-            把研究条件钉在任务上，
-            <span>再让答案、行情和证据沿同一条时间轴到达。</span>
-          </h1>
+          <p>{text('主研究流程', 'Primary workflow')}</p>
+          <h2 id="agent-title">
+            {text('提出问题，得到可核验的结论。', 'Ask a question. Get a verifiable conclusion.')}
+          </h2>
           <p>
-            Structured Controls 先形成可审计 QueryBundle；独立 Worker
-            再通过只读 SQL、四个 Typed Tools 与服务端权威行情序列完成研究。
-            浏览器只负责探索，不重新计算最终收益。
+            {text(
+              '系统先固定当时可见的 Filing，再检索证据、读取冻结行情并完成确定性计算。答案通过验证后一次性返回，引用可以回到原始页面。',
+              'AlphaLens first fixes the filings visible at the selected date, then retrieves evidence, loads frozen market data, and runs deterministic calculations. The answer is returned only after validation.',
+            )}
           </p>
-          <div className="agent-boundary-stamp" aria-label="Agent 安全边界">
-            <span>4 calls max</span>
-            <span>read-only SQL</span>
-            <span>server-owned citations</span>
-            <span>1–20 sessions</span>
-            <span>lineage + retry</span>
-            <span>server chart series</span>
+          <div
+            className="agent-boundary-stamp"
+            aria-label={text('Agent 安全边界', 'Agent safety boundaries')}
+          >
+            <span>{text('最多 4 个工具', '4 tools max')}</span>
+            <span>{text('只读 SQL', 'Read-only SQL')}</span>
+            <span>{text('服务端引用', 'Server citations')}</span>
+            <span>{text('可取消与恢复', 'Cancel & recover')}</span>
           </div>
         </div>
 
@@ -472,15 +512,21 @@ export function AgentExecutionWorkbench() {
             disabled={false}
             filters={filters}
             onChangeFilters={setFilters}
-            onChangeQuery={setQuery}
+            onChangeQuery={(nextQuery) => {
+              setQueryDraft({ manualValue: nextQuery, sampleIndex: null })
+            }}
             onSelectSample={(sample) => {
-              setQuery(sample.query)
+              const sampleIndex = localizedAgentSamples.indexOf(sample)
+              setQueryDraft({
+                manualValue: sample.query,
+                sampleIndex: sampleIndex >= 0 ? sampleIndex : null,
+              })
               setFilters(cloneAgentFilters(sample.filters))
             }}
             onSubmit={handleSubmit}
             pending={createMutation.isPending}
             query={query}
-            samples={AGENT_QUERY_SAMPLES}
+            samples={localizedAgentSamples}
           />
           {createMutation.isError ? (
             <p className="agent-inline-error" role="alert">
@@ -490,7 +536,10 @@ export function AgentExecutionWorkbench() {
         </div>
       </header>
 
-      <div className="agent-tool-chain" aria-label="固定工具执行顺序">
+      <div
+        className="agent-tool-chain"
+        aria-label={text('固定工具执行顺序', 'Fixed tool sequence')}
+      >
         {(
           [
             'search_documents',
@@ -502,36 +551,10 @@ export function AgentExecutionWorkbench() {
           <div key={tool}>
             <i>{String(index + 1).padStart(2, '0')}</i>
             <span>{tool}</span>
-            <strong>{TOOL_LABELS[tool]}</strong>
+            <strong>{text(TOOL_LABELS[tool][0], TOOL_LABELS[tool][1])}</strong>
           </div>
         ))}
       </div>
-
-      <TaskHistoryPanel
-        currentTask={snapshot ?? null}
-        errorMessage={
-          historyQuery.isError
-            ? formatApiError(historyQuery.error)
-            : null
-        }
-        history={historyQuery.data}
-        loading={historyQuery.isPending}
-        onOpenTask={(nextTaskId) => {
-          void navigate(`/tasks/${nextTaskId}`)
-        }}
-        onRefresh={() => {
-          void historyQuery.refetch()
-        }}
-        onRerun={(currentTaskId) => {
-          rerunMutation.mutate(currentTaskId)
-        }}
-        onRetryFailedStep={(currentTaskId) => {
-          retryMutation.mutate(currentTaskId)
-        }}
-        operationError={operationError}
-        pendingOperation={pendingOperation}
-        refreshing={historyQuery.isFetching}
-      />
 
       {!taskId ? (
         <AgentEmptyState />
@@ -711,7 +734,10 @@ export function AgentExecutionWorkbench() {
                           <div>
                             <span>{call.toolName}</span>
                             <strong>
-                              {TOOL_LABELS[call.toolName]}
+                              {text(
+                                TOOL_LABELS[call.toolName][0],
+                                TOOL_LABELS[call.toolName][1],
+                              )}
                             </strong>
                           </div>
                           <em>PENDING</em>
@@ -738,7 +764,9 @@ export function AgentExecutionWorkbench() {
                   <li data-type={event.type} key={event.eventId}>
                     <i>{String(event.sequence).padStart(2, '0')}</i>
                     <div>
-                      <strong>{EVENT_LABELS[event.type]}</strong>
+                      <strong>
+                        {text(EVENT_LABELS[event.type][0], EVENT_LABELS[event.type][1])}
+                      </strong>
                       <code>{event.type}</code>
                     </div>
                     <time>
@@ -766,36 +794,85 @@ export function AgentExecutionWorkbench() {
           ) : null}
         </div>
       ) : null}
+
+      <details className="task-history-disclosure" open={taskId !== null}>
+        <summary>
+          <span>
+            <strong>{text('最近任务与重试', 'Recent tasks & retries')}</strong>
+            <small>
+              {text(
+                '需要时查看任务 lineage、Trace 和 checkpoint',
+                'Inspect lineage, traces, and checkpoints when needed',
+              )}
+            </small>
+          </span>
+          <b>{historyQuery.data?.returned ?? 0}</b>
+        </summary>
+        <TaskHistoryPanel
+          currentTask={snapshot ?? null}
+          errorMessage={
+            historyQuery.isError
+              ? formatApiError(historyQuery.error)
+              : null
+          }
+          history={historyQuery.data}
+          loading={historyQuery.isPending}
+          onOpenTask={(nextTaskId) => {
+            void navigate(`/tasks/${nextTaskId}`)
+          }}
+          onRefresh={() => {
+            void historyQuery.refetch()
+          }}
+          onRerun={(currentTaskId) => {
+            rerunMutation.mutate(currentTaskId)
+          }}
+          onRetryFailedStep={(currentTaskId) => {
+            retryMutation.mutate(currentTaskId)
+          }}
+          operationError={operationError}
+          pendingOperation={pendingOperation}
+          refreshing={historyQuery.isFetching}
+        />
+      </details>
     </section>
   )
 }
 
 function AgentEmptyState() {
+  const { text } = useLocale()
   return (
-    <div className="agent-flight-recorder" aria-label="Agent 尚未运行">
+    <div
+      className="agent-flight-recorder"
+      aria-label={text('Agent 尚未运行', 'Agent has not run yet')}
+    >
       <div>
-        <span>FLIGHT RECORDER ARMED</span>
-        <strong>等待一条文档 + 行情联合问题</strong>
+        <span>{text('运行后你会看到', 'What happens next')}</span>
+        <strong>
+          {text('检索、证据、行情与引用会沿同一任务到达。', 'Retrieval, evidence, market data, and citations arrive in one task.')}
+        </strong>
       </div>
-      <svg aria-hidden="true" viewBox="0 0 900 120">
-        <path d="M0 70H110L130 70L146 28L170 104L195 54L215 70H350L370 70L390 40L408 88L430 70H560L580 70L598 18L620 108L640 70H900" />
-      </svg>
-      <p>
-        运行后，这条事件带会记录 Task、Route、Tool、Context 和终态；
-        它展示公开操作，不展示隐藏思维链。
-      </p>
+      <ol>
+        <li><i>01</i><span>{text('固定 As-Of 与文档范围', 'Fix As-Of and document scope')}</span></li>
+        <li><i>02</i><span>{text('检索并核验原文证据', 'Retrieve and verify source evidence')}</span></li>
+        <li><i>03</i><span>{text('读取行情并确定性计算', 'Load market data and calculate')}</span></li>
+        <li><i>04</i><span>{text('验证答案并解析引用', 'Validate the answer and resolve citations')}</span></li>
+      </ol>
+      <p>{text('不会展示隐藏思维链，也不会让模型编造 URL、页码或收益率。', 'Hidden reasoning is not exposed, and the model cannot invent URLs, pages, or return calculations.')}</p>
     </div>
   )
 }
 
 function ToolCallCard({ call }: { call: AgentToolCall }) {
+  const { text } = useLocale()
   return (
     <article className="agent-tool-card" data-status={call.status}>
       <header>
         <i>{String(call.sequence).padStart(2, '0')}</i>
         <div>
           <span>{call.toolName}</span>
-          <strong>{TOOL_LABELS[call.toolName]}</strong>
+          <strong>
+            {text(TOOL_LABELS[call.toolName][0], TOOL_LABELS[call.toolName][1])}
+          </strong>
         </div>
         <em>{call.status}</em>
       </header>

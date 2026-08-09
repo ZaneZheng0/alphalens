@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-08-08
-> Current milestone: M23 Product Operations and Final Delivery — completed and verified
+> Last updated: 2026-08-09
+> Current milestone: M24 Bilingual Product Clarity — completed and verified
 > Product source of truth: `AlphaLens_PRD_v2.0.md`
 
 ## Status legend
@@ -1675,11 +1675,60 @@ Known M23 and final-project boundaries:
   target and remains a disclosed optimization gap;
 - local Compose/browser/performance evidence is not a production SLA.
 
+## M24 Bilingual Product Clarity
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Shared workspace shell | ✅ | nested Router layout, desktop sidebar, mobile navigation, route context bar |
+| Question-first research entry | ✅ | concise product thesis and visible quick-start focus action |
+| Research mode separation | ✅ | Guided Research, Retrieval Lab, and Evidence Audit tabs |
+| Progressive research scope | ✅ | collapsed scope summary plus typed core/advanced controls |
+| Progressive task history | ✅ | recent tasks and retries remain collapsed until requested |
+| Chinese/English presentation | ✅ | persistent LocaleProvider and bilingual route/research copy |
+| Localized sample questions | ✅ | selected sample follows locale; manual query remains unchanged |
+| Accessibility relationships | ✅ | tablist/tab/tabpanel controls and semantic details/summary disclosures |
+| Desktop acceptance | ✅ | `1440 × 900`; primary research CTA visible; no horizontal overflow |
+| Mobile acceptance | ✅ | `390 × 844`; quick-start visible and focuses `#agent-query`; no overflow |
+| Browser console | ✅ | no errors observed across locale, mode, and scope interactions |
+| Dependency boundary | ✅ | no new production dependency, API schema, corpus, model, or index change |
+
+M24 verification on 2026-08-09:
+
+- targeted frontend regression: 4 files / 22 tests passed;
+- full frontend suite: 23 files / 81 tests passed;
+- frontend lint, TypeScript, and Vite production build passed; 709 modules
+  transformed with the existing non-blocking large-chunk advisory;
+- Ruff passed; Pyright reported 0 errors / 0 warnings; Pytest passed all 407
+  tests with the retained third-party Starlette TestClient deprecation warning;
+- `docker compose config --quiet` passed;
+- English desktop rendered the English default sample question with zero
+  unintended visible Han text;
+- all three Research tabs reached `aria-selected=true` during browser checks;
+- expanding Research Scope exposed the existing Company control;
+- accepted design and browser evidence are recorded in
+  `docs/plans/M24-bilingual-product-clarity.md`,
+  `docs/eval/M24-bilingual-ui.md`, and ADR-0029;
+- M24 did not rerun or mutate the sealed M22 Final Holdback or accepted M23
+  reports.
+
 ## Final completion state
 
 AlphaLens is complete within the frozen public-data/local-prototype boundary.
-The final working tree contains the three canonical M23 reports and the audited
-README/STATUS/roadmap/delivery set.
+The accepted M23 evidence remains immutable, and the current working tree adds
+the verified M24 bilingual product-clarity layer and its plan/evaluation/ADR.
+
+M24 repository gate snapshot on 2026-08-09:
+
+| Gate | Result |
+|---|---|
+| `pnpm lint` | PASS |
+| `pnpm typecheck` | PASS |
+| `pnpm test` | 23 files / 81 tests PASS |
+| `pnpm build` | PASS; 709 modules transformed |
+| `uv run ruff check .` | PASS |
+| `uv run pyright` | 0 errors / 0 warnings |
+| `uv run pytest` | 407 tests PASS |
+| `docker compose config --quiet` | PASS |
 
 Final repository gate snapshot on 2026-08-08:
 

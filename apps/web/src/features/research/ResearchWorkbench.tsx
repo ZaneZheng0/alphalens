@@ -14,6 +14,7 @@ import {
   type ResearchTaskSnapshot,
 } from './researchApi'
 import { useResearchWorkspaceStore } from './researchStore'
+import { useLocale } from '../../app/localeContext'
 import { AgentExecutionWorkbench } from './AgentExecutionWorkbench'
 import { ControlledRetrievalWorkbench } from './ControlledRetrievalWorkbench'
 import { EmbeddingSelectionCard } from './EmbeddingSelectionCard'
@@ -945,6 +946,10 @@ function EmptyWorkbench() {
 }
 
 export function ResearchWorkbench() {
+  const { text } = useLocale()
+  const [activeMode, setActiveMode] = useState<
+    'agent' | 'retrieval' | 'audit'
+  >('agent')
   const [query, setQuery] = useState(SUPPORTED_RESEARCH_QUERY)
   const selectCitation = useResearchWorkspaceStore(
     (state) => state.selectCitation,
@@ -982,135 +987,200 @@ export function ResearchWorkbench() {
       ? requestError.supportedQuery
       : undefined
 
+  const focusPrimaryResearch = () => {
+    setActiveMode('agent')
+    window.setTimeout(() => {
+      document.getElementById('agent-query')?.focus()
+    }, 0)
+  }
+
   return (
-    <>
-      <AgentExecutionWorkbench />
-
-      <ControlledRetrievalWorkbench />
-
-      <section className="query-console" aria-labelledby="research-title">
-        <div className="query-intro">
-          <p className="eyebrow">M11 / cross-encoder reranker audit</p>
-          <h1 id="research-title">
-            一条结论，
-            <span>一条可检查的证据链。</span>
+    <section className="research-command-center">
+      <header className="research-home-hero">
+        <div className="research-home-hero__copy">
+          <span className="research-home-hero__eyebrow">
+            {text('可核验事件研究', 'Evidence-backed event research')}
+          </span>
+          <h1>
+            {text(
+              '输入一个问题，得到可核验的结论。',
+              'Ask one question. Get a verifiable conclusion.',
+            )}
           </h1>
           <p>
-            当前阶段只运行 Apple 2024 Form 10-K 的固定公开文档
-            Fixture，并用 Manifest、SHA-256、精确 Parser 与 ChunkConfig
-            固定证据链；候选选择则使用独立冻结的 10 份 Apple / NVIDIA
-            filing、公司级 held-out Dataset 与 dynamic-QInt8 ONNX CPU
-            Profile。Qwen 已被发布为独立的 10-Filing Foundation Index；
-            M10 已在该 Alias 上冻结评测 SmartCN BM25、Qwen Dense 与应用层
-            RRF；M11 又冻结评测 BGE/Qwen Cross-Encoder，并因严格
-            NDCG 非回退门禁拒绝两者，继续保留 RRF。当前固定研究切片仍不调用
-            产品答案检索。
+            {text(
+              '确定公司与截止日期后，AlphaLens 会把当时可见的 Filing、行情计算和原文引用组织进同一条可恢复任务。',
+              'Set the company and As-Of date. AlphaLens keeps visible filings, market calculations, and source citations in one recoverable task.',
+            )}
           </p>
-        </div>
-
-        <form className="query-form" onSubmit={handleSubmit}>
-          <label htmlFor="research-query">研究问题</label>
-          <textarea
-            id="research-query"
-            name="research-query"
-            onChange={(event) => {
-              setQuery(event.target.value)
-            }}
-            rows={4}
-            value={query}
-          />
-
-          <div className="query-actions">
-            <div className="fixture-tags" aria-label="执行边界">
-              <span>10 immutable filings</span>
-              <span>2 companies</span>
-              <span>8 temporal edges</span>
-              <span>company held-out</span>
-              <span>SHA-256 verified</span>
-              <span>DocumentIR parsed</span>
-              <span>Parent-Child chunked</span>
-              <span>Fixture answer path</span>
-              <span>Qwen corpus index</span>
-              <span>16-case temporal Eval</span>
-              <span>Pinned BGE / Qwen</span>
-              <span>QInt8 ONNX CPU</span>
-              <span>Qwen foundation selected</span>
-              <span>2,610 Qwen vectors indexed</span>
-              <span>BM25 + Dense evaluated</span>
-              <span>Application RRF passed</span>
-              <span>Frozen Debug replay</span>
-              <span>2 rerankers evaluated</span>
-              <span>No reranker passed</span>
-              <span>RRF fallback retained</span>
-              <span>No product retrieval</span>
-              <span>No answer model</span>
-            </div>
-            <button
-              className="run-button"
-              disabled={researchMutation.isPending || query.trim().length === 0}
-              type="submit"
-            >
-              {researchMutation.isPending ? '正在组装证据…' : '运行固定研究切片'}
+          <div className="research-home-hero__actions">
+            <button onClick={focusPrimaryResearch} type="button">
+              {text('直接开始提问', 'Start with a question')}
             </button>
+            <span>
+              {text(
+                '默认进入引导式研究，可随时切换到检索或审计视图。',
+                'Guided research is the default; retrieval and audit remain one click away.',
+              )}
+            </span>
           </div>
+        </div>
+        <dl
+          aria-label={text('当前演示数据范围', 'Current demo coverage')}
+          className="research-home-stats"
+        >
+          <div><dt>{text('不可变文档', 'Documents')}</dt><dd>123</dd></div>
+          <div><dt>{text('事件链', 'Event chains')}</dt><dd>31</dd></div>
+          <div><dt>{text('评测样本', 'Eval cases')}</dt><dd>200</dd></div>
+          <div><dt>{text('真实坏例', 'Retained failures')}</dt><dd>10</dd></div>
+        </dl>
+      </header>
 
-          {requestErrorMessage ? (
-            <div className="query-error" role="alert">
-              <div>
-                <strong>研究切片未完成</strong>
-                <p>{requestErrorMessage}</p>
+      <nav className="research-mode-tabs" aria-label={text('研究模式', 'Research modes')} role="tablist">
+        <button
+          aria-controls="research-mode-panel"
+          aria-selected={activeMode === 'agent'}
+          id="research-tab-agent"
+          onClick={() => setActiveMode('agent')}
+          role="tab"
+          tabIndex={activeMode === 'agent' ? 0 : -1}
+          type="button"
+        >
+          <strong>{text('引导式研究', 'Guided research')}</strong>
+          <small>{text('从问题到验证后答案', 'Question to validated answer')}</small>
+        </button>
+        <button
+          aria-controls="research-mode-panel"
+          aria-selected={activeMode === 'retrieval'}
+          id="research-tab-retrieval"
+          onClick={() => setActiveMode('retrieval')}
+          role="tab"
+          tabIndex={activeMode === 'retrieval' ? 0 : -1}
+          type="button"
+        >
+          <strong>{text('检索实验室', 'Retrieval lab')}</strong>
+          <small>{text('查看 BM25、Dense 与 RRF', 'Inspect BM25, Dense, and RRF')}</small>
+        </button>
+        <button
+          aria-controls="research-mode-panel"
+          aria-selected={activeMode === 'audit'}
+          id="research-tab-audit"
+          onClick={() => setActiveMode('audit')}
+          role="tab"
+          tabIndex={activeMode === 'audit' ? 0 : -1}
+          type="button"
+        >
+          <strong>{text('证据审计', 'Evidence audit')}</strong>
+          <small>{text('回放冻结模型与索引门禁', 'Replay frozen model and index gates')}</small>
+        </button>
+      </nav>
+
+      <div
+        aria-labelledby={`research-tab-${activeMode}`}
+        className="research-mode-panel"
+        id="research-mode-panel"
+        role="tabpanel"
+      >
+        {activeMode === 'agent' ? <AgentExecutionWorkbench /> : null}
+        {activeMode === 'retrieval' ? <ControlledRetrievalWorkbench /> : null}
+        {activeMode === 'audit' ? (
+          <div className="research-audit-mode">
+            <section className="query-console" aria-labelledby="research-title">
+              <div className="query-intro">
+                <p className="eyebrow">M11 / cross-encoder reranker audit</p>
+                <h1 id="research-title">
+                  {text('一条结论，', 'One conclusion,')}
+                  <span>{text('一条可检查的证据链。', 'one inspectable evidence chain.')}</span>
+                </h1>
+                <p>
+                  {text(
+                    '这里回放冻结的 Parser、Parent-Child、Embedding、Hybrid Retrieval 与 Reranker 门禁，用于解释为什么最终保留 Qwen Dense + BM25 + RRF，而没有强行上线未通过评测的 Reranker。',
+                    'Replay the frozen parser, Parent-Child, embedding, hybrid retrieval, and reranker gates to see why the final path keeps Qwen Dense + BM25 + RRF and rejects rerankers that did not pass evaluation.',
+                  )}
+                </p>
               </div>
-              {supportedQuery ? (
-                <button
-                  onClick={() => {
-                    setQuery(supportedQuery)
+
+              <form className="query-form" onSubmit={handleSubmit}>
+                <label htmlFor="research-query">{text('研究问题', 'Research question')}</label>
+                <textarea
+                  id="research-query"
+                  name="research-query"
+                  onChange={(event) => {
+                    setQuery(event.target.value)
                   }}
-                  type="button"
-                >
-                  恢复支持的问题
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-        </form>
-      </section>
+                  rows={4}
+                  value={query}
+                />
 
-      {researchMutation.data ? (
-        <section className="research-result" aria-label="研究结果">
-          <div className="result-strip">
-            <span className="result-status">
-              <i aria-hidden="true" />
-              Task completed
-            </span>
-            <span>
-              Retrieval:{' '}
-              {researchMutation.data.execution.retrievalPerformed
-                ? 'performed'
-                : 'not performed'}
-            </span>
-            <span>
-              Model:{' '}
-              {researchMutation.data.execution.modelCalled
-                ? 'called'
-                : 'not called'}
-            </span>
-            <code>{researchMutation.data.route}</code>
+                <div className="query-actions">
+                  <div className="fixture-tags" aria-label="执行边界">
+                    <span>10 immutable filings</span>
+                    <span>2 companies</span>
+                    <span>company held-out</span>
+                    <span>Qwen ONNX CPU</span>
+                    <span>BM25 + Dense + RRF</span>
+                    <span>No reranker passed</span>
+                    <span>No product retrieval</span>
+                    <span>No answer model</span>
+                  </div>
+                  <button
+                    className="run-button"
+                    disabled={researchMutation.isPending || query.trim().length === 0}
+                    type="submit"
+                  >
+                    {researchMutation.isPending
+                      ? text('正在组装证据…', 'Assembling evidence…')
+                      : text('运行冻结审计', 'Run frozen audit')}
+                  </button>
+                </div>
+
+                {requestErrorMessage ? (
+                  <div className="query-error" role="alert">
+                    <div>
+                      <strong>{text('研究切片未完成', 'Audit did not complete')}</strong>
+                      <p>{requestErrorMessage}</p>
+                    </div>
+                    {supportedQuery ? (
+                      <button
+                        onClick={() => {
+                          setQuery(supportedQuery)
+                        }}
+                        type="button"
+                      >
+                        {text('恢复支持的问题', 'Restore supported question')}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </form>
+            </section>
+
+            {researchMutation.data ? (
+              <section className="research-result" aria-label="研究结果">
+                <div className="result-strip">
+                  <span className="result-status"><i aria-hidden="true" />Task completed</span>
+                  <span>Retrieval: {researchMutation.data.execution.retrievalPerformed ? 'performed' : 'not performed'}</span>
+                  <span>Model: {researchMutation.data.execution.modelCalled ? 'called' : 'not called'}</span>
+                  <code>{researchMutation.data.route}</code>
+                </div>
+
+                <EmbeddingSelectionCard enabled />
+                <FoundationIndexCard enabled />
+                <HybridRetrievalCard enabled />
+                <RerankerSelectionCard enabled />
+
+                <div className="workbench-grid">
+                  <TraceLedger snapshot={researchMutation.data} />
+                  <AnswerPanel snapshot={researchMutation.data} />
+                  <EvidencePanel />
+                </div>
+              </section>
+            ) : (
+              <EmptyWorkbench />
+            )}
           </div>
-
-          <EmbeddingSelectionCard enabled />
-          <FoundationIndexCard enabled />
-          <HybridRetrievalCard enabled />
-          <RerankerSelectionCard enabled />
-
-          <div className="workbench-grid">
-            <TraceLedger snapshot={researchMutation.data} />
-            <AnswerPanel snapshot={researchMutation.data} />
-            <EvidencePanel />
-          </div>
-        </section>
-      ) : (
-        <EmptyWorkbench />
-      )}
-    </>
+        ) : null}
+      </div>
+    </section>
   )
 }

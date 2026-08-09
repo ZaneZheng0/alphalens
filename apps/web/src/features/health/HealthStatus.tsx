@@ -1,6 +1,8 @@
 import { createAlphaLensApiClient } from '@alphalens/api-client'
 import { useQuery } from '@tanstack/react-query'
 
+import { useLocale } from '../../app/localeContext'
+
 async function fetchApiHealth() {
   const apiClient = createAlphaLensApiClient(window.location.origin)
   const { data, error } = await apiClient.GET('/api/v1/health/live')
@@ -13,6 +15,7 @@ async function fetchApiHealth() {
 }
 
 export function HealthStatus() {
+  const { text } = useLocale()
   const healthQuery = useQuery({
     queryKey: ['api-health'],
     queryFn: fetchApiHealth,
@@ -22,7 +25,7 @@ export function HealthStatus() {
     return (
       <span className="system-status" data-state="checking">
         <span className="status-dot" aria-hidden="true" />
-        正在检查 API
+        {text('正在检查 API', 'Checking API')}
       </span>
     )
   }
@@ -31,7 +34,7 @@ export function HealthStatus() {
     return (
       <span className="system-status" data-state="offline">
         <span className="status-dot" aria-hidden="true" />
-        API 尚未启动
+        {text('API 尚未启动', 'API offline')}
       </span>
     )
   }
@@ -39,7 +42,7 @@ export function HealthStatus() {
   return (
     <span className="system-status" data-state="online">
       <span className="status-dot" aria-hidden="true" />
-      API 已连接 · {healthQuery.data.environment}
+      {text('API 已连接', 'API connected')} · {healthQuery.data.environment}
     </span>
   )
 }

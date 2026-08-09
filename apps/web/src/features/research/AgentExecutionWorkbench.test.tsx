@@ -15,6 +15,8 @@ import {
 } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import { LocaleProvider } from '../../app/locale'
+import { useLocale } from '../../app/localeContext'
 import { AgentExecutionWorkbench } from './AgentExecutionWorkbench'
 import type {
   AgentTaskEvent,
@@ -25,6 +27,7 @@ import type {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  window.localStorage.clear()
 })
 
 it('renders the empty flight recorder before a task is created', () => {
@@ -33,10 +36,33 @@ it('renders the empty flight recorder before a task is created', () => {
   expect(
     screen.getByLabelText('Agent 尚未运行'),
   ).toBeInTheDocument()
-  expect(screen.getByText('FLIGHT RECORDER ARMED')).toBeInTheDocument()
+  expect(screen.getByText('运行后你会看到')).toBeInTheDocument()
   expect(
-    screen.getByRole('button', { name: '运行受控研究任务' }),
+    screen.getByRole('button', { name: '开始研究' }),
   ).toBeInTheDocument()
+})
+
+it('localizes the selected sample query without overwriting manual input', () => {
+  renderWorkbench('/research')
+
+  const query = screen.getByLabelText('文档 + 行情联合研究问题')
+  expect(query).toHaveValue(
+    '截至 2025-05-02，Apple 回购披露后二十个交易日相对 SPY 的超额收益是多少？',
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Switch test locale' }))
+  expect(screen.getByLabelText('Filings and market research question')).toHaveValue(
+    "As of 2025-05-02, what was Apple's excess return versus SPY over the 20 trading days after its share-repurchase disclosure?",
+  )
+
+  fireEvent.change(
+    screen.getByLabelText('Filings and market research question'),
+    { target: { value: 'Keep this manual query' } },
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Switch test locale' }))
+  expect(screen.getByLabelText('文档 + 行情联合研究问题')).toHaveValue(
+    'Keep this manual query',
+  )
 })
 
 it('renders four Tool Cards, replay metadata, and the structured return result', async () => {
@@ -272,30 +298,47 @@ function renderWorkbench(path: string) {
     },
   })
   return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route
-            element={
-              <>
-                <AgentExecutionWorkbench />
-                <LocationProbe />
-              </>
-            }
-            path="/research"
-          />
-          <Route
-            element={
-              <>
-                <AgentExecutionWorkbench />
-                <LocationProbe />
-              </>
-            }
-            path="/tasks/:taskId"
-          />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <LocaleProvider>
+      <QueryClientProvider client={queryClient}>
+        <LocaleToggleProbe />
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route
+              element={
+                <>
+                  <AgentExecutionWorkbench />
+                  <LocationProbe />
+                </>
+              }
+              path="/research"
+            />
+            <Route
+              element={
+                <>
+                  <AgentExecutionWorkbench />
+                  <LocationProbe />
+                </>
+              }
+              path="/tasks/:taskId"
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </LocaleProvider>,
+  )
+}
+
+function LocaleToggleProbe() {
+  const { locale, setLocale } = useLocale()
+  return (
+    <button
+      onClick={() => {
+        setLocale(locale === 'zh-CN' ? 'en-US' : 'zh-CN')
+      }}
+      type="button"
+    >
+      Switch test locale
+    </button>
   )
 }
 

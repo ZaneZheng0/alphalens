@@ -14,7 +14,11 @@ ROOT = Path(__file__).resolve().parents[3]
 DOCUMENT_ID = "document_apple_2025_q3_10q"
 
 
+@pytest.mark.local_artifacts
 def test_reparse_and_rechunk_match_frozen_artifacts() -> None:
+    if not (ROOT / "data" / "raw" / "documents" / DOCUMENT_ID).is_dir():
+        pytest.skip("requires the ignored local frozen-document cache under data/raw")
+
     executor = FinalDocumentOperationExecutor(repository_root=ROOT)
 
     reparse = executor.execute(document_id=DOCUMENT_ID, action="REPARSE")

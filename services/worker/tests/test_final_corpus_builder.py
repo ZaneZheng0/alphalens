@@ -228,6 +228,7 @@ def test_immutable_artifact_rejects_conflicting_bytes(tmp_path: Path) -> None:
     assert path.read_bytes() == b"first\n"
 
 
+@pytest.mark.local_artifacts
 def test_frozen_apple_multimodal_anchors_remain_source_backed() -> None:
     repository_root = Path(__file__).resolve().parents[3]
     manifest = DocumentManifestCatalog(repository_root / "data" / "manifests").load_manifest(
@@ -241,9 +242,10 @@ def test_frozen_apple_multimodal_anchors_remain_source_backed() -> None:
         manifest.document.source.expected_sha256,
         parser_config.fingerprint,
     )
-    document_ir = parse_document_ir_bytes(
-        (repository_root / "data" / "raw" / object_key).read_bytes()
-    )
+    document_ir_path = repository_root / "data" / "raw" / object_key
+    if not document_ir_path.is_file():
+        pytest.skip("requires the ignored local Apple DocumentIR under data/raw")
+    document_ir = parse_document_ir_bytes(document_ir_path.read_bytes())
 
     anchors = final_builder._legacy_multimodal_anchors(document_ir)
 

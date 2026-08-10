@@ -103,9 +103,13 @@ def test_document_inventory_and_typed_operation_boundaries(
     assert history.blocked_count == 1
 
 
+@pytest.mark.local_artifacts
 def test_operations_verify_selected_vectors_across_reused_and_final_cache_layouts(
     operations_service: DocumentOperationsService,
 ) -> None:
+    if not (ROOT / "data" / "raw" / "model-vectors").is_dir():
+        pytest.skip("requires the ignored local model-vector cache under data/raw")
+
     for document_id in (
         "document_apple_2025_q3_10q",
         "document_sec_aapl_20220924_10k",

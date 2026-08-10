@@ -27,6 +27,9 @@ members = [
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+markers = [
+  "local_artifacts: requires ignored local artifacts under data/raw and skips when they are unavailable",
+]
 testpaths = [
   "services/api/tests",
   "services/worker/tests",

@@ -6,6 +6,7 @@ from typing import cast
 
 import numpy as np
 import pytest
+from alphalens_core.chunks import build_chunk_set_object_key
 from alphalens_core.final_corpus import parse_final_corpus_manifest_bytes
 from alphalens_core.indexing import (
     SearchHit,
@@ -340,12 +341,31 @@ def test_balanced_temporal_query_fusion_keeps_both_endpoints_without_duplicates(
     assert sum(value.document_id == "document_second" for value in merged) == 5
 
 
+@pytest.mark.local_artifacts
 def test_final_hit_resolver_rejects_future_leak_and_accepts_exact_chunk_identity() -> None:
     corpus = parse_final_corpus_manifest_bytes(
         Path("data/corpora/alphalens-final-corpus-v1.json").read_bytes()
     )
     document = corpus.documents[0]
-    child = load_final_chunk_set(raw_root=Path("data/raw"), document=document).children[0]
+    raw_root = Path("data/raw")
+    if document.source.source_kind == "sec_inline_xbrl_html":
+        chunk_set_path = (
+            raw_root
+            / "final-corpus-v1"
+            / "documents"
+            / document.document_id
+            / "chunk-set"
+            / f"{document.chunk_set_sha256}.json"
+        )
+    else:
+        chunk_set_path = raw_root / build_chunk_set_object_key(
+            document.document_id,
+            document.document_ir_sha256,
+            document.chunk_config_fingerprint,
+        )
+    if not chunk_set_path.is_file():
+        pytest.skip("requires the ignored local final ChunkSet under data/raw")
+    child = load_final_chunk_set(raw_root=raw_root, document=document).children[0]
     config = load_final_retrieval_config(
         Path("configs/retrieval/final-retrieval-v1.json")
     )
@@ -370,7 +390,7 @@ def test_final_hit_resolver_rejects_future_leak_and_accepts_exact_chunk_identity
     )
     resolver = FinalCorpusHitResolver(
         corpus=corpus,
-        raw_root=Path("data/raw"),
+        raw_root=raw_root,
         embedding_config_fingerprint=config.final_embedding_config_fingerprint,
         index_config_fingerprint=config.final_index_config_fingerprint,
     )

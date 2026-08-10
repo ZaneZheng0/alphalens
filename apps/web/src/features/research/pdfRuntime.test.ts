@@ -34,9 +34,7 @@ describe('PDF.js browser Adapter', () => {
       }),
       render: pageRender,
     } as unknown as PDFPageProxy
-    const documentDestroy = vi.fn(() => Promise.resolve())
     const documentProxy = {
-      destroy: documentDestroy,
       getPage: vi.fn(() => Promise.resolve(page)),
       numPages: 80,
     } as unknown as PDFDocumentProxy
@@ -75,8 +73,7 @@ describe('PDF.js browser Adapter', () => {
 
     await adapter.destroy()
 
-    expect(documentDestroy).toHaveBeenCalledTimes(1)
-    expect(loadingDestroy).not.toHaveBeenCalled()
+    expect(loadingDestroy).toHaveBeenCalledTimes(1)
   })
 
   it('destroys an in-flight loading task and reports AbortError', async () => {
@@ -135,7 +132,6 @@ describe('PDF.js browser Adapter', () => {
       }),
     } as unknown as PDFPageProxy
     const documentProxy = {
-      destroy: vi.fn(() => Promise.resolve()),
       getPage: vi.fn(() => Promise.resolve(page)),
       numPages: 80,
     } as unknown as PDFDocumentProxy

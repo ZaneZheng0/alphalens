@@ -1,0 +1,27 @@
+name: Feature request
+description: Propose a bounded product or engineering improvement.
+title: "proposal: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user or engineering problem should be solved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the smallest coherent solution.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Capability boundaries
+      description: Explain effects on data, models, evaluation, security, and non-production claims.
+    validations:
+      required: true

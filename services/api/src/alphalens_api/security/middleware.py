@@ -129,6 +129,8 @@ class InMemoryRequestGuardMiddleware(BaseHTTPMiddleware):
         now = self._clock()
         cutoff = now - self._config.window_seconds
         with self._lock:
+            if len(self._entries) >= 10000:
+                _reclaim_expired_entries(self._entries, cutoff=cutoff, limit=1000)
             values = self._entries[key]
             while values and values[0] <= cutoff:
                 values.popleft()
@@ -136,9 +138,7 @@ class InMemoryRequestGuardMiddleware(BaseHTTPMiddleware):
                 return max(1, math.ceil(values[0] + self._config.window_seconds - now))
             values.append(now)
             if len(self._entries) > 10000:
-                empty_keys = [entry_key for entry_key, entry in self._entries.items() if not entry]
-                for entry_key in empty_keys[:1000]:
-                    self._entries.pop(entry_key, None)
+                _reclaim_expired_entries(self._entries, cutoff=cutoff, limit=1000)
             return None
 
 
@@ -148,6 +148,24 @@ def _bucket(request: Request) -> Literal["read", "mutation", "task"]:
     if request.method in {"GET", "HEAD", "OPTIONS"}:
         return "read"
     return "mutation"
+
+
+def _reclaim_expired_entries(
+    entries: dict[str, deque[float]],
+    *,
+    cutoff: float,
+    limit: int,
+) -> int:
+    """Remove inactive client buckets without changing active rate limits."""
+
+    stale_keys = [
+        key
+        for key, values in entries.items()
+        if not values or values[-1] <= cutoff
+    ][:limit]
+    for key in stale_keys:
+        entries.pop(key, None)
+    return len(stale_keys)
 
 
 def _limit(

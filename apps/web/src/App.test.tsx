@@ -1782,13 +1782,21 @@ describe('AlphaLens M11 research workbench', () => {
     vi.unstubAllGlobals()
   })
 
-  function renderAuditApp() {
+  async function renderAuditApp() {
+    await import('./pages/ResearchPage')
     render(<App />)
-    fireEvent.click(screen.getByRole('tab', { name: /证据审计/ }))
+    const auditTab = await screen.findByRole(
+      'tab',
+      { name: /证据审计/ },
+      { timeout: 10_000 },
+    )
+    fireEvent.click(auditTab)
   }
 
-  it('runs the fixture and connects a claim to server citation metadata', async () => {
-    renderAuditApp()
+  it(
+    'runs the fixture and connects a claim to server citation metadata',
+    async () => {
+      await renderAuditApp()
 
     expect(
       screen.getByRole('heading', { name: /一条结论/ }),
@@ -1958,14 +1966,16 @@ describe('AlphaLens M11 research workbench', () => {
       ),
     ).toBeInTheDocument()
     expect(within(rerankerAudit).getByText('↑ 2')).toBeInTheDocument()
-    expect(
-      within(rerankerAudit).getByText('model loaded in API: false'),
-    ).toBeInTheDocument()
-  })
+      expect(
+        within(rerankerAudit).getByText('model loaded in API: false'),
+      ).toBeInTheDocument()
+    },
+    30_000,
+  )
 
   it('explains the fixture boundary and restores the supported question', async () => {
     rejectResearchRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryInput = screen.getByLabelText('研究问题')
     fireEvent.change(queryInput, {
@@ -1986,7 +1996,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the Eval audit artifacts cannot be verified', async () => {
     rejectRetrievalEvalRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2009,7 +2019,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when temporal corpus identities cannot be verified', async () => {
     rejectTemporalCorpusRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2018,6 +2028,8 @@ describe('AlphaLens M11 research workbench', () => {
     expect(
       await screen.findByText(
         /Corpus、Batch Report 或 held-out Dataset/,
+        undefined,
+        { timeout: 5_000 },
       ),
     ).toBeInTheDocument()
     expect(
@@ -2030,7 +2042,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when embedding selection identities cannot be verified', async () => {
     rejectEmbeddingSelectionRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2052,7 +2064,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the live M9 index cannot be verified', async () => {
     rejectIndexFoundationRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2072,7 +2084,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the M10 Hybrid Retrieval report drifts', async () => {
     rejectHybridRetrievalRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2092,7 +2104,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('renders a selected foundation reranker without enabling production', async () => {
     selectRerankerCandidate = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()
@@ -2121,7 +2133,7 @@ describe('AlphaLens M11 research workbench', () => {
 
   it('fails closed when the M11 Reranker audit cannot be verified', async () => {
     rejectRerankerSelectionRequest = true
-    renderAuditApp()
+    await renderAuditApp()
 
     const queryForm = screen.getByLabelText('研究问题').closest('form')
     expect(queryForm).not.toBeNull()

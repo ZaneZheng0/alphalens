@@ -1,6 +1,7 @@
 """FastAPI application factory."""
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
 
 from alphalens_core.chunks import (
@@ -37,7 +38,7 @@ from alphalens_core.multimodal import (
 )
 from alphalens_core.retrieval import load_controlled_retrieval_config
 from alphalens_core.temporal import load_temporal_as_of_config
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 
 from alphalens_api.agent.runtime import build_agent_task_service
 from alphalens_api.agent.service import AgentTaskService
@@ -66,6 +67,7 @@ from alphalens_api.final_foundation.service import (
     FinalFoundationPaths,
     FinalFoundationService,
 )
+from alphalens_api.health import build_runtime_readiness_probe
 from alphalens_api.indexes.router import create_index_foundation_router
 from alphalens_api.indexes.service import IndexFoundationAuditService
 from alphalens_api.multimodal.router import create_multimodal_router
@@ -435,8 +437,12 @@ def build_selective_multimodal_service(
     )
 
 
-def create_health_router(settings: Settings) -> APIRouter:
+def create_health_router(
+    settings: Settings,
+    readiness_probe: Callable[[], bool] | None = None,
+) -> APIRouter:
     router = APIRouter()
+    probe = readiness_probe or build_runtime_readiness_probe(settings)
 
     def liveness() -> HealthResponse:
         return HealthResponse(
@@ -445,9 +451,12 @@ def create_health_router(settings: Settings) -> APIRouter:
             environment=settings.environment,
         )
 
-    def readiness() -> HealthResponse:
+    def readiness(response: Response) -> HealthResponse:
+        ready = probe()
+        if not ready:
+            response.status_code = 503
         return HealthResponse(
-            status="ok",
+            status="ok" if ready else "not_ready",
             service="api",
             environment=settings.environment,
         )
@@ -499,6 +508,7 @@ def create_app(
     agent_task_service: AgentTaskService | None = None,
     local_session_service: LocalSessionService | None = None,
     document_operations_service: DocumentOperationsService | None = None,
+    readiness_probe: Callable[[], bool] | None = None,
 ) -> FastAPI:
     """Create the AlphaLens API application."""
 
@@ -600,7 +610,7 @@ def create_app(
         ),
     )
     application.include_router(
-        create_health_router(resolved_settings),
+        create_health_router(resolved_settings, readiness_probe),
         prefix=resolved_settings.api_prefix,
     )
     application.include_router(

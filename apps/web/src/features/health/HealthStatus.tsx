@@ -42,7 +42,10 @@ export function HealthStatus() {
   return (
     <span className="system-status" data-state="online">
       <span className="status-dot" aria-hidden="true" />
-      {text('API 已连接', 'API connected')} · {healthQuery.data.environment}
+      <span>{text('API 已连接', 'API connected')}</span>
+      <span className="system-status__environment">
+        · {healthQuery.data.environment}
+      </span>
     </span>
   )
 }

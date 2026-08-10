@@ -9224,6 +9224,37 @@ h1 span {
   }
 }
 
+@media (max-width: 700px) {
+  .workspace-mobilebar .locale-switch button {
+    min-height: 40px;
+  }
+
+  .workspace-mobilebar .workspace-nav-section > a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .correction-console__examples button,
+  .multimodal-console__examples button,
+  .research-question-examples button {
+    min-height: 40px;
+  }
+
+  .research-controls__window button,
+  .research-controls__advanced-grid button,
+  .research-controls select,
+  .research-controls input {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading__orb {
+    animation: none;
+  }
+}
+
 /* M23 immutable document operations workspace */
 .app-shell--operations {
   --ops-ink: #132036;
@@ -15561,6 +15592,43 @@ textarea {
   flex-direction: column;
 }
 
+.route-loading {
+  min-height: 360px;
+  margin: 24px;
+  padding: 48px 24px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  color: var(--workspace-ink);
+  text-align: center;
+  background: linear-gradient(145deg, #ffffff, #f5f7ff);
+  border: 1px solid var(--workspace-line);
+  border-radius: 24px;
+  box-shadow: 0 18px 42px rgba(39, 54, 92, 0.08);
+}
+
+.route-loading__orb {
+  width: 12px;
+  height: 12px;
+  display: block;
+  background: var(--workspace-primary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px rgba(77, 94, 247, 0.12);
+  animation: route-loading-pulse 1.2s ease-in-out infinite;
+}
+
+.route-loading small {
+  color: var(--workspace-muted);
+}
+
+@keyframes route-loading-pulse {
+  50% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+}
+
 .workspace-contextbar {
   position: sticky;
   top: 0;
@@ -16784,10 +16852,11 @@ textarea {
   }
 
   .workspace-contextbar .system-status {
-    max-width: 130px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: none;
+  }
+
+  .workspace-contextbar .system-status__environment {
+    display: none;
   }
 
   .workspace-page--research {

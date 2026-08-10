@@ -11,6 +11,10 @@ import {
 } from 'vitest'
 
 import { CorrectionResearchWorkbench } from './CorrectionResearchWorkbench'
+import {
+  type Locale,
+  LocaleContext,
+} from '../../app/localeContext'
 import type {
   CorrectionEvaluationFoundationDetail,
   CorrectionQueryResponse,
@@ -305,18 +309,38 @@ describe('CorrectionResearchWorkbench', () => {
     expect(screen.getByText('系统没有猜测“当前”日期。')).toBeInTheDocument()
     expect(screen.queryByText('$495.0m')).not.toBeInTheDocument()
   })
+
+  it('starts with a localized English example without leaking Chinese copy', () => {
+    renderWorkbench('/corrections', 'en-US')
+
+    expect(screen.getByLabelText('Correction question')).toHaveValue(
+      "As of 2024-02-01, what was the effective value of TransUnion's Q3 2023 goodwill impairment?",
+    )
+    expect(document.body).not.toHaveTextContent(/[\u3400-\u9fff]/)
+  })
 })
 
-function renderWorkbench(initialEntry: string) {
+function renderWorkbench(
+  initialEntry: string,
+  locale: Locale = 'zh-CN',
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <CorrectionResearchWorkbench />
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <LocaleContext.Provider
+      value={{
+        locale,
+        setLocale: vi.fn(),
+        text: (zh, en) => (locale === 'zh-CN' ? zh : en),
+      }}
+    >
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <CorrectionResearchWorkbench />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </LocaleContext.Provider>,
   )
 }
 

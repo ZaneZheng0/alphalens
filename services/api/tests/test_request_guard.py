@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from collections import deque
+
 from alphalens_api.security.middleware import (
     InMemoryRequestGuardMiddleware,
     RequestGuardConfig,
+    _reclaim_expired_entries,
 )
 from alphalens_api.security.sessions import SESSION_COOKIE_NAME, LocalSessionService
 from fastapi import FastAPI, Request
@@ -71,6 +74,19 @@ def test_valid_admin_cookie_receives_admin_read_limit() -> None:
 
     assert limited.status_code == 429
     assert limited.headers["x-ratelimit-limit"] == "4"
+
+
+def test_request_guard_reclaims_inactive_client_buckets() -> None:
+    entries = {
+        "expired-a": deque([1.0, 2.0]),
+        "expired-b": deque([5.0]),
+        "active": deque([11.0]),
+    }
+
+    removed = _reclaim_expired_entries(entries, cutoff=10.0, limit=1000)
+
+    assert removed == 2
+    assert entries == {"active": deque([11.0])}
 
 
 def _client(

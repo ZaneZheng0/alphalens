@@ -121,7 +121,7 @@ GraphRAG、多 Agent 编排、任意代码/网络工具、微服务、Kubernetes
 | Eligible final-test Retrieval | 15 Cases; RRF Recall@10 `0.966667` |
 | Unified Eval | `190 / 200` PASS; 10 retained Bad Cases |
 | Recovery / Security | `7 / 7` probes; `14 / 14` fixed security Cases |
-| Automated tests | 23 frontend files / 81 tests; 407 Python tests |
+| Automated tests | 23 frontend files / 82 tests; 409 Python tests |
 | Production / SLA | `false` / `false` |
 
 当前能力边界保持：
@@ -223,9 +223,11 @@ docker compose config --quiet
 - [Product and technical PRD](docs/product/AlphaLens-PRD.md)
 - [Implementation status](docs/STATUS.md)
 - [Five-minute demo plan](docs/delivery/DEMO-SCRIPT-AND-VIDEO-PLAN.md)
-- [Verified project highlights](docs/delivery/VERIFIED-PROJECT-HIGHLIGHTS.md)
+- [Engineering case study](docs/delivery/ENGINEERING-CASE-STUDY.md)
 - [Technical design Q&A](docs/delivery/TECHNICAL-DESIGN-QA.md)
 - [Capability and non-claim ledger](docs/delivery/CAPABILITY-AND-NON-CLAIM-LEDGER.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
 
 ## 明确边界
 

@@ -1,7 +1,8 @@
 # AlphaLens
 
 <p align="center">
-  <strong>Evidence-first financial event research RAG workbench</strong>
+  <strong>Evidence-first financial event research RAG workbench</strong><br />
+  面向上市公司事件研究的可验证、可评测、可追溯 RAG 全链路原型
 </p>
 
 <p align="center">
@@ -12,142 +13,66 @@
   <img alt="Docker Compose" src="https://img.shields.io/badge/Deployment-Docker_Compose-2496ED?logo=docker&logoColor=white" />
 </p>
 
-<p align="center">
-  <img alt="AlphaLens research workbench" src="docs/assets/alphalens-research-workbench.png" />
-</p>
+AlphaLens 不是“上传 PDF 后聊天”的演示，而是围绕金融事件研究构建的一条完整
+证据链：从公开 Filing 的不可变身份、结构化解析和混合检索，到时序更正、有限
+Agent、服务端 Citation 校验、PDF 定位、行情分析、评测和运维操作。
 
-<details>
-  <summary>390px mobile workspace</summary>
-  <p align="center">
-    <img alt="AlphaLens mobile research workbench" src="docs/assets/alphalens-mobile-workbench.png" width="390" />
-  </p>
-</details>
+> [!NOTE]
+> 项目定位是公开数据上的本地可运行原型，不是投资建议、真实交易系统或生产级
+> 研究平台。
 
-AlphaLens 是一个基于公开上市公司 Filing 与冻结行情证据的事件研究 RAG
-工作台。它关注的不是“上传 PDF 后聊天”，而是一个更接近真实 AI 产品的完整
-链路：
+## 项目概览
+
+| 领域 | 已实现能力 |
+|---|---|
+| Evidence | 官方公开来源、SHA-256 身份、DocumentIR、页码/BBox、不可变 Artifact |
+| Retrieval | Elasticsearch SmartCN BM25 + Qwen Dense + 应用层 RRF + Parent/Child Context |
+| Temporal | As-Of 过滤、current/prior 语义、字段级 `CORRECTS` / `SUPPLEMENTS`、冲突拒绝 |
+| Agent | 单状态机、4 个 Typed Tools、调用上限、Durable Task/Job、取消与恢复 |
+| Product | React 双语工作台、PDF.js Citation、时间线、行情图、Eval 与 Operations |
+| Validation | 结构化答案、Citation/Numeric/Temporal 服务端校验、Bad Case 与安全门禁 |
 
 ```text
 公开来源与不可变身份
 → DocumentIR 与结构感知 Parent-Child
-→ BM25 + Qwen Dense + 应用层 RRF
+→ BM25 + Qwen Dense + RRF
 → As-Of / 字段级更正
 → 有限 Agent + 只读行情 SQL + 确定性计算
 → 结构化答案与服务端 Citation
 → PDF.js / 时间线 / 行情图 / Eval / Operations
 ```
 
-项目定位是“可运行、可评测、可解释的金融事件研究 RAG 原型”，不是投资
-建议、真实交易系统或生产级研究平台。
+### A / B / D 核心增长路径
 
-## Current status
+- **A — Correction-aware Temporal RAG**：保留原始、修订和后续文档，通过字段级
+  关系解析有效值；发生冲突时拒绝静默合并。
+- **B — Bounded Agentic RAG**：使用一个显式状态机和受限 Typed Tools；任务状态、
+  尝试、事件、租约、重试与 SSE 回放均可追踪。
+- **D — Selective Multimodal Evidence**：坚持 text-first，仅在命中图表/表格页时进入
+  受限视觉路径；未通过 Cell 验证的数字不会进入最终答案。
 
-Final local-delivery audit completed on **2026-08-08**. The bilingual product
-clarity pass was completed and verified on **2026-08-09**.
+## 快速启动
 
-| Milestone | Capability | Status |
-|---|---|---|
-| M0–M18 | 数据/RAG、时序、单 Agent、结构化答案、PDF Citation、Durable Worker、SQL 行情与图表 | Accepted |
-| M19 | TransUnion 字段级更正、As-Of、冲突拒绝、双 PDF | Bounded accepted |
-| M20 | Text-first 选择性多模态、图表/表格 Cell 验证和失败降级 | Bounded accepted |
-| M21 | 123 文档、31 事件链、35 行情计算、200 Case、最终 Qwen Index | Accepted |
-| M22 | Unified Eval、消融、Bad Case、性能/恢复/安全 | Accepted local gate; retrieval latency gap disclosed |
-| M23 | Document Operations、最终文档、空卷/浏览器/契约验收 | Accepted local final-delivery gate |
-| M24 | 双语工作区、问题优先入口、渐进式研究条件与移动端验收 | Accepted UI gate |
+要求：Node.js 24+、pnpm 11+、Python 3.13、uv、Docker Desktop / Compose。
 
-`production_approved=false`。真实 Answer LLM 与真实 VLM 均未通过最终门禁，
-不会把 deterministic acceptance adapter 描述成真实模型能力。M11 的正式结论
-仍是 `NO_RERANKER_PASSED`，产品检索链保留 RRF。
-
-Final evidence snapshot:
-
-| Evidence | Result |
-|---|---:|
-| Final Retrieval | 159 Evidence-bearing Cases; overall RRF Recall@10 `0.952830` |
-| Eligible final-test Retrieval | 15 Cases; RRF Recall@10 `0.966667` |
-| Unified Eval | `190 / 200` PASS; 10 retained Bad Cases |
-| Recovery / Security | `7 / 7` probes; `14 / 14` fixed security Cases |
-| M23 Operations / Browser | 6 typed actions; 14 route/viewport observations |
-| Production / SLA | `false` / `false` |
-
-已知的 `final_temporal_version_final_test_001` 仍只有 Recall@10 `0.5`；本机
-Hybrid Retrieval P95 为 `4255.665 ms`，高于 PRD 初始 `800 ms` 开发目标。
-这些差距保留在报告中，不会被总体通过率掩盖。
-
-## What the project demonstrates
-
-### Reproducible data foundation
-
-- official SEC Inline XBRL HTML or accepted official PDF source bytes;
-- Manifest, allowlisted host, size and SHA-256 validation;
-- deterministic viewer PDF projection with an independent identity;
-- pinned PyMuPDF DocumentIR and normalized page/BBox coordinates;
-- structure-aware Parent/Child ChunkSet with complete source traceability;
-- immutable local/MinIO artifacts and versioned configuration fingerprints.
-
-### Retrieval that can be explained
-
-- Elasticsearch SmartCN BM25 and selected-Qwen Dense lanes;
-- application-layer RRF with per-hit contribution provenance;
-- company, document type, report period, publication, As-Of, current/prior and
-  future-exclusion hard filters;
-- Child ranking followed by bounded Parent/neighbor ContextPack expansion;
-- frozen BGE/Qwen Cross-Encoder ablations; no reranker enabled without a
-  non-regression gate.
-
-### A/B/D growth paths
-
-- **A — Correction-aware Temporal RAG:** immutable original/amendment/later
-  documents, field-level `CORRECTS`/`SUPPLEMENTS`, effective-value resolver,
-  no-silent-merge conflict refusal and synchronized old/new PDF Evidence.
-- **B — Bounded Agentic RAG:** one explicit state machine with four Typed
-  Tools, PostgreSQL durable Task/Job/Event/Attempt state, cancellation, rerun,
-  failed-step retry, lease recovery and replayable SSE.
-- **D — Selective multimodal Evidence:** text-first route, one target page/one
-  visual-call maximum, immutable chart/table Artifacts, exact Cell validation
-  and a fallback that withholds unverified numbers.
-
-### Frontend as a product layer
-
-- structured QueryBundle controls instead of display-only filters;
-- Task state rail, public Tool timeline, retry/lineage and Trace ID;
-- server-authoritative ECharts price/cumulative/excess series;
-- PDF.js Citation deep links, page navigation and normalized BBox overlay;
-- correction timeline and dual-document comparison;
-- Eval control room with split/category/ablation/Bad Case/security/performance;
-- protected 123-document Operations console and artifact identity ledger;
-- desktop-first responsive layout with a dedicated 390px acceptance path.
-
-## Final data boundary
-
-The frozen M21 scope is:
-
-| Dimension | Value |
-|---|---:|
-| Companies | 11 |
-| Industries | 3 |
-| Immutable documents | 123 |
-| Event/correction chains | 31 |
-| Parent units | 21,160 |
-| Child units | 58,269 |
-| Frozen market calculations | 35 |
-| Gold Cases | 200 |
-| Smoke Cases | 20 |
-| Sealed final holdback | 20 |
-
-Splits are isolated by company and event chain:
-
-```text
-development: 5 companies / 60 documents / 120 Cases
-held-out:    3 companies / 36 documents / 40 Cases
-final-test:  2 companies / 24 documents / 20 sealed Cases
-adversarial: 1 company  / 3 documents  / 20 Cases
+```powershell
+pnpm install --frozen-lockfile
+uv sync --frozen --all-packages
+Copy-Item .env.example .env
+docker compose up -d --build migrate api worker web
+docker compose ps
 ```
 
-Final-test IDs do not enter Smoke, model selection, ablations, thresholds, or
-prompt/retrieval tuning.
+本地入口：
 
-## Architecture
+- Web：`http://127.0.0.1:4173`
+- API readiness：`http://127.0.0.1:8000/api/v1/health/ready`
+- OpenAPI：`http://127.0.0.1:8000/api/v1/docs`
+
+Admin 密码和 Session Signing Key 只应写入被忽略的 `.env`。完整构建顺序、数据
+准备和故障恢复见 [Setup and troubleshooting](docs/delivery/SETUP-AND-TROUBLESHOOTING.md)。
+
+## 系统架构
 
 ```mermaid
 flowchart LR
@@ -162,145 +87,121 @@ flowchart LR
     CLI --> ES
 ```
 
-The deployment unit is Docker Compose. The architecture intentionally does not
-include GraphRAG, multi-Agent orchestration, arbitrary code/network tools,
-microservices, Kubernetes, or an event-bus cluster.
+部署单元是 Docker Compose，应用形态是模块化单体加独立 Worker。项目没有引入
+GraphRAG、多 Agent 编排、任意代码/网络工具、微服务、Kubernetes 或事件总线集群。
 
-Detailed diagrams and sequences:
+详细设计：
 
 - [System architecture](docs/architecture/AlphaLens-system-architecture.md)
 - [Architecture decisions](docs/adr/)
 
-## Core runtime flow
+### 运行时链路
 
-1. Web submits natural-language query plus structured filters.
-2. API atomically creates a durable Task, initial Event, and leased Job.
-3. Worker resolves route and As-Of scope before retrieval/model loading.
-4. SmartCN BM25 and Qwen Dense retrieve independently; application RRF fuses.
-5. Parent/neighbor Context Compiler builds a bounded Evidence ContextPack.
-6. Agent optionally calls document, artifact, read-only market, and calculation
-   tools under a four-call limit.
-7. Answer Provider outputs only structured sections, Claims, and allowlisted
-   Evidence IDs.
-8. Citation, Numeric, and Temporal Validators fail closed.
-9. Server maps IDs to immutable document/calculation locators and emits one
-   atomic `answer.completed` Event.
-10. Browser replays ordered SSE state and renders answer, Evidence, PDF, chart,
-    timeline, Debug, Eval, and operations views.
+1. Web 提交自然语言问题和结构化 QueryBundle。
+2. API 原子创建 Task、初始 Event 和待租赁 Job。
+3. Worker 先解析路由与 As-Of 范围，再加载检索或模型资源。
+4. BM25 与 Qwen Dense 独立召回，应用层 RRF 融合并记录贡献来源。
+5. Context Compiler 通过 Child 排序和有界 Parent/邻居扩展构建 ContextPack。
+6. Agent 最多调用 4 次文档、Artifact、只读行情和确定性计算工具。
+7. Answer Provider 仅输出结构化 Sections、Claims 和白名单 Evidence IDs。
+8. Citation、Numeric、Temporal Validators 失败关闭，再由服务端映射真实定位信息。
+9. Worker 写入原子的 `answer.completed` Event，浏览器按序回放 SSE 状态。
 
-No unvalidated token stream is shown as a final answer, and the model cannot
-author a URL, page number, BBox, quote, calculation record, SQL fragment, or
-operation command.
+模型不能直接生成可信 URL、页码、BBox、Quote、计算记录、SQL 或操作命令。
 
-## Technology stack
+## 已验证发布证据
+
+公开版本于 **2026-08-10** 完成仓库、CI、文档和匿名访问复核。
+
+| Evidence | Verified result |
+|---|---:|
+| Final corpus | 11 companies / 123 immutable documents / 31 event chains |
+| Context units | 21,160 Parent / 58,269 Child |
+| Final Retrieval | 159 Evidence-bearing Cases; RRF Recall@10 `0.952830` |
+| Eligible final-test Retrieval | 15 Cases; RRF Recall@10 `0.966667` |
+| Unified Eval | `190 / 200` PASS; 10 retained Bad Cases |
+| Recovery / Security | `7 / 7` probes; `14 / 14` fixed security Cases |
+| Automated tests | 23 frontend files / 81 tests; 407 Python tests |
+| Production / SLA | `false` / `false` |
+
+当前能力边界保持：
+
+```text
+production_approved=false
+production_sla_claimed=false
+reranker_enabled=false
+real_answer_model_executed=false
+real_vlm_executed=false
+runtime_agent_network_access=false
+```
+
+已知差距没有被总体指标掩盖：
+
+- `final_temporal_version_final_test_001` 的 Recall@10 为 `0.5`；
+- 本机 Hybrid Retrieval P95 为 `4255.665 ms`，高于最初 `800 ms` 开发目标；
+- M11 的正式结果是 `NO_RERANKER_PASSED`，运行链继续使用 RRF；
+- Vite 大 Chunk 和第三方 Starlette TestClient 弃用提示仍是非阻塞维护项。
+
+## 数据与评测边界
+
+| Split | Companies | Documents | Cases |
+|---|---:|---:|---:|
+| development | 5 | 60 | 120 |
+| held-out | 3 | 36 | 40 |
+| final-test | 2 | 24 | 20 |
+| adversarial | 1 | 3 | 20 |
+
+Final-test 按公司和事件链隔离，不进入 Smoke、模型选择、消融、阈值或检索调参。
+
+> [!IMPORTANT]
+> Sealed Final Holdback 已于 **2026-08-08** 执行一次。不要再次运行 Final writer；
+> 已接受版本只执行只读验证。新实验必须使用新的版本化身份。
+
+详细结果与身份记录：
+
+- [M22 final retrieval](docs/eval/M22-final-retrieval.md)
+- [M22 unified acceptance](docs/eval/M22-unified-acceptance.md)
+- [M23 final delivery](docs/eval/M23-final-delivery.md)
+- [Final acceptance matrix](docs/delivery/FINAL-ACCEPTANCE-MATRIX.md)
+
+## 技术栈
 
 | Area | Stack |
 |---|---|
 | Web | React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, PDF.js, ECharts |
-| API | Python 3.13, FastAPI, Pydantic, SQLAlchemy/Alembic |
-| Worker | independent Python process, leased PostgreSQL Jobs |
-| Retrieval | Elasticsearch 8.19 + SmartCN + cosine dense vector/HNSW |
+| API | Python 3.13, FastAPI, Pydantic, SQLAlchemy, Alembic |
+| Worker | 独立 Python Worker、PostgreSQL leased Jobs |
+| Retrieval | Elasticsearch 8.19, SmartCN, cosine dense vector / HNSW, application RRF |
 | Embedding | pinned Qwen3-Embedding-0.6B QInt8 ONNX CPU |
-| Data | PostgreSQL, MinIO/local immutable artifacts |
-| Repository | pnpm workspace + uv workspace |
-| Deployment | Docker Compose |
+| Data | PostgreSQL, MinIO / local immutable artifacts |
 | Contracts | OpenAPI → generated TypeScript declarations |
+| Deployment | Docker Compose |
 
-## Repository map
+<details>
+<summary><strong>Repository layout</strong></summary>
 
 ```text
 apps/web                              React/Vite product UI
 services/api                          FastAPI modular monolith
-services/worker                       independent leased Worker and fixed operation executor
+services/worker                       independent leased Worker
 packages/python/alphalens-core        shared document/domain contracts
 packages/python/alphalens-eval        immutable Eval/report contracts
 packages/typescript/api-client        OpenAPI and generated TypeScript
-configs                               versioned parser/chunk/model/retrieval policies
+configs                               versioned runtime policies
 data/manifests                        public-source manifests
 data/corpora                          corpus and index identity reports
 data/eval                             Gold Dataset and immutable Eval reports
 docs/adr                              architecture decisions
 docs/architecture                     system and sequence diagrams
-docs/delivery                         setup/demo/design review/acceptance material
-docs/eval                             human-readable milestone acceptance
-scripts                               build, acceptance and validation entry points
+docs/delivery                         setup, design review and acceptance
+docs/eval                             milestone acceptance reports
+scripts                               build and validation entry points
 infra                                 Docker and PostgreSQL migrations
 ```
 
-## Quick start
+</details>
 
-Requirements: Node.js 24+, pnpm 11+, Python 3.13, uv, Docker Desktop/Compose.
-
-```powershell
-pnpm install --frozen-lockfile
-uv sync --frozen --all-packages
-Copy-Item .env.example .env
-docker compose up -d --build migrate api worker web
-docker compose ps
-```
-
-Local surfaces:
-
-- Web: `http://127.0.0.1:4173`
-- API readiness: `http://127.0.0.1:8000/api/v1/health/ready`
-- API docs: `http://127.0.0.1:8000/api/v1/docs`
-
-The Admin password and session signing key belong only in ignored `.env` data.
-See [Setup and troubleshooting](docs/delivery/SETUP-AND-TROUBLESHOOTING.md) for
-the final corpus build, recovery, and clean-volume procedure.
-
-## Accepted evidence and read-only validation
-
-The sealed Final Holdback already executed exactly once on 2026-08-08 from Git
-`d5f423e5d3a75a1eaeefc4cf30983a01329dab6a`. **Do not run the Final writer
-again.** Accepted execution identities are preserved in the reports:
-
-| Stage | Identity |
-|---|---|
-| Corpus | `e435e075862434961b18221f52dd873faf1e9158e839cd561e293d3d0178ea5f` |
-| Dataset | `61c392d7b16d585ae9c162967cc20abcccc127bde312f1747c682933d5133a16` |
-| Retrieval Config | `bb5989d00f7fef24ce3ee976b4825b90f6efe550eba748eaf9a40f05bbd52e92` |
-| Unified Run | `2d6a176920b3fdd5461fb4fa1cc4eab4565c178cfb05146d3c134f849e0f55ca` |
-| M23 Operations | `8d68b31a8737caacc700fd92ff7160060736ce6a135b6696999c90ad7c691a02` |
-
-Use only read-only validation for the accepted release:
-
-```powershell
-uv run python scripts/validate_m21_final_foundation.py
-uv run python scripts/validate_m22_final_retrieval.py
-uv run python scripts/build_m22_unified_eval.py
-uv run python scripts/run_m22_performance_acceptance.py
-uv run python scripts/run_m22_security_acceptance.py
-uv run python scripts/validate_m22_unified_acceptance.py
-uv run python scripts/write_m23_browser_acceptance.py
-uv run python scripts/validate_m23_final_delivery.py
-```
-
-Source acquisition, index rebuilds, and report writers remain explicit developer
-operations for a **new versioned experiment**. They are not part of read-only
-verification of this accepted evidence chain.
-
-## Document operations boundary
-
-The protected `/operations` page may create only:
-
-```text
-VERIFY_PIPELINE
-REPARSE
-RECHUNK
-REEMBED
-REINDEX
-DELETE
-```
-
-- Verify performs bounded API-side hash/identity checks.
-- Four rebuild actions create a PostgreSQL record and require an explicit local
-  invocation of `scripts/run_m23_document_operation.py --operation-id ...`.
-- Extra command/path/SQL/Python/URL/model fields are rejected with 422.
-- Final-corpus `DELETE` is recorded as
-  `BLOCKED / immutable_corpus_delete_denied` and removes nothing.
-
-## Verification
+## 工程验证
 
 ```powershell
 pnpm lint
@@ -313,43 +214,28 @@ uv run pytest
 docker compose config --quiet
 ```
 
-The accepted final release evidence includes:
+`data/raw`、原始文档和模型向量不会进入 Git。全新公开克隆缺少本地缓存时，4 个
+标记为 `local_artifacts` 的集成测试会给出明确原因并跳过；缓存存在时它们正常执行
+并参与完整门禁。
 
-- passing M21, M22 Retrieval, M22 Unified, and M23 Validators;
-- OpenAPI and TypeScript double-generation byte stability;
-- isolated empty-volume Compose migration/start/restart acceptance;
-- all seven final routes at desktop and 390px with no page-level overflow or
-  console errors;
-- 22 frontend test files / 79 tests and 407 Python tests passing;
-- ESLint, TypeScript, Vite Build, Ruff, Pyright and Compose Config passing;
-- a requirement-by-requirement PRD audit and clean publication worktree.
+## 项目文档
 
-The production build retains a non-blocking large-chunk warning, and Pytest
-retains one third-party Starlette TestClient deprecation warning. They are known
-maintenance items, not hidden gate failures.
-
-## Project documentation
-
-- [Five-minute demo and video plan](docs/delivery/DEMO-SCRIPT-AND-VIDEO-PLAN.md)
+- [Product and technical PRD](docs/product/AlphaLens-PRD.md)
+- [Implementation status](docs/STATUS.md)
+- [Five-minute demo plan](docs/delivery/DEMO-SCRIPT-AND-VIDEO-PLAN.md)
 - [Verified project highlights](docs/delivery/VERIFIED-PROJECT-HIGHLIGHTS.md)
 - [Technical design Q&A](docs/delivery/TECHNICAL-DESIGN-QA.md)
 - [Capability and non-claim ledger](docs/delivery/CAPABILITY-AND-NON-CLAIM-LEDGER.md)
-- [Final FR/AC/NFR acceptance matrix](docs/delivery/FINAL-ACCEPTANCE-MATRIX.md)
-- [Implementation status](docs/STATUS.md)
-- [Product and technical PRD](docs/product/AlphaLens-PRD.md)
 
-## Honest boundaries
+## 明确边界
 
-- public-data prototype; no investment advice or trading action;
-- deterministic/offline Answer Provider; no real Answer LLM quality claim;
-- deterministic visual acceptance adapter; no real VLM quality claim;
-- committed market snapshots; no live-feed claim;
-- local single-node performance evidence; Hybrid Retrieval P95 misses the initial target; no production SLA;
-- local signed Admin session; no enterprise IAM;
-- no arbitrary SQL, Python, shell, browser, filesystem, or network tool;
-- at-least-once Job execution with idempotency; no exactly-once claim;
-- generated Dataset expansion is source-verified but not entirely manually
-  labelled;
-- projected viewer PDFs are not official SEC PDFs;
-- no claim that RAG eliminates hallucinations or automates complete financial
-  research.
+- 公开数据原型，不提供投资建议或交易动作；
+- deterministic/offline Answer Provider，不声明真实 Answer LLM 质量；
+- deterministic visual acceptance adapter，不声明真实 VLM 质量；
+- 使用提交到仓库的行情快照，不声明实时行情能力；
+- 性能证据仅适用于本地单节点，不声明生产 SLA；
+- 本地签名 Admin Session，不等同于企业 IAM；
+- 不提供任意 SQL、Python、Shell、浏览器、文件系统或网络工具；
+- Job 是 at-least-once + 幂等，不声明 exactly-once；
+- viewer PDF 可能是确定性投影，不等同于 SEC 官方 PDF；
+- 不声明 RAG 能消除幻觉或自动完成完整金融研究。

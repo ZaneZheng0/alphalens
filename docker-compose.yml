@@ -20,11 +20,81 @@ services:
     image: alphalens-python:local
     command: ["uv", "run", "--no-sync", "python", "-m", "alphalens_api"]
     environment:
-      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENV:-development}"
+      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
+      ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_DATABASE_URL: "postgresql+psycopg://alphalens_market_reader:${MARKET_READER_PASSWORD:-change-me-readonly}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_READER_PASSWORD: "${MARKET_READER_PASSWORD:-change-me-readonly}"
+      ALPHALENS_AGENT_JOB_MAX_ATTEMPTS: "3"
+      ALPHALENS_LOCAL_ADMIN_PASSWORD: "${ALPHALENS_LOCAL_ADMIN_PASSWORD:-}"
+      ALPHALENS_SESSION_SIGNING_KEY: "${ALPHALENS_SESSION_SIGNING_KEY:-}"
+      ALPHALENS_SESSION_TTL_SECONDS: "${ALPHALENS_SESSION_TTL_SECONDS:-3600}"
+      ALPHALENS_REQUEST_BODY_MAX_BYTES: "${ALPHALENS_REQUEST_BODY_MAX_BYTES:-131072}"
+      ALPHALENS_RATE_LIMIT_WINDOW_SECONDS: "${ALPHALENS_RATE_LIMIT_WINDOW_SECONDS:-60}"
+      ALPHALENS_GUEST_READ_RATE_LIMIT: "${ALPHALENS_GUEST_READ_RATE_LIMIT:-120}"
+      ALPHALENS_ADMIN_READ_RATE_LIMIT: "${ALPHALENS_ADMIN_READ_RATE_LIMIT:-600}"
+      ALPHALENS_GUEST_MUTATION_RATE_LIMIT: "${ALPHALENS_GUEST_MUTATION_RATE_LIMIT:-20}"
+      ALPHALENS_ADMIN_MUTATION_RATE_LIMIT: "${ALPHALENS_ADMIN_MUTATION_RATE_LIMIT:-120}"
+      ALPHALENS_GUEST_TASK_RATE_LIMIT: "${ALPHALENS_GUEST_TASK_RATE_LIMIT:-6}"
+      ALPHALENS_ADMIN_TASK_RATE_LIMIT: "${ALPHALENS_ADMIN_TASK_RATE_LIMIT:-30}"
+      ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
+      ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
+      ALPHALENS_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-v1.json"
+      ALPHALENS_EMBEDDING_CANDIDATE_REGISTRY_PATH: "/app/configs/embedding/candidates-v1.json"
+      ALPHALENS_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/deterministic-fixture-v1.json"
+      ALPHALENS_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-v1.json"
+      ALPHALENS_FOUNDATION_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/qwen3-embedding-0.6b-foundation-v1.json"
+      ALPHALENS_FOUNDATION_EMBEDDING_MANIFEST_PATH: "/app/data/corpora/reports/qwen-embedding-corpus-foundation-v1.json"
+      ALPHALENS_FOUNDATION_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-filings-foundation-v1.json"
+      ALPHALENS_FOUNDATION_INDEX_REPORT_PATH: "/app/data/corpora/reports/qwen-corpus-index-foundation-v1.json"
+      ALPHALENS_RETRIEVAL_EVAL_DATASET_PATH: "/app/data/eval/gold/finance-hard-negative-foundation-v1.json"
+      ALPHALENS_RETRIEVAL_EVAL_REPORT_PATH: "/app/data/eval/runs/lexical-bm25-smoke-v1.json"
+      ALPHALENS_TEMPORAL_CORPUS_PATH: "/app/data/corpora/temporal-repurchase-foundation-v1.json"
+      ALPHALENS_TEMPORAL_BATCH_REPORT_PATH: "/app/data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
+      ALPHALENS_TEMPORAL_EVAL_DATASET_PATH: "/app/data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
+      ALPHALENS_FINAL_CORPUS_PATH: "/app/data/corpora/alphalens-final-corpus-v1.json"
+      ALPHALENS_FINAL_EVAL_DATASET_PATH: "/app/data/eval/gold/alphalens-final-gold-v1.json"
+      ALPHALENS_FINAL_HOLDBACK_PATH: "/app/data/eval/gold/alphalens-final-holdback-v1.json"
+      ALPHALENS_UNIFIED_EVAL_REPORT_PATH: "/app/data/eval/runs/unified-eval-v1.json"
+      ALPHALENS_PERFORMANCE_ACCEPTANCE_REPORT_PATH: "/app/data/eval/runs/m22-performance-acceptance-v1.json"
+      ALPHALENS_SECURITY_ACCEPTANCE_REPORT_PATH: "/app/data/eval/runs/m22-security-acceptance-v1.json"
+      ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
+      ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
+      ALPHALENS_CORRECTION_CORPUS_PATH: "/app/data/corpora/transunion-correction-foundation-v1.json"
+      ALPHALENS_CORRECTION_CONFIG_PATH: "/app/configs/temporal/correction-aware-temporal-v1.json"
+      ALPHALENS_CORRECTION_EVAL_DATASET_PATH: "/app/data/eval/gold/correction-temporal-foundation-v1.json"
+      ALPHALENS_CORRECTION_EVAL_REPORT_PATH: "/app/data/eval/runs/correction-temporal-foundation-v1.json"
+      ALPHALENS_CORRECTION_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-corrections-v1.json"
+      ALPHALENS_MULTIMODAL_CONFIG_PATH: "/app/configs/multimodal/selective-multimodal-evidence-v1.json"
+      ALPHALENS_MULTIMODAL_ARTIFACT_SET_PATH: "/app/data/corpora/apple-stock-performance-multimodal-v1.json"
+      ALPHALENS_MULTIMODAL_EVAL_DATASET_PATH: "/app/data/eval/gold/multimodal-evidence-foundation-v1.json"
+      ALPHALENS_MULTIMODAL_EVAL_REPORT_PATH: "/app/data/eval/runs/multimodal-evidence-foundation-v1.json"
+      ALPHALENS_SINGLE_AGENT_CONFIG_PATH: "/app/configs/agent/single-agent-tools-v1.json"
+      ALPHALENS_RESEARCH_CONTROLS_CONFIG_PATH: "/app/configs/agent/research-controls-sql-market-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_V2_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v2.json"
+      ALPHALENS_MARKET_DATA_SNAPSHOT_PATH: "/app/data/market/filing-event-market-snapshot-v1.json"
+      ALPHALENS_MARKET_SQL_SEED_PATH: "/app/data/market/market-daily-sql-foundation-v1.json"
+      ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
+      ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
+      ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
+      ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
+      ALPHALENS_MINIO_ENDPOINT: "minio:9000"
+      ALPHALENS_MINIO_ACCESS_KEY: "${MINIO_ROOT_USER:-alphalens}"
+      ALPHALENS_MINIO_SECRET_KEY: "${MINIO_ROOT_PASSWORD:-change-me-now}"
+      ALPHALENS_MINIO_DOCUMENT_BUCKET: "alphalens-documents"
+      ALPHALENS_MINIO_SECURE: "false"
     ports:
       - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./data/manifests:/app/data/manifests:ro
+      - ./data/corpora:/app/data/corpora:ro
+      - ./data/eval:/app/data/eval:ro
+      - ./data/market:/app/data/market:ro
+      - ./data/raw:/app/data/raw:ro
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       elasticsearch:
@@ -52,10 +122,65 @@ services:
     image: alphalens-python:local
     command: ["uv", "run", "--no-sync", "python", "-m", "alphalens_worker"]
     environment:
-      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENV:-development}"
+      ALPHALENS_ENVIRONMENT: "${ALPHALENS_ENVIRONMENT:-development}"
       ALPHALENS_LOG_LEVEL: "${ALPHALENS_LOG_LEVEL:-INFO}"
-      ALPHALENS_WORKER_POLL_INTERVAL_SECONDS: "30"
+      ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_DATABASE_URL: "postgresql+psycopg://alphalens_market_reader:${MARKET_READER_PASSWORD:-change-me-readonly}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_READER_PASSWORD: "${MARKET_READER_PASSWORD:-change-me-readonly}"
+      ALPHALENS_AGENT_JOB_MAX_ATTEMPTS: "3"
+      ALPHALENS_WORKER_ID: "${ALPHALENS_WORKER_ID:-worker-main}"
+      ALPHALENS_WORKER_POLL_INTERVAL_SECONDS: "0.25"
+      ALPHALENS_WORKER_LEASE_SECONDS: "30"
+      ALPHALENS_WORKER_HEARTBEAT_SECONDS: "5"
+      ALPHALENS_WORKER_RETRY_DELAY_SECONDS: "2"
+      ALPHALENS_MANIFEST_DIRECTORY: "/app/data/manifests"
+      ALPHALENS_PARSER_CONFIG_PATH: "/app/configs/parser/pymupdf-v1.json"
+      ALPHALENS_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-v1.json"
+      ALPHALENS_TEMPORAL_CORPUS_DIRECTORY: "/app/data/corpora"
+      ALPHALENS_TEMPORAL_CHUNK_CONFIG_PATH: "/app/configs/chunking/parent-child-filings-v2.json"
+      ALPHALENS_TEMPORAL_BATCH_REPORT_PATH: "/app/data/corpora/reports/temporal-repurchase-foundation-v1.batch.json"
+      ALPHALENS_TEMPORAL_CORPUS_PATH: "/app/data/corpora/temporal-repurchase-foundation-v1.json"
+      ALPHALENS_TEMPORAL_EVAL_DATASET_PATH: "/app/data/eval/gold/temporal-repurchase-heldout-foundation-v1.json"
+      ALPHALENS_EMBEDDING_SELECTION_CONFIG_PATH: "/app/configs/eval/embedding-model-selection-onnx-int8-v1.json"
+      ALPHALENS_EMBEDDING_SELECTION_REPORT_PATH: "/app/data/eval/runs/embedding-model-selection-foundation-v1.json"
+      ALPHALENS_EMBEDDING_CANDIDATE_REGISTRY_PATH: "/app/configs/embedding/candidates-v1.json"
+      ALPHALENS_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/deterministic-fixture-v1.json"
+      ALPHALENS_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-v1.json"
+      ALPHALENS_FOUNDATION_EMBEDDING_CONFIG_PATH: "/app/configs/embedding/qwen3-embedding-0.6b-foundation-v1.json"
+      ALPHALENS_FOUNDATION_EMBEDDING_MANIFEST_PATH: "/app/data/corpora/reports/qwen-embedding-corpus-foundation-v1.json"
+      ALPHALENS_FOUNDATION_INDEX_CONFIG_PATH: "/app/configs/indexing/elasticsearch-filings-foundation-v1.json"
+      ALPHALENS_FOUNDATION_INDEX_REPORT_PATH: "/app/data/corpora/reports/qwen-corpus-index-foundation-v1.json"
+      ALPHALENS_CONTROLLED_RETRIEVAL_CONFIG_PATH: "/app/configs/retrieval/controlled-online-retrieval-v1.json"
+      ALPHALENS_TEMPORAL_AS_OF_CONFIG_PATH: "/app/configs/temporal/temporal-as-of-resolution-v1.json"
+      ALPHALENS_SINGLE_AGENT_CONFIG_PATH: "/app/configs/agent/single-agent-tools-v1.json"
+      ALPHALENS_RESEARCH_CONTROLS_CONFIG_PATH: "/app/configs/agent/research-controls-sql-market-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v1.json"
+      ALPHALENS_STRUCTURED_ANSWER_V2_CONFIG_PATH: "/app/configs/answer/structured-answer-validation-v2.json"
+      ALPHALENS_MARKET_DATA_SNAPSHOT_PATH: "/app/data/market/filing-event-market-snapshot-v1.json"
+      ALPHALENS_MARKET_SQL_SEED_PATH: "/app/data/market/market-daily-sql-foundation-v1.json"
+      ALPHALENS_MODEL_RUNTIME_ROOT: "/app/data/raw/model-runtime"
+      ALPHALENS_ELASTICSEARCH_URL: "http://elasticsearch:9200"
+      ALPHALENS_OBJECT_STORE_BACKEND: "${ALPHALENS_OBJECT_STORE_BACKEND:-minio}"
+      ALPHALENS_LOCAL_OBJECT_STORE_ROOT: "/app/data/raw"
+      ALPHALENS_DOCUMENT_STAGING_DIRECTORY: "/app/data/raw/.staging"
+      ALPHALENS_DOCUMENT_PARSE_STAGING_DIRECTORY: "/app/data/raw/.parse-staging"
+      ALPHALENS_DOCUMENT_SOURCE_ALLOWED_HOSTS: "${ALPHALENS_DOCUMENT_SOURCE_ALLOWED_HOSTS:-s2.q4cdn.com,d18rn0p25nwr6d.cloudfront.net,investors.transunion.com}"
+      ALPHALENS_DOCUMENT_SOURCE_MAX_BYTES: "${ALPHALENS_DOCUMENT_SOURCE_MAX_BYTES:-67108864}"
+      ALPHALENS_DOCUMENT_SOURCE_TIMEOUT_SECONDS: "${ALPHALENS_DOCUMENT_SOURCE_TIMEOUT_SECONDS:-45}"
+      ALPHALENS_DOCUMENT_SOURCE_MAX_ATTEMPTS: "${ALPHALENS_DOCUMENT_SOURCE_MAX_ATTEMPTS:-2}"
+      ALPHALENS_MINIO_ENDPOINT: "minio:9000"
+      ALPHALENS_MINIO_ACCESS_KEY: "${MINIO_ROOT_USER:-alphalens}"
+      ALPHALENS_MINIO_SECRET_KEY: "${MINIO_ROOT_PASSWORD:-change-me-now}"
+      ALPHALENS_MINIO_DOCUMENT_BUCKET: "alphalens-documents"
+      ALPHALENS_MINIO_SECURE: "false"
+    volumes:
+      - ./data/manifests:/app/data/manifests:ro
+      - ./data/corpora:/app/data/corpora
+      - ./data/eval:/app/data/eval:ro
+      - ./data/raw:/app/data/raw
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       elasticsearch:
@@ -63,6 +188,27 @@ services:
       minio:
         condition: service_started
     restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/docker/python.Dockerfile
+    image: alphalens-python:local
+    command:
+      [
+        "sh",
+        "-c",
+        "uv run --no-sync alembic -c /app/infra/postgres/alembic.ini upgrade head && uv run --no-sync python -m alphalens_api.market.bootstrap",
+      ]
+    environment:
+      ALPHALENS_DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-alphalens}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-alphalens}"
+      ALPHALENS_MARKET_READER_PASSWORD: "${MARKET_READER_PASSWORD:-change-me-readonly}"
+      ALPHALENS_RESEARCH_CONTROLS_CONFIG_PATH: "/app/configs/agent/research-controls-sql-market-v1.json"
+      ALPHALENS_MARKET_SQL_SEED_PATH: "/app/data/market/market-daily-sql-foundation-v1.json"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
 
   postgres:
     image: postgres:17-alpine
@@ -86,7 +232,10 @@ services:
     restart: unless-stopped
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
+    build:
+      context: .
+      dockerfile: infra/docker/elasticsearch.Dockerfile
+    image: alphalens-elasticsearch:8.19.0-smartcn
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
@@ -99,7 +248,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null || exit 1",
+          "curl -fsS http://127.0.0.1:9200/_cluster/health >/dev/null && curl -fsS http://127.0.0.1:9200/_nodes/plugins | grep -q 'analysis-smartcn' || exit 1",
         ]
       interval: 10s
       timeout: 5s

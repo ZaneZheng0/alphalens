@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "config_version": "final-corpus-sec-filings-v1",
+  "frozen_on": "2026-08-05",
+  "report_date_from": "2022-01-01",
+  "report_date_to": "2025-12-31",
+  "filing_date_cutoff": "2026-06-30",
+  "annual_report_years": [2022, 2023, 2024, 2025],
+  "quarterly_filings_per_company": 8,
+  "filings_per_sec_company": 12,
+  "sec_submissions_base_url": "https://data.sec.gov/submissions",
+  "sec_archives_base_url": "https://www.sec.gov/Archives/edgar/data",
+  "sec_user_agent_environment": "ALPHALENS_SEC_USER_AGENT",
+  "projection": {
+    "renderer_name": "PyMuPDF HTML5 to PDF",
+    "renderer_version": "1.28.0",
+    "config_version": "sec-inline-xbrl-html-projection-v1",
+    "input_media_type": "text/html",
+    "output_media_type": "application/pdf",
+    "external_network_during_projection": false
+  },
+  "companies": [
+    {
+      "ordinal": 0,
+      "company_code": "AAPL",
+      "company_name": "Apple Inc.",
+      "cik": "0000320193",
+      "industry": "technology",
+      "benchmark_symbol": "XLK",
+      "split": "development"
+    },
+    {
+      "ordinal": 1,
+      "company_code": "MSFT",
+      "company_name": "Microsoft Corporation",
+      "cik": "0000789019",
+      "industry": "technology",
+      "benchmark_symbol": "XLK",
+      "split": "development"
+    },
+    {
+      "ordinal": 2,
+      "company_code": "JPM",
+      "company_name": "JPMorgan Chase & Co.",
+      "cik": "0000019617",
+      "industry": "financials",
+      "benchmark_symbol": "XLF",
+      "split": "development"
+    },
+    {
+      "ordinal": 3,
+      "company_code": "WMT",
+      "company_name": "Walmart Inc.",
+      "cik": "0000104169",
+      "industry": "consumer",
+      "benchmark_symbol": "XLP",
+      "split": "development"
+    },
+    {
+      "ordinal": 4,
+      "company_code": "KO",
+      "company_name": "The Coca-Cola Company",
+      "cik": "0000021344",
+      "industry": "consumer",
+      "benchmark_symbol": "XLP",
+      "split": "development"
+    },
+    {
+      "ordinal": 5,
+      "company_code": "NVDA",
+      "company_name": "NVIDIA Corporation",
+      "cik": "0001045810",
+      "industry": "technology",
+      "benchmark_symbol": "XLK",
+      "split": "held_out"
+    },
+    {
+      "ordinal": 6,
+      "company_code": "GS",
+      "company_name": "The Goldman Sachs Group, Inc.",
+      "cik": "0000886982",
+      "industry": "financials",
+      "benchmark_symbol": "XLF",
+      "split": "held_out"
+    },
+    {
+      "ordinal": 7,
+      "company_code": "COST",
+      "company_name": "Costco Wholesale Corporation",
+      "cik": "0000909832",
+      "industry": "consumer",
+      "benchmark_symbol": "XLP",
+      "split": "held_out"
+    },
+    {
+      "ordinal": 8,
+      "company_code": "GOOGL",
+      "company_name": "Alphabet Inc.",
+      "cik": "0001652044",
+      "industry": "technology",
+      "benchmark_symbol": "XLK",
+      "split": "final_test"
+    },
+    {
+      "ordinal": 9,
+      "company_code": "BAC",
+      "company_name": "Bank of America Corporation",
+      "cik": "0000070858",
+      "industry": "financials",
+      "benchmark_symbol": "XLF",
+      "split": "final_test"
+    }
+  ],
+  "legacy_documents": [
+    {
+      "company_code": "AAPL",
+      "form": "10-K",
+      "report_date": "2023-09-30",
+      "manifest_file_name": "apple-2023-10k.temporal-v1.json"
+    },
+    {
+      "company_code": "AAPL",
+      "form": "10-K",
+      "report_date": "2024-09-28",
+      "manifest_file_name": "apple-2024-10k.fixture.json"
+    },
+    {
+      "company_code": "AAPL",
+      "form": "10-Q",
+      "report_date": "2024-12-28",
+      "manifest_file_name": "apple-2025-q1-10q.temporal-v1.json"
+    },
+    {
+      "company_code": "AAPL",
+      "form": "10-Q",
+      "report_date": "2025-03-29",
+      "manifest_file_name": "apple-2025-q2-10q.temporal-v1.json"
+    },
+    {
+      "company_code": "AAPL",
+      "form": "10-Q",
+      "report_date": "2025-06-28",
+      "manifest_file_name": "apple-2025-q3-10q.temporal-v1.json"
+    },
+    {
+      "company_code": "AAPL",
+      "form": "10-K",
+      "report_date": "2025-09-27",
+      "manifest_file_name": "apple-2025-10k.temporal-v1.json"
+    },
+    {
+      "company_code": "NVDA",
+      "form": "10-Q",
+      "report_date": "2024-04-28",
+      "manifest_file_name": "nvidia-fy2025-q1-10q.temporal-v1.json"
+    },
+    {
+      "company_code": "NVDA",
+      "form": "10-Q",
+      "report_date": "2024-07-28",
+      "manifest_file_name": "nvidia-fy2025-q2-10q.temporal-v1.json"
+    },
+    {
+      "company_code": "NVDA",
+      "form": "10-Q",
+      "report_date": "2024-10-27",
+      "manifest_file_name": "nvidia-fy2025-q3-10q.temporal-v1.json"
+    },
+    {
+      "company_code": "NVDA",
+      "form": "10-K",
+      "report_date": "2025-01-26",
+      "manifest_file_name": "nvidia-fy2025-10k.temporal-v1.json"
+    }
+  ],
+  "correction_documents": [
+    "transunion-2023-q3-10q.original-v1.json",
+    "transunion-2023-q3-10qa.correction-v1.json",
+    "transunion-2024-q3-10q.supplement-v1.json"
+  ],
+  "boundaries": {
+    "source_network_used_only_by_explicit_build": true,
+    "runtime_agent_network_access": false,
+    "source_html_preserved": true,
+    "viewer_pdf_is_deterministic_projection": true,
+    "legacy_pdf_identities_unchanged": true,
+    "final_test_tuning_forbidden": true,
+    "production_approved": false
+  }
+}

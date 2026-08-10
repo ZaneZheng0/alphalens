@@ -42,5 +42,5 @@ logs/
 # Docker and local services
 docker-data/
 
-# development workflow local state
-.development workflow-log/
+# Local tooling state
+.*-log/

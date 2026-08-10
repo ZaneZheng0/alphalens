@@ -9,8 +9,12 @@ description = "Evaluation harness package for AlphaLens"
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "alphalens-core",
+  "numpy==2.5.1",
   "pydantic>=2.11.0",
 ]
+
+[project.scripts]
+alphalens-eval = "alphalens_eval.cli:main"
 
 [tool.uv.sources]
 alphalens-core = { workspace = true }

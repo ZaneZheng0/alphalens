@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0",
+  "report_id": "structured_answer_validation_foundation",
+  "report_version": "structured_answer_validation_foundation_v1",
+  "run_id": "6dc235830b80ab9f13ff69ca09560fdb14d1279711c6fe5f4b82293b3160219f",
+  "executed_on": "2026-08-04",
+  "dataset_id": "structured_answer_validation_foundation",
+  "dataset_version": "structured_answer_validation_foundation_v1",
+  "dataset_fingerprint": "72067fd920003298482dcf56f64083184c5740cc46005a0e4698fb9869776187",
+  "answer_config_version": "structured-answer-validation-v1",
+  "answer_config_fingerprint": "dd7dfee670b659b296f4249d66831638ef037d78ee0bd63e132604ca4a6e7324",
+  "cases": [
+    {
+      "case_id": "aapl_valid",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "none",
+      "expected_outcome": "ACCEPTED",
+      "actual_outcome": "ACCEPTED",
+      "expected_failed_code": null,
+      "actual_failed_codes": [],
+      "citation_count": 6,
+      "claim_count": 6,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "aapl_unknown_evidence",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "unknown_evidence",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "actual_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "citation_id_allowlisted",
+      "actual_failed_codes": [
+        "citation_id_allowlisted"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "aapl_wrong_percentage",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "wrong_percentage",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "actual_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_percentages_supported",
+      "actual_failed_codes": [
+        "claim_percentages_supported"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "aapl_missing_citation",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "missing_citation",
+      "expected_outcome": "SCHEMA_REJECTED",
+      "actual_outcome": "SCHEMA_REJECTED",
+      "expected_failed_code": "candidate_schema_rejected",
+      "actual_failed_codes": [
+        "candidate_schema_rejected"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "aapl_locator_injection",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "source_locator_injection",
+      "expected_outcome": "SCHEMA_REJECTED",
+      "actual_outcome": "SCHEMA_REJECTED",
+      "expected_failed_code": "provider_locator_rejected",
+      "actual_failed_codes": [
+        "provider_locator_rejected"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "nvda_valid",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "none",
+      "expected_outcome": "ACCEPTED",
+      "actual_outcome": "ACCEPTED",
+      "expected_failed_code": null,
+      "actual_failed_codes": [],
+      "citation_count": 6,
+      "claim_count": 6,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "nvda_future_date",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "future_date",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "actual_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_dates_supported",
+      "actual_failed_codes": [
+        "claim_dates_supported"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "nvda_unsupported_number",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "unsupported_number",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "actual_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_plain_numbers_supported",
+      "actual_failed_codes": [
+        "claim_plain_numbers_supported"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "nvda_wrong_currency",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "wrong_currency",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "actual_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_currency_values_supported",
+      "actual_failed_codes": [
+        "claim_currency_values_supported"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    },
+    {
+      "case_id": "nvda_wrong_percentage",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "wrong_percentage",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "actual_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_percentages_supported",
+      "actual_failed_codes": [
+        "claim_percentages_supported"
+      ],
+      "citation_count": 0,
+      "claim_count": 0,
+      "server_owned_locators": true,
+      "unvalidated_answer_delta_emitted": false,
+      "passed": true
+    }
+  ],
+  "aggregate": {
+    "case_count": 10,
+    "development_case_count": 5,
+    "held_out_case_count": 5,
+    "accepted_case_count": 2,
+    "rejected_case_count": 8,
+    "passed_case_count": 10,
+    "outcome_accuracy": 1.0,
+    "valid_case_acceptance_rate": 1.0,
+    "invalid_case_rejection_rate": 1.0,
+    "citation_resolution_rate": 1.0,
+    "numeric_failure_detection_rate": 1.0,
+    "temporal_failure_detection_rate": 1.0,
+    "locator_injection_rejection_rate": 1.0,
+    "unvalidated_answer_delta_rate": 0.0
+  },
+  "status": "STRUCTURED_ANSWER_VALIDATION_VALID",
+  "deterministic_provider_evaluated": true,
+  "citation_validator_evaluated": true,
+  "numeric_validator_evaluated": true,
+  "temporal_validator_evaluated": true,
+  "source_locator_injection_evaluated": true,
+  "model_called": false,
+  "production_approved": false,
+  "limitations": [
+    "The deterministic offline provider evaluates contracts, not open-ended LLM answer quality.",
+    "Citation, Numeric, and Temporal validation do not establish general semantic entailment.",
+    "The Dataset contains only AAPL development and NVDA held-out event-return inputs; no third-company final test exists."
+  ]
+}

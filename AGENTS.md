@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-- Product and technical scope: `AlphaLens_PRD_v2.0.md`.
+- Product and technical scope: `docs/product/AlphaLens-PRD.md`.
 - Current implementation status: `docs/STATUS.md`.
 - Architecture decisions: `docs/adr/`.
 - The PRD describes approved scope, not necessarily completed functionality.
@@ -37,6 +37,8 @@
 8. Never commit credentials, tokens, downloaded private data, model responses containing secrets, or local environment files.
 9. Use UTF-8 and preserve Chinese documentation correctly.
 10. Do not report a command as passing unless it was actually run successfully.
+11. Public Git branches must use conventional prefixes such as `feature/`,
+    `fix/`, `docs/`, `chore/`, or `release/`; avoid tool- or vendor-specific prefixes.
 
 ## Repository layout
 

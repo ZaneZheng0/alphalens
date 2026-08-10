@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "config_version": "elasticsearch-filings-foundation-v1",
+  "engine": "elasticsearch",
+  "supported_server_major": 8,
+  "required_plugins": [
+    "analysis-smartcn"
+  ],
+  "index_prefix": "alphalens_filings",
+  "index_schema_version": "v002",
+  "alias_name": "alphalens_filings_foundation_current",
+  "number_of_shards": 1,
+  "number_of_replicas": 0,
+  "dynamic_mapping": "strict",
+  "text_analyzer": "smartcn",
+  "search_analyzer": "smartcn",
+  "dense_vector": {
+    "field_name": "dense_vector",
+    "dimensions": 1024,
+    "similarity": "cosine",
+    "index": true,
+    "index_options_type": "hnsw",
+    "m": 16,
+    "ef_construction": 100
+  },
+  "bulk_batch_size": 100,
+  "request_timeout_seconds": 120,
+  "publication_checks": {
+    "require_mapping_meta_match": true,
+    "require_document_count_match": true,
+    "require_complete_chunk_id_set": true,
+    "require_exact_id_smoke": true
+  },
+  "retrieval_quality_evaluated": false
+}

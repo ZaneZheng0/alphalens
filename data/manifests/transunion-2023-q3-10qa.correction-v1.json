@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "transunion-2023-q3-10qa.correction-v1",
+  "verified_at": "2026-08-05",
+  "document": {
+    "document_id": "document_transunion_2023_q3_10qa_correction",
+    "company_code": "TRU",
+    "company_name": "TransUnion",
+    "title": "TransUnion Q3 2023 Form 10-Q/A Amendment No. 1",
+    "document_type": "10-Q/A",
+    "event_type": "financial_statement_correction",
+    "published_date": "2024-01-22",
+    "report_period": "2023-Q3",
+    "source": {
+      "name": "TransUnion Investor Relations",
+      "url": "https://investors.transunion.com/~/media/Files/T/Transunion-IR-V2/reports-and-presentations/transunion-2023-09-30-10q-a.pdf",
+      "allowed_host": "investors.transunion.com",
+      "media_type": "application/pdf",
+      "expected_sha256": "353588461d32e38cba03d6fcd0e52e1eacf94462d07e090d04d20fb4eb7f1fad",
+      "expected_size_bytes": 713901,
+      "file_name": "transunion-q3-2023-form-10-q-a-amendment-1.pdf"
+    }
+  },
+  "citation_locator": {
+    "citation_id": "citation_transunion_2023_q3_correction_table",
+    "section": "Restatement impacts to Consolidated Statements of Income",
+    "pdf_page_number": 12,
+    "printed_page_label": "12"
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

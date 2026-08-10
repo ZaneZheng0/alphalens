@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "transunion-2024-q3-10q.supplement-v1",
+  "verified_at": "2026-08-05",
+  "document": {
+    "document_id": "document_transunion_2024_q3_10q_supplement",
+    "company_code": "TRU",
+    "company_name": "TransUnion",
+    "title": "TransUnion Q3 2024 Form 10-Q (Correction Confirmation)",
+    "document_type": "10-Q",
+    "event_type": "financial_statement_correction",
+    "published_date": "2024-10-24",
+    "report_period": "2024-Q3",
+    "source": {
+      "name": "TransUnion Investor Relations",
+      "url": "https://investors.transunion.com/~/media/Files/T/Transunion-IR-V2/reports-and-presentations/transunion-q3-24-form-10-q.pdf",
+      "allowed_host": "investors.transunion.com",
+      "media_type": "application/pdf",
+      "expected_sha256": "d60fed9e26ad22637207e1fbb9ec956e41c11114bb282bb2fced5cb4d5648e69",
+      "expected_size_bytes": 804647,
+      "file_name": "transunion-q3-2024-form-10-q-supplement.pdf"
+    }
+  },
+  "citation_locator": {
+    "citation_id": "citation_transunion_2024_q3_correction_confirmation",
+    "section": "Revision of Previously Issued Financial Statements",
+    "pdf_page_number": 33,
+    "printed_page_label": "33"
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

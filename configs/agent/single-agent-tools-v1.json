@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "config_version": "single-agent-tools-v1",
+  "purpose": "BOUNDED_SINGLE_AGENT_TYPED_TOOLS",
+  "upstream": {
+    "controlled_retrieval_config_version": "controlled-online-retrieval-v1",
+    "controlled_retrieval_config_fingerprint": "3eae80327f9674bb15232eb8d4966c886924aeaef7e9ce3b7b5d99ca187ed7c4",
+    "temporal_as_of_config_version": "temporal-as-of-resolution-v1",
+    "temporal_as_of_config_fingerprint": "270a792b8865c6206e7aec820c69415a0736f5d24c71eb111d5646f437098b9a",
+    "corpus_id": "temporal_repurchase_foundation",
+    "corpus_version": "temporal_repurchase_foundation_v1",
+    "corpus_fingerprint": "2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4"
+  },
+  "planner": {
+    "implementation": "deterministic_explicit_state_machine_v1",
+    "supported_route": "agentic_mixed",
+    "supported_intent": "filing_event_return",
+    "required_event_anchor": "explicit_as_of",
+    "default_benchmark": "SPY",
+    "default_window_sessions": 2,
+    "maximum_window_sessions": 3,
+    "maximum_tool_calls": 4,
+    "maximum_retrieval_rounds": 2,
+    "maximum_query_rewrites": 1,
+    "maximum_task_seconds": 60,
+    "answer_streaming": "validated_snapshot_only"
+  },
+  "evidence_selection": {
+    "search_query_template": "filing_share_repurchase_en_v1",
+    "strategy": "current_document_ranked_lexical_guard_v1",
+    "required_any_terms": [
+      "repurchase",
+      "authorization",
+      "issuer purchases",
+      "capital return"
+    ],
+    "minimum_matched_terms": 1
+  },
+  "tools": [
+    {
+      "name": "search_documents",
+      "timeout_seconds": 30,
+      "read_only": true,
+      "network_access": "controlled_retrieval_adapter_only"
+    },
+    {
+      "name": "inspect_document_artifact",
+      "timeout_seconds": 2,
+      "read_only": true,
+      "network_access": "none"
+    },
+    {
+      "name": "query_market_data",
+      "timeout_seconds": 2,
+      "read_only": true,
+      "network_access": "none"
+    },
+    {
+      "name": "calculate_event_return",
+      "timeout_seconds": 1,
+      "read_only": true,
+      "network_access": "none"
+    }
+  ],
+  "market_data": {
+    "dataset_path": "data/market/filing-event-market-snapshot-v1.json",
+    "dataset_id": "filing_event_market_snapshot",
+    "dataset_version": "filing_event_market_snapshot_v1",
+    "allowed_symbols": [
+      "AAPL",
+      "NVDA"
+    ],
+    "allowed_benchmarks": [
+      "SPY"
+    ],
+    "allowed_fields": [
+      "adjusted_close"
+    ],
+    "maximum_calendar_span_days": 14,
+    "event_return_method": "close_to_close_after_publication_v1"
+  },
+  "sse": {
+    "event_schema_version": "1.0",
+    "sequence_starts_at": 1,
+    "replay_cursor": "after_sequence_or_last_event_id",
+    "duplicate_policy": "ignore_task_and_sequence",
+    "gap_policy": "buffer_then_snapshot_refetch",
+    "heartbeat_seconds": 10,
+    "terminal_stream_close": true
+  },
+  "boundaries": {
+    "arbitrary_sql_enabled": false,
+    "arbitrary_python_enabled": false,
+    "shell_enabled": false,
+    "browser_enabled": false,
+    "arbitrary_network_enabled": false,
+    "write_tools_enabled": false,
+    "multimodal_enabled": false,
+    "answer_generation_enabled": false,
+    "task_persistence_across_api_restart": false,
+    "production_approved": false
+  }
+}

@@ -1,0 +1,682 @@
+{
+  "agent_tools_enabled": false,
+  "aggregate": {
+    "case_count": 14,
+    "current_document_accuracy": 1.0,
+    "development_case_count": 9,
+    "eligible_scope_accuracy": 1.0,
+    "future_leakage_rate": 0.0,
+    "future_scope_accuracy": 1.0,
+    "held_out_case_count": 5,
+    "no_document_case_count": 2,
+    "no_document_handling_accuracy": 1.0,
+    "passed_case_count": 14,
+    "prior_document_accuracy": 1.0,
+    "progression_path_accuracy": 1.0,
+    "relation_evidence_accuracy": 1.0,
+    "relation_evidence_coverage": 1.0,
+    "resolved_case_count": 12,
+    "retrieval_scope_accuracy": 1.0
+  },
+  "answer_generation_enabled": false,
+  "cases": [
+    {
+      "actual_status": "NO_DOCUMENT",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": null,
+      "case_id": "aapl_before_first_filing",
+      "company_code": "AAPL",
+      "current_document_correct": null,
+      "current_document_id": null,
+      "effective_as_of": "2023-11-02",
+      "eligible_document_ids": [],
+      "eligible_scope_correct": null,
+      "excluded_future_document_ids": [],
+      "expected_status": "NO_DOCUMENT",
+      "future_leakage_detected": false,
+      "future_scope_correct": null,
+      "mode": null,
+      "passed": true,
+      "prior_document_correct": null,
+      "prior_document_id": null,
+      "progression_path_correct": null,
+      "progression_relation_ids": [],
+      "relation_evidence_block_ids": [],
+      "relation_evidence_correct": null,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": null,
+      "retrieval_document_ids": [],
+      "retrieval_scope_correct": null,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_first_filing_state",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2023_10k",
+      "effective_as_of": "2023-11-03",
+      "eligible_document_ids": [
+        "document_apple_2023_10k"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "STATE_AS_OF",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": null,
+      "progression_path_correct": true,
+      "progression_relation_ids": [],
+      "relation_evidence_block_ids": [],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "b90b8ea4b84944a45bf8ecc047436f1dfccf779396073b36a951a63ca1021a57",
+      "retrieval_document_ids": [
+        "document_apple_2023_10k"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_2024_annual_state",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2024_10k",
+      "effective_as_of": "2024-11-01",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "STATE_AS_OF",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2023_10k",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "11c60bde10eeff7107c4957ca82524aef3df5e56e1095dc7d01fdb0af8ceca00",
+      "retrieval_document_ids": [
+        "document_apple_2024_10k"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_2025_q1_compare",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2025_q1_10q",
+      "effective_as_of": "2025-01-31",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "PROGRESSION_COMPARE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2024_10k",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k",
+        "relation_aapl_2025_q1_progresses_2024_10k"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027",
+        "block_document_apple_2025_q1_10q_p0023_b0026"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "1ee91b55e089e99697d59020828b237cab81dd5da28cc8d82738ba0f8faf3ea9",
+      "retrieval_document_ids": [
+        "document_apple_2025_q1_10q",
+        "document_apple_2024_10k"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_2025_q2_compare",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2025_q2_10q",
+      "effective_as_of": "2025-05-02",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "PROGRESSION_COMPARE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2025_q1_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k",
+        "relation_aapl_2025_q1_progresses_2024_10k",
+        "relation_aapl_2025_q2_progresses_2025_q1"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027",
+        "block_document_apple_2025_q1_10q_p0023_b0026",
+        "block_document_apple_2025_q2_10q_p0025_b0023"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "229931716d62254253bb52fb998d1e020f7ad5e97b1e6cfdfd941fbbdd5a3bb9",
+      "retrieval_document_ids": [
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q1_10q"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_2025_q3_state",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2025_q3_10q",
+      "effective_as_of": "2025-08-01",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q3_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "STATE_AS_OF",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2025_q2_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k",
+        "relation_aapl_2025_q1_progresses_2024_10k",
+        "relation_aapl_2025_q2_progresses_2025_q1",
+        "relation_aapl_2025_q3_progresses_2025_q2"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027",
+        "block_document_apple_2025_q1_10q_p0023_b0026",
+        "block_document_apple_2025_q2_10q_p0025_b0023",
+        "block_document_apple_2025_q3_10q_p0024_b0025"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "ada276f739a1e2038ae00ba1845d396e96752441a9e45ae1623f80fe26bc2b6c",
+      "retrieval_document_ids": [
+        "document_apple_2025_q3_10q"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_10k_filter_compare",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2024_10k",
+      "effective_as_of": "2025-08-01",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "PROGRESSION_COMPARE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2023_10k",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "900f12de6396f0ea8e20b9bf06d215259a0b238ec750f77accd23cca8cb23eab",
+      "retrieval_document_ids": [
+        "document_apple_2024_10k",
+        "document_apple_2023_10k"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "PUBLISHED_TO",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_published_to_compare",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2025_q2_10q",
+      "effective_as_of": "2025-05-02",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "PROGRESSION_COMPARE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2025_q1_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k",
+        "relation_aapl_2025_q1_progresses_2024_10k",
+        "relation_aapl_2025_q2_progresses_2025_q1"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027",
+        "block_document_apple_2025_q1_10q_p0023_b0026",
+        "block_document_apple_2025_q2_10q_p0025_b0023"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "4e10b763ef5b3de138e9d3625a3b7afac5fdb51bd3901addeb5206e861ccfd5d",
+      "retrieval_document_ids": [
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q1_10q"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "REFERENCE_DATE",
+      "boundary_flags_correct": true,
+      "case_id": "aapl_latest_reference",
+      "company_code": "AAPL",
+      "current_document_correct": true,
+      "current_document_id": "document_apple_2025_10k",
+      "effective_as_of": "2026-08-03",
+      "eligible_document_ids": [
+        "document_apple_2023_10k",
+        "document_apple_2024_10k",
+        "document_apple_2025_q1_10q",
+        "document_apple_2025_q2_10q",
+        "document_apple_2025_q3_10q",
+        "document_apple_2025_10k"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "LATEST_STATE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_apple_2025_q3_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_aapl_2024_10k_progresses_2023_10k",
+        "relation_aapl_2025_q1_progresses_2024_10k",
+        "relation_aapl_2025_q2_progresses_2025_q1",
+        "relation_aapl_2025_q3_progresses_2025_q2",
+        "relation_aapl_2025_10k_progresses_2025_q3"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_apple_2024_10k_p0022_b0027",
+        "block_document_apple_2025_q1_10q_p0023_b0026",
+        "block_document_apple_2025_q2_10q_p0025_b0023",
+        "block_document_apple_2025_q3_10q_p0024_b0025",
+        "block_document_apple_2025_10k_p0022_b0027"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "aff994f6864a7b2f87693288a8fedfc954f5f69a3ae0160b36a28beb156596dc",
+      "retrieval_document_ids": [
+        "document_apple_2025_10k"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "development",
+      "status_correct": true
+    },
+    {
+      "actual_status": "NO_DOCUMENT",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": null,
+      "case_id": "nvda_before_first_filing",
+      "company_code": "NVDA",
+      "current_document_correct": null,
+      "current_document_id": null,
+      "effective_as_of": "2024-05-28",
+      "eligible_document_ids": [],
+      "eligible_scope_correct": null,
+      "excluded_future_document_ids": [],
+      "expected_status": "NO_DOCUMENT",
+      "future_leakage_detected": false,
+      "future_scope_correct": null,
+      "mode": null,
+      "passed": true,
+      "prior_document_correct": null,
+      "prior_document_id": null,
+      "progression_path_correct": null,
+      "progression_relation_ids": [],
+      "relation_evidence_block_ids": [],
+      "relation_evidence_correct": null,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": null,
+      "retrieval_document_ids": [],
+      "retrieval_scope_correct": null,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "held_out",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "nvda_2025_q1_state",
+      "company_code": "NVDA",
+      "current_document_correct": true,
+      "current_document_id": "document_nvidia_fy2025_q1_10q",
+      "effective_as_of": "2024-05-29",
+      "eligible_document_ids": [
+        "document_nvidia_fy2025_q1_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_nvidia_fy2025_q2_10q",
+        "document_nvidia_fy2025_q3_10q",
+        "document_nvidia_fy2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "STATE_AS_OF",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": null,
+      "progression_path_correct": true,
+      "progression_relation_ids": [],
+      "relation_evidence_block_ids": [],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "1e8687d0abcc999c6c8a8325d6d4d44c5fcd6fae9c5f86ab7a10b2775b9241a7",
+      "retrieval_document_ids": [
+        "document_nvidia_fy2025_q1_10q"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "held_out",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "nvda_2025_q2_compare",
+      "company_code": "NVDA",
+      "current_document_correct": true,
+      "current_document_id": "document_nvidia_fy2025_q2_10q",
+      "effective_as_of": "2024-08-28",
+      "eligible_document_ids": [
+        "document_nvidia_fy2025_q1_10q",
+        "document_nvidia_fy2025_q2_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_nvidia_fy2025_q3_10q",
+        "document_nvidia_fy2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "PROGRESSION_COMPARE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_nvidia_fy2025_q1_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_nvda_2025_q2_progresses_2025_q1"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_nvidia_fy2025_q2_10q_p0020_b0009"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "ca3903dda70e0e1e2f30a1506a769e15fd221350c400e586f9011c40d08041c3",
+      "retrieval_document_ids": [
+        "document_nvidia_fy2025_q2_10q",
+        "document_nvidia_fy2025_q1_10q"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "held_out",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "EXPLICIT_AS_OF",
+      "boundary_flags_correct": true,
+      "case_id": "nvda_2025_q3_compare",
+      "company_code": "NVDA",
+      "current_document_correct": true,
+      "current_document_id": "document_nvidia_fy2025_q3_10q",
+      "effective_as_of": "2024-11-20",
+      "eligible_document_ids": [
+        "document_nvidia_fy2025_q1_10q",
+        "document_nvidia_fy2025_q2_10q",
+        "document_nvidia_fy2025_q3_10q"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [
+        "document_nvidia_fy2025_10k"
+      ],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "PROGRESSION_COMPARE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_nvidia_fy2025_q2_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_nvda_2025_q2_progresses_2025_q1",
+        "relation_nvda_2025_q3_progresses_2025_q2"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+        "block_document_nvidia_fy2025_q3_10q_p0020_b0009"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "752b4742cc84e568dd14f0c7ace971053b60929de22b44fc0e9bdd39e0cf6748",
+      "retrieval_document_ids": [
+        "document_nvidia_fy2025_q3_10q",
+        "document_nvidia_fy2025_q2_10q"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "held_out",
+      "status_correct": true
+    },
+    {
+      "actual_status": "RESOLVED",
+      "as_of_source": "REFERENCE_DATE",
+      "boundary_flags_correct": true,
+      "case_id": "nvda_latest_reference",
+      "company_code": "NVDA",
+      "current_document_correct": true,
+      "current_document_id": "document_nvidia_fy2025_10k",
+      "effective_as_of": "2026-08-03",
+      "eligible_document_ids": [
+        "document_nvidia_fy2025_q1_10q",
+        "document_nvidia_fy2025_q2_10q",
+        "document_nvidia_fy2025_q3_10q",
+        "document_nvidia_fy2025_10k"
+      ],
+      "eligible_scope_correct": true,
+      "excluded_future_document_ids": [],
+      "expected_status": "RESOLVED",
+      "future_leakage_detected": false,
+      "future_scope_correct": true,
+      "mode": "LATEST_STATE",
+      "passed": true,
+      "prior_document_correct": true,
+      "prior_document_id": "document_nvidia_fy2025_q3_10q",
+      "progression_path_correct": true,
+      "progression_relation_ids": [
+        "relation_nvda_2025_q2_progresses_2025_q1",
+        "relation_nvda_2025_q3_progresses_2025_q2",
+        "relation_nvda_2025_10k_progresses_2025_q3"
+      ],
+      "relation_evidence_block_ids": [
+        "block_document_nvidia_fy2025_q2_10q_p0020_b0009",
+        "block_document_nvidia_fy2025_q3_10q_p0020_b0009",
+        "block_document_nvidia_fy2025_10k_p0033_b0016"
+      ],
+      "relation_evidence_correct": true,
+      "relation_evidence_coverage": 1.0,
+      "resolution_fingerprint": "2c81ddfcb01bbb8e1eda47dff4e06610632f3ae1b01ce6054ac7d20cbaa6b72c",
+      "retrieval_document_ids": [
+        "document_nvidia_fy2025_10k"
+      ],
+      "retrieval_scope_correct": true,
+      "route": "temporal_rag",
+      "routing_correct": true,
+      "split": "held_out",
+      "status_correct": true
+    }
+  ],
+  "controlled_config_fingerprint": "3eae80327f9674bb15232eb8d4966c886924aeaef7e9ce3b7b5d99ca187ed7c4",
+  "controlled_config_version": "controlled-online-retrieval-v1",
+  "corpus_fingerprint": "2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4",
+  "corpus_id": "temporal_repurchase_foundation",
+  "corpus_version": "temporal_repurchase_foundation_v1",
+  "dataset_fingerprint": "a5987e8095edcd07fba28c3f68aac1d6db5ed80e5891d0b23a3a1064f1df88ef",
+  "dataset_id": "temporal_as_of_resolution_foundation",
+  "dataset_version": "temporal_as_of_resolution_foundation_v1",
+  "deterministic_resolution_evaluated": true,
+  "executed_on": "2026-08-03",
+  "future_leakage_checked": true,
+  "generalization_claimable": false,
+  "limitations": [
+    "This is a deterministic two-company foundation acceptance set, not a generalization or final-test quality claim.",
+    "The evaluator verifies document selection, future exclusion, PROGRESSES path identity, and relation Evidence coverage.",
+    "Correction, supersession, cancellation, conflict resolution, answer generation, Agent tools, and multimodal inference are outside this milestone."
+  ],
+  "multimodal_enabled": false,
+  "production_approved": false,
+  "relation_evidence_checked": true,
+  "report_id": "temporal_as_of_resolution_foundation",
+  "report_version": "temporal_as_of_resolution_foundation_v1",
+  "run_id": "9918f2694c18ac36e48244f95d4050403b955811ba6bfa1f41c755145473b7f6",
+  "schema_version": "1.0",
+  "status": "TEMPORAL_AS_OF_FOUNDATION_VALID",
+  "temporal_config_fingerprint": "270a792b8865c6206e7aec820c69415a0736f5d24c71eb111d5646f437098b9a",
+  "temporal_config_version": "temporal-as-of-resolution-v1"
+}

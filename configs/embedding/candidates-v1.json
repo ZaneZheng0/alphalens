@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "registry_version": "embedding-candidates-v1",
+  "selection_status": "PENDING_HARD_NEGATIVE_EVAL",
+  "selected_candidate_id": null,
+  "gold_dataset_available": true,
+  "gold_dataset_status": "FOUNDATION_DEVELOPMENT_ONLY",
+  "gold_dataset_id": "finance-hard-negative-foundation",
+  "gold_dataset_version": "finance-hard-negative-foundation-v1",
+  "gold_dataset_fingerprint": "66bf9b2dbb1a69ca3790501ecfe38dc72c12e4db3471d693e52ab654c8d335e0",
+  "selection_eligible": false,
+  "production_candidate_evaluation_completed": false,
+  "candidates": [
+    {
+      "candidate_id": "bge-m3",
+      "model_id": "BAAI/bge-m3",
+      "dimensions": 1024,
+      "distance_metric": "cosine",
+      "model_revision_pinned": false,
+      "tokenizer_revision_pinned": false,
+      "instruction_profile": "candidate-specific-pending-eval",
+      "production_approved": false
+    },
+    {
+      "candidate_id": "qwen3-embedding-0.6b",
+      "model_id": "Qwen/Qwen3-Embedding-0.6B",
+      "dimensions": 1024,
+      "distance_metric": "cosine",
+      "model_revision_pinned": false,
+      "tokenizer_revision_pinned": false,
+      "instruction_profile": "finance-retrieval-english-pending-eval",
+      "production_approved": false
+    }
+  ]
+}

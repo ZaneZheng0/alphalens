@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "manifest_id": "apple-2024-10k.fixture",
+  "verified_at": "2026-07-31",
+  "document": {
+    "document_id": "document_apple_2024_10k",
+    "company_code": "AAPL",
+    "company_name": "Apple Inc.",
+    "title": "Apple Inc. 2024 Form 10-K",
+    "document_type": "10-K",
+    "published_date": "2024-11-01",
+    "report_period": "2024-FY",
+    "source": {
+      "name": "Apple Investor Relations",
+      "url": "https://s2.q4cdn.com/470004039/files/doc_earnings/2024/q4/filing/10-Q4-2024-As-Filed.pdf",
+      "allowed_host": "s2.q4cdn.com",
+      "media_type": "application/pdf",
+      "expected_sha256": "319e1217afe72f194575e63350ea6c813eaf5caf0c24e59ce8b221fc1b3ea0d4",
+      "expected_size_bytes": 963934,
+      "file_name": "apple-2024-form-10-k.pdf"
+    }
+  },
+  "citation_locator": {
+    "citation_id": "citation_apple_2024_10k_p22",
+    "section": "Capital Return Program",
+    "pdf_page_number": 22,
+    "printed_page_label": "19"
+  },
+  "scope": {
+    "retrieval_performed": false,
+    "model_called": false,
+    "source_pdf_committed_to_git": false
+  }
+}

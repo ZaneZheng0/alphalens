@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "config_version": "selective-multimodal-evidence-v1",
+  "renderer": {
+    "renderer_name": "PyMuPDF",
+    "renderer_version": "1.28.0",
+    "dpi": 144,
+    "alpha": false,
+    "colorspace": "RGB",
+    "coordinate_system": "normalized_top_left",
+    "coordinate_precision": 6
+  },
+  "trigger_policy": {
+    "explicit_chart_terms": [
+      "chart",
+      "graph",
+      "stock performance",
+      "cumulative total return",
+      "图表",
+      "走势图",
+      "累计总回报",
+      "股价表现"
+    ],
+    "low_text_character_threshold": 80,
+    "max_target_pages": 1,
+    "max_visual_calls": 1
+  },
+  "provider": {
+    "profile_id": "deterministic-offline-visual-acceptance-v1",
+    "provider_kind": "deterministic_offline_acceptance",
+    "provider_version": "visual-acceptance-v1",
+    "real_vlm_enabled": false,
+    "model_id": "none",
+    "model_snapshot": null,
+    "max_calls_per_query": 1
+  },
+  "numeric_validation": {
+    "exact_table_cell_match": true,
+    "require_unit_match": true,
+    "require_period_match": true,
+    "unverified_numbers_allowed": false
+  },
+  "production_approved": false
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "config_version": "qwen3-embedding-0.6b-foundation-v1",
+  "purpose": "FOUNDATION_INDEXING",
+  "selection": {
+    "config_version": "embedding-model-selection-onnx-int8-v1",
+    "config_fingerprint": "bf96c431ddfd15b9feb0f5ed78b63595db66c4f28cf5248ae205b688123986bc",
+    "report_version": "embedding_model_selection_foundation_v1",
+    "report_fingerprint": "42a1b87ea10be603511215d5babfc18a61effcdb2239a37ffb011af70e724fe6",
+    "run_id": "3b817b3ed195c135b1ed54ee6f48499518dcafe5e14abdc148b4bcb35a853f23"
+  },
+  "corpus": {
+    "corpus_id": "temporal_repurchase_foundation",
+    "corpus_version": "temporal_repurchase_foundation_v1",
+    "corpus_fingerprint": "2c1fb60e0a775fb205a9a7e1a9af140b45dd13d0ccfbdeed7bc8992bf88a72f4"
+  },
+  "candidate_id": "qwen3-embedding-0.6b",
+  "candidate_config_fingerprint": "ca130e6aaaef0a573f0195fbc4cbb0ef873dffe7153fc5ea768fa8edea8517a9",
+  "model_id": "Qwen/Qwen3-Embedding-0.6B",
+  "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "tokenizer_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "runtime_fingerprint": "cc00e3edc93849cde26ca89cab39dea0166b1ef1a18eafdb28cb79d4ad501d67",
+  "onnx_model_sha256": "c594a445d551404d3a68401dcffc5c263deec672cc2af33a02335e694893d466",
+  "onnx_data_sha256": "cec273eac5d1320ac48dd016b2f020be7271320ee224b4a661a67743cbe24db5",
+  "tokenizer_files_sha256": "9bc38eb2511667e3720a35dbc0fe0176653cb72cc024a56639d6ebfb054e036c",
+  "provider": "onnxruntime",
+  "execution_provider": "CPUExecutionProvider",
+  "quantization": "dynamic_qint8",
+  "target_isa_profile": "avx2",
+  "pooling": "last_token",
+  "dimensions": 1024,
+  "distance_metric": "cosine",
+  "normalized": true,
+  "maximum_sequence_length": 1024,
+  "input_field": "contextualized_content",
+  "query_instruction": "Given a financial filing research question, retrieve relevant passages that answer the question.",
+  "query_template": "Instruct: {instruction}\nQuery:{query}",
+  "selected_for_indexing": true,
+  "production_approved": false,
+  "retrieval_quality_claimable": false,
+  "product_retrieval_available": false,
+  "reranker_evaluated": false
+}

@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "structured_answer_validation_foundation",
+  "dataset_version": "structured_answer_validation_foundation_v1",
+  "frozen_on": "2026-08-04",
+  "answer_config_version": "structured-answer-validation-v1",
+  "answer_config_fingerprint": "dd7dfee670b659b296f4249d66831638ef037d78ee0bd63e132604ca4a6e7324",
+  "agent_config_version": "single-agent-tools-v1",
+  "agent_config_fingerprint": "9a8c373ae47e946612004ccfbd88247a7875a5adf856c2f7f79b8085c00941ce",
+  "market_data_dataset_version": "filing_event_market_snapshot_v1",
+  "market_data_fingerprint": "b832a073887247db7eba341c51e3371854e8901b5c7524d3d6ceb13966a92187",
+  "inputs": [
+    {
+      "schema_version": "1.0",
+      "input_mode": "agent_event_return",
+      "query": "Calculate AAPL filing event return versus SPY.",
+      "company_code": "AAPL",
+      "as_of": "2025-05-02",
+      "current_document_id": "document_apple_2025_q2_10q",
+      "current_document_published_date": "2025-05-02",
+      "context_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+      "agent_config_fingerprint": "9a8c373ae47e946612004ccfbd88247a7875a5adf856c2f7f79b8085c00941ce",
+      "document_evidence": [
+        {
+          "evidence_id": "E1",
+          "evidence_type": "document_text",
+          "document_id": "document_apple_2025_q2_10q",
+          "company_code": "AAPL",
+          "title": "Apple Inc. FY2025 Q2 Form 10-Q",
+          "published_date": "2025-05-02",
+          "page_number": 25,
+          "section_path": [
+            "Share repurchase disclosure"
+          ],
+          "quote": "The Filing disclosed share repurchase activity and authorization availability in the current report.",
+          "content_url": "/api/v1/documents/document_apple_2025_q2_10q/content",
+          "source_spans": [
+            {
+              "block_id": "block_aapl_q2_answer_eval",
+              "page_index": 24,
+              "page_number": 25,
+              "start_char": 0,
+              "end_char": 100,
+              "bbox": {
+                "x0": 0.1,
+                "y0": 0.2,
+                "x1": 0.9,
+                "y1": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "calculation_evidence": [
+        {
+          "evidence_id": "C1",
+          "evidence_type": "calculation",
+          "symbol": "AAPL",
+          "benchmark": "SPY",
+          "method": "close_to_close_after_publication_v1",
+          "market_data_dataset_version": "filing_event_market_snapshot_v1",
+          "market_data_fingerprint": "b832a073887247db7eba341c51e3371854e8901b5c7524d3d6ceb13966a92187",
+          "publication_date": "2025-05-02",
+          "baseline_date": "2025-05-02",
+          "event_session_date": "2025-05-05",
+          "end_date": "2025-05-06",
+          "window_sessions": 2,
+          "symbol_return": -0.0333091178,
+          "benchmark_return": -0.0140446123,
+          "excess_return": -0.0192645055,
+          "formula": "(end_adjusted_close / baseline_adjusted_close) - 1; excess = symbol_return - benchmark_return",
+          "assumptions": [
+            "Publication time was unavailable; the first following aligned session starts the event window."
+          ]
+        }
+      ],
+      "allowed_evidence_ids": [
+        "E1",
+        "C1"
+      ],
+      "assumptions": [
+        "Publication time was unavailable; the first following aligned session starts the event window."
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "input_mode": "agent_event_return",
+      "query": "Calculate NVDA filing event return versus SPY.",
+      "company_code": "NVDA",
+      "as_of": "2024-08-28",
+      "current_document_id": "document_nvidia_fy2025_q2_10q",
+      "current_document_published_date": "2024-08-28",
+      "context_fingerprint": "2222222222222222222222222222222222222222222222222222222222222222",
+      "agent_config_fingerprint": "9a8c373ae47e946612004ccfbd88247a7875a5adf856c2f7f79b8085c00941ce",
+      "document_evidence": [
+        {
+          "evidence_id": "E1",
+          "evidence_type": "document_text",
+          "document_id": "document_nvidia_fy2025_q2_10q",
+          "company_code": "NVDA",
+          "title": "NVIDIA Corporation FY2025 Q2 Form 10-Q",
+          "published_date": "2024-08-28",
+          "page_number": 20,
+          "section_path": [
+            "Share repurchase disclosure"
+          ],
+          "quote": "The Filing disclosed share repurchase activity and authorization availability in the current report.",
+          "content_url": "/api/v1/documents/document_nvidia_fy2025_q2_10q/content",
+          "source_spans": [
+            {
+              "block_id": "block_nvda_q2_answer_eval",
+              "page_index": 19,
+              "page_number": 20,
+              "start_char": 0,
+              "end_char": 100,
+              "bbox": {
+                "x0": 0.1,
+                "y0": 0.2,
+                "x1": 0.9,
+                "y1": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "calculation_evidence": [
+        {
+          "evidence_id": "C1",
+          "evidence_type": "calculation",
+          "symbol": "NVDA",
+          "benchmark": "SPY",
+          "method": "close_to_close_after_publication_v1",
+          "market_data_dataset_version": "filing_event_market_snapshot_v1",
+          "market_data_fingerprint": "b832a073887247db7eba341c51e3371854e8901b5c7524d3d6ceb13966a92187",
+          "publication_date": "2024-08-28",
+          "baseline_date": "2024-08-28",
+          "event_session_date": "2024-08-29",
+          "end_date": "2024-08-30",
+          "window_sessions": 2,
+          "symbol_return": -0.0497241369,
+          "benchmark_return": 0.0095898672,
+          "excess_return": -0.0593140041,
+          "formula": "(end_adjusted_close / baseline_adjusted_close) - 1; excess = symbol_return - benchmark_return",
+          "assumptions": [
+            "Publication time was unavailable; the first following aligned session starts the event window."
+          ]
+        }
+      ],
+      "allowed_evidence_ids": [
+        "E1",
+        "C1"
+      ],
+      "assumptions": [
+        "Publication time was unavailable; the first following aligned session starts the event window."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "aapl_valid",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "none",
+      "expected_outcome": "ACCEPTED",
+      "expected_failed_code": null,
+      "tags": [
+        "none",
+        "valid"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "aapl_unknown_evidence",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "unknown_evidence",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "citation_id_allowlisted",
+      "tags": [
+        "unknown_evidence",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "aapl_wrong_percentage",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "wrong_percentage",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_percentages_supported",
+      "tags": [
+        "wrong_percentage",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "aapl_missing_citation",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "missing_citation",
+      "expected_outcome": "SCHEMA_REJECTED",
+      "expected_failed_code": "candidate_schema_rejected",
+      "tags": [
+        "missing_citation",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "aapl_locator_injection",
+      "split": "development",
+      "company_code": "AAPL",
+      "mutation": "source_locator_injection",
+      "expected_outcome": "SCHEMA_REJECTED",
+      "expected_failed_code": "provider_locator_rejected",
+      "tags": [
+        "source_locator_injection",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "nvda_valid",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "none",
+      "expected_outcome": "ACCEPTED",
+      "expected_failed_code": null,
+      "tags": [
+        "none",
+        "valid"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "nvda_future_date",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "future_date",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_dates_supported",
+      "tags": [
+        "future_date",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "nvda_unsupported_number",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "unsupported_number",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_plain_numbers_supported",
+      "tags": [
+        "unsupported_number",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "nvda_wrong_currency",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "wrong_currency",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_currency_values_supported",
+      "tags": [
+        "wrong_currency",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    },
+    {
+      "case_id": "nvda_wrong_percentage",
+      "split": "held_out",
+      "company_code": "NVDA",
+      "mutation": "wrong_percentage",
+      "expected_outcome": "VALIDATION_REJECTED",
+      "expected_failed_code": "claim_percentages_supported",
+      "tags": [
+        "wrong_percentage",
+        "fail_closed"
+      ],
+      "annotation_rationale": "Manually frozen expected M15 Provider and Validator behavior for this bounded mutation."
+    }
+  ],
+  "company_count": 2,
+  "adversarial_split_available": false,
+  "semantic_entailment_evaluated": false,
+  "production_approved": false,
+  "limitations": [
+    "The deterministic provider evaluates Answer contracts and does not represent cloud-LLM generation quality.",
+    "AAPL remains development and NVDA remains company-held-out; no third-company final-test split exists.",
+    "Semantic entailment, PDF.js interaction, multimodal Evidence, restart durability, and production approval are out of scope."
+  ]
+}

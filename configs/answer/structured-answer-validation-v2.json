@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "config_version": "structured-answer-validation-v2",
+  "purpose": "VALIDATED_STRUCTURED_RESEARCH_ANSWER",
+  "upstream": {
+    "agent_config_version": "single-agent-tools-v1",
+    "agent_config_fingerprint": "9a8c373ae47e946612004ccfbd88247a7875a5adf856c2f7f79b8085c00941ce",
+    "market_data_dataset_version": "market_daily_sql_foundation_v1",
+    "market_data_fingerprint": "a424ba5ade85954b2576172186414a2740c07917a579f192189310f929ae8d0c"
+  },
+  "provider": {
+    "provider_id": "deterministic-offline-template-v1",
+    "implementation": "deterministic_offline_template_v1",
+    "model_called": false,
+    "runtime_network_access": false,
+    "timeout_seconds": 5
+  },
+  "schema": {
+    "required_sections": [
+      "event_summary",
+      "core_conclusion",
+      "announcement_reason",
+      "event_window_performance",
+      "current_effective_version",
+      "risks_and_limitations"
+    ],
+    "maximum_claims": 8,
+    "maximum_evidence_per_claim": 3,
+    "maximum_limitations": 8,
+    "allowed_evidence_prefixes": [
+      "E",
+      "C",
+      "V"
+    ]
+  },
+  "validation": {
+    "citation_allowlist_required": true,
+    "claim_citation_completeness_required": true,
+    "numeric_validation_required": true,
+    "temporal_validation_required": true,
+    "quote_resolution": "server_owned",
+    "percentage_decimal_places": 2,
+    "percentage_tolerance": 1e-06,
+    "fail_closed": true
+  },
+  "streaming": {
+    "emit_unvalidated_answer_delta": false,
+    "terminal_answer_event": "answer.completed",
+    "atomic_validated_snapshot_only": true
+  },
+  "boundaries": {
+    "cloud_model_enabled": false,
+    "local_generation_model_enabled": false,
+    "provider_generated_source_locator_allowed": false,
+    "semantic_entailment_validator_enabled": false,
+    "multimodal_evidence_enabled": false,
+    "production_approved": false
+  }
+}

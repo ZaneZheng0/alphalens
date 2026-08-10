@@ -10,6 +10,6 @@ class HealthResponse(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    status: Literal["ok"]
+    status: Literal["ok", "not_ready"]
     service: Literal["api"]
     environment: str

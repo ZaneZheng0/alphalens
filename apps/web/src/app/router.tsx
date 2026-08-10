@@ -1,12 +1,39 @@
+/* eslint-disable react-refresh/only-export-components -- route modules intentionally hold lazy components. */
+import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 
 import { WorkspaceLayout } from './WorkspaceLayout'
-import { CorrectionPage } from '../pages/CorrectionPage'
-import { FinalFoundationPage } from '../pages/FinalFoundationPage'
-import { MultimodalPage } from '../pages/MultimodalPage'
-import { OperationsPage } from '../pages/OperationsPage'
-import { ResearchPage } from '../pages/ResearchPage'
-import { UnifiedEvalPage } from '../pages/UnifiedEvalPage'
+
+const CorrectionPage = lazy(() =>
+  import('../pages/CorrectionPage').then(({ CorrectionPage }) => ({
+    default: CorrectionPage,
+  })),
+)
+const FinalFoundationPage = lazy(() =>
+  import('../pages/FinalFoundationPage').then(({ FinalFoundationPage }) => ({
+    default: FinalFoundationPage,
+  })),
+)
+const MultimodalPage = lazy(() =>
+  import('../pages/MultimodalPage').then(({ MultimodalPage }) => ({
+    default: MultimodalPage,
+  })),
+)
+const OperationsPage = lazy(() =>
+  import('../pages/OperationsPage').then(({ OperationsPage }) => ({
+    default: OperationsPage,
+  })),
+)
+const ResearchPage = lazy(() =>
+  import('../pages/ResearchPage').then(({ ResearchPage }) => ({
+    default: ResearchPage,
+  })),
+)
+const UnifiedEvalPage = lazy(() =>
+  import('../pages/UnifiedEvalPage').then(({ UnifiedEvalPage }) => ({
+    default: UnifiedEvalPage,
+  })),
+)
 
 export const router = createBrowserRouter([
   {

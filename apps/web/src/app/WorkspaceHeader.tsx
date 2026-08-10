@@ -144,8 +144,10 @@ function LocaleSwitch({
   locale: Locale
   setLocale: (locale: Locale) => void
 }) {
+  const { text } = useLocale()
+
   return (
-    <div className="locale-switch" aria-label="Language / 语言">
+    <div className="locale-switch" aria-label={text('语言', 'Language')}>
       <button
         aria-pressed={locale === 'zh-CN'}
         onClick={() => setLocale('zh-CN')}

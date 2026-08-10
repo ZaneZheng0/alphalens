@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible AlphaLens defect without sensitive data.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Do not include credentials, private filings, or local `.env` values.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What behavior is incorrect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide the smallest deterministic sequence that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Environment and verification
+      description: Include commit SHA and relevant command output with secrets removed.
+    validations:
+      required: true

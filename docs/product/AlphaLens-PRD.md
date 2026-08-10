@@ -2964,19 +2964,19 @@ P1 可测试本地小模型用于：
 
 ## 34.2 模型角色
 
-以 2026-07-30 的技术基线为例：
+模型角色使用 Provider-neutral Profile 描述，不在 PRD 中固化未经当前实现验证的云端型号：
 
-| 任务 | 推荐 |
+| 任务 | Profile 要求 |
 |---|---|
-| Query Parse | qwen3.7-flash-2026-07-15 |
-| Tool Planner | qwen3.7-plus-2026-05-26 |
-| Final Answer | qwen3.7-plus-2026-05-26 |
-| Artifact Vision | qwen3.7-plus-2026-05-26 |
-| JSON Repair | qwen3.7-flash-2026-07-15 |
-| Offline Judge | GPT-5.6 Terra 或 Claude Sonnet 5 |
-| P1 Quality Fallback | qwen3.7-max 或跨 Provider 强模型 |
+| Query Parse | 低延迟、稳定结构化输出、无需复杂推理 |
+| Tool Planner | 支持 Typed Tool Calling、严格参数 Schema 和有限重试 |
+| Final Answer | 支持结构化答案、Claim/Citation ID 和长上下文 |
+| Artifact Vision | 支持目标区域输入、表格读取和零结果拒答 |
+| JSON Repair | 仅做 Schema 修复，不改变事实内容 |
+| Offline Judge | 与线上 Provider 解耦，并通过版本化 Rubric 复核 |
+| P1 Quality Fallback | 跨 Provider Adapter 后运行同一领域 Eval 再决定 |
 
-模型名属于可替换配置，实际实现前必须重新核对官方可用性并运行领域 Eval。
+任何具体模型快照都必须写入版本化配置，在启用前重新核对官方可用性并运行领域 Eval。
 
 ## 34.3 思考模式
 

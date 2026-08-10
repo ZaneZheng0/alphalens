@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 
 import { CorrectionComparisonViewer } from './CorrectionComparisonViewer'
 import { CorrectionTimeline } from './CorrectionTimeline'
+import { useLocale } from '../../app/localeContext'
 import {
   CorrectionApiError,
   type CorrectionEvidenceDetail,
@@ -17,58 +18,80 @@ const GOODWILL =
 const REVENUE = 'financials.revenue.three_months_ended_2023_09_30'
 
 const EXAMPLES: Array<{
-  label: string
-  query: string
+  id: string
+  label: readonly [string, string]
+  query: readonly [string, string]
   asOf: string
   fieldPath: string
 }> = [
   {
-    label: 'Original only',
-    query:
+    id: 'original-only',
+    label: ['仅看原始披露', 'Original only'],
+    query: [
+      '截至 2023-12-31，TransUnion 报告的商誉减值是多少？',
       'As of 2023-12-31, what goodwill impairment did TransUnion report?',
+    ],
     asOf: '2023-12-31',
     fieldPath: GOODWILL,
   },
   {
-    label: 'Correction adopted',
-    query:
+    id: 'correction-adopted',
+    label: ['采用更正值', 'Correction adopted'],
+    query: [
       '截至 2024-02-01，TransUnion Q3 2023 商誉减值的有效值是多少？',
+      "As of 2024-02-01, what was the effective value of TransUnion's Q3 2023 goodwill impairment?",
+    ],
     asOf: '2024-02-01',
     fieldPath: GOODWILL,
   },
   {
-    label: 'Unchanged revenue',
-    query:
+    id: 'unchanged-revenue',
+    label: ['未变更营收', 'Unchanged revenue'],
+    query: [
       '更正发布后，TransUnion Q3 2023 revenue 是否仍可引用原始 10-Q？',
+      "After the correction, can TransUnion's Q3 2023 revenue still cite the original 10-Q?",
+    ],
     asOf: '2024-02-01',
     fieldPath: REVENUE,
   },
   {
-    label: 'Later confirmation',
-    query:
+    id: 'later-confirmation',
+    label: ['后续确认', 'Later confirmation'],
+    query: [
       '截至 2024-10-25，后续 Filing 确认的 Q3 2023 商誉减值是多少？',
+      'As of 2024-10-25, what Q3 2023 goodwill impairment was confirmed by the later filing?',
+    ],
     asOf: '2024-10-25',
     fieldPath: GOODWILL,
   },
   {
-    label: 'Need As-Of',
-    query: 'TransUnion Q3 2023 goodwill impairment correction',
+    id: 'need-as-of',
+    label: ['需要 As-Of', 'Need As-Of'],
+    query: [
+      'TransUnion 2023 年第三季度商誉减值更正',
+      'TransUnion Q3 2023 goodwill impairment correction',
+    ],
     asOf: '',
     fieldPath: GOODWILL,
   },
   {
-    label: 'Before first source',
-    query: '截至 2023-10-23，TransUnion Q3 2023 商誉减值是多少？',
+    id: 'before-first-source',
+    label: ['早于首份来源', 'Before first source'],
+    query: [
+      '截至 2023-10-23，TransUnion Q3 2023 商誉减值是多少？',
+      "As of 2023-10-23, what was TransUnion's Q3 2023 goodwill impairment?",
+    ],
     asOf: '2023-10-23',
     fieldPath: GOODWILL,
   },
 ]
 
 export function CorrectionResearchWorkbench() {
+  const { locale, text } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const routeState = searchParams.toString()
-  const [query, setQuery] = useState(
-    searchParams.get('q') ?? EXAMPLES[1].query,
+  const [query, setQuery] = useState(() =>
+    searchParams.get('q') ?? text(EXAMPLES[1].query[0], EXAMPLES[1].query[1]),
   )
   const [asOf, setAsOf] = useState(
     searchParams.get('asOf') ?? EXAMPLES[1].asOf,
@@ -158,15 +181,24 @@ export function CorrectionResearchWorkbench() {
     writeRoute(setSearchParams, { query, asOf, fieldPath })
   }
   const applyExample = (example: (typeof EXAMPLES)[number]) => {
-    setQuery(example.query)
+    const exampleQuery =
+      locale === 'zh-CN' ? example.query[0] : example.query[1]
+    setQuery(exampleQuery)
     setAsOf(example.asOf)
     setFieldPath(example.fieldPath)
-    writeRoute(setSearchParams, example)
+    writeRoute(setSearchParams, {
+      query: exampleQuery,
+      asOf: example.asOf,
+      fieldPath: example.fieldPath,
+    })
   }
   const errorMessage = resultQuery.isError
     ? resultQuery.error instanceof CorrectionApiError
       ? resultQuery.error.message
-      : '更正时间线请求失败，请确认 API 已启动。'
+      : text(
+          '更正时间线请求失败，请确认 API 已启动。',
+          'The correction timeline request failed. Confirm that the API is running.',
+        )
     : null
 
   return (
@@ -178,13 +210,19 @@ export function CorrectionResearchWorkbench() {
         <div className="correction-hero__thesis">
           <p className="eyebrow">M19 / correction-aware temporal RAG</p>
           <h1 id="correction-research-title">
-            更正不是覆盖，
-            <span>而是一条字段级版本证据链。</span>
+            {text('更正不是覆盖，', 'A correction is not an overwrite,')}
+            <span>
+              {text(
+                '而是一条字段级版本证据链。',
+                ' but a field-level evidence chain across versions.',
+              )}
+            </span>
           </h1>
           <p>
-            AlphaLens 先按 As-Of 冻结当时可见的 Filing，再解析
-            CORRECTS、SUPPLEMENTS 与字段级有效值。原始文档不会因为一个字段被
-            修正就整份失效；相同优先级的冲突值也不会按数组顺序静默合并。
+            {text(
+              'AlphaLens 先按 As-Of 冻结当时可见的 Filing，再解析 CORRECTS、SUPPLEMENTS 与字段级有效值。原始文档不会因为一个字段被修正就整份失效；相同优先级的冲突值也不会按数组顺序静默合并。',
+              'AlphaLens freezes the filings visible at the As-Of date, then resolves CORRECTS, SUPPLEMENTS, and field-level effective values. An original document stays usable unless a field or document is explicitly superseded; equal-priority conflicts are never merged by array order.',
+            )}
           </p>
 
           <div className="correction-hero__foundation">
@@ -281,13 +319,13 @@ export function CorrectionResearchWorkbench() {
           >
             {EXAMPLES.map((example) => (
               <button
-                key={example.label}
+                key={example.id}
                 onClick={() => {
                   applyExample(example)
                 }}
                 type="button"
               >
-                {example.label}
+                {text(example.label[0], example.label[1])}
               </button>
             ))}
           </div>
@@ -302,8 +340,8 @@ export function CorrectionResearchWorkbench() {
               type="submit"
             >
               {resultQuery.isFetching
-                ? '正在解析版本…'
-                : '解析 As-Of 有效值'}
+                ? text('正在解析版本…', 'Resolving versions…')
+                : text('解析 As-Of 有效值', 'Resolve As-Of value')}
             </button>
           </div>
 
@@ -371,7 +409,12 @@ export function CorrectionResearchWorkbench() {
             >
               <div>
                 <span>Right-hand Evidence</span>
-                <strong>切换 Amendment 与后续确认</strong>
+                <strong>
+                  {text(
+                    '切换 Amendment 与后续确认',
+                    'Switch between amendments and later confirmations',
+                  )}
+                </strong>
               </div>
               {secondaryOptions.map((evidence) => (
                 <button
@@ -403,24 +446,30 @@ export function CorrectionResearchWorkbench() {
               <span>Policy boundary</span>
               <strong>FIELD_LEVEL ≠ DOCUMENT_LEVEL</strong>
               <p>
-                CORRECTS 只修改被明确列出的字段。原始 10-Q
-                的其他内容仍然可引用，除非存在 DOCUMENT_LEVEL SUPERSEDES。
+                {text(
+                  'CORRECTS 只修改被明确列出的字段。原始 10-Q 的其他内容仍然可引用，除非存在 DOCUMENT_LEVEL SUPERSEDES。',
+                  'CORRECTS changes only explicitly listed fields. Other parts of the original 10-Q remain citable unless DOCUMENT_LEVEL SUPERSEDES exists.',
+                )}
               </p>
             </article>
             <article>
               <span>Conflict boundary</span>
               <strong>NO SILENT MERGE</strong>
               <p>
-                冻结 Eval 已覆盖同等有效但数值冲突的更正；此时状态为
-                CONFLICTED，adopted value 必须为空。
+                {text(
+                  '冻结 Eval 已覆盖同等有效但数值冲突的更正；此时状态为 CONFLICTED，adopted value 必须为空。',
+                  'The frozen Eval covers equally valid but numerically conflicting corrections; the state becomes CONFLICTED and no adopted value is allowed.',
+                )}
               </p>
             </article>
             <article>
               <span>Generation boundary</span>
               <strong>NO ANSWER MODEL</strong>
               <p>
-                数值、关系、页面、Block、Quote 与 BBox 均来自服务端冻结制品；
-                浏览器不从自然语言中重建定位信息。
+                {text(
+                  '数值、关系、页面、Block、Quote 与 BBox 均来自服务端冻结制品；浏览器不从自然语言中重建定位信息。',
+                  'Values, relations, pages, Blocks, Quotes, and BBoxes come from frozen server artifacts; the browser never reconstructs locators from natural language.',
+                )}
               </p>
             </article>
           </section>
@@ -532,18 +581,24 @@ function CorrectionValueLedger({
 }
 
 function CorrectionEmptyState({ isLoading }: { isLoading: boolean }) {
+  const { text } = useLocale()
   return (
     <section className="correction-empty" aria-label="Correction query idle">
       <span>{isLoading ? 'RESOLVING' : 'VERSION TAPE ARMED'}</span>
       <div>
         <strong>
           {isLoading
-            ? '正在冻结 As-Of 文档范围…'
-            : '选择一个时间截面，查看原值如何成为更正后的有效值。'}
+            ? text('正在冻结 As-Of 文档范围…', 'Freezing the As-Of document scope…')
+            : text(
+                '选择一个时间截面，查看原值如何成为更正后的有效值。',
+                'Choose a time slice to see how the reported value becomes effective.',
+              )}
         </strong>
         <p>
-          推荐从 Correction adopted 开始，再切换 Original only、Unchanged
-          revenue 与 Later confirmation 对比边界。
+          {text(
+            '推荐从 Correction adopted 开始，再切换 Original only、Unchanged revenue 与 Later confirmation 对比边界。',
+            'Start with Correction adopted, then compare Original only, Unchanged revenue, and Later confirmation.',
+          )}
         </p>
       </div>
     </section>

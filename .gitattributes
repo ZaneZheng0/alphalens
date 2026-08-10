@@ -6,3 +6,10 @@
 *.jpg binary
 *.jpeg binary
 *.pdf binary
+
+# Generated contracts and immutable evaluation evidence stay reviewable while
+# GitHub folds their large machine-produced diffs by default.
+packages/typescript/api-client/openapi.json linguist-generated=true
+packages/typescript/api-client/src/schema.d.ts linguist-generated=true
+data/corpora/reports/** linguist-generated=true
+data/eval/runs/** linguist-generated=true

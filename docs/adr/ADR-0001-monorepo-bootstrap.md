@@ -7,7 +7,7 @@
 
 ## Context
 
-AlphaLens contains a React frontend, FastAPI API, Python worker, shared Python packages, and a generated TypeScript API client. The project needs one reviewable repository without introducing microservice release management during the portfolio stage.
+AlphaLens contains a React frontend, FastAPI API, Python worker, shared Python packages, and a generated TypeScript API client. The project needs one reviewable repository without introducing microservice release management during the prototype stage.
 
 ## Options considered
 

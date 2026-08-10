@@ -3992,9 +3992,9 @@ export interface components {
         HealthResponse: {
             /**
              * Status
-             * @constant
+             * @enum {string}
              */
-            status: "ok";
+            status: "ok" | "not_ready";
             /**
              * Service
              * @constant

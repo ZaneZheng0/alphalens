@@ -52,7 +52,7 @@ export async function openPdfDocument(
       await destroyLoadingTask().catch(() => undefined)
       throw abortError()
     }
-    return new BrowserPdfDocument(document)
+    return new BrowserPdfDocument(document, destroyLoadingTask)
   } catch (error) {
     if (signal.aborted) {
       await destroyLoadingTask().catch(() => undefined)
@@ -73,9 +73,14 @@ async function loadPdfJs() {
 class BrowserPdfDocument implements PdfDocumentAdapter {
   readonly numPages: number
   private readonly document: PDFDocumentProxy
+  private readonly destroyDocument: () => Promise<void>
 
-  constructor(document: PDFDocumentProxy) {
+  constructor(
+    document: PDFDocumentProxy,
+    destroyDocument: () => Promise<void>,
+  ) {
     this.document = document
+    this.destroyDocument = destroyDocument
     this.numPages = document.numPages
   }
 
@@ -156,7 +161,7 @@ class BrowserPdfDocument implements PdfDocumentAdapter {
   }
 
   async destroy() {
-    await this.document.destroy()
+    await this.destroyDocument()
   }
 }
 

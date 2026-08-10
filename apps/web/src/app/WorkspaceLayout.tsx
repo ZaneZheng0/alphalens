@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import { HealthStatus } from '../features/health/HealthStatus'
@@ -87,7 +88,9 @@ export function WorkspaceLayout() {
           </div>
         </header>
 
-        <Outlet />
+        <Suspense fallback={<RouteLoading />}>
+          <Outlet />
+        </Suspense>
 
         <footer className="workspace-footer">
           <span>
@@ -100,5 +103,22 @@ export function WorkspaceLayout() {
         </footer>
       </div>
     </div>
+  )
+}
+
+function RouteLoading() {
+  const { text } = useLocale()
+
+  return (
+    <main className="route-loading" aria-live="polite">
+      <span className="route-loading__orb" aria-hidden="true" />
+      <strong>{text('正在载入工作区…', 'Loading workspace…')}</strong>
+      <small>
+        {text(
+          '页面模块按需加载，研究状态不会丢失。',
+          'Feature modules load on demand; research state is preserved.',
+        )}
+      </small>
+    </main>
   )
 }

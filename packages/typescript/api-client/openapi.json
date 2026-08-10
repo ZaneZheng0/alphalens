@@ -10721,7 +10721,10 @@
         "properties": {
           "status": {
             "type": "string",
-            "const": "ok",
+            "enum": [
+              "ok",
+              "not_ready"
+            ],
             "title": "Status"
           },
           "service": {

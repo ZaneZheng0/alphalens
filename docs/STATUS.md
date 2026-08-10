@@ -1,7 +1,7 @@
 # AlphaLens Implementation Status
 
-> Last updated: 2026-08-09
-> Current milestone: M24 Bilingual Product Clarity — completed and verified
+> Last updated: 2026-08-10
+> Current milestone: M25 Security and Quality Hardening — completed
 > Product source of truth: `docs/product/AlphaLens-PRD.md`
 
 ## Status legend
@@ -10,6 +10,42 @@
 - 🚧 In progress
 - ⬜ Not started
 - 🧪 Scaffolded but not a completed product capability
+
+## M25 Security and Quality Hardening
+
+| Capability | Status | Evidence |
+|---|---|---|
+| PDF.js security baseline | ✅ | `pdfjs-dist 6.2.108`; API/Worker version aligned; two real PDF canvases and two server-owned BBox highlights rendered in browser |
+| Local runtime exposure | ✅ | Compose host ports bind to loopback by default; static web security headers are versioned |
+| CI runtime baseline | ✅ | current official Action majors, bounded concurrency, and per-job timeouts |
+| Public repository hygiene | ✅ | neutral engineering case study, security/contribution guidance, issue templates, Dependabot, and generated-file attributes |
+| Frontend delivery quality | ✅ | six lazy routes, bilingual visible shell, localized correction defaults, mobile target-size and status refinements |
+| API runtime hardening | ✅ | dependency-aware readiness returns `503 not_ready`; stale request-guard buckets are reclaimed |
+| Browser acceptance | ✅ | six default route states at desktop and 390 px; no page overflow, no unintended English-shell Han copy, no console error/warning |
+
+M25 verification on 2026-08-10:
+
+- `pdfjs-dist` is pinned through the workspace to `6.2.108`; production audit
+  reported no known vulnerabilities;
+- a restarted Vite development server loaded the matching `6.2.108` API and
+  module Worker, then rendered two TransUnion PDF canvases and two normalized
+  server-owned Evidence highlights without console errors;
+- route splitting reduced the entry chunk from the previous monolithic
+  approximately `1,188 kB` observation to `336.69 kB` (`106.60 kB` gzip);
+  the Research route is `222.99 kB` (`63.47 kB` gzip), while the other five
+  route chunks range from `10.67 kB` to `48.60 kB`;
+- all six default route states passed desktop and `390 × 844` browser checks;
+  the English shell retained Han text only in the intentional `中文` language
+  control, and no document-level horizontal overflow was observed;
+- readiness success and dependency-failure paths, plus request-guard stale-key
+  reclamation, are covered by automated tests;
+- repository governance now includes `SECURITY.md`, `CONTRIBUTING.md`, issue
+  templates, Dependabot, current Action runtimes, and neutral public delivery
+  wording;
+- accepted evidence is recorded in
+  `docs/eval/M25-security-quality-hardening.md` and ADR-0030;
+- M25 did not rerun or mutate the sealed M22 Final Holdback or accepted M23
+  reports.
 
 ## M0 Bootstrap
 
@@ -1715,7 +1751,22 @@ M24 verification on 2026-08-09:
 
 AlphaLens is complete within the frozen public-data/local-prototype boundary.
 The accepted M23 evidence remains immutable, and the current working tree adds
-the verified M24 bilingual product-clarity layer and its plan/evaluation/ADR.
+the verified M24 product-clarity and M25 security/quality layers.
+
+M25 repository gate snapshot on 2026-08-10:
+
+| Gate | Result |
+|---|---|
+| `pnpm lint` | PASS |
+| `pnpm typecheck` | PASS |
+| `pnpm test` | 23 files / 82 tests PASS |
+| `pnpm build` | PASS; 709 modules transformed |
+| `uv run ruff check .` | PASS |
+| `uv run pyright` | 0 errors / 0 warnings |
+| `uv run pytest` | 409 tests PASS; one retained third-party warning |
+| `docker compose config --quiet` | PASS |
+| `pnpm audit --prod --audit-level moderate` | PASS; no known vulnerabilities |
+| `git diff --check` | PASS |
 
 M24 repository gate snapshot on 2026-08-09:
 
@@ -1747,9 +1798,10 @@ Final repository gate snapshot on 2026-08-08:
 
 Non-blocking maintenance observations retained from the gate output:
 
-- Vite reports application/PDF chunks above its default `500 kB` warning
-  threshold; route-level code splitting is a future frontend optimization, not
-  a hidden build failure;
+- Vite route splitting is active. The ECharts renderer chunk remains
+  `511.07 kB`, slightly above the default `500 kB` warning threshold, and the
+  PDF.js module Worker is a separate `1,312.45 kB` static asset; neither is a
+  hidden build failure;
 - Pytest reports one third-party Starlette `TestClient` deprecation warning;
   there are no failing tests or type/lint warnings in project code.
 

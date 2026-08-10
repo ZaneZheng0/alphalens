@@ -21,6 +21,7 @@ import {
   fetchOperationsBoundary,
   OperationsApiError,
 } from './operationsApi'
+import { useLocale } from '../../app/localeContext'
 
 const SESSION_KEY = ['local-session'] as const
 const STAGES = [
@@ -34,6 +35,7 @@ const STAGES = [
 ] as const
 
 export function OperationsWorkbench() {
+  const { text } = useLocale()
   const queryClient = useQueryClient()
   const [password, setPassword] = useState('')
   const [csrfToken, setCsrfToken] = useState<string | null>(() =>
@@ -58,7 +60,10 @@ export function OperationsWorkbench() {
     mutationFn: async () => {
       if (!activeCsrfToken) {
         throw new OperationsApiError(
-          '当前 Admin 会话缺少 CSRF Token，请重新登录。',
+          text(
+            '当前 Admin 会话缺少 CSRF Token，请重新登录。',
+            'The current Admin session has no CSRF token. Sign in again.',
+          ),
           'csrf_token_unavailable',
         )
       }
@@ -79,13 +84,16 @@ export function OperationsWorkbench() {
   }, [])
 
   if (sessionQuery.isLoading) {
-    return <OperationsState title="正在确认运维访问边界…" />
+    return <OperationsState title={text('正在确认运维访问边界…', 'Checking the operations boundary…')} />
   }
   if (sessionQuery.error || !sessionQuery.data) {
     return (
       <OperationsState
-        title="会话边界不可用"
-        message="文档清单、失败历史和操作入口不会降级为公开读取。"
+        title={text('会话边界不可用', 'Session boundary unavailable')}
+        message={text(
+          '文档清单、失败历史和操作入口不会降级为公开读取。',
+          'Document inventory, failure history, and operation controls will not fall back to public reads.',
+        )}
       />
     )
   }
@@ -128,17 +136,20 @@ function OperationsAdminGate({
   password: string
   setPassword: (value: string) => void
 }) {
+  const { text } = useLocale()
   return (
     <section className="operations-gate" aria-labelledby="operations-gate-title">
       <div className="operations-gate__manifest">
         <p className="eyebrow">M23 / immutable corpus operations</p>
         <h1 id="operations-gate-title">
-          运维不是删除按钮，
-          <span>而是一张可以追责的制品清单。</span>
+          {text('运维不是删除按钮，', 'Operations is not a delete button,')}
+          <span>{text('而是一张可以追责的制品清单。', ' but an accountable artifact ledger.')}</span>
         </h1>
         <p>
-          这里展示 123 份冻结 Filing 的 Source、Viewer、DocumentIR、Chunk、Embedding
-          与 Index 身份。浏览器只能创建固定操作记录，不能执行任意命令或删除最终语料。
+          {text(
+            '这里展示 123 份冻结 Filing 的 Source、Viewer、DocumentIR、Chunk、Embedding 与 Index 身份。浏览器只能创建固定操作记录，不能执行任意命令或删除最终语料。',
+            'This console shows Source, Viewer, DocumentIR, Chunk, Embedding, and Index identities for 123 frozen filings. The browser creates typed operation records only; it cannot run arbitrary commands or delete the final corpus.',
+          )}
         </p>
         <div className="operations-gate__stamp">
           <span>Web</span>
@@ -151,7 +162,7 @@ function OperationsAdminGate({
       </div>
       <form className="operations-ticket" onSubmit={onSubmit}>
         <span>LOCAL ADMIN SESSION</span>
-        <strong>打开 Document Operations</strong>
+        <strong>{text('打开 Document Operations', 'Open Document Operations')}</strong>
         <label htmlFor="operations-admin-password">Admin password</label>
         <input
           autoComplete="current-password"
@@ -162,10 +173,17 @@ function OperationsAdminGate({
           value={password}
         />
         <button disabled={isSubmitting || !password} type="submit">
-          {isSubmitting ? '正在验证…' : '进入运维台'}
+          {isSubmitting
+            ? text('正在验证…', 'Verifying…')
+            : text('进入运维台', 'Enter operations console')}
         </button>
         {error ? <p role="alert">{error}</p> : null}
-        <small>凭据只发送到本地 API，不写入浏览器持久存储。</small>
+        <small>
+          {text(
+            '凭据只发送到本地 API，不写入浏览器持久存储。',
+            'Credentials are sent only to the local API and are not stored in browser persistence.',
+          )}
+        </small>
       </form>
     </section>
   )

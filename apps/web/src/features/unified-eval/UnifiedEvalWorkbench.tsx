@@ -25,10 +25,12 @@ import {
   updateBadCaseNote,
 } from './unifiedEvalApi'
 import { EngineeringAcceptancePanel } from './EngineeringAcceptancePanel'
+import { useLocale } from '../../app/localeContext'
 
 const SESSION_KEY = ['local-session'] as const
 
 export function UnifiedEvalWorkbench() {
+  const { text } = useLocale()
   const queryClient = useQueryClient()
   const [password, setPassword] = useState('')
   const [csrfToken, setCsrfToken] = useState<string | null>(() =>
@@ -54,7 +56,10 @@ export function UnifiedEvalWorkbench() {
       const token = activeCsrfToken
       if (!token) {
         throw new UnifiedEvalApiError(
-          '当前 Admin 会话缺少 CSRF Token，请刷新或重新登录。',
+          text(
+            '当前 Admin 会话缺少 CSRF Token，请刷新或重新登录。',
+            'The current Admin session has no CSRF token. Refresh or sign in again.',
+          ),
           'csrf_token_unavailable',
         )
       }
@@ -75,13 +80,16 @@ export function UnifiedEvalWorkbench() {
   }, [])
 
   if (sessionQuery.isLoading) {
-    return <EvalLoading label="正在确认 Guest / Admin 边界…" />
+    return <EvalLoading label={text('正在确认 Guest / Admin 边界…', 'Checking the Guest / Admin boundary…')} />
   }
   if (sessionQuery.error || !sessionQuery.data) {
     return (
       <EvalState
-        title="会话边界不可用"
-        message="无法确认当前角色；受保护的 Eval 数据不会降级为公开读取。"
+        title={text('会话边界不可用', 'Session boundary unavailable')}
+        message={text(
+          '无法确认当前角色；受保护的 Eval 数据不会降级为公开读取。',
+          'The current role cannot be verified; protected Eval data will not fall back to public reads.',
+        )}
       />
     )
   }
@@ -124,17 +132,20 @@ function AdminGate({
   password: string
   setPassword: (value: string) => void
 }) {
+  const { text } = useLocale()
   return (
     <section className="eval-admin-gate" aria-labelledby="eval-gate-title">
       <div className="eval-admin-gate__thesis">
         <p className="eyebrow">M22 / protected evaluation workspace</p>
         <h1 id="eval-gate-title">
-          评测不是公开展板，
-          <span>它是需要留下责任边界的控制室。</span>
+          {text('评测不是公开展板，', 'Evaluation is not a public showcase,')}
+          <span>{text('它是需要留下责任边界的控制室。', ' but a control room with an explicit boundary.')}</span>
         </h1>
         <p>
-          Guest 可以运行产品研究路径，但不能读取 Debug 排名、Final Holdback、Bad Case
-          或运维信息。这里使用本地签名 HttpOnly Session、SameSite Strict 和双提交 CSRF。
+          {text(
+            'Guest 可以运行产品研究路径，但不能读取 Debug 排名、Final Holdback、Bad Case 或运维信息。这里使用本地签名 HttpOnly Session、SameSite Strict 和双提交 CSRF。',
+            'Guest can run the product research path but cannot read Debug rankings, Final Holdback, Bad Cases, or operations data. The boundary uses a local signed HttpOnly session, SameSite Strict, and double-submit CSRF.',
+          )}
         </p>
         <div className="eval-admin-gate__boundary">
           <span>Guest</span>
@@ -145,7 +156,7 @@ function AdminGate({
       </div>
       <form className="eval-login-ticket" onSubmit={onSubmit}>
         <span>LOCAL ADMIN SESSION</span>
-        <strong>解锁不可变 Eval Run</strong>
+        <strong>{text('解锁不可变 Eval Run', 'Unlock the immutable Eval Run')}</strong>
         <label htmlFor="eval-admin-password">Admin password</label>
         <input
           autoComplete="current-password"
@@ -156,10 +167,17 @@ function AdminGate({
           value={password}
         />
         <button disabled={isSubmitting || !password} type="submit">
-          {isSubmitting ? '正在验证…' : '进入 Eval 控制室'}
+          {isSubmitting
+            ? text('正在验证…', 'Verifying…')
+            : text('进入 Eval 控制室', 'Enter Eval control room')}
         </button>
         {error ? <p role="alert">{error}</p> : null}
-        <small>凭据只发送到本地 API，不写入 LocalStorage。</small>
+        <small>
+          {text(
+            '凭据只发送到本地 API，不写入 LocalStorage。',
+            'Credentials are sent only to the local API and are not stored in LocalStorage.',
+          )}
+        </small>
       </form>
     </section>
   )
